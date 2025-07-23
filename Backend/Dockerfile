@@ -7,7 +7,7 @@ COPY build.gradle settings.gradle ./
 COPY gradle gradle
 RUN gradle --no-daemon build || return 0
 
-COPY . .
+COPY ../Backend .
 RUN gradle build -x test --no-daemon
 
 # 2단계: 실행 스테이지
