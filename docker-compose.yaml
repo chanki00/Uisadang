@@ -43,7 +43,7 @@ services:
     image: redis:7
     restart: unless-stopped
 
-  jenkins:
+    jenkins:
     image: jenkins/jenkins:lts
     user: root
     ports:
@@ -51,7 +51,10 @@ services:
     volumes:
       - jenkins-data:/var/jenkins_home
       - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - JENKINS_OPTS=--prefix=/jenkins
     restart: unless-stopped
+
 
   
 volumes:
