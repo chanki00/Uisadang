@@ -3,12 +3,11 @@ FROM gradle:8.4-jdk17 AS build
 
 WORKDIR /app
 
-COPY build.gradle settings.gradle ./
-COPY gradle gradle
-RUN gradle --no-daemon build || return 0
+# 필요한 모든 파일 복사
+COPY . .
 
-COPY ../Backend .
-RUN gradle build -x test --no-daemon
+# 빌드 (테스트 제외)
+RUN ./gradlew build -x test --no-daemon
 
 # 2단계: 실행 스테이지
 FROM eclipse-temurin:17-jdk-alpine
