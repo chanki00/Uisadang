@@ -43,7 +43,7 @@ services:
     image: redis:7
     restart: unless-stopped
 
-    jenkins:
+  jenkins:
     image: jenkins/jenkins:lts
     user: root
     ports:
