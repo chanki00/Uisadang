@@ -57,6 +57,17 @@ services:
     environment:
       - JENKINS_OPTS=--prefix=/jenkins
     restart: unless-stopped
+  openvidu:
+    image: openvidu/openvidu-dev:2.29.0
+    container_name: openvidu
+    restart: unless-stopped
+    ports:
+      - "4443:4443"
+    environment:
+      - OPENVIDU_SECRET=MY_SECRET
+      - DOMAIN_OR_PUBLIC_IP=localhost
+      - CERTIFICATE_TYPE=selfsigned
+
 
 
   
