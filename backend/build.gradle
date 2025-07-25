@@ -51,3 +51,8 @@ dependencyManagement {
 tasks.named('test') {
 	useJUnitPlatform()
 }
+
+springBoot {
+    mainClass = 'com.example.backend.BackendApplication'
+}
+
