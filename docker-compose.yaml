@@ -1,29 +1,68 @@
-version: "3.8"
 services:
   frontend:
-    build: ./frontend
+    build:
+      context: /var/jenkins_home/workspace/deploy/frontend
     ports:
       - "3000:3000"
-    depends_on:
-      - backend
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+    restart: unless-stopped
 
   backend:
     build: ./backend
+    image: deploy-backend
     ports:
       - "8080:8080"
     depends_on:
-      - db
-
-    db:
-    image: mysql:8.0
-    container_name: mysql-db
-    restart: always
+      - postgres
+      - mongo
+      - redis
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: mydb
-      MYSQL_USER: user
-      MYSQL_PASSWORD: pass
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER}
+      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD}
+      - SPRING_DATA_MONGODB_URI=${MONGO_URI}
+      - SPRING_REDIS_HOST=${SPRING_REDIS_HOST}
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:15
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
     volumes:
-      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - postgres-data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:6
+    volumes:
+      - mongo-data:/data/db
+    restart: unless-stopped
+
+  redis:
+    image: redis:7
+    restart: unless-stopped
+
+  jenkins:
+    image: jenkins/jenkins:lts
+    user: root
     ports:
-      - "3306:3306"
+      - "8081:8080"
+    volumes:
+      - jenkins-data:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /usr/bin/docker:/usr/bin/docker                
+      - /usr/local/bin/docker-compose:/usr/local/bin/docker-compose
+
+    environment:
+      - JENKINS_OPTS=--prefix=/jenkins
+    restart: unless-stopped
+  
+
+  
+volumes:
+  postgres-data:
+  mongo-data:
+  jenkins-data:
