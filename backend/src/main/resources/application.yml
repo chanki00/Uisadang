@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: backend
+  datasource:
+    url: jdbc:postgresql://localhost:5432/mydb
+    username: uisadang
+    password: 4dang
+    driver-class-name: org.postgresql.Driver
+
+server:
+  port: 8080
+
+jwt:
+  secret: ui4dang109jwtkey
