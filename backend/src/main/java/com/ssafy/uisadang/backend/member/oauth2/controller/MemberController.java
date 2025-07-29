@@ -52,7 +52,7 @@ public class MemberController {
 
         // uuid 생성
 
-        String uuid = provider + " " + oauthId;
+        String uuid = provider + "_" + oauthId;
 
         // DB에서 MemberEntity 조회
         return memberRepository.findById(uuid)
