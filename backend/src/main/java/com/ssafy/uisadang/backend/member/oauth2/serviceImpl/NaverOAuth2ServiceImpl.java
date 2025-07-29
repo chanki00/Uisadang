@@ -36,7 +36,7 @@ public class NaverOAuth2ServiceImpl extends DefaultOAuth2UserService implements 
 
 
         // DB에 저장 (구글과 동일한 방식. provider+uuid 조합 사용)
-        memberRepository.findById(provider + " " + uuid)
+        memberRepository.findById(provider + "_" + uuid)
                 .orElseGet(() -> memberRepository.save(
                         MemberEntity.builder()
                                 .uuid(provider + " " + uuid)

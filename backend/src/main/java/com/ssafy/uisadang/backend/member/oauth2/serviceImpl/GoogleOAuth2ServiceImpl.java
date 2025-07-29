@@ -32,7 +32,7 @@ public class GoogleOAuth2ServiceImpl extends DefaultOAuth2UserService implements
         memberRepository.findById(uuid)
                 .orElseGet(() -> memberRepository.save(
                         MemberEntity.builder()
-                                    .uuid(provider +" "+ uuid)
+                                    .uuid(provider +"_"+ uuid) // 공백은 느림
                                     .name(name)
                                     .email(email)
                                     .provider(provider)
