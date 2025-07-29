@@ -35,7 +35,7 @@ services:
     restart: unless-stopped
     networks:
       openvidu-community:
-        ipv4_address: 172.19.0.9
+        ipv4_address: 172.31.0.9
     ports:
       - 6379:6379
     volumes:
@@ -55,7 +55,7 @@ services:
     restart: unless-stopped
     networks:
       openvidu-community:
-        ipv4_address: 172.19.0.6
+        ipv4_address: 172.31.0.6
     ports:
       - 9000:9000
     environment:
@@ -78,7 +78,7 @@ services:
     restart: unless-stopped
     networks:
       openvidu-community:
-        ipv4_address: 172.19.0.8
+        ipv4_address: 172.31.0.8
     ports:
       - 27017:27017
     volumes:
@@ -102,7 +102,7 @@ services:
     restart: unless-stopped
     networks:
       openvidu-community:
-        ipv4_address: 172.19.0.7
+        ipv4_address: 172.31.0.7
     environment:
       - SERVER_PORT=5000
       - ADMIN_USERNAME=${DASHBOARD_ADMIN_USERNAME:-}
@@ -118,7 +118,7 @@ services:
     restart: unless-stopped
     networks:
       openvidu-community:
-        ipv4_address: 172.19.0.5
+        ipv4_address: 172.31.0.5
     container_name: openvidu
     extra_hosts:
       - host.docker.internal:host-gateway
