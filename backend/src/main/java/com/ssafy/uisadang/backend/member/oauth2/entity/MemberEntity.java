@@ -23,7 +23,7 @@ public class MemberEntity {
     @Column(length = 100, nullable = false)
     private String name;
 
-    @Column(length = 100, nullable = false, unique = true)
+    @Column(length = 100, nullable = true, unique = true)
     private String email;
 
     // provider 추가
