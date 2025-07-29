@@ -1,4 +1,4 @@
-package com.ssafy.uisadang.backend.GeneralMeeting.exception;
+package com.ssafy.uisadang.backend.error.exception;
 
 public class InvalidGeneralMeetingArgumentException extends RuntimeException {
     public InvalidGeneralMeetingArgumentException(String message) {

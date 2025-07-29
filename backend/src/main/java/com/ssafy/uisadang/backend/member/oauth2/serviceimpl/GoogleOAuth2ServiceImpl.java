@@ -1,4 +1,4 @@
-package com.ssafy.uisadang.backend.member.oauth2.serviceImpl;
+package com.ssafy.uisadang.backend.member.oauth2.serviceimpl;
 
 import com.ssafy.uisadang.backend.member.oauth2.entity.MemberEntity;
 import com.ssafy.uisadang.backend.member.oauth2.repository.MemberRepository;

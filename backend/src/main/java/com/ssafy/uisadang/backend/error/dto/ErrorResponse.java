@@ -1,4 +1,4 @@
-package com.ssafy.uisadang.backend.GeneralMeeting.dto;
+package com.ssafy.uisadang.backend.error.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
