@@ -28,6 +28,23 @@ services:
       setup:
         condition: service_completed_successfully
 
+  redis:
+    image: docker.io/redis:7.4.4-alpine
+    platform: linux/amd64
+    container_name: redis
+    restart: unless-stopped
+    ports:
+      - 6379:6379
+    volumes:
+      - redis:/data
+    command: >
+      redis-server
+      --bind 0.0.0.0
+      --requirepass ${REDIS_PASSWORD:-}
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+
   minio:
     image: docker.io/bitnami/minio:2025.5.24-debian-12-r1
     platform: linux/amd64
@@ -254,6 +271,8 @@ volumes:
     name: openvidu-minio-certs
   mongodb-config:
     name: openvidu-mongodb-config
+  redis:
+    name: openvidu-redis
   minio-data:
     name: openvidu-minio-data
   mongo-data:
