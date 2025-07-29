@@ -267,18 +267,32 @@ services:
 volumes:
   agents-config:
     name: openvidu-agents-config
+    external: true
+
   minio-certs:
     name: openvidu-minio-certs
+    external: true
+
   mongodb-config:
     name: openvidu-mongodb-config
+    external: true
+
   redis:
     name: openvidu-redis
+    external: true
+
   minio-data:
     name: openvidu-minio-data
+    external: true
+
   mongo-data:
     name: openvidu-mongo-data
+    external: true
+
   egress-data:
     name: openvidu-egress-data
+    external: true
+
 
 networks:
   default:
