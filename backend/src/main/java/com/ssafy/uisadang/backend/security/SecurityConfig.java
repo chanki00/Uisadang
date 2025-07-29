@@ -1,7 +1,9 @@
 package com.ssafy.uisadang.backend.security;
 
+import com.ssafy.uisadang.backend.oauth2.CustomSuccessHandler;
 import com.ssafy.uisadang.backend.security.jwt.CustomJwtAuthenticationEntryPoint;
 import com.ssafy.uisadang.backend.security.jwt.JwtAuthenticationFilter;
+import com.ssafy.uisadang.backend.service.CustomOAuth2UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -21,12 +23,17 @@ public class SecurityConfig {
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final CustomJwtAuthenticationEntryPoint customJwtAuthenticationEntryPoint;
     private final CustomAccessDeniedHandler customAccessDeniedHandler;
+    private final CustomOAuth2UserService oAuth2UserService;
+    private final CustomSuccessHandler customSuccessHandler;
 
 
     private static final String[] AUTH_WHITELIST = {
             "/",
             "/api/v1/login/**",
-            "/error"
+            "/error",
+            "/auth/login/kakao",
+            "/auth/kakao/callback",
+            "/**"
     };
 
     @Bean
@@ -48,7 +55,11 @@ public class SecurityConfig {
                 {
                     exception.authenticationEntryPoint(customJwtAuthenticationEntryPoint);
                     exception.accessDeniedHandler(customAccessDeniedHandler);
-                });
+                })
+                .oauth2Login(oauth -> oauth
+                        .userInfoEndpoint(info -> info.userService(oAuth2UserService))
+                        .successHandler(customSuccessHandler)
+                );
 
         /*
         위에는 http의 특정 보안 구성을 비활성화하고, 인증 인가에 대한 예외를 처리하고 있다.
