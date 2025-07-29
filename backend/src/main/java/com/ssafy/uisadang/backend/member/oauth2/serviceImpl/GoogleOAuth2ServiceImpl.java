@@ -39,13 +39,6 @@ public class GoogleOAuth2ServiceImpl extends DefaultOAuth2UserService implements
                                     .build()
                 ));
 
-        // 필요하다면 업데이트 로직 추가
-        // memberRepository.findById(uuid).ifPresent(member -> {
-        //     member.setName(name);
-        //     member.setEmail(email);
-        //     memberRepository.save(member);
-        // });
-
         return oAuth2User;
     }
 }
