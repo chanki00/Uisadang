@@ -194,12 +194,9 @@ html, body {
 
 .scroll-indicator {
     position: fixed;
-    right: 20px;
+    right: 2rem;
     top: 50%;
     transform: translateY(-50%);
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
     z-index: 1000;
 }
 
@@ -207,12 +204,12 @@ html, body {
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    background-color: #5eb7ff;
+    background: #87cefa;
+    margin: 10px 0;
     cursor: pointer;
-    transition: all 0.3s;
+    transition: background 0.3s;
 }
 
 .dot.active {
-    background-color: black;
-    width: 20px;
+    background: black;
 }

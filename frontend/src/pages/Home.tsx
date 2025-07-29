@@ -1,8 +1,12 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import '../styles/Main.css';
 import Footer from "../components/Footer";
 
-const Main: React.FC = () => {
+interface MainProps {
+    isSidebarOpen: boolean;
+}
+
+const Main: React.FC<MainProps> = ({ isSidebarOpen }) => {
     const containerRef = useRef<HTMLDivElement | null>(null);
     const [sectionIndex, setSectionIndex] = useState(0);
     const NUM_SECTIONS = 4;
@@ -12,6 +16,7 @@ const Main: React.FC = () => {
         if (!container) return;
 
         const handleWheel = (e: WheelEvent) => {
+            if (isSidebarOpen) return;
             e.preventDefault();
             if (container.dataset.scrolling === 'true') return;
             container.dataset.scrolling = 'true';
@@ -27,9 +32,9 @@ const Main: React.FC = () => {
             }, 1000);
         };
 
-        window.addEventListener('wheel', handleWheel, {passive: false});
+        window.addEventListener('wheel', handleWheel, { passive: false });
         return () => window.removeEventListener('wheel', handleWheel);
-    }, [sectionIndex]);
+    }, [sectionIndex, isSidebarOpen]);
 
     useEffect(() => {
         const container = containerRef.current;
@@ -53,11 +58,10 @@ const Main: React.FC = () => {
                     <button className="hero-button">시작하기</button>
                 </div>
 
-                {/* Section 2 - 예정된 주주총회 */}
+                {/* Section 2 */}
                 <div className="section section--blue">
                     <h2 className="section-title">예정된 주주총회</h2>
                     <p className="section-desc">다가오는 주주총회 일정을 확인해보세요</p>
-
                     <div className="card-wrapper">
                         {[1, 2, 3].map((_, i) => (
                             <div key={i} className="card">
@@ -75,11 +79,10 @@ const Main: React.FC = () => {
                     </div>
                 </div>
 
-                {/* Section 3 - 주요 서비스 */}
+                {/* Section 3 */}
                 <div className="section section--light">
                     <h2 className="section-title">주요 서비스</h2>
                     <p className="section-desc">전자주주총회 의사당이 제공하는 핵심 기능들을 확인해보세요</p>
-
                     <div className="card-wrapper">
                         <div className="card">
                             <div className="card-icon">📋</div>
@@ -105,6 +108,7 @@ const Main: React.FC = () => {
                     </div>
                 </div>
 
+                {/* Section 4 */}
                 <div className="section section--bottom">
                     <div className="cta-wrapper">
                         <h2 className="section-title-2">지금 시작하세요</h2>
@@ -114,22 +118,24 @@ const Main: React.FC = () => {
                             <button className="bottom-button2">서비스 문의</button>
                         </div>
                     </div>
-
                     <div className="footer-wrapper">
-                        <Footer/>
+                        <Footer />
                     </div>
                 </div>
             </div>
 
-            <div className="scroll-indicator">
-                {[0, 1, 2, 3].map((i) => (
-                    <div
-                        key={i}
-                        className={`dot ${sectionIndex === i ? 'active' : ''}`}
-                        onClick={() => setSectionIndex(i)}
-                    />
-                ))}
-            </div>
+            {/* Scroll Indicator */}
+            {!isSidebarOpen && (
+                <div className="scroll-indicator">
+                    {[0, 1, 2, 3].map((i) => (
+                        <div
+                            key={i}
+                            className={`dot ${sectionIndex === i ? 'active' : ''}`}
+                            onClick={() => setSectionIndex(i)}
+                        />
+                    ))}
+                </div>
+            )}
         </>
     );
 };

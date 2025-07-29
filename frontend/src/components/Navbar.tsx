@@ -1,11 +1,13 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import "../styles/Navbar.css";
 
-const Navbar: React.FC = () => {
-    const [isOpen, setIsOpen] = useState<boolean>(false);
+interface NavbarProps {
+    isOpen: boolean;
+    setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
+}
 
-    // 로그인 상태 및 사용자 이름
+const Navbar: React.FC<NavbarProps> = ({ isOpen, setIsOpen }) => {
     const isLoggedIn: boolean = false;
     const userName: string = '김준혁';
 
@@ -30,7 +32,6 @@ const Navbar: React.FC = () => {
                 </div>
             </div>
 
-            {/* 오버레이 */}
             {isOpen && <div className="overlay" onClick={toggleSidebar}></div>}
 
             <div className={`sidebar ${isOpen ? 'open' : ''}`}>
