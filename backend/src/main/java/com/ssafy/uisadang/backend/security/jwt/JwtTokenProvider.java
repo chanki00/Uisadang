@@ -17,7 +17,7 @@ import java.util.Date;
 @RequiredArgsConstructor
 public class JwtTokenProvider {
 
-    private static final String MEBER_UUID = "member_uuid";
+    private static final String MEMBER_UUID = "member_uuid";
     private static final Long TOKEN_EXPIRATION_TIME = 24 * 60 * 60 * 1000L;
 
     @Value("${jwt.secret}")
@@ -29,6 +29,7 @@ public class JwtTokenProvider {
         JWT_SECRET = Base64.getEncoder().encodeToString(JWT_SECRET.getBytes(StandardCharsets.UTF_8));
     }
 
+    // 토큰 발급
     public String generateToken(Authentication authentication) {
         final Date now = new Date();
 
@@ -36,7 +37,7 @@ public class JwtTokenProvider {
                 .setIssuedAt(now)
                 .setExpiration(new Date(now.getTime() + TOKEN_EXPIRATION_TIME));  // 만료 시간 설정
 
-        claims.put(MEBER_UUID, authentication.getPrincipal());
+        claims.put(MEMBER_UUID, authentication.getPrincipal());
         return Jwts.builder()
                 .setHeaderParam(Header.TYPE, Header.JWT_TYPE) // Header
                 .setClaims(claims) // Claim
@@ -49,6 +50,7 @@ public class JwtTokenProvider {
         return Keys.hmacShaKeyFor(encodedKey.getBytes());   //일반적으로 HMAC (Hash-based Message Authentication Code) 알고리즘 사용
     }
 
+    // 토큰 유효성 검증
     public JwtValidationType validateToken(String token) {
         try {
             final Claims claims = getBody(token);
@@ -64,6 +66,7 @@ public class JwtTokenProvider {
         }
     }
 
+    // JWT에서 claims 파싱
     private Claims getBody(final String token) {
         return Jwts.parserBuilder()
                 .setSigningKey(getSigningKey())
@@ -72,8 +75,9 @@ public class JwtTokenProvider {
                 .getBody();
     }
 
+    // claims에서 유저 정보(MEMBER_UUID) 파싱
     public String getUserFromJwt(String token) {
         Claims claims = getBody(token);
-        return claims.get(MEBER_UUID).toString();
+        return claims.get(MEMBER_UUID).toString();
     }
 }
