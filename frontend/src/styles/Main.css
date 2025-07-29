@@ -1,12 +1,23 @@
-html, body, #root {
+html, body {
     margin: 0;
     padding: 0;
-    height: 100%;
+    overflow: hidden; /* 스크롤 막기 */
+}
+
+.scroll-container {
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    scroll-behavior: smooth;
 }
 
 .section {
-    text-align: center;
-    padding: 50px 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    margin-top: -10px;
 }
 
 .section--light {
@@ -19,6 +30,11 @@ html, body, #root {
 
 .section--bottom {
     background-color: #112D4E;
+    color: white;
+    height: auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
 }
 
 .section-title {
@@ -130,6 +146,7 @@ html, body, #root {
     gap: 10px;
     justify-content: center;
     margin-top: 24px;
+    margin-bottom: 60px; /* ✅ 아래쪽 여백 추가 */
 }
 
 .bottom-button1 {
@@ -157,4 +174,20 @@ html, body, #root {
 .bottom-button2:hover {
     background-color: white;
     color: #1e3a8a;
+}
+
+.cta-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding-top: 60px;
+    padding-bottom: 60px;
+}
+
+.footer-wrapper {
+    width: 100%;
+    margin-top: 40px; /* ✅ footer 위에 공간 확보 */
+    margin-bottom: 70px; /* 약간 아래 여백 */
 }
