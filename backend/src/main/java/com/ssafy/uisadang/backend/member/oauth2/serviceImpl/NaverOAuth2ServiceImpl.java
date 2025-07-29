@@ -2,7 +2,7 @@ package com.ssafy.uisadang.backend.member.oauth2.serviceImpl;
 
 import com.ssafy.uisadang.backend.member.oauth2.entity.MemberEntity;
 import com.ssafy.uisadang.backend.member.oauth2.repository.MemberRepository;
-import com.ssafy.uisadang.backend.member.oauth2.service.NaverOAuth2Service;
+import com.ssafy.uisadang.backend.member.oauth2.service.OAuth2Service;
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
 import org.springframework.security.oauth2.core.user.OAuth2User;
@@ -12,7 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import java.util.Map;
 
 @Service
-public class NaverOAuth2ServiceImpl extends DefaultOAuth2UserService implements NaverOAuth2Service {
+public class NaverOAuth2ServiceImpl extends DefaultOAuth2UserService implements OAuth2Service {
 
     private final MemberRepository memberRepository;
 
@@ -39,7 +39,7 @@ public class NaverOAuth2ServiceImpl extends DefaultOAuth2UserService implements 
         memberRepository.findById(provider + "_" + uuid)
                 .orElseGet(() -> memberRepository.save(
                         MemberEntity.builder()
-                                .uuid(provider + " " + uuid)
+                                .uuid(provider + "_" + uuid)
                                 .name(name)
                                 .email(email)
                                 .provider(provider)
