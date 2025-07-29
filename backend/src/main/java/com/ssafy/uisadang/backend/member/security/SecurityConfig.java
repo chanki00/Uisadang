@@ -21,7 +21,7 @@ public class SecurityConfig {
         this.naverOAuth2Service = naverOAuth2Service;
     }
 
-    @Bean
+    // @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())
