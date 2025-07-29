@@ -33,6 +33,9 @@ services:
     platform: linux/amd64
     container_name: redis
     restart: unless-stopped
+    networks:
+      openvidu-community:
+        ipv4_address: 172.19.0.9
     ports:
       - 6379:6379
     volumes:
@@ -73,6 +76,9 @@ services:
     platform: linux/amd64
     container_name: mongo
     restart: unless-stopped
+    networks:
+      openvidu-community:
+        ipv4_address: 172.19.0.8
     ports:
       - 27017:27017
     volumes:
