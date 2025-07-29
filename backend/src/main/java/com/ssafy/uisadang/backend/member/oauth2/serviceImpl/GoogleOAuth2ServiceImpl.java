@@ -2,7 +2,7 @@ package com.ssafy.uisadang.backend.member.oauth2.serviceImpl;
 
 import com.ssafy.uisadang.backend.member.oauth2.entity.MemberEntity;
 import com.ssafy.uisadang.backend.member.oauth2.repository.MemberRepository;
-import com.ssafy.uisadang.backend.member.oauth2.service.GoogleOAuth2Service;
+import com.ssafy.uisadang.backend.member.oauth2.service.OAuth2Service;
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
 import org.springframework.security.oauth2.core.user.OAuth2User;
@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Autowired;
 
 @Service
-public class GoogleOAuth2ServiceImpl extends DefaultOAuth2UserService implements GoogleOAuth2Service {
+public class GoogleOAuth2ServiceImpl extends DefaultOAuth2UserService implements OAuth2Service {
 
     private final MemberRepository memberRepository;
 
@@ -26,13 +26,13 @@ public class GoogleOAuth2ServiceImpl extends DefaultOAuth2UserService implements
         // 구글에서 받아온 user info
         String name = (String) oAuth2User.getAttributes().get("name");
         String email = (String) oAuth2User.getAttributes().get("email");
-        String uuid = (String) oAuth2User.getAttributes().get("sub");
+        String uuid = provider + "_" + oAuth2User.getAttributes().get("sub");
 
         // DB에 이미 존재하지 않으면 저장, 존재하면 필요 시 정보 업데이트
         memberRepository.findById(uuid)
                 .orElseGet(() -> memberRepository.save(
                         MemberEntity.builder()
-                                    .uuid(provider +"_"+ uuid) // 공백은 느림
+                                    .uuid(uuid)
                                     .name(name)
                                     .email(email)
                                     .provider(provider)
