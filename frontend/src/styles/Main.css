@@ -1,7 +1,7 @@
 html, body {
     margin: 0;
     padding: 0;
-    overflow: hidden; /* 스크롤 막기 */
+    overflow: hidden;
 }
 
 .scroll-container {
@@ -146,7 +146,7 @@ html, body {
     gap: 10px;
     justify-content: center;
     margin-top: 24px;
-    margin-bottom: 60px; /* ✅ 아래쪽 여백 추가 */
+    margin-bottom: 60px;
 }
 
 .bottom-button1 {
@@ -188,6 +188,31 @@ html, body {
 
 .footer-wrapper {
     width: 100%;
-    margin-top: 40px; /* ✅ footer 위에 공간 확보 */
-    margin-bottom: 70px; /* 약간 아래 여백 */
+    margin-top: 40px;
+    margin-bottom: 70px;
+}
+
+.scroll-indicator {
+    position: fixed;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    z-index: 1000;
+}
+
+.dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: #5eb7ff;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.dot.active {
+    background-color: black;
+    width: 20px;
 }
