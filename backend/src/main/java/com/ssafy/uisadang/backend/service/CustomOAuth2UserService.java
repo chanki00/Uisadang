@@ -1,10 +1,8 @@
 package com.ssafy.uisadang.backend.service;
 
-import com.ssafy.uisadang.backend.oauth2.CustomOAuth2User;
+import com.ssafy.uisadang.backend.oauth2.*;
 import com.ssafy.uisadang.backend.dto.MemberDto;
 import com.ssafy.uisadang.backend.domain.Member;
-import com.ssafy.uisadang.backend.oauth2.KakaoResponse;
-import com.ssafy.uisadang.backend.oauth2.OAuth2Response;
 import com.ssafy.uisadang.backend.repository.MemberRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
@@ -34,13 +32,20 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         if (registrationId.equals("kakao")) {
             oAuth2Response = new KakaoResponse(oAuth2User.getAttributes());
         }
+        else if (registrationId.equals("naver")) {
+            oAuth2Response = new NaverResponse(oAuth2User.getAttributes());
+        }
+        else if (registrationId.equals("google")) {
+            System.out.println("구글: " + oAuth2User.getAttributes());
+            oAuth2Response = new GoogleResponse(oAuth2User.getAttributes());
+        }
 
         System.out.println(oAuth2Response.toString());
 
         String provider = userRequest.getClientRegistration().getRegistrationId();
         String providerId = oAuth2Response.getProviderId();
         String name =  oAuth2Response.getName();
-//        String email = oAuth2Response.getEmail();
+        String email = oAuth2Response.getEmail();
         String uuid = provider + "_" + providerId;
 
         Optional<Member> existing = mRepo.findById(uuid);
@@ -52,14 +57,18 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
             Member member = new Member();
             member.setUuid(uuid);
             member.setName(name);
-//            member.setEmail(email);
+            if (email != null) {
+                member.setEmail(email);
+            }
             member.setProvider(provider);
             mRepo.save(member);
         }
 
         memberDto.setUuid(uuid);
         memberDto.setName(name);
-//        memberDto.setEmail(email);
+        if (email != null) {
+            memberDto.setEmail(email);
+        }
         memberDto.setProvider(provider);
 
         return new CustomOAuth2User(memberDto, oAuth2User.getAttributes());
