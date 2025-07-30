@@ -55,7 +55,6 @@ const Login: React.FC = () => {
                             구글로 로그인
                         </div>
                     </a>
-
                 </div>
             </div>
         </div>
