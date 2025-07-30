@@ -27,6 +27,8 @@ services:
       - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD}
       - SPRING_DATA_MONGODB_URI=${MONGO_URI}
       - SPRING_REDIS_HOST=${SPRING_REDIS_HOST}
+      - JWT_SECRET=${JWT_SECRET}
+
     restart: unless-stopped
 
   postgres:
