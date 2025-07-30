@@ -9,6 +9,7 @@
   "dependencies": {
     "@fullpage/react-fullpage": "^0.1.49",
     "dayjs": "^1.11.13",
+    "framer-motion": "^12.23.11",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^7.7.1"
