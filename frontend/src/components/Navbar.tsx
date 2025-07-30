@@ -54,7 +54,9 @@ const Navbar: React.FC<NavbarProps> = ({ isOpen, setIsOpen }) => {
 
                 <div className="menu-group">
                     <div className="menu-label">주주 서비스</div>
-                    <div className="menu-item">총회 일정</div>
+                    <Link to="/schedule" className="menu-item" onClick={toggleSidebar}>
+                        총회 일정
+                    </Link>
                     <div className="menu-item">투표 / 의결 내역</div>
                     <div className="menu-item"><Link to="/document" className="menu-item" onClick={toggleSidebar}>서류제출</Link></div>
 
