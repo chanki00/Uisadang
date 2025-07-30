@@ -5,6 +5,8 @@ services:
       context: ./frontend
     ports:
       - "3000:80"
+    env_file:
+      - .env
     environment:
       - CHOKIDAR_USEPOLLING=true
     restart: unless-stopped
@@ -17,6 +19,8 @@ services:
       - "8080:8080"
     depends_on:
       - postgres
+    env_file:
+      - .env
     environment:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/${POSTGRES_DB}
       - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER}
