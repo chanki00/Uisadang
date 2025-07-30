@@ -45,7 +45,10 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         String provider = userRequest.getClientRegistration().getRegistrationId();
         String providerId = oAuth2Response.getProviderId();
         String name =  oAuth2Response.getName();
-        String email = oAuth2Response.getEmail();
+        String email = null;
+        if (!provider.equals("kakao")) {
+            email = oAuth2Response.getEmail();
+        }
         String uuid = provider + "_" + providerId;
 
         Optional<Member> existing = mRepo.findById(uuid);
