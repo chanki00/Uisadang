@@ -1,21 +1,21 @@
-package com.ssafy.uisadang.backend.GeneralMeeting.entity;
+package com.ssafy.uisadang.backend.domain;
 
-import com.ssafy.uisadang.backend.GeneralMeeting.config.GeneralMeetingConfig;
+import com.ssafy.uisadang.backend.constants.MeetingStatus;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "general_meeting")
+@Table(name = "meetings")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class GeneralMeetingEntity {
+public class Meeting {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "general_meeting_id")
-    private Long generalMeetingId;
+    @Column(name = "meeting_id")
+    private Long meetingId;
 
     @Column(nullable = false, length = 255)
     private String title;
@@ -34,7 +34,7 @@ public class GeneralMeetingEntity {
 
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
-    private GeneralMeetingConfig.Status status;
+    private MeetingStatus status;
 
     private Long totalIssuedShares;
 
