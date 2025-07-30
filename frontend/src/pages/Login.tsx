@@ -40,22 +40,21 @@ const Login: React.FC = () => {
                 </div>
 
                 <div className="social-login">
-                    <a href="">
+                    <a href={`${import.meta.env.VITE_BACKEND_BASE_URL}/oauth2/authorization/kakao`}>
                         <img src={kakaoLogin} alt="카카오 로그인 버튼" />
                     </a>
-                    <a href="">
+                    <a href={`${import.meta.env.VITE_BACKEND_BASE_URL}/oauth2/authorization/naver`}>
                         <div className="naverLogin">
                             <img src={naverLogin} alt=""/>
                             네이버 로그인
                         </div>
                     </a>
-                    <a href="">
+                    <a href={`${import.meta.env.VITE_BACKEND_BASE_URL}/oauth2/authorization/google`}>
                         <div className="googleLogin">
                             <img src={googleLogin} alt=""/>
                             구글로 로그인
                         </div>
                     </a>
-
                 </div>
             </div>
         </div>
