@@ -39,10 +39,10 @@ public class Meeting {
     @Column(nullable = false)
     private MeetingStatus status;
 
-    @Column(name = "total_issued_shares")
+    @Column(name = "issued_shares")
     private Long totalIssuedShares;
 
-    @Column(name = "result_video_url", length = 2048)
+    @Column(name = "video_url", length = 2048)
     private String resultVideoUrl;
 
     @Column(name = "host_id")
