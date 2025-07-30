@@ -36,7 +36,7 @@ spring:
             scope:
               - profile
               - email
-            redirect-uri: {BACKEND_BASE_URL}/login/oauth2/code/google
+            redirect-uri: ${BACKEND_BASE_URL}/login/oauth2/code/google
         provider:
           kakao:
             authorization-uri: https://kauth.kakao.com/oauth/authorize
