@@ -1,9 +1,8 @@
-package com.ssafy.uisadang.backend.GeneralMeeting.serviceimpl;
+package com.ssafy.uisadang.backend.service;
 
-import com.ssafy.uisadang.backend.GeneralMeeting.dto.GeneralMeetingDTO;
-import com.ssafy.uisadang.backend.GeneralMeeting.entity.GeneralMeetingEntity;
-import com.ssafy.uisadang.backend.GeneralMeeting.repository.GeneralMeetingRepository;
-import com.ssafy.uisadang.backend.GeneralMeeting.service.GeneralMeetingService;
+import com.ssafy.uisadang.backend.dto.MeetingDto;
+import com.ssafy.uisadang.backend.domain.Meeting;
+import com.ssafy.uisadang.backend.repository.MeetingRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,64 +13,64 @@ import java.util.stream.Collectors;
 
 @Service
 @Transactional
-public class GeneralMeetingServiceImpl implements GeneralMeetingService {
+public class MeetingServiceImpl implements MeetingService {
 
-    private final GeneralMeetingRepository generalMeetingRepository;
+    private final MeetingRepository meetingRepository;
 
-    public GeneralMeetingServiceImpl(GeneralMeetingRepository generalMeetingRepository) {
-        this.generalMeetingRepository = generalMeetingRepository;
+    public MeetingServiceImpl(MeetingRepository meetingRepository) {
+        this.meetingRepository = meetingRepository;
     }
 
     @Override
-    public GeneralMeetingDTO createGeneralMeeting(GeneralMeetingDTO dto) {
-        GeneralMeetingEntity entity = toEntity(dto);
-        GeneralMeetingEntity saved = generalMeetingRepository.save(entity);
+    public MeetingDto createMeeting(MeetingDto dto) {
+        Meeting entity = toEntity(dto);
+        Meeting saved = meetingRepository.save(entity);
         return toDto(saved);
     }
 
     @Override
-    public GeneralMeetingDTO getGeneralMeeting(Long generalMeetingId) {
-        GeneralMeetingEntity meeting = generalMeetingRepository.findById(generalMeetingId)
+    public MeetingDto getMeeting(Long meetingId) {
+        Meeting meeting = meetingRepository.findById(meetingId)
                 .orElseThrow(() -> new EntityNotFoundException("총회를 찾지 못했습니다."));
         return toDto(meeting);
     }
 
     @Override
-    public List<GeneralMeetingDTO> getAllGeneralMeetings() {
-        return generalMeetingRepository.findAll().stream()
+    public List<MeetingDto> getAllMeetings() {
+        return meetingRepository.findAll().stream()
                 .map(this::toDto)
                 .collect(Collectors.toList());
     }
 
     @Override
-    public GeneralMeetingDTO updateGeneralMeeting(GeneralMeetingDTO dto) {
-        if (dto.getGeneralMeetingId() == null) {
+    public MeetingDto updateMeeting(MeetingDto dto) {
+        if (dto.getMeetingId() == null) {
             throw new IllegalArgumentException("ID를 입력하세요");
         }
-        GeneralMeetingEntity entity = toEntity(dto);
-        GeneralMeetingEntity saved = generalMeetingRepository.save(entity);
+        Meeting entity = toEntity(dto);
+        Meeting saved = meetingRepository.save(entity);
         return toDto(saved);
     }
 
     @Override
-    public void deleteGeneralMeeting(Long generalMeetingId) {
-        generalMeetingRepository.deleteById(generalMeetingId);
+    public void deleteMeeting(Long meetingId) {
+        meetingRepository.deleteById(meetingId);
     }
 
     @Override
-    public List<GeneralMeetingDTO> getUpcomingGeneralMeetings(int count) {
+    public List<MeetingDto> getUpcomingMeetings(int count) {
         LocalDateTime now = LocalDateTime.now();
-        List<GeneralMeetingEntity> meetings = generalMeetingRepository
+        List<Meeting> meetings = meetingRepository
                 .findByDatetimeAfterOrderByDatetimeAsc(now, org.springframework.data.domain.PageRequest.of(0, count));
         return meetings.stream()
                 .map(this::toDto)
                 .collect(Collectors.toList());
     }
 
-    private GeneralMeetingDTO toDto(GeneralMeetingEntity entity) {
+    private MeetingDto toDto(Meeting entity) {
         if (entity == null) return null;
-        return GeneralMeetingDTO.builder()
-                .generalMeetingId(entity.getGeneralMeetingId())
+        return MeetingDto.builder()
+                .meetingId(entity.getMeetingId())
                 .title(entity.getTitle())
                 .companyName(entity.getCompanyName())
                 .description(entity.getDescription())
@@ -86,10 +85,10 @@ public class GeneralMeetingServiceImpl implements GeneralMeetingService {
                 .build();
     }
 
-    private GeneralMeetingEntity toEntity(GeneralMeetingDTO dto) {
+    private Meeting toEntity(MeetingDto dto) {
         if (dto == null) return null;
-        return GeneralMeetingEntity.builder()
-                .generalMeetingId(dto.getGeneralMeetingId())
+        return Meeting.builder()
+                .meetingId(dto.getMeetingId())
                 .title(dto.getTitle())
                 .companyName(dto.getCompanyName())
                 .description(dto.getDescription())

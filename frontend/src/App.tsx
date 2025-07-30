@@ -8,6 +8,7 @@ import Home from './pages/Home';
 
 import Document from "./pages/Document";
 
+import ScheduleListPage from "./pages/ScheduleListPage";
 import './styles/Main.css';
 
 const App: React.FC = () => {
@@ -21,6 +22,7 @@ const App: React.FC = () => {
                 <Route path="/" element={<Home isSidebarOpen={isSidebarOpen} />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/document" element={<Document />} />
+                <Route path="/schedule" element={<ScheduleListPage />} />
             </Routes>
 
             <Footer />
