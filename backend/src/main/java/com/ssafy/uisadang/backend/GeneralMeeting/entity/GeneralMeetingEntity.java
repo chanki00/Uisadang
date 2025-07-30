@@ -6,7 +6,7 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "generalmeeting")
+@Table(name = "general_meeting")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
