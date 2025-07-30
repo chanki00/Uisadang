@@ -1,13 +1,15 @@
-package com.ssafy.uisadang.backend.member.security;
+package com.ssafy.uisadang.backend.members.security;
 
-import com.ssafy.uisadang.backend.member.oauth2.serviceimpl.GoogleOAuth2ServiceImpl;
-import com.ssafy.uisadang.backend.member.oauth2.serviceimpl.NaverOAuth2ServiceImpl;
+import com.ssafy.uisadang.backend.members.oauth2.serviceimpl.GoogleOAuth2ServiceImpl;
+import com.ssafy.uisadang.backend.members.oauth2.serviceimpl.NaverOAuth2ServiceImpl;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
-// @EnableWebSecurity
+@EnableWebSecurity
 public class SecurityConfig {
 
     private final GoogleOAuth2ServiceImpl googleOAuth2Service;
@@ -19,7 +21,7 @@ public class SecurityConfig {
         this.naverOAuth2Service = naverOAuth2Service;
     }
 
-    // @Bean
+    @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())
