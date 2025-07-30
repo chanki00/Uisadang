@@ -1,8 +1,8 @@
-package com.ssafy.uisadang.backend.members.oauth2.serviceimpl;
+package com.ssafy.uisadang.backend.member.oauth2.serviceimpl;
 
-import com.ssafy.uisadang.backend.members.oauth2.entity.MemberEntity;
-import com.ssafy.uisadang.backend.members.oauth2.repository.MemberRepository;
-import com.ssafy.uisadang.backend.members.oauth2.service.OAuth2Service;
+import com.ssafy.uisadang.backend.member.oauth2.entity.MemberEntity;
+import com.ssafy.uisadang.backend.member.oauth2.repository.MemberRepository;
+import com.ssafy.uisadang.backend.member.oauth2.service.OAuth2Service;
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
 import org.springframework.security.oauth2.core.user.OAuth2User;

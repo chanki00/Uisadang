@@ -1,7 +1,7 @@
-package com.ssafy.uisadang.backend.members.oauth2.controller;
+package com.ssafy.uisadang.backend.member.oauth2.controller;
 
-import com.ssafy.uisadang.backend.members.oauth2.dto.MemberDTO;
-import com.ssafy.uisadang.backend.members.oauth2.repository.MemberRepository;
+import com.ssafy.uisadang.backend.member.oauth2.dto.MemberDTO;
+import com.ssafy.uisadang.backend.member.oauth2.repository.MemberRepository;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.web.bind.annotation.GetMapping;

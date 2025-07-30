@@ -1,4 +1,4 @@
-package com.ssafy.uisadang.backend.members.oauth2.entity;
+package com.ssafy.uisadang.backend.member.oauth2.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

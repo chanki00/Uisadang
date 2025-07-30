@@ -1,7 +1,7 @@
-package com.ssafy.uisadang.backend.members.security;
+package com.ssafy.uisadang.backend.member.security;
 
-import com.ssafy.uisadang.backend.members.oauth2.serviceimpl.GoogleOAuth2ServiceImpl;
-import com.ssafy.uisadang.backend.members.oauth2.serviceimpl.NaverOAuth2ServiceImpl;
+import com.ssafy.uisadang.backend.member.oauth2.serviceimpl.GoogleOAuth2ServiceImpl;
+import com.ssafy.uisadang.backend.member.oauth2.serviceimpl.NaverOAuth2ServiceImpl;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
