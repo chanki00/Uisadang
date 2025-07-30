@@ -1,10 +1,11 @@
 package com.ssafy.uisadang.backend.dto;
 
-import com.ssafy.uisadang.backend.constants.MeetingStatus;
+import com.ssafy.uisadang.backend.constants.MeetingStatus;  // Enum 정의 위치 참고
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
 import java.time.LocalDateTime;
 
 @Data
@@ -12,16 +13,16 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 public class MeetingDto {
-    private Long meetingId;
-    private String title;
-    private String companyName;
-    private String description;
-    private Boolean isOffline;
-    private String location;
-    private Boolean isPublic;
-    private MeetingStatus status;     // Enum 타입으로 정의
-    private Long totalIssuedShares;
-    private String resultVideoUrl;
-    private String hostId;
-    private LocalDateTime datetime;
+    private Long meetingId;              // meeting_id
+    private String title;                // title
+    private String companyName;          // company_name
+    private String description;          // description
+    private Boolean isOffline;           // is_offline
+    private String location;             // location
+    private Boolean isPublic;            // is_public
+    private MeetingStatus status;        // status enum ('예정', '진행중', '완료')
+    private Long issuedShares;           // issued_shares (컬럼명에 맞게 변경)
+    private String videoUrl;             // video_url (컬럼명에 맞게 변경)
+    private String hostId;               // host_id
+    private LocalDateTime datetime;      // datetime
 }
