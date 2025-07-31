@@ -21,19 +21,19 @@ public class SwaggerConfig {
                 );
     }
 
-//    @Bean
-//    public GroupedOpenApi memberApi() {
-//        return GroupedOpenApi.builder()
-//                .group("member-api")
-//                .pathsToMatch("/api/v1/members/**")
-//                .build();
-//    }
+    @Bean
+    public GroupedOpenApi memberApi() {
+        return GroupedOpenApi.builder()
+                .group("member-api")
+                .pathsToMatch("/v1/member/**")
+                .build();
+    }
 
     @Bean
     public GroupedOpenApi meetingApi() {
         return GroupedOpenApi.builder()
                 .group("meeting-api")
-                .pathsToMatch("/api/v1/meeting/**")
+                .pathsToMatch("/v1/meeting/**")
                 .build();
     }
 

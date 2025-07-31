@@ -3,6 +3,7 @@ package com.ssafy.uisadang.backend.controller;
 import com.ssafy.uisadang.backend.dto.MemberDto;
 import com.ssafy.uisadang.backend.dto.MemberUpdateRequest;
 import com.ssafy.uisadang.backend.service.MemberService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Optional;
 
+@Tag(name = "회원", description = "회원 관련 API")
 @RestController
 @RequestMapping("/v1/member")
 @RequiredArgsConstructor
