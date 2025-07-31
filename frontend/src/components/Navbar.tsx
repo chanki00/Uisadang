@@ -40,7 +40,7 @@ const Navbar: React.FC<NavbarProps> = ({isOpen, setIsOpen}) => {
 
             <div className={`sidebar ${isOpen ? 'open' : ''}`}>
                 <div className="sidebar-header">
-                    <div className="sidebar-title">온라인 주총장</div>
+                    <div className="sidebar-title">의사당</div>
                     <button className="close-btn" onClick={toggleSidebar}>×</button>
                 </div>
 
