@@ -23,8 +23,7 @@ const Navbar: React.FC<NavbarProps> = ({isOpen, setIsOpen}) => {
     return (
         <>
             <div className="navbar">
-                <Link to="/" className="navbar-logo">로고</Link>
-
+                <Link to="/"> <img src="/logo.png" alt="로고" className="logo-image" style={{ height: '40px', objectFit: 'contain' }}/> </Link>
                 <div className="navbar-right-wrapper">
                     {isLoggedIn && (
                         <span className="user-info">{userName} 님</span>

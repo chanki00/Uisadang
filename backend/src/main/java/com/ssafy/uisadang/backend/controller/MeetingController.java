@@ -2,14 +2,17 @@ package com.ssafy.uisadang.backend.controller;
 
 import com.ssafy.uisadang.backend.dto.MeetingDto;
 import com.ssafy.uisadang.backend.service.MeetingService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+
+@Tag(name = "총회", description = "총회 관련 API")
 @RestController
-@RequestMapping("api/v1/meetings")
+@RequestMapping("/v1/meetings")
 @RequiredArgsConstructor
 public class MeetingController {
 
