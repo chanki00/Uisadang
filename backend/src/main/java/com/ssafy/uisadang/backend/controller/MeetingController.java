@@ -12,7 +12,7 @@ import java.util.List;
 
 @Tag(name = "총회", description = "총회 관련 API")
 @RestController
-@RequestMapping("api/v1/meetings")
+@RequestMapping("/v1/meetings")
 @RequiredArgsConstructor
 public class MeetingController {
 
