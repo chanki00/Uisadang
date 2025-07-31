@@ -12,7 +12,7 @@ export const useUpcomingMeetings = () => {
     useEffect(() => {
         const fetchMeetings = async () => {
             try {
-                const res = await axios.get<Meeting[]>(`${BASE_URL}/v1/meetings/upcoming`);
+                const res = await axios.get<Meeting[]>(`${BASE_URL}/v1/meeting/upcoming`);
                 setMeetings(res.data);
             } catch (err) {
                 console.error('예정된 주주총회 정보 불러오기 실패:', err);
