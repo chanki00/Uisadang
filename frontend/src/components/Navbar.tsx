@@ -4,7 +4,7 @@ import "../styles/Navbar.css";
 
 interface NavbarProps {
     isOpen: boolean;
-    setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
+    setIsOpen: React.Dispatch<  React.SetStateAction<boolean>>;
 }
 
 const Navbar: React.FC<NavbarProps> = ({isOpen, setIsOpen}) => {
@@ -23,8 +23,10 @@ const Navbar: React.FC<NavbarProps> = ({isOpen, setIsOpen}) => {
     return (
         <>
             <div className="navbar">
-                <Link to="/"> <img src="/logo.png" alt="로고" className="logo-image" style={{ height: '40px', objectFit: 'contain' }}/> </Link>
-                <div className="navbar-right-wrapper">
+                <div>
+                <Link to="/"> <img src="/logo.png" alt="로고" className="logo-image"/> </Link>
+                </div>
+                    <div className="navbar-right-wrapper">
                     {isLoggedIn && (
                         <span className="user-info">{userName} 님</span>
                     )}
