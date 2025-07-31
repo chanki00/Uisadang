@@ -1,0 +1,68 @@
+.agenda-card {
+  border: 1px solid #ccc;
+  border-radius: 0px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  background: white;
+}
+
+.agenda-card.active {
+  border-color: #007bff;
+  box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+}
+
+.agenda-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-content: space-between;
+}
+
+.agenda-title {
+  font-weight: bold;
+  font-size: 1.1rem;
+}
+
+.badge-group {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.agenda-badge {
+  background: #eee;
+  border-radius: 4px;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.8rem;
+}
+
+.vote-button {
+  background: #007bff;
+  color: white;
+  border: none;
+  padding: 0.4rem 0.8rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.agenda-status {
+  display: flex;
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 0.3rem; /* 설명과 배지 사이 간격 */
+}
+
+.agenda-description {
+  font-size: 0.7rem;
+  color: #444;
+  margin-top: 0.25rem;
+}
+
+.agenda-type {
+  padding: 0.15rem 0.3rem;
+  background-color: #f0f0f0;
+  border-radius: 6px;
+  font-size: 0.5rem;
+  color: #000;
+  white-space: nowrap;
+  margin-top: 0.25rem;
+}
