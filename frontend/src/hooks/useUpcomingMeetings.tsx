@@ -1,16 +1,16 @@
+import axios from 'axios';
 import { useEffect, useState } from 'react';
-import api from '../services/api';
 import { Meeting } from '../types/Meeting';
 
 export const useUpcomingMeetings = () => {
     const [meetings, setMeetings] = useState<Meeting[]>([]);
-    const [loading, setLoading] = useState<boolean>(true);
+    const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
         const fetchMeetings = async () => {
             try {
-                const res = await api.get<Meeting[]>('/v1/meetings/upcoming'); // ✅ 여기 주의!
+                const res = await axios.get<Meeting[]>('http://localhost:8080/api/v1/meetings/upcoming');
                 setMeetings(res.data);
             } catch (err) {
                 console.error('예정된 주주총회 정보 불러오기 실패:', err);
