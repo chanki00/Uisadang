@@ -78,8 +78,8 @@ public class MeetingServiceImpl implements MeetingService {
                 .location(entity.getLocation())
                 .isPublic(entity.getIsPublic())
                 .status(entity.getStatus())
-                .issuedShares(entity.getTotalIssuedShares())
-                .videoUrl(entity.getResultVideoUrl())
+                .totalStocks(entity.getTotalStocks())
+                .videoUrl(entity.getVideoUrl())
                 .hostId(entity.getHostId())
                 .datetime(entity.getDatetime())
                 .build();
@@ -96,8 +96,8 @@ public class MeetingServiceImpl implements MeetingService {
                 .location(dto.getLocation())
                 .isPublic(dto.getIsPublic())
                 .status(dto.getStatus())
-                .totalIssuedShares(dto.getIssuedShares())
-                .resultVideoUrl(dto.getVideoUrl())
+                .totalStocks(dto.getTotalStocks())
+                .videoUrl(dto.getVideoUrl())
                 .hostId(dto.getHostId())
                 .datetime(dto.getDatetime())
                 .build();
