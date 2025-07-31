@@ -7,10 +7,12 @@ export const useUpcomingMeetings = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
+    const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
+
     useEffect(() => {
         const fetchMeetings = async () => {
             try {
-                const res = await axios.get<Meeting[]>('https://i13b109.p.ssafy.io/api/v1/meetings/upcoming');
+                const res = await axios.get<Meeting[]>(`${BASE_URL}/api/v1/meetings/upcoming`);
                 setMeetings(res.data);
             } catch (err) {
                 console.error('예정된 주주총회 정보 불러오기 실패:', err);
