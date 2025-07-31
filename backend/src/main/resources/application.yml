@@ -46,7 +46,6 @@ spring:
 
 server:
   port: 8080
-  address: i13b109.p.ssafy.io
 
 jwt:
   secret: ${JWT_SECRET}
