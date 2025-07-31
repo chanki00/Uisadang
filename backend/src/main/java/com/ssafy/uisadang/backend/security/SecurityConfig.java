@@ -38,9 +38,9 @@ public class SecurityConfig {
             "/error",
             "/auth/login/kakao",
             "/auth/kakao/callback",
+//            "/**"
             "/swagger-ui/**",
             "/v3/api-docs/**",
-            "/**"
     };
 
     @Bean
@@ -75,7 +75,7 @@ public class SecurityConfig {
          */
         http.authorizeHttpRequests(auth -> {
                     auth.requestMatchers(AUTH_WHITELIST).permitAll();
-//                    auth.anyRequest().authenticated();
+                    auth.anyRequest().authenticated();
                 })
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
         /*

@@ -1,5 +1,6 @@
 package com.ssafy.uisadang.backend.security.jwt;
 
+import com.ssafy.uisadang.backend.security.UserAuthentication;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
 import jakarta.annotation.PostConstruct;
@@ -17,7 +18,7 @@ import java.util.Date;
 @RequiredArgsConstructor
 public class JwtTokenProvider {
 
-    private static final String MEMBER_UUID = "member_uuid";
+    private static final String MEMBER_ID = "member_id";
     private static final Long TOKEN_EXPIRATION_TIME = 24 * 60 * 60 * 1000L;
 
     @Value("${jwt.secret}")
@@ -25,29 +26,24 @@ public class JwtTokenProvider {
 
     @PostConstruct
     protected void init() {
-        //base64 라이브러리에서 encodeToString을 이용해서 byte[] 형식을 String 형식으로 변환
         JWT_SECRET = Base64.getEncoder().encodeToString(JWT_SECRET.getBytes(StandardCharsets.UTF_8));
     }
 
     // 토큰 발급
-    public String generateToken(Authentication authentication) {
-        final Date now = new Date();
-
-        final Claims claims = Jwts.claims()
-                .setIssuedAt(now)
-                .setExpiration(new Date(now.getTime() + TOKEN_EXPIRATION_TIME));  // 만료 시간 설정
-
-        claims.put(MEMBER_UUID, authentication.getPrincipal());
+    public String generateToken(Long id, String name) {
         return Jwts.builder()
                 .setHeaderParam(Header.TYPE, Header.JWT_TYPE) // Header
-                .setClaims(claims) // Claim
+                .claim(MEMBER_ID, id) // Claim
+                .claim("name", name)
                 .signWith(getSigningKey()) // Signature
+                .setIssuedAt(new Date())
+                .setExpiration(new Date(System.currentTimeMillis() + TOKEN_EXPIRATION_TIME))
                 .compact();
     }
 
     private SecretKey getSigningKey() {
-        String encodedKey = Base64.getEncoder().encodeToString(JWT_SECRET.getBytes()); //SecretKey 통해 서명 생성
-        return Keys.hmacShaKeyFor(encodedKey.getBytes());   //일반적으로 HMAC (Hash-based Message Authentication Code) 알고리즘 사용
+        // 이미 인코딩된 JWT_SECRET 사용
+        return Keys.hmacShaKeyFor(JWT_SECRET.getBytes());
     }
 
     // 토큰 유효성 검증
@@ -75,9 +71,9 @@ public class JwtTokenProvider {
                 .getBody();
     }
 
-    // claims에서 유저 정보(MEMBER_UUID) 파싱
-    public String getUserFromJwt(String token) {
+    // claims에서 유저 정보(ID) 파싱
+    public Long getUserFromJwt(String token) {
         Claims claims = getBody(token);
-        return claims.get(MEMBER_UUID).toString();
+        return claims.get(MEMBER_ID, Long.class);
     }
 }

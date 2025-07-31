@@ -27,22 +27,22 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(@NonNull HttpServletRequest request,
                                     @NonNull HttpServletResponse response,
                                     @NonNull FilterChain filterChain) throws ServletException, IOException {
-        try {
+//        try {
             final String token = getJwtFromRequest(request);
             if (jwtTokenProvider.validateToken(token) == VALID_JWT) {
-                String memberUuid = jwtTokenProvider.getUserFromJwt(token);
+                Long memberId = jwtTokenProvider.getUserFromJwt(token);
                 // authentication 객체 생성 -> principal에 유저정보를 담는다.
-                UserAuthentication authentication = new UserAuthentication(memberUuid.toString(), null, null);
+                UserAuthentication authentication = new UserAuthentication(memberId, memberId, null, null);
                 authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             }
-        } catch (Exception exception) {
-            try {
-                throw new Exception();
-            } catch (Exception e) {
-                throw new RuntimeException(e);
-            }
-        }
+//        } catch (Exception exception) {
+//            try {
+//                throw new Exception();
+//            } catch (Exception e) {
+//                throw new RuntimeException(e);
+//            }
+//        }
         // 다음 필터로 요청 전달
         filterChain.doFilter(request, response);
     }
