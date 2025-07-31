@@ -1,0 +1,29 @@
+/* 기본 초기화 및 배경 설정 */
+html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background-color: #F9F7F7;
+    font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+    box-sizing: border-box;
+}
+
+/* 앱 전체 레이아웃 */
+.app-container {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* 중앙 콘텐츠 영역 */
+.main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Navbar, Footer는 전체 너비 사용 */
+.full-width {
+    width: 100%;
+}
+
