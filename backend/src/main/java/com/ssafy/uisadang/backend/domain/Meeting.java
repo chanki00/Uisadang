@@ -4,6 +4,8 @@ import com.ssafy.uisadang.backend.constants.MeetingStatus;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "meetings")
@@ -50,5 +52,8 @@ public class Meeting {
 
     @Column(nullable = false)
     private LocalDateTime datetime;
+
+    @OneToMany(mappedBy = "meeting")
+    private List<MeetingJuju> meetingJujuList = new ArrayList<>();
 
 }
