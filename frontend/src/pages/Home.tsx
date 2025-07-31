@@ -1,15 +1,29 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import '../styles/Main.css';
 import Footer from "../components/Footer";
+import {useUpcomingMeetings} from '../hooks/useUpcomingMeetings';
+import dayjs from 'dayjs';
+
 
 interface MainProps {
     isSidebarOpen: boolean;
 }
 
-const Main: React.FC<MainProps> = ({ isSidebarOpen }) => {
+const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
     const containerRef = useRef<HTMLDivElement | null>(null);
     const [sectionIndex, setSectionIndex] = useState(0);
     const NUM_SECTIONS = 4;
+    const {meetings, loading, error} = useUpcomingMeetings();
+
+    const [page, setPage] = useState(0);
+    const itemsPerPage = 3;
+
+    const totalPages = Math.ceil(meetings.length / itemsPerPage);
+    const pagedMeetings = meetings.slice(
+        page * itemsPerPage,
+        page * itemsPerPage + itemsPerPage
+    );
+
 
     useEffect(() => {
         const container = containerRef.current;
@@ -32,7 +46,7 @@ const Main: React.FC<MainProps> = ({ isSidebarOpen }) => {
             }, 1000);
         };
 
-        window.addEventListener('wheel', handleWheel, { passive: false });
+        window.addEventListener('wheel', handleWheel, {passive: false});
         return () => window.removeEventListener('wheel', handleWheel);
     }, [sectionIndex, isSidebarOpen]);
 
@@ -62,22 +76,50 @@ const Main: React.FC<MainProps> = ({ isSidebarOpen }) => {
                 <div className="section section--blue">
                     <h2 className="section-title">예정된 주주총회</h2>
                     <p className="section-desc">다가오는 주주총회 일정을 확인해보세요</p>
-                    <div className="card-wrapper">
-                        {[1, 2, 3].map((_, i) => (
-                            <div key={i} className="card">
-                                <div className="card-header">
-                                    <div>2025.03.15</div>
-                                    <div className="card-status">예정</div>
-                                </div>
-                                <div>
-                                    <div className="card-title">삼성전자 정기주주총회</div>
-                                    <div className="card-text">2024년 사업보고 및 이사 선임의 건</div>
-                                </div>
-                                <button className="card-button">상세보기</button>
+
+                    {loading ? (
+                        <p>불러오는 중...</p>
+                    ) : error ? (
+                        <p>{error}</p>
+                    ) : (
+                        <>
+                            <div className="card-wrapper">
+                                {pagedMeetings.map((meeting) => (
+                                    <div key={meeting.meetingId} className="card">
+                                        <div className="card-header">
+                                            <div>{dayjs(meeting.datetime).format('YYYY.MM.DD HH:mm')}</div>
+                                            <div className="card-status">{meeting.status}</div>
+                                        </div>
+                                        <div>
+                                            <div className="card-title">{meeting.title}</div>
+                                            <div className="card-text">{meeting.description}</div>
+                                        </div>
+                                        <button className="card-button">상세보기</button>
+                                    </div>
+                                ))}
                             </div>
-                        ))}
-                    </div>
+
+                            {/* 페이지 이동 버튼 */}
+                            <div className="card-pagination">
+                                <button
+                                    className="prev-button"
+                                    onClick={() => setPage((prev) => Math.max(prev - 1, 0))}
+                                    disabled={page === 0}
+                                >
+                                    ◀ 이전
+                                </button>
+                                <button
+                                    className="next-button"
+                                    onClick={() => setPage((prev) => Math.min(prev + 1, totalPages - 1))}
+                                    disabled={page >= totalPages - 1}
+                                >
+                                    다음 ▶
+                                </button>
+                            </div>
+                        </>
+                    )}
                 </div>
+
 
                 {/* Section 3 */}
                 <div className="section section--light">
@@ -119,7 +161,7 @@ const Main: React.FC<MainProps> = ({ isSidebarOpen }) => {
                         </div>
                     </div>
                     <div className="footer-wrapper">
-                        <Footer />
+                        <Footer/>
                     </div>
                 </div>
             </div>
