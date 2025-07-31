@@ -215,3 +215,27 @@ html, body {
 .dot.active {
     background: black;
 }
+
+.card-pagination {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.prev-button,
+.next-button {
+    padding: 8px 16px;
+    border: none;
+    background-color: #f0f4ff;
+    color: #333;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.prev-button:disabled,
+.next-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
