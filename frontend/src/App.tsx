@@ -14,7 +14,7 @@ import './styles/Main.css';
 const App: React.FC = () => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
-             return (
+    return (
         <div className="app-container">
             <Navbar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen}/>
 
