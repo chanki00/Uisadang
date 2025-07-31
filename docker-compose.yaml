@@ -21,12 +21,7 @@ services:
       - postgres
     env_file:
       - .env
-    environment:
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/${POSTGRES_DB}
-      - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER}
-      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD}
-      - SPRING_DATA_MONGODB_URI=${MONGO_URI}
-      - SPRING_REDIS_HOST=${SPRING_REDIS_HOST}
+    
     restart: unless-stopped
 
   postgres:

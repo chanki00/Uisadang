@@ -1,5 +1,5 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, {useState} from 'react';
+import {Link} from 'react-router-dom';
 import "../styles/Navbar.css";
 
 interface NavbarProps {
@@ -7,12 +7,17 @@ interface NavbarProps {
     setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
-const Navbar: React.FC<NavbarProps> = ({ isOpen, setIsOpen }) => {
+const Navbar: React.FC<NavbarProps> = ({isOpen, setIsOpen}) => {
     const isLoggedIn: boolean = false;
     const userName: string = '김준혁';
+    const [isDocOpen, setIsDocOpen] = useState(false); // 서류 목록 열기 상태
 
     const toggleSidebar = () => {
         setIsOpen(!isOpen);
+    };
+
+    const toggleDocumentList = () => {
+        setIsDocOpen(!isDocOpen);
     };
 
     return (
@@ -54,11 +59,22 @@ const Navbar: React.FC<NavbarProps> = ({ isOpen, setIsOpen }) => {
 
                 <div className="menu-group">
                     <div className="menu-label">주주 서비스</div>
-                    <Link to="/schedule" className="menu-item" onClick={toggleSidebar}>
-                        총회 일정
-                    </Link>
-                    <div className="menu-item">투표 / 의결 내역</div>
-                    <div className="menu-item"><Link to="/document" className="menu-item" onClick={toggleSidebar}>서류제출</Link></div>
+                    <div className="menu-item">
+                        <Link to="/schedule" className="menu-item" onClick={toggleSidebar}>
+                            총회 일정
+                        </Link>
+                    </div>
+                    <div className="menu-item" onClick={toggleDocumentList}>
+                        서류제출 {isDocOpen ? '' : ''}
+                    </div>
+                    {isDocOpen && (
+                        <div className="document-sublist">
+                            <div className="document-subitem">주주확인서</div>
+                            <div className="document-subitem">위임장</div>
+                            <div className="document-subitem">주주명부 등재 확인서</div>
+                        </div>
+                    )}
+                    {/*<div className="menu-item"><Link to="/document" className="menu-item" onClick={toggleSidebar}>서류제출</Link></div>*/}
 
                 </div>
 

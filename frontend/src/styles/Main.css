@@ -1,13 +1,15 @@
 html, body {
     margin: 0;
     padding: 0;
-    overflow: hidden;
+    height: auto;
+    min-height: 100vh;
+    overflow-y: auto;
 }
 
 .scroll-container {
     height: 100vh;
     width: 100vw;
-    overflow: hidden;
+    overflow: auto;
     scroll-behavior: smooth;
 }
 
