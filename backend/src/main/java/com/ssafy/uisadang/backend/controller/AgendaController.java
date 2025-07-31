@@ -2,12 +2,14 @@ package com.ssafy.uisadang.backend.controller;
 
 import com.ssafy.uisadang.backend.dto.AgendaDto;
 import com.ssafy.uisadang.backend.service.AgendaService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@Tag(name = "안건", description = "안건 관련 API")
 @RestController
 @RequestMapping("/v1/agenda")
 public class AgendaController {
@@ -40,7 +42,7 @@ public class AgendaController {
     /**
      * 전체 안건 목록 조회
      */
-    @GetMapping
+    @GetMapping("/all")
     public ResponseEntity<List<AgendaDto>> getAllAgendas() {
         List<AgendaDto> agendas = agendaService.getAllAgendas();
         return ResponseEntity.ok(agendas);

@@ -37,4 +37,13 @@ public class SwaggerConfig {
                 .build();
     }
 
+    @Bean
+    public GroupedOpenApi agendaApi() {
+        return GroupedOpenApi.builder()
+                .group("agenda-api")
+                .pathsToMatch("/v1/agenda/**")
+                .build();
+    }
+
+
 }
