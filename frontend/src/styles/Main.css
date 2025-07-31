@@ -1,9 +1,12 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap');
+
 html, body {
     margin: 0;
     padding: 0;
     height: auto;
     min-height: 100vh;
     overflow-y: auto;
+    font-family: 'Noto Sans KR', sans-serif;
 }
 
 .scroll-container {
@@ -45,22 +48,24 @@ html, body {
 }
 
 .section-title-1 {
-    font-size: 40px;
+    font-size: 50px;
     font-weight: bold;
 }
 
 .section-title-2 {
-    font-size: 40px;
+    font-size: 50px;
     font-weight: bold;
     color: white;
 }
 
 .section-desc {
+    font-size: 30px;
     padding: 20px 0;
     color: #525252;
 }
 
 .section-desc2 {
+    font-size: 30px;
     padding: 20px 0;
     color: white;
 }
