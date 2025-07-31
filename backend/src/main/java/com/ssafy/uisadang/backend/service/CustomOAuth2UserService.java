@@ -53,7 +53,6 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 
         Optional<Member> existing = mRepo.findByUuid(uuid);
 
-        MemberDto memberDto = new MemberDto();
 
         if (existing.isEmpty()) {
             System.out.println("멤버 넣는중");
@@ -64,16 +63,12 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
                 member.setEmail(email);
             }
             member.setProvider(provider);
-            mRepo.save(member);
+            MemberDto saved = new MemberDto(mRepo.save(member));
+
+            return new CustomOAuth2User(saved, oAuth2User.getAttributes());
         }
 
-        memberDto.setUuid(uuid);
-        memberDto.setName(name);
-        if (email != null) {
-            memberDto.setEmail(email);
-        }
-        memberDto.setProvider(provider);
-
+        MemberDto memberDto = new MemberDto(existing.get());
         return new CustomOAuth2User(memberDto, oAuth2User.getAttributes());
     }
 }

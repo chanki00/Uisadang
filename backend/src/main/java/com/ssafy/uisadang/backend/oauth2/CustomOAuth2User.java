@@ -36,4 +36,8 @@ public class CustomOAuth2User implements OAuth2User, UserDetails {
     public String getName() {
         return memberDto.getName();
     }
+
+    public Long getId() {
+        return memberDto.getId();
+    }
 }
