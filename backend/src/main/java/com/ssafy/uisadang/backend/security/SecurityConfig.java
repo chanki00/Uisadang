@@ -33,6 +33,8 @@ public class SecurityConfig {
             "/error",
             "/auth/login/kakao",
             "/auth/kakao/callback",
+            "/swagger-ui/**",
+            "/v3/api-docs/**",
             "/**"
     };
 
