@@ -3,6 +3,7 @@ package com.ssafy.uisadang.backend.controller;
 import com.ssafy.uisadang.backend.dto.AgendaDto;
 import com.ssafy.uisadang.backend.service.AgendaService;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -12,14 +13,10 @@ import java.util.List;
 @Tag(name = "안건", description = "안건 관련 API")
 @RestController
 @RequestMapping("/v1/agenda")
+@RequiredArgsConstructor
 public class AgendaController {
 
     private final AgendaService agendaService;
-
-    @Autowired
-    public AgendaController(AgendaService agendaService) {
-        this.agendaService = agendaService;
-    }
 
     /**
      * 안건 생성
