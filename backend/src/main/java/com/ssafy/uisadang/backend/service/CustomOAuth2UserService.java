@@ -51,7 +51,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         }
         String uuid = provider + "_" + providerId;
 
-        Optional<Member> existing = mRepo.findById(uuid);
+        Optional<Member> existing = mRepo.findByUuid(uuid);
 
         MemberDto memberDto = new MemberDto();
 
