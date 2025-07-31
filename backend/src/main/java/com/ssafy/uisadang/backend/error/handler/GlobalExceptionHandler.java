@@ -1,8 +1,8 @@
 package com.ssafy.uisadang.backend.error.handler;
 
 import com.ssafy.uisadang.backend.error.dto.ErrorResponse;
-import com.ssafy.uisadang.backend.error.exception.GeneralMeetingNotFoundException;
-import com.ssafy.uisadang.backend.error.exception.InvalidGeneralMeetingArgumentException;
+import com.ssafy.uisadang.backend.error.exception.MeetingNotFoundException;
+import com.ssafy.uisadang.backend.error.exception.InvalidMeetingArgumentException;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
@@ -21,7 +21,7 @@ import org.springframework.web.servlet.NoHandlerFoundException;
 public class GlobalExceptionHandler {
 
     @ResponseStatus(HttpStatus.NOT_FOUND)
-    @ExceptionHandler({ GeneralMeetingNotFoundException.class, EntityNotFoundException.class })
+    @ExceptionHandler({ MeetingNotFoundException.class, EntityNotFoundException.class })
     public ResponseEntity<ErrorResponse> handleGMNotFound(RuntimeException ex) {
         ErrorResponse response = new ErrorResponse(
                 ex.getMessage(), 404, "NOT_FOUND"
@@ -49,8 +49,8 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED).body(response);
     }
 
-    @ExceptionHandler(InvalidGeneralMeetingArgumentException.class)
-    public ResponseEntity<ErrorResponse> handleInvalidArgument(InvalidGeneralMeetingArgumentException ex) {
+    @ExceptionHandler(InvalidMeetingArgumentException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidArgument(InvalidMeetingArgumentException ex) {
         ErrorResponse response = new ErrorResponse(
                 ex.getMessage(), 400, "INVALID_ARGUMENT"
         );
