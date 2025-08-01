@@ -4,17 +4,14 @@ html, body {
     margin: 0;
     padding: 0;
     height: auto;
-    min-height: 100vh;
-    overflow: hidden;
     font-family: 'Noto Sans KR', sans-serif;
 }
 
 .scroll-container {
     height: 100vh;
     width: 100vw;
-    overflow: auto;
-    scroll-behavior: smooth;
     overflow: hidden;
+    scroll-behavior: smooth;
 }
 
 .section {
@@ -23,7 +20,6 @@ html, body {
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    margin-top: -10px;
 }
 
 .section--light {
