@@ -3,7 +3,7 @@
     justify-content: space-between;
     align-items: center;
     padding: 15px 100px;
-    background-color: #F9F7F7;
+    background-color: #D9EAFD;
 }
 
 .navbar-logo {
@@ -122,4 +122,21 @@
     font-size: 14px;
     color: #555;
     padding: 4px 0;
+}
+
+.navbar-title {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1;
+    color: #112D4E;
+    margin-bottom: 36px;
+}
+
+.logo-image {
+    /*vertical-align: middle;*/
+    /*top: 3px;*/
+    display: flex;
+    height: 40px;
+    display: block;
+    objectFit: 'contain';
 }

@@ -17,8 +17,7 @@ function Footer() {
         <>
             <footer className="footer">
                 <div className="footer-left">
-                    <div className="footer-logo">로고</div>
-                    <div className="footer-content">ⓒ 2025 parliament building. All rights reserved</div>
+                    <div className="footer-content">ⓒ 2025 Uisadang. All rights reserved</div>
                 </div>
                 <div className="footer-right">
                     <a onClick={() => handleOpenModal('privacy')} className="cursor">개인정보처리방침</a>
