@@ -22,7 +22,7 @@ public class MeetingJujuDto {
         this.meetingId = meetingJuju.getId();
         this.memberId = meetingJuju.getMember().getId();
         this.meetingId = meetingJuju.getMember().getId();
-        this.jujuNum = meetingJuju.getJuju_num();
+        this.jujuNum = meetingJuju.getJujuNum();
         this.stocks = meetingJuju.getStocks();
         this.voting = meetingJuju.getVoting();
         this.voice = meetingJuju.getVoice();

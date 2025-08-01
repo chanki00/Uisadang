@@ -1,7 +1,9 @@
 package com.ssafy.uisadang.backend.service;
 
+import com.ssafy.uisadang.backend.domain.Juju;
 import com.ssafy.uisadang.backend.domain.MeetingJuju;
 import com.ssafy.uisadang.backend.dto.MeetingJujuDto;
+import com.ssafy.uisadang.backend.repository.JujuManageRepository;
 import com.ssafy.uisadang.backend.repository.MeetingJujuRepository;
 import com.ssafy.uisadang.backend.repository.MeetingRepository;
 import com.ssafy.uisadang.backend.repository.MemberRepository;
@@ -19,18 +21,26 @@ public class MeetingJujuServiceImpl implements MeetingJujuService {
     private final MeetingJujuRepository meetingJujuRepository;
     private final MemberRepository memberRepository;
     private final MeetingRepository meetingRepository;
+    private final JujuManageRepository jujuManageRepository;
 
     @Override
-    public MeetingJujuDto saveMeetingJuju(MeetingJujuDto juju) {
+    public MeetingJujuDto saveMeetingJuju(Long meetingId, Long memberId) {
+
+//        Juju = jujuManageRepository.findBy
 
         MeetingJuju meetingJuju = new MeetingJuju();
-        meetingJuju.setMember(memberRepository.findById(juju.getMemberId()).get());
-        meetingJuju.setMeeting(meetingRepository.findById(juju.getMeetingId()).get());
-        meetingJuju.setJuju_num(juju.getJujuNum());
-        meetingJuju.setStocks(juju.getStocks());
-        meetingJuju.setVoting(juju.getVoting());
-        meetingJuju.setVoice(juju.getVoice());
-        meetingJuju.setName(juju.getName());
+        meetingJuju.setMember(memberRepository.findById(memberId).get());
+        meetingJuju.setMeeting(meetingRepository.findById(meetingId).get());
+
+
+//        MeetingJuju meetingJuju = new MeetingJuju();
+//        meetingJuju.setMember(memberRepository.findById(juju.getMemberId()).get());
+//        meetingJuju.setMeeting(meetingRepository.findById(juju.getMeetingId()).get());
+//        meetingJuju.setJujuNum(juju.getJujuNum());
+//        meetingJuju.setStocks(juju.getStocks());
+//        meetingJuju.setVoting(juju.getVoting());
+//        meetingJuju.setVoice(juju.getVoice());
+//        meetingJuju.setName(juju.getName());
 
         MeetingJujuDto ret = new  MeetingJujuDto(meetingJujuRepository.save(meetingJuju));
 

@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface MeetingJujuService {
-    MeetingJujuDto saveMeetingJuju(MeetingJujuDto juju);
+    MeetingJujuDto saveMeetingJuju(Long meetingId, Long memberId);
     Optional<MeetingJujuDto> findById(Long id);
     Optional<MeetingJujuDto> findByJujuNum(String jujuNum);
     List<MeetingJujuDto> findAllMeetingJuju();
