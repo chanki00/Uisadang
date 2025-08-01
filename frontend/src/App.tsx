@@ -13,9 +13,11 @@ import '../src/App.css';
 
 const App: React.FC = () => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+    const location = useLocation();
+    const isHome = location.pathname === '/'; // ✅ 현재 경로가 메인인지 확인
 
     return (
-        <div className="app-container">
+        <div className={`app-container ${isHome ? 'no-scroll' : 'scroll'}`}>
             <div className="full-width">
                 <Navbar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
             </div>
@@ -38,5 +40,3 @@ const App: React.FC = () => {
 };
 
 export default App;
-
-

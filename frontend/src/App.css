@@ -15,6 +15,18 @@ html, body {
     min-height: 100vh;
 }
 
+/* ✅ 메인 페이지에서 스크롤 제거 */
+.app-container.no-scroll {
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* ✅ 다른 페이지는 스크롤 허용 */
+.app-container.scroll {
+    min-height: 100vh;
+    overflow-y: auto;
+}
+
 /* 중앙 콘텐츠 영역 */
 .main-content {
     flex: 1;
@@ -26,4 +38,3 @@ html, body {
 .full-width {
     width: 100%;
 }
-
