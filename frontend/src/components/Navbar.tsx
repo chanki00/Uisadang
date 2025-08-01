@@ -70,12 +70,31 @@ const Navbar: React.FC<NavbarProps> = ({isOpen, setIsOpen}) => {
                     </div>
                     {isDocOpen && (
                         <div className="document-sublist">
-                            <div className="document-subitem">주주확인서</div>
-                            <div className="document-subitem">위임장</div>
-                            <div className="document-subitem">주주명부 등재 확인서</div>
+                            <div className="document-subitem">
+                                <Link to="/document" className="menu-item" onClick={toggleSidebar}>
+                                    주주명부
+                                </Link>
+                            </div>
+                            <div className="document-subitem">
+                                <Link to="/document" className="menu-item" onClick={toggleSidebar}>
+                                    기타서류
+                                </Link>
+                            </div>
+                            <div className="document-subitem">
+                                <Link to="/document" className="menu-item" onClick={toggleSidebar}>
+                                    불통일 의결권
+                                </Link>
+                            </div>
+                            <div className="document-subitem">
+                                <Link to="/document" className="menu-item" onClick={toggleSidebar}>
+                                    전자위임장
+                                </Link>
+                            </div>
+
+                            {/*<div className="document-subitem">위임장</div>*/}
+                            {/*<div className="document-subitem">주주명부 등재 확인서</div>*/}
                         </div>
                     )}
-                    {/*<div className="menu-item"><Link to="/document" className="menu-item" onClick={toggleSidebar}>서류제출</Link></div>*/}
 
                 </div>
 
