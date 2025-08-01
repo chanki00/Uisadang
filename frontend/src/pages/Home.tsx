@@ -86,20 +86,23 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
                             <div className="card-wrapper">
                                 {pagedMeetings.map((meeting) => (
                                     <div key={meeting.meetingId} className="card">
-                                        <div className="card-header">
-                                            <div>{dayjs(meeting.datetime).format('YYYY.MM.DD HH:mm')}</div>
-                                            <div className="card-status">{meeting.status}</div>
-                                        </div>
-                                        <div>
+                                        {/* ⬇️ 상단 콘텐츠 래퍼 */}
+                                        <div className="card-content">
+                                            <div className="card-header">
+                                                <div>{dayjs(meeting.datetime).format('YYYY.MM.DD HH:mm')}</div>
+                                                <div className="card-status">{meeting.status}</div>
+                                            </div>
                                             <div className="card-title">{meeting.title}</div>
                                             <div className="card-text">{meeting.description}</div>
                                         </div>
+
+                                        {/* ⬇️ 상세보기 버튼은 하단 고정 */}
                                         <button className="card-button">상세보기</button>
                                     </div>
                                 ))}
                             </div>
 
-                            {/* 페이지 이동 버튼 */}
+                            {/* 페이지 네비게이션 */}
                             <div className="card-pagination">
                                 <button
                                     className="prev-button"
@@ -119,6 +122,7 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
                         </>
                     )}
                 </div>
+
 
 
                 {/* Section 3 */}
