@@ -42,7 +42,7 @@ public class MeetingController {
     // 4. 총회 수정
     @PutMapping("/{id}")
     public ResponseEntity<MeetingDto> update(@PathVariable("id") Long id, @RequestBody MeetingDto dto) {
-        dto.setMeetingId(id);
+        dto.setId(id);
         MeetingDto updated = meetingService.updateMeeting(dto);
         return ResponseEntity.ok(updated);
     }

@@ -1,19 +1,17 @@
 package com.ssafy.uisadang.backend.dto;
 
 import com.ssafy.uisadang.backend.constants.MeetingStatus;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.time.LocalDateTime;
 
-@Data
+@Getter
+@Setter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class MeetingDto {
-    private Long meetingId;          // id (PK)
+    private Long id;          // id (PK)
     private String title;            // title
     private String companyName;      // company_name
     private String description;      // description

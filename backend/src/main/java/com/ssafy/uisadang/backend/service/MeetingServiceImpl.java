@@ -44,7 +44,7 @@ public class MeetingServiceImpl implements MeetingService {
 
     @Override
     public MeetingDto updateMeeting(MeetingDto dto) {
-        if (dto.getMeetingId() == null) {
+        if (dto.getId() == null) {
             throw new IllegalArgumentException("ID를 입력하세요");
         }
         Meeting entity = toEntity(dto);
@@ -70,7 +70,7 @@ public class MeetingServiceImpl implements MeetingService {
     private MeetingDto toDto(Meeting entity) {
         if (entity == null) return null;
         return MeetingDto.builder()
-                .meetingId(entity.getMeetingId())
+                .id(entity.getId())
                 .title(entity.getTitle())
                 .companyName(entity.getCompanyName())
                 .description(entity.getDescription())
@@ -88,7 +88,7 @@ public class MeetingServiceImpl implements MeetingService {
     private Meeting toEntity(MeetingDto dto) {
         if (dto == null) return null;
         return Meeting.builder()
-                .meetingId(dto.getMeetingId())
+                .id(dto.getId())
                 .title(dto.getTitle())
                 .companyName(dto.getCompanyName())
                 .description(dto.getDescription())

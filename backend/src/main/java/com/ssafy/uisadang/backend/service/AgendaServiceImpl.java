@@ -89,7 +89,7 @@ public class AgendaServiceImpl implements AgendaService {
     public List<AgendaDto> getAgendasByMeetingId(Long meetingId) {
         List<Agenda> agendas = agendaRepository.findAll()
                 .stream()
-                .filter(a -> a.getMeeting() != null && meetingId.equals(a.getMeeting().getMeetingId()))
+                .filter(a -> a.getMeeting() != null && meetingId.equals(a.getMeeting().getId()))
                 .collect(Collectors.toList());
 
         return agendas.stream()
@@ -146,7 +146,7 @@ public class AgendaServiceImpl implements AgendaService {
      * @return 변환된 AgendaDto
      */
     private AgendaDto entityToDto(Agenda entity) {
-        Long meetingId = entity.getMeeting() != null ? entity.getMeeting().getMeetingId() : null;
+        Long meetingId = entity.getMeeting() != null ? entity.getMeeting().getId() : null;
 
         return AgendaDto.builder()
                 .id(entity.getId())

@@ -45,5 +45,13 @@ public class SwaggerConfig {
                 .build();
     }
 
+    @Bean
+    public GroupedOpenApi JujuListFileApi() {
+        return GroupedOpenApi.builder()
+                .group("jujulistfile-api")
+                .pathsToMatch("/v1/juju-list-files/**")
+                .build();
+    }
+
 
 }

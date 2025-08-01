@@ -1,12 +1,10 @@
 package com.ssafy.uisadang.backend.dto;
 
 import com.ssafy.uisadang.backend.constants.AgendaType;  // enum 위치 참고
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
-@Data
+@Getter
+@Setter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
