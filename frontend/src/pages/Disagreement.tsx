@@ -7,15 +7,13 @@ import '../styles/Disagreement.css';
 const DisagreementPage: React.FC = () => {
 
     const { meetings, loading: meetingsLoading } = useUpcomingMeetings();
-
-    const [selectedMeetingTitle, setSelectedMeetingTitle] = useState<string>('');
+    const [selectedMeetingTitle, setSelectedMeetingTitle] = useState('');
     const [selectedAgendaId, setSelectedAgendaId] = useState<number | ''>('');
     const [shareCounts, setShareCounts] = useState({ agree: 0, disagree: 0, abstain: 0 });
     const [reason, setReason] = useState('');
     const [file, setFile] = useState<File | null>(null);
 
-
-    // 더미 안건 데이터 (총회 선택 후 실제 API 호출로 대체 가능)
+    // 더미 안건 데이터
     const agendaOptions = [
         { id: 1, title: '제1호 안건: 재무제표 승인' },
         { id: 2, title: '제2호 안건: 이사 선임' },
@@ -41,9 +39,8 @@ const DisagreementPage: React.FC = () => {
             return;
         }
 
-
         const formData = new FormData();
-        formData.append('title', selectedMeetingTitle);
+        formData.append('meetingId', String(selectedMeeting.meetingId));
         formData.append('agendaId', String(selectedAgendaId));
         formData.append('agreeShares', String(shareCounts.agree));
         formData.append('disagreeShares', String(shareCounts.disagree));
@@ -55,18 +52,27 @@ const DisagreementPage: React.FC = () => {
         alert('제출되었습니다.');
     };
 
-
-
     return (
         <div className="disagreement-container">
 
             <h2>불통일의결권 행사 서류 제출</h2>
+            <div className="info-box">
+                <p>
+                    안건마다 <strong>찬성</strong>, <strong>반대</strong>, <strong>기권</strong> 등으로 의결권을 다르게 행사하려면
+                    <br /> 그 사유를 명확히 밝히고 관련 서류를 함께 제출해야 합니다.
+                </p>
+                <p>
+                    아래 항목을 모두 입력하고 증빙 서류를 첨부해주세요.
+                </p>
+            </div>
+
             <form onSubmit={handleSubmit}>
                 <div className="form-row">
                     <label>총회 선택 *</label>
                     <select
                         value={selectedMeetingTitle}
                         onChange={(e) => setSelectedMeetingTitle(e.target.value)}
+                        required
                     >
                         <option value="">총회를 선택해주세요</option>
                         {meetings.map((m: Meeting) => (
@@ -104,61 +110,65 @@ const DisagreementPage: React.FC = () => {
                     <input type="text" value="서울특별시 강남구 테헤란로 123" readOnly />
                 </div>
 
-                {/* 찬성 */}
-                <div className="vote-input-row">
-                    <div className="label-group">
-                        <span className="label">찬성</span>
-                    </div>
-                    <div className="input-group">
-                        <span className="icon">✏️</span>
-                        <input
-                            type="number"
-                            value={shareCounts.agree}
-                            onChange={(e) =>
-                                setShareCounts({ ...shareCounts, agree: +e.target.value })
-                            }
-                        />
-                        <span className="unit">주</span>
+                <div className="form-row">
+                    <label>불통일 행사 내용</label>
+                    <div className="vote-row-group">
+                        {/* 찬성 */}
+                        <div className="vote-input-box">
+                            <div className="label-group">
+                                <span className="label">찬성</span>
+                            </div>
+                            <div className="input-group">
+                                <span className="icon">✏️</span>
+                                <input
+                                    type="number"
+                                    value={shareCounts.agree}
+                                    onChange={(e) =>
+                                        setShareCounts({ ...shareCounts, agree: +e.target.value })
+                                    }
+                                />
+                                <span className="unit">주</span>
+                            </div>
+                        </div>
+
+                        {/* 반대 */}
+                        <div className="vote-input-box">
+                            <div className="label-group">
+                                <span className="label">반대</span>
+                            </div>
+                            <div className="input-group">
+                                <span className="icon">✏️</span>
+                                <input
+                                    type="number"
+                                    value={shareCounts.disagree}
+                                    onChange={(e) =>
+                                        setShareCounts({ ...shareCounts, disagree: +e.target.value })
+                                    }
+                                />
+                                <span className="unit">주</span>
+                            </div>
+                        </div>
+
+                        {/* 기권 */}
+                        <div className="vote-input-box">
+                            <div className="label-group">
+                                <span className="label">기권</span>
+                            </div>
+                            <div className="input-group">
+                                <span className="icon">✏️</span>
+                                <input
+                                    type="number"
+                                    value={shareCounts.abstain}
+                                    onChange={(e) =>
+                                        setShareCounts({ ...shareCounts, abstain: +e.target.value })
+                                    }
+                                />
+                                <span className="unit">주</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
-
-                {/* 반대 */}
-                <div className="vote-input-row">
-                    <div className="label-group">
-                        <span className="label">반대</span>
-                    </div>
-                    <div className="input-group">
-                        <span className="icon">✏️</span>
-                        <input
-                            type="number"
-                            value={shareCounts.disagree}
-                            onChange={(e) =>
-                                setShareCounts({ ...shareCounts, disagree: +e.target.value })
-                            }
-                        />
-                        <span className="unit">주</span>
-                    </div>
-                </div>
-
-                {/* 기권 */}
-                <div className="vote-input-row">
-                    <div className="label-group">
-                        <span className="label">기권</span>
-                    </div>
-                    <div className="input-group">
-                        <span className="icon">✏️</span>
-                        <input
-                            type="number"
-                            value={shareCounts.abstain}
-                            onChange={(e) =>
-                                setShareCounts({ ...shareCounts, abstain: +e.target.value })
-                            }
-                        />
-                        <span className="unit">주</span>
-                    </div>
-                </div>
-
-
+                
                 <div className="form-row">
                     <label>불통일 사유</label>
                     <select value={reason} onChange={(e) => setReason(e.target.value)} required>
@@ -170,9 +180,44 @@ const DisagreementPage: React.FC = () => {
 
                 <div className="form-row">
                     <label>서류 업로드</label>
-                    <input type="file" accept=".pdf,.docx,.jpg" onChange={handleFileChange} />
-                    {file && <p>업로드된 파일: {file.name}</p>}
+                    <div
+                        className={`upload-drop-zone ${file ? 'uploaded' : ''}`}
+                        onDragOver={(e) => e.preventDefault()}
+                        onDrop={(e) => {
+                            e.preventDefault();
+                            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                                setFile(e.dataTransfer.files[0]);
+                            }
+                        }}
+                        onClick={() => document.getElementById('file-input')?.click()}
+                    >
+                        <p className="upload-text">
+                            파일을 드래그하거나 클릭하여 업로드<br />
+                            <small>.pdf, .docx, .jpg 파일만 업로드 가능 (최대 10MB)</small>
+                        </p>
+                        <input
+                            id="file-input"
+                            type="file"
+                            accept=".pdf,.docx,.jpg"
+                            style={{ display: 'none' }}
+                            onChange={handleFileChange}
+                        />
+                    </div>
+                    {file && (
+                        <div className="uploaded-file-row">
+                            <p className="uploaded-filename">업로드된 파일: {file.name}</p>
+                            <button
+                                type="button"
+                                className="remove-file-button"
+                                onClick={() => setFile(null)}
+                            >
+                                파일 삭제
+                            </button>
+                        </div>
+                    )}
+
                 </div>
+
 
                 <button type="submit" className="submit-button">서류 제출</button>
             </form>

@@ -5,10 +5,11 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Login from './pages/Login';
 import Home from './pages/Home';
-import Document from "./pages/Document";
+// import Document from "./pages/Document";
 import ScheduleListPage from "./pages/ScheduleListPage";
 import MyPage from "./pages/MyPage";
 import Disagreement from "./pages/Disagreement";
+import Proxy from "./pages/Proxy";
 
 import '../src/App.css';
 
@@ -27,10 +28,11 @@ const App: React.FC = () => {
                 <Routes>
                     <Route path="/" element={<Home isSidebarOpen={isSidebarOpen} />} />
                     <Route path="/login" element={<Login />} />
-                    <Route path="/document" element={<Document />} />
+                    {/*<Route path="/document" element={<Document />} />*/}
                     <Route path="/schedule" element={<ScheduleListPage />} />
                     <Route path="/mypage" element={<MyPage />} />
                     <Route path="/disagreement" element={<Disagreement />} />
+                    <Route path="/proxy" element={<Proxy />} />
                 </Routes>
             </main>
 
