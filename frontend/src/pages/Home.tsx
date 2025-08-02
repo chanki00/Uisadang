@@ -24,6 +24,8 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
         page * itemsPerPage + itemsPerPage
     );
 
+    const sections = [0, 1, 2, 3];
+
 
     useEffect(() => {
         const container = containerRef.current;
@@ -173,11 +175,11 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
             {/* Scroll Indicator */}
             {!isSidebarOpen && (
                 <div className="scroll-indicator">
-                    {[0, 1, 2, 3].map((i) => (
+                    {sections.map((index) => (
                         <div
-                            key={i}
-                            className={`dot ${sectionIndex === i ? 'active' : ''}`}
-                            onClick={() => setSectionIndex(i)}
+                            key={`dot-${index}`}  // 🔐 문자열로 명확히
+                            className={`dot ${sectionIndex === index ? 'active' : ''}`}
+                            onClick={() => setSectionIndex(index)}
                         />
                     ))}
                 </div>
