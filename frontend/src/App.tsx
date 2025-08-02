@@ -8,13 +8,14 @@ import Home from './pages/Home';
 import Document from "./pages/Document";
 import ScheduleListPage from "./pages/ScheduleListPage";
 import MyPage from "./pages/MyPage";
+import Disagreement from "./pages/Disagreement";
 
 import '../src/App.css';
 
 const App: React.FC = () => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const location = useLocation();
-    const isHome = location.pathname === '/'; // ✅ 현재 경로가 메인인지 확인
+    const isHome = location.pathname === '/';
 
     return (
         <div className={`app-container ${isHome ? 'no-scroll' : 'scroll'}`}>
@@ -29,6 +30,7 @@ const App: React.FC = () => {
                     <Route path="/document" element={<Document />} />
                     <Route path="/schedule" element={<ScheduleListPage />} />
                     <Route path="/mypage" element={<MyPage />} />
+                    <Route path="/disagreement" element={<Disagreement />} />
                 </Routes>
             </main>
 
