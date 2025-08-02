@@ -87,7 +87,7 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
                         <>
                             <div className="card-wrapper">
                                 {pagedMeetings.map((meeting) => (
-                                    <div key={meeting.meetingId} className="card">
+                                    <div key={meeting.meetingId} className="card1">
                                         {/* ⬇️ 상단 콘텐츠 래퍼 */}
                                         <div className="card-content">
                                             <div className="card-header">
@@ -126,29 +126,34 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
                 </div>
 
 
-
                 {/* Section 3 */}
                 <div className="section section--light">
                     <h2 className="section-title-1">주요 서비스</h2>
                     <p className="section-desc">의사당이 제공하는 핵심 기능들을 확인해보세요</p>
                     <div className="card-wrapper">
-                        <div className="card">
-                            <div className="card-icon">📋</div>
-                            <div className="card-title">실시간 주주총회</div>
+                        <div className="card2">
+                            <div className="card-top">
+                                <div className="card-icon">📋</div>
+                                <div className="card-title">실시간 주주총회</div>
+                            </div>
                             <div className="card-text">
                                 온라인으로 안전하고 편리하게 안건에 투표할 수 있습니다.
                             </div>
                         </div>
-                        <div className="card">
-                            <div className="card-icon">👥</div>
-                            <div className="card-title">주주 관리</div>
+                        <div className="card2">
+                            <div className="card-top">
+                                <div className="card-icon">👥</div>
+                                <div className="card-title">주주 관리</div>
+                            </div>
                             <div className="card-text">
                                 주주명부 확인부터 본인 인증까지 종합적인 주주 서비스를 제공합니다.
                             </div>
                         </div>
-                        <div className="card">
-                            <div className="card-icon">📅</div>
-                            <div className="card-title">총회 관리</div>
+                        <div className="card2">
+                            <div className="card-top">
+                                <div className="card-icon">📅</div>
+                                <div className="card-title">총회 관리</div>
+                            </div>
                             <div className="card-text">
                                 주주총회 생성부터 관리까지 통합된 솔루션을 제공합니다.
                             </div>

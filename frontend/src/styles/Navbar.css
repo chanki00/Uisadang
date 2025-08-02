@@ -3,8 +3,13 @@
     justify-content: space-between;
     align-items: center;
     padding: 15px 100px;
-    background-color: transparent;
-
+    position: fixed;
+    background-color: rgba(255, 255, 255, 0); /* 완전 투명 or 0.05~0.1로 조정 가능 */
+    backdrop-filter: blur(30px); /* 흐림 효과로 배경과 구분 */
+    z-index: 1001;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); /* 아주 얕은 그림자 */
+    box-sizing: border-box;
+    width: 100%;
 }
 
 .navbar-logo {
@@ -22,6 +27,7 @@
     justify-content: space-between;
     height: 18px;
     cursor: pointer;
+    z-index: 1002;
 }
 
 .navbar-menu-icon .bar {
@@ -66,7 +72,7 @@
     background-color: white;
     box-shadow: -2px 0 8px rgba(0, 0, 0, 0.1);
     padding: 24px;
-    z-index: 1000;
+    z-index: 1003;
 }
 
 .sidebar.open {
