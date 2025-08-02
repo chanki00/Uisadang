@@ -25,7 +25,7 @@ const App: React.FC = () => {
                 <Navbar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
             </div>
 
-            <main className="main-content">
+            <main className={`main-content ${isHome ? '' : 'with-margin'}`}>
                 <Routes>
                     <Route path="/" element={<Home isSidebarOpen={isSidebarOpen} />} />
                     <Route path="/login" element={<Login />} />
