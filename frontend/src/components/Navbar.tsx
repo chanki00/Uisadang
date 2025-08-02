@@ -81,12 +81,12 @@ const Navbar: React.FC<NavbarProps> = ({isOpen, setIsOpen}) => {
                                 </Link>
                             </div>
                             <div className="document-subitem">
-                                <Link to="/document" className="menu-item" onClick={toggleSidebar}>
+                                <Link to="/disagreement" className="menu-item" onClick={toggleSidebar}>
                                     불통일 의결권
                                 </Link>
                             </div>
                             <div className="document-subitem">
-                                <Link to="/document" className="menu-item" onClick={toggleSidebar}>
+                                <Link to="/proxy" className="menu-item" onClick={toggleSidebar}>
                                     전자위임장
                                 </Link>
                             </div>
