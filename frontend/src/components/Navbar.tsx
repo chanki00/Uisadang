@@ -71,7 +71,7 @@ const Navbar: React.FC<NavbarProps> = ({isOpen, setIsOpen}) => {
                     {isDocOpen && (
                         <div className="document-sublist">
                             <div className="document-subitem">
-                                <Link to="/document" className="menu-item" onClick={toggleSidebar}>
+                                <Link to="/scheduleListregister" className="menu-item" onClick={toggleSidebar}>
                                     주주명부
                                 </Link>
                             </div>
