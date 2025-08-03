@@ -9,7 +9,7 @@ interface NavbarProps {
 
 const Navbar: React.FC<NavbarProps> = ({isOpen, setIsOpen}) => {
     const isLoggedIn: boolean = false;
-    const userName: string = '김준혁';
+    const userName: string = '홍길동';
     const [isDocOpen, setIsDocOpen] = useState(false); // 서류 목록 열기 상태
 
     const toggleSidebar = () => {
@@ -28,8 +28,12 @@ const Navbar: React.FC<NavbarProps> = ({isOpen, setIsOpen}) => {
                 </div>
                 <div>
                     <div className="navbar-right-wrapper">
-                        {isLoggedIn && (
-                            <span className="user-info">{userName} 님</span>
+                        {isLoggedIn ? (
+                            <>
+                                <span className="user-info">{userName} 님 안녕하세요~</span>
+                            </>
+                        ) : (
+                            <Link to="/login" className="menu-item user-info">로그인 / 회원가입</Link>
                         )}
                         <div className="navbar-menu-icon" onClick={toggleSidebar}>
                             <div className="bar"></div>
@@ -53,7 +57,7 @@ const Navbar: React.FC<NavbarProps> = ({isOpen, setIsOpen}) => {
                     <div className="menu-label">회원</div>
                     {isLoggedIn ? (
                         <>
-                            <div className="menu-item" onClick={toggleSidebar}>마이페이지</div>
+                            <Link to="/mypage" className="menu-item" onClick={toggleSidebar}>마이페이지</Link>
                             <div className="menu-item" onClick={toggleSidebar}>로그아웃</div>
                         </>
                     ) : (
