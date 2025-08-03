@@ -8,6 +8,7 @@ import Home from './pages/Home';
 import Meeting from './components/organisms/meeting.tsx';
 
 import './styles/Main.css';
+import OpenViduPage from './pages/OpenviduRoom.tsx';
 
 const App: React.FC = () => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);

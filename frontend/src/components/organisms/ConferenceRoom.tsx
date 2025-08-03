@@ -1,0 +1,173 @@
+import { useEffect, useState } from "react";
+import { ConferenceRoomProps } from "../../types/openvidutype";
+import { createLocalAudioTrack } from "livekit-client";
+import VideoComponent from "../molecules/VideoComponent";
+import AudioComponent from "../molecules/AudioComponent";
+import AgendaCard from '../molecules/AgendaCard';
+import "./ConferenceRoom.css";
+
+const agendaData = [
+  {
+    id: 1,
+    title: '제1호 안건: 2024년 재무제표 승인',
+    description: '2024년 사업연도 재무제표를 승인하는 안건입니다.',
+    status: '완료' as const,
+    voteType: '보통결의' as const,
+  },
+  {
+    id: 2,
+    title: '제2호 안건: 이사 선임',
+    description: '신규 이사 3명을 선임하는 안건입니다.',
+    status: '진행중' as const,
+    voteType: '보통결의' as const,
+  },
+];
+
+function ConferenceRoom({
+  room,
+  participantName,
+  remoteAdminTrack,
+  speakingRequests,
+  setSpeakingRequests,
+  approvedSpeakers,
+  setApprovedSpeakers,
+  setRoom,
+}: ConferenceRoomProps) {
+    const [activeTab, setActiveTab] = useState<'전체' | '대기중' | '투표중' | '완료'>('전체');
+    const [roomName, setRoomName] = useState("TestRoom");
+    useEffect(() => {
+    async function publishAudio() {
+        if (room && approvedSpeakers.includes(participantName)) {
+        const audioTrack = await createLocalAudioTrack();
+        await room.localParticipant.publishTrack(audioTrack);
+        console.log("🎤 마이크 트랙 publish 완료");
+        }
+    }
+    publishAudio();
+    }, [approvedSpeakers])
+
+  return (
+  <div className="container">
+    <div id="room" style={{ display: "flex", flexDirection: "row", gap: "2rem" }}>
+      {/* 왼쪽: 영상 + 안건 */}
+      <div className="left-panel">
+        {/* 영상 */}
+        <div className="video-wrapper">
+          <div className="video-container">
+            {remoteAdminTrack && (
+                <VideoComponent track={remoteAdminTrack} participantIdentity="운영자" />
+            )}
+          </div>
+        </div>
+
+        {/* 탭 + 안건 카드 */}
+        <div className="agenda-section">
+          <div className="tabRow">
+            <div className="tab-container">
+              {["전체", "대기중", "투표중", "완료"].map((label) => (
+                <button
+                  key={label}
+                  className={`tab-btn ${activeTab === label ? "active" : ""}`}
+                  onClick={() => setActiveTab(label as typeof activeTab)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <button className="exitBtn">회의장 나가기</button>
+          </div>
+
+          <div className="agenda-list">
+            {agendaData
+              .filter((agenda) => activeTab === '전체' || agenda.status === activeTab)
+              .map((agenda, idx) => (
+              <AgendaCard key={agenda.id} {...agenda} isActive={idx === 0} />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* 오른쪽: 회의장 텍스트/버튼 영역 */}
+      <div className="control-panel">
+        {/* 🔴 실시간 정보 영역 */}
+        <div className="live-info">
+          <h4>실시간 정보</h4>
+
+          {/* 회의 기본 정보 */}
+          <div className="meeting-summary">
+            <p>제24회 정기 주주총회</p>
+            <span>500명 시청중 · 00:30:28 스트리밍 중</span>
+          </div>
+
+          {/* 참여율 박스 */}
+          <div className="attendance-box">
+            <h5>실시간 참여 현황</h5>
+            <div className="stat-row">
+              <span>참여율</span>
+              <span className="percent">76.5%</span>
+            </div>
+            <div className="stat-row">
+              <span className="subtext">출석 주식 수</span>
+              <span className="subtext">765,000 / 1,000,000주</span>
+            </div>
+            <div className="progress-bar">
+              <div className="progress-fill" style={{ width: "76.5%" }}></div>
+            </div>
+          </div>
+        </div>
+
+        <div className="speaker-control">
+          <h4>발언 요청</h4>
+          {/* 현재 발언자 */}
+          <div className="current-speaker">
+            <div className="section-header">
+              <h4>현재 발언자</h4>
+              <span className="section-badge">🔴 발언 중</span>
+            </div>
+            <div className="current-speaker-info">
+              <strong>김철수 대표이사</strong><br />
+              발언 시작: 14:23 | 경과 시간: 5분 12초
+            </div>
+          </div>
+
+          {/* 발언 대기열 */}
+          <div className="waiting-list">
+            <div className="section-header">
+              <h4>발언 대기열</h4>
+              <span className="section-badge">3명 대기</span>
+            </div>
+            <ul className="waiting-list">
+              <li>
+                <span className="name">① 박영희 주주</span>
+                <span className="request-time">14:20</span>
+              </li>
+              <li>
+                <span className="name">② 이민수 주주</span>
+                <span className="request-time">14:25</span>
+              </li>
+              <li>
+                <span className="name">③ 정수민 주주</span>
+                <span className="request-time">14:27</span>
+              </li>
+            </ul>
+          </div>
+
+          {/* 참가자용 요청 버튼 */}
+          <div className="request-button-wrapper">
+            {!approvedSpeakers.includes(participantName) && (
+              <button className="request-btn" onClick={() => {
+                setSpeakingRequests((prev) => [...prev, participantName]);
+              }}>
+                요청하기
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  );
+}
+
+
+export default ConferenceRoom;

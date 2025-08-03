@@ -2,12 +2,12 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import './meeting.css'
-import OpenVidu from './Openvidu.tsx'
+import OpenViduRoom from '../../pages/OpenviduRoom'
 
 const Meeting = () => {
   return (
     <React.StrictMode>
-      <OpenVidu />
+      <OpenViduRoom />
     </React.StrictMode>
   )
 }
