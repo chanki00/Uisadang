@@ -55,14 +55,14 @@ const Navbar: React.FC<NavbarProps> = ({isOpen, setIsOpen}) => {
 
                 <div className="menu-group">
                     <div className="menu-label">회원</div>
-                    {isLoggedIn ? (
-                        <>
+                    {/*{isLoggedIn ? (*/}
+                    {/*    <>*/}
                             <Link to="/mypage" className="menu-item" onClick={toggleSidebar}>마이페이지</Link>
                             <div className="menu-item" onClick={toggleSidebar}>로그아웃</div>
-                        </>
-                    ) : (
-                        <Link to="/login" className="menu-item" onClick={toggleSidebar}>로그인 / 회원가입</Link>
-                    )}
+                    {/*    </>*/}
+                    {/*) : (*/}
+                    {/*    <Link to="/login" className="menu-item" onClick={toggleSidebar}>로그인 / 회원가입</Link>*/}
+                    {/*)}*/}
                 </div>
 
                 <div className="menu-group">
