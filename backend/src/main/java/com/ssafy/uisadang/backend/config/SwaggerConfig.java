@@ -30,7 +30,7 @@ public class SwaggerConfig {
     @Bean
     public GroupedOpenApi memberApi() {
         return GroupedOpenApi.builder()
-                .group("member-api")
+                .group("회원-API")
                 .pathsToMatch("/v1/member/**")
                 .build();
     }
@@ -38,7 +38,7 @@ public class SwaggerConfig {
     @Bean
     public GroupedOpenApi meetingApi() {
         return GroupedOpenApi.builder()
-                .group("meeting-api")
+                .group("총회-API")
                 .pathsToMatch("/v1/meeting/**")
                 .build();
     }
@@ -46,7 +46,7 @@ public class SwaggerConfig {
     @Bean
     public GroupedOpenApi agendaApi() {
         return GroupedOpenApi.builder()
-                .group("agenda-api")
+                .group("안건-API")
                 .pathsToMatch("/v1/agenda/**")
                 .build();
     }
@@ -54,7 +54,7 @@ public class SwaggerConfig {
     @Bean
     public GroupedOpenApi JujuListFileApi() {
         return GroupedOpenApi.builder()
-                .group("juju-list-file-api")
+                .group("주주명부 파일-API")
                 .pathsToMatch("/v1/juju-list-file/**")
                 .build();
     }
