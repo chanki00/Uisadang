@@ -1,8 +1,12 @@
 package com.ssafy.uisadang.backend.domain;
 
+import com.ssafy.uisadang.backend.constants.ApprovalStatus;
 import com.ssafy.uisadang.backend.constants.MeetingStatus;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -39,7 +43,8 @@ public class Meeting {
     private Boolean isPublic;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, columnDefinition = "status default '예정'")
+    @Column(name = "status", nullable = false)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     private MeetingStatus status;
 
     @Column(name = "total_stocks")  // DB 컬럼명과 일치, 변수명은 totalStocks로 간결하게
