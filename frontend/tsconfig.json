@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",                           // 최신 JS 문법으로 트랜스파일
+    "useDefineForClassFields": true,              // 클래스 필드 정의 방식
+    "lib": ["DOM", "DOM.Iterable", "ESNext"],     // 브라우저 + 최신 JS API
+    "allowJs": false,                             // .js 파일 허용 여부
+    "skipLibCheck": true,                         // 타입 정의 파일 검사 생략
+    "esModuleInterop": true,                      // CommonJS → ESM 호환
+    "allowSyntheticDefaultImports": true,         // default import 허용
+    "strict": true,                               // 엄격한 타입 체크 (추천)
+    "forceConsistentCasingInFileNames": true,     // 대소문자 구분 강제
+    "module": "ESNext",                           // ESM 사용
+    "moduleResolution": "Node",                   // Node 스타일 모듈 해석
+    "resolveJsonModule": true,                    // JSON import 허용
+    "isolatedModules": true,                      // 개별 모듈 컴파일
+    "noEmit": true,                               // 실제 JS 출력 X (Vite가 처리)
+    "jsx": "react-jsx"                            // JSX → React 17+ 자동 import 방식
+  },
+  "include": ["src"],
+  "references": [{ "path": "./tsconfig.node.json" }]
+}
