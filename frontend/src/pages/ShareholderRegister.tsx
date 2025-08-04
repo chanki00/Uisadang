@@ -147,7 +147,7 @@ const ShareholderRegister: React.FC = () => {
                         </tr>
                         </thead>
                         <tbody>
-                        {shareholders.map((s, idx) => (
+                        {shareholders.slice(0, 10).map((s, idx) => (
                             <tr key={idx}>
                                 <td>{s.name}</td>
                                 <td>{s.id}</td>
