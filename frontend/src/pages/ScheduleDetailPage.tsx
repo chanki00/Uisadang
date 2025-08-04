@@ -1,6 +1,13 @@
 import { useParams } from 'react-router-dom';
 import { useMeetingDetail } from '../hooks/useMeetingDetail';
 import { useAgendaList } from '../hooks/useAgendaList';
+import '../styles/ScheduleDetailPage.css';
+
+import dayjs from 'dayjs';
+import 'dayjs/locale/ko'; // 한국어
+
+dayjs.locale('ko');
+// const formattedDate = dayjs(meeting?.datetime).format('YYYY년 M월 D일 dddd A h:mm');
 
 export default function ScheduleDetailPage() {
     const { generalMeetingId } = useParams<{ generalMeetingId: string }>();
@@ -13,6 +20,8 @@ export default function ScheduleDetailPage() {
 
     return (
         <>
+            <div className="meeting-container">
+                <div className="meeting-header">
             <h2>{meeting?.title}</h2>
 
             <p>
@@ -20,9 +29,10 @@ export default function ScheduleDetailPage() {
                 {meeting?.datetime && new Date(meeting.datetime).toLocaleString('ko-KR')} •{' '}
                 {meeting?.location}
             </p>
-
+                </div>
+                <div className="meeting-description">
             <p>{meeting?.description}</p>
-
+                </div>
             <div className="meeting-details">
                 <p><strong>진행 방식:</strong> {meeting?.isOffline ? '오프라인' : '온라인'}</p>
                 <p><strong>공개 여부:</strong> {meeting?.isPublic ? '공개' : '비공개'}</p>
@@ -44,6 +54,7 @@ export default function ScheduleDetailPage() {
                         </div>
                     </div>
                 ))}
+            </div>
             </div>
         </>
     );
