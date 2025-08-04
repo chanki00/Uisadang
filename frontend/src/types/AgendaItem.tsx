@@ -5,5 +5,5 @@ export interface AgendaItem {
     title: string;
     description: string;
     type: string;
-    issuedStocks: number;
+    totalStocks: number;
 }
