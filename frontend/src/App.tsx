@@ -13,6 +13,7 @@ import Proxy from "./pages/Proxy";
 import VerifyIdentity from "./pages/VerifyIdentity";
 
 import '../src/App.css';
+import ScheduleDetailPage from "./pages/ScheduleDetailPage";
 
 const App: React.FC = () => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -31,6 +32,7 @@ const App: React.FC = () => {
                     <Route path="/login" element={<Login />} />
                     <Route path="/scheduleListregister" element={<ScheduleListRegister />} />
                     <Route path="/schedule" element={<ScheduleListPage />} />
+                    <Route path="/Schedule/:generalMeetingId" element={<ScheduleDetailPage />} />
                     <Route path="/mypage" element={<MyPage />} />
                     <Route path="/disagreement" element={<Disagreement />} />
                     <Route path="/proxy" element={<Proxy />} />
