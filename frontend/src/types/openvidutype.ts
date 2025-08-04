@@ -5,6 +5,14 @@ import {
   RemoteTrackPublication
 } from "livekit-client";
 
+export interface AgendaItem {
+  id: number;
+  title: string;
+  description: string;
+  status: "대기중" | "진행중" | "완료";
+  voteType: "보통결의" | "특별결의";
+}
+
 export interface AdminDashboardProps {
   room: Room;
   participantName: string;
@@ -16,6 +24,8 @@ export interface AdminDashboardProps {
   setApprovedSpeakers: (list: string[]) => void;
   setRoom: (room?: Room) => void;
   remoteTracks?: any[];
+  agendaData: AgendaItem[];
+  setAgendaData: React.Dispatch<React.SetStateAction<AgendaItem[]>>;
 }
 
 export interface ConferenceRoomProps {
@@ -27,4 +37,6 @@ export interface ConferenceRoomProps {
   approvedSpeakers: string[];
   setApprovedSpeakers: (list: string[]) => void;
   setRoom: (room?: Room) => void;
+  agendaData: AgendaItem[];
+  setAgendaData: React.Dispatch<React.SetStateAction<AgendaItem[]>>;
 }

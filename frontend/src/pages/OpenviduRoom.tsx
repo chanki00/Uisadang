@@ -39,22 +39,6 @@ function configureUrls() {
     }
 }
 
-const agendaData = [
-  {
-    id: 1,
-    title: '제1호 안건: 2024년 재무제표 승인',
-    description: '2024년 사업연도 재무제표를 승인하는 안건입니다.',
-    status: '완료' as const,
-    voteType: '보통결의' as const,
-  },
-  {
-    id: 2,
-    title: '제2호 안건: 이사 선임',
-    description: '신규 이사 3명을 선임하는 안건입니다.',
-    status: '진행중' as const,
-    voteType: '보통결의' as const,
-  },
-];
 
 function OpenViduPage() {
   const [role, setRole] = useState<"관리자" | "참가자">("참가자");
@@ -70,6 +54,30 @@ function OpenViduPage() {
   }[]>([]);
   const [speakingRequests, setSpeakingRequests] = useState<string[]>([]);
   const [approvedSpeakers, setApprovedSpeakers] = useState<string[]>([]);
+  const [agendaData, setAgendaData] = useState([
+    {
+      id: 1,
+      title: "제1호 안건: 2024년 재무제표 승인",
+      description: "2024년 사업연도 재무제표를 승인하는 안건입니다.",
+      status: "대기중" as "대기중" | "진행중" | "완료",
+      voteType: "보통결의" as "보통결의" | "특별결의",
+    },
+    {
+      id: 2,
+      title: "제2호 안건: 이사 선임",
+      description: "신규 이사 3명을 선임하는 안건입니다.",
+      status: "대기중" as "대기중" | "진행중" | "완료",
+      voteType: "보통결의" as "보통결의" | "특별결의",
+    },
+    {
+      id: 3,
+      title: "제3호 안건: 정관 변경",
+      description: "회사의 정관 일부를 개정하는 안건입니다.",
+      status: "대기중" as "대기중" | "진행중" | "완료",
+      voteType: "특별결의" as "보통결의" | "특별결의",
+    },
+  ]);
+
 
   // 입장/토큰 함수 및 useEffect는 여기 포함
   async function getToken(roomName: string, participantName: string) {
@@ -164,6 +172,8 @@ function OpenViduPage() {
           setApprovedSpeakers={setApprovedSpeakers}
           remoteTracks={[]} // 필요에 따라
           setRoom={setRoom}
+          agendaData={agendaData}
+          setAgendaData={setAgendaData}
         />
       ) : (
         <ConferenceRoom
@@ -175,6 +185,8 @@ function OpenViduPage() {
           approvedSpeakers={approvedSpeakers}
           setApprovedSpeakers={setApprovedSpeakers}
           setRoom={setRoom}
+          agendaData={agendaData}
+          setAgendaData={setAgendaData}
         />
       )}
     </>

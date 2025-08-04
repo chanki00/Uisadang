@@ -1,6 +1,7 @@
 // components/AgendaCard.tsx
 import './AgendaCard.css';
 import { useState } from 'react';
+import VoteModal from './VoteModal';
 
 type VoteType = '보통결의' | '특별결의';
 type VoteStatus = '대기중' | '진행중' | '완료' | '전체'
@@ -17,10 +18,12 @@ interface Props {
   voters?: { name: string; vote: string; shares: number }[];
   handleVote?: () => void;
   openResultModal?: () => void;
+  activeVotingAgendaId?: number | null; 
 }
 
-const AgendaCard = ({ title, description, status, voteType, isActive, voteSummary, quorumStatus,voters,handleVote,openResultModal }: Props) => {
+const AgendaCard = ({ id, title, description, status, voteType, isActive, voteSummary, quorumStatus,voters,handleVote,openResultModal,activeVotingAgendaId, }: Props) => {
   const [isOpen, setIsOpen] = useState(false);
+
   return (
     <div className={`agenda-card ${isActive ? 'active' : ''}`}>
       <div className="agenda-card-header">
@@ -46,7 +49,7 @@ const AgendaCard = ({ title, description, status, voteType, isActive, voteSummar
             <p>해당 안건은 투표 예정 시간에 진행될 예정입니다.</p>
             )}
 
-            {status === '진행중' && (
+            {status === '진행중' &&  (
             <div>
                 <p>정족수 현황: {quorumStatus ?? 0}% 충족</p>
                 <button onClick={handleVote}>투표하기</button>

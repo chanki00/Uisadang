@@ -1,4 +1,4 @@
-html, body {
+/* html, body {
   height: auto;
   min-height: 100vh;
   overflow-x: hidden;
@@ -85,7 +85,7 @@ footer .text span {
     filter: grayscale(0.5);
 }
 
-/* Media Queries */
+
 @media screen and (max-width: 768px) {
     header {
         padding: 10px 15px;
@@ -104,4 +104,4 @@ footer .text span {
     footer {
         padding: 10px;
     }
-}
+} */
