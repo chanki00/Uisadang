@@ -11,12 +11,14 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class SwaggerConfig {
 
-    Server server = new Server().url("https://i13b109.p.ssafy.io").description("운영 서버");
-        
-
-    @Bean
+   @Bean
     public OpenAPI openAPI() {
+        // 👇 Server 객체를 메서드 안에서 생성하고
+        Server server = new Server().url("https://i13b109.p.ssafy.io").description("운영 서버");
+
+        // 👇 .addServersItem()을 사용하여 OpenAPI 객체에 등록합니다.
         return new OpenAPI()
+                .addServersItem(server) // 이 줄을 추가하는 것이 핵심입니다.
                 .components(new Components())
                 .info(new Info()
                         .title("API Test")
