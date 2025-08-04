@@ -41,6 +41,7 @@ public class SecurityConfig {
             "/**",
             "/swagger-ui/**",
             "/v3/api-docs/**",
+            "https://i13b109.p.ssafy.io/swagger-ui/"
     };
 
     @Bean
