@@ -88,7 +88,6 @@ public class MeetingServiceImpl implements MeetingService {
     private Meeting toEntity(MeetingDto dto) {
         if (dto == null) return null;
         return Meeting.builder()
-                .id(dto.getMeetingId())
                 .id(dto.getId())
                 .title(dto.getTitle())
                 .companyName(dto.getCompanyName())
