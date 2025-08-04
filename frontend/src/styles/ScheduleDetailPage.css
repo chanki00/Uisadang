@@ -95,31 +95,49 @@
 }
 
 /* ------- Agenda ------- */
-.agenda h3 {
-    font-size: 18px;
-    font-weight: 600;
-    margin-bottom: 16px;
-}
-
-.agenda-item {
+.agenda-container {
     display: flex;
-    align-items: flex-start;
-    margin-bottom: 12px;
+    flex-direction: column;
+    gap: 1.2rem;
+    margin-top: 1.5rem;
 }
 
-.agenda-item .number {
+.agenda-card {
+    display: flex;
+    padding: 1rem 1.2rem;
+    border-radius: 10px;
+    border: 1px solid #e1e1e1;
+    background-color: #f9f9f9;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.agenda-number {
+    font-size: 1.5rem;
     font-weight: bold;
-    margin-right: 12px;
-    color: #007bff;
-    min-width: 20px;
+    color: #0d6efd;
+    width: 2rem;
+    margin-right: 1rem;
 }
 
-.agenda-item .text {
-    flex: 1;
-    color: #333;
-    font-size: 15px;
+.agenda-content {
+    flex-grow: 1;
 }
 
+.agenda-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+}
+
+.agenda-description {
+    margin-bottom: 0.3rem;
+    color: #444;
+}
+
+.agenda-type {
+    font-size: 0.9rem;
+    color: #666;
+}
 /* ------- Bottom Buttons ------- */
 .bottom-buttons {
     display: flex;

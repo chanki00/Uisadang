@@ -18,13 +18,18 @@ export default function ScheduleDetailPage() {
             <p>{meeting.description}</p>
 
             <h3>안건 목록</h3>
-            <ul>
-                {agendas.map((a, i) => (
-                    <li key={a.id}>
-                        {i + 1}. {a.title} – {a.description}
-                    </li>
+            <div className="agenda-container">
+                {agendas.map((agenda, index) => (
+                    <div key={agenda.id} className="agenda-card">
+                        <div className="agenda-number">{index + 1}</div>
+                        <div className="agenda-content">
+                            <h4 className="agenda-title">{agenda.title}</h4>
+                            <p className="agenda-description">{agenda.description}</p>
+                            <p className="agenda-type">유형: {agenda.type}</p>
+                        </div>
+                    </div>
                 ))}
-            </ul>
+            </div>
         </>
     );
 }
