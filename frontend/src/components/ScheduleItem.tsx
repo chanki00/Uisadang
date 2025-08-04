@@ -5,18 +5,25 @@ import 'dayjs/locale/ko';
 import { Meeting } from '../types/Meeting';
 import { useNavigate } from 'react-router-dom';
 
+
+
 const ScheduleItem: React.FC<Meeting> = ({
-    meetingId,
-    title,
-    datetime,
-    companyName,
-    location,
-    description,
-}) => {
+                                             meetingId,
+                                             title,
+                                             datetime,
+                                             companyName,
+                                             location,
+                                             description,
+                                         }) => {
     dayjs.locale('ko');
     const navigate = useNavigate();
     const formattedDate = dayjs(datetime).format('YYYY년 M월 D일 dddd A h시');
     const [isOpen, setIsOpen] = useState(false);
+
+    const handleDetailClick = () => {
+        navigate(`/Schedule/${meetingId}`); // ✅ 또는 meetingId
+    };
+
 
     return (
         <div className="schedule-card">
@@ -37,20 +44,10 @@ const ScheduleItem: React.FC<Meeting> = ({
                             <p><strong>상정안건:</strong> {description}</p>
                         </div>
                     )}
-                    <div className="schedule-button-group">
-                        <button
-                            className="schedule-button"
-                            onClick={() => navigate(`/meeting/${meetingId}`)}
-                        >
-                            상세보기
-                        </button>
-                        <button
-                            className="schedule-button"
-                            onClick={() => navigate(`/meeting/${meetingId}/documents/upload`)}
-                        >
-                            관련서류 제출
-                        </button>
-                    </div>
+                    <button className="schedule-button" onClick={handleDetailClick}>
+                        상세보기
+                    </button>
+
                 </div>
             )}
         </div>
