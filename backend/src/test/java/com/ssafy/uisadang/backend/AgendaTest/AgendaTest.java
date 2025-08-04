@@ -46,7 +46,7 @@ public class AgendaTest {
                 .isPublic(true)
                 .status(MeetingStatus.예정) // MeetingStatus Enum에 '예정'이 있어야 함
                 .datetime(LocalDateTime.now().plusDays(5))
-                .hostId("hostUser1")
+                .hostId(3423948932L)
                 .build();
         savedMeeting = meetingRepository.save(meeting);
     }
@@ -115,7 +115,7 @@ public class AgendaTest {
         agendaRepository.save(new Agenda(null, savedMeeting, "안건 B", "", AgendaType.특별결의, 200L));
 
         // 다른 총회에 속한 안건도 하나 추가하여 필터링이 잘 되는지 확인
-        Meeting anotherMeeting = meetingRepository.save(Meeting.builder().title("다른 총회").isOffline(false).isPublic(true).status(MeetingStatus.예정).datetime(LocalDateTime.now()).hostId("h2").build());
+        Meeting anotherMeeting = meetingRepository.save(Meeting.builder().title("다른 총회").isOffline(false).isPublic(true).status(MeetingStatus.예정).datetime(LocalDateTime.now()).hostId(1234L).build());
         agendaRepository.save(new Agenda(null, anotherMeeting, "안건 C", "", AgendaType.보통결의, 300L));
 
         // when: 총회 ID로 조회하면

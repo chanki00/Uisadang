@@ -53,8 +53,8 @@ public class Meeting {
     @Column(name = "video_url", length = 2048)
     private String videoUrl;  // 컬럼명과 변수명 쉽게 매핑
 
-    @Column(name = "host_id", length = 50)
-    private String hostId;
+    @Column(name = "host_id")
+    private Long hostId;
 
     @Column(nullable = false)
     private LocalDateTime datetime;

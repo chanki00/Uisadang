@@ -35,7 +35,7 @@ public class MeetingTest {
                 .isPublic(true)
                 .status(MeetingStatus.예정) // status는 '예정'으로 시작
                 .totalStocks(100000L)
-                .hostId("host_admin")
+                .hostId(12234343L)
                 .datetime(LocalDateTime.of(2025, 10, 25, 14, 0))
                 .build();
 
