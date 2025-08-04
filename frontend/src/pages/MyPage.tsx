@@ -1,110 +1,146 @@
-import React, { useEffect, useState } from 'react';
-
-interface UserInfo {
-    id: number;
-    email: string;
-    name: string;
-    nickname: string;
-    userType: '개인' | '법인';
-}
-
-interface CertifiedMeeting {
-    generalMeetingId: number;
-    title: string;
-    companyName: string;
-    datetime: string;
-    isCertified: boolean;
-}
-
-interface VoteRecord {
-    agendaTitle: string;
-    voteResult: '찬성' | '반대' | '기권';
-    votedAt: string;
-}
+import React, {useState} from 'react';
+import '../styles/MyPage.css';
 
 const MyPage: React.FC = () => {
-    const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
-    const [certifiedMeetings, setCertifiedMeetings] = useState<CertifiedMeeting[]>([]);
-    const [voteRecords, setVoteRecords] = useState<VoteRecord[]>([]);
-
-    useEffect(() => {
-        // 🔧 여기에 API 연동 또는 더미 데이터 사용
-        setUserInfo({
-            id: 1,
-            email: 'user@example.com',
-            name: '홍길동',
-            nickname: '길동이',
-            userType: '개인',
-        });
-
-        setCertifiedMeetings([
-            {
-                generalMeetingId: 1,
-                title: '2025년 정기주주총회',
-                companyName: '에이비씨 주식회사',
-                datetime: '2025-03-15T10:00:00',
-                isCertified: true,
-            },
-            {
-                generalMeetingId: 2,
-                title: '2025년 임시주주총회',
-                companyName: '엑스와이제이 유한회사',
-                datetime: '2025-06-01T14:00:00',
-                isCertified: false,
-            },
-        ]);
-
-        setVoteRecords([
-            {
-                agendaTitle: '배당금 지급 안건',
-                voteResult: '찬성',
-                votedAt: '2025-03-15T10:35:00',
-            },
-            {
-                agendaTitle: '이사회 선출',
-                voteResult: '반대',
-                votedAt: '2025-06-01T14:45:00',
-            },
-        ]);
-    }, []);
+    const [selectedType, setSelectedType] = useState<'불통일' | '전자'>('불통일');
 
     return (
-        <div className="mypage-container p-6">
-            <h2 className="text-2xl font-bold mb-4">마이페이지</h2>
-
-            {userInfo && (
-                <div className="mb-6">
-                    <h3 className="text-xl font-semibold mb-2">기본 정보</h3>
-                    <p>이름: {userInfo.name}</p>
-                    <p>이메일: {userInfo.email}</p>
-                    <p>닉네임: {userInfo.nickname}</p>
-                    <p>회원구분: {userInfo.userType}</p>
-                </div>
-            )}
-
-            <div className="mb-6">
-                <h3 className="text-xl font-semibold mb-2">주주 인증 현황</h3>
-                <ul className="list-disc pl-5">
-                    {certifiedMeetings.map((meeting) => (
-                        <li key={meeting.generalMeetingId}>
-                            <strong>{meeting.title}</strong> - {meeting.companyName} /{' '}
-                            {new Date(meeting.datetime).toLocaleString()} /{' '}
-                            {meeting.isCertified ? '✅ 인증됨' : '❌ 미인증'}
-                        </li>
-                    ))}
-                </ul>
-            </div>
-
+        <div className="mypage-container">
             <div>
-                <h3 className="text-xl font-semibold mb-2">투표 기록</h3>
-                <ul className="list-disc pl-5">
-                    {voteRecords.map((vote, idx) => (
-                        <li key={idx}>
-                            <strong>{vote.agendaTitle}</strong> - {vote.voteResult} ({new Date(vote.votedAt).toLocaleString()})
-                        </li>
-                    ))}
-                </ul>
+                <h2>마이페이지</h2>
+                <p>주주정보 및 총회참여 내역을 관리하세요</p>
             </div>
+            {/* 유저 정보 섹션 */}
+            <section className="user-info">
+                <div className="user-avatar"/>
+                <div className="user-meta">
+                    <h2>김주주</h2>
+                    <p>가입일자 : 2025-07-25</p>
+                </div>
+
+                <div className="user-form">
+                    <div className="form-group">
+                        <label>이름</label>
+                        <input type="text" value="김주주" readOnly/>
+                    </div>
+                    <div className="form-group">
+                        <label>이메일</label>
+                        <input type="text" value="kim.shareholder@email.com" readOnly/>
+                    </div>
+                </div>
+
+                <div className="form-buttons">
+                    <button className="edit-button">회원정보 수정</button>
+                    <button className="logout-button">로그아웃</button>
+                </div>
+
+            </section>
+
+            {/* 총회 참여 이력 섹션 */}
+            <section className="meeting-history">
+                <h3>총회 참여 이력</h3>
+                <table className="meeting-table">
+                    <thead>
+                    <tr>
+                        <th>총회명</th>
+                        <th>일시</th>
+                        <th>투표</th>
+                        <th>발언</th>
+                        <th>다시보기</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td>2025년 정기주주총회</td>
+                        <td>2025.03.15 14:00</td>
+                        <td><span className="badge">🟢 완료</span></td>
+                        <td><span className="badge">미참여</span></td>
+                        <td className="watch-button">▶️</td>
+                    </tr>
+                    <tr>
+                        <td>2024년 임시주주총회</td>
+                        <td>2024.11.20 10:00</td>
+                        <td><span className="badge">🟢 완료</span></td>
+                        <td><span className="badge">참여</span></td>
+                        <td className="watch-button">▶️</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            {/* 신청내역 섹션 */}
+            <section className="application-history">
+                <h3>신청내역</h3>
+
+                {/* 탭 선택 */}
+                <div className="application-type-tabs">
+                    <span className={`type-tab ${selectedType === '불통일' ? 'active' : ''}`}
+                          onClick={() => setSelectedType('불통일')}>
+                        불통일 의결 신청
+                    </span>
+                    <span className={`type-tab ${selectedType === '전자' ? 'active' : ''}`}
+                        onClick={() => setSelectedType('전자')}>
+                        전자 위임장 승인
+                    </span>
+                </div>
+
+                {/* 불통일 의결 신청 테이블 */}
+                {selectedType === '불통일' && (
+                    <table className="application-table">
+                        <thead>
+                        <tr>
+                            <th>안건명</th>
+                            <th>신청일</th>
+                            <th>승인여부</th>
+                            <th>반려 사유</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td>2025년 SKC 정기주주총회</td>
+                            <td>2025-01-15 14:30</td>
+                            <td><span className="badge">✅ 승인</span></td>
+                            <td>-</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                )}
+
+                {/* 전자 위임장 승인 테이블 */}
+                {selectedType === '전자' && (
+                    <table className="application-table">
+                        <thead>
+                        <tr>
+                            <th>총회명</th>
+                            <th>안건명</th>
+                            <th>대리인</th>
+                            <th>제출일</th>
+                            <th>상태</th>
+                            <th>첨부파일</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td>제45기 정기주주총회</td>
+                            <td>제1호 의안: 재무제표 승인</td>
+                            <td>이대리</td>
+                            <td>2025-01-15</td>
+                            <td><span className="badge">✅ 승인</span></td>
+                            <td><span className="action-icon">💾</span></td>
+                        </tr>
+                        <tr>
+                            <td>2025년 임시주주총회</td>
+                            <td>제2호 의안: 이사 선임</td>
+                            <td>박대리</td>
+                            <td>2025-01-10</td>
+                            <td><span className="badge">⏳ 검토중</span></td>
+                            <td><span className="action-icon">💾</span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                )}
+            </section>
+
         </div>
     );
 };

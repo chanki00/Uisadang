@@ -44,7 +44,7 @@ public class MeetingServiceImpl implements MeetingService {
 
     @Override
     public MeetingDto updateMeeting(MeetingDto dto) {
-        if (dto.getMeetingId() == null) {
+        if (dto.getId() == null) {
             throw new IllegalArgumentException("ID를 입력하세요");
         }
         Meeting entity = toEntity(dto);
@@ -70,7 +70,7 @@ public class MeetingServiceImpl implements MeetingService {
     private MeetingDto toDto(Meeting entity) {
         if (entity == null) return null;
         return MeetingDto.builder()
-                .meetingId(entity.getId())
+                .id(entity.getId())
                 .title(entity.getTitle())
                 .companyName(entity.getCompanyName())
                 .description(entity.getDescription())
@@ -78,8 +78,8 @@ public class MeetingServiceImpl implements MeetingService {
                 .location(entity.getLocation())
                 .isPublic(entity.getIsPublic())
                 .status(entity.getStatus())
-                .issuedShares(entity.getTotalStocks())
-                .videoUrl(entity.getResultVideoUrl())
+                .totalStocks(entity.getTotalStocks())
+                .videoUrl(entity.getVideoUrl())
                 .hostId(entity.getHostId())
                 .datetime(entity.getDatetime())
                 .build();
@@ -89,6 +89,7 @@ public class MeetingServiceImpl implements MeetingService {
         if (dto == null) return null;
         return Meeting.builder()
                 .id(dto.getMeetingId())
+                .id(dto.getId())
                 .title(dto.getTitle())
                 .companyName(dto.getCompanyName())
                 .description(dto.getDescription())
@@ -96,8 +97,8 @@ public class MeetingServiceImpl implements MeetingService {
                 .location(dto.getLocation())
                 .isPublic(dto.getIsPublic())
                 .status(dto.getStatus())
-                .totalStocks(dto.getIssuedShares())
-                .resultVideoUrl(dto.getVideoUrl())
+                .totalStocks(dto.getTotalStocks())
+                .videoUrl(dto.getVideoUrl())
                 .hostId(dto.getHostId())
                 .datetime(dto.getDatetime())
                 .build();

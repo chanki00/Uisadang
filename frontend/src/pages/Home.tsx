@@ -24,6 +24,8 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
         page * itemsPerPage + itemsPerPage
     );
 
+    const sections = [0, 1, 2, 3];
+
 
     useEffect(() => {
         const container = containerRef.current;
@@ -67,14 +69,14 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
                 <div className="section section--light">
                     <h1 className="section-title-1">전자주주총회의 새로운 시작</h1>
                     <p className="section-desc">
-                        전자주주총회 시스템으로 언제 어디서나 안전하고 편리하게 주주총회에 참석하세요
+                        언제 어디서나 안전하고 편리하게 주주총회에 참석하세요
                     </p>
                     <button className="hero-button">시작하기</button>
                 </div>
 
                 {/* Section 2 */}
                 <div className="section section--blue">
-                    <h2 className="section-title">예정된 주주총회</h2>
+                    <h1 className="section-title-1">예정된 주주총회</h1>
                     <p className="section-desc">다가오는 주주총회 일정을 확인해보세요</p>
 
                     {loading ? (
@@ -85,21 +87,24 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
                         <>
                             <div className="card-wrapper">
                                 {pagedMeetings.map((meeting) => (
-                                    <div key={meeting.meetingId} className="card">
-                                        <div className="card-header">
-                                            <div>{dayjs(meeting.datetime).format('YYYY.MM.DD HH:mm')}</div>
-                                            <div className="card-status">{meeting.status}</div>
-                                        </div>
-                                        <div>
+                                    <div key={meeting.meetingId} className="card1">
+                                        {/* ⬇️ 상단 콘텐츠 래퍼 */}
+                                        <div className="card-content">
+                                            <div className="card-header">
+                                                <div>{dayjs(meeting.datetime).format('YYYY.MM.DD HH:mm')}</div>
+                                                <div className="card-status">{meeting.status}</div>
+                                            </div>
                                             <div className="card-title">{meeting.title}</div>
                                             <div className="card-text">{meeting.description}</div>
                                         </div>
+
+                                        {/* ⬇️ 상세보기 버튼은 하단 고정 */}
                                         <button className="card-button">상세보기</button>
                                     </div>
                                 ))}
                             </div>
 
-                            {/* 페이지 이동 버튼 */}
+                            {/* 페이지 네비게이션 */}
                             <div className="card-pagination">
                                 <button
                                     className="prev-button"
@@ -123,28 +128,34 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
 
                 {/* Section 3 */}
                 <div className="section section--light">
-                    <h2 className="section-title">주요 서비스</h2>
-                    <p className="section-desc">전자주주총회 의사당이 제공하는 핵심 기능들을 확인해보세요</p>
+                    <h2 className="section-title-1">주요 서비스</h2>
+                    <p className="section-desc">의사당이 제공하는 핵심 기능들을 확인해보세요</p>
                     <div className="card-wrapper">
-                        <div className="card">
-                            <div className="card-icon">📋</div>
-                            <div className="card-title">실시간 주주총회</div>
+                        <div className="card2">
+                            <div className="card-top">
+                                <div className="card-icon">📋</div>
+                                <div className="card-title">실시간 주주총회</div>
+                            </div>
                             <div className="card-text">
-                                온라인으로 안전하고 편리하게 주주총회 의안에 투표할 수 있습니다.
+                                온라인으로 안전하고 편리하게 안건에 투표할 수 있습니다.
                             </div>
                         </div>
-                        <div className="card">
-                            <div className="card-icon">👥</div>
-                            <div className="card-title">주주 관리</div>
+                        <div className="card2">
+                            <div className="card-top">
+                                <div className="card-icon">👥</div>
+                                <div className="card-title">주주 관리</div>
+                            </div>
                             <div className="card-text">
                                 주주명부 확인부터 본인 인증까지 종합적인 주주 서비스를 제공합니다.
                             </div>
                         </div>
-                        <div className="card">
-                            <div className="card-icon">📅</div>
-                            <div className="card-title">총회 관리</div>
+                        <div className="card2">
+                            <div className="card-top">
+                                <div className="card-icon">📅</div>
+                                <div className="card-title">총회 관리</div>
+                            </div>
                             <div className="card-text">
-                                주주총회 생성부터 관리까지 통합된 솔루션입니다.
+                                주주총회 생성부터 관리까지 통합된 솔루션을 제공합니다.
                             </div>
                         </div>
                     </div>
@@ -154,7 +165,7 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
                 <div className="section section--bottom">
                     <div className="cta-wrapper">
                         <h2 className="section-title-2">지금 시작하세요</h2>
-                        <p className="section-desc2">전자주주총회 의사당과 함께 더 스마트한 주주총회를 경험해보세요</p>
+                        <p className="section-desc2">의사당과 함께 더 스마트한 주주총회를 경험해보세요</p>
                         <div className="btn">
                             <button className="bottom-button1">무료 체험하기</button>
                             <button className="bottom-button2">서비스 문의</button>
@@ -169,11 +180,11 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
             {/* Scroll Indicator */}
             {!isSidebarOpen && (
                 <div className="scroll-indicator">
-                    {[0, 1, 2, 3].map((i) => (
+                    {sections.map((index) => (
                         <div
-                            key={i}
-                            className={`dot ${sectionIndex === i ? 'active' : ''}`}
-                            onClick={() => setSectionIndex(i)}
+                            key={`dot-${index}`}  // 🔐 문자열로 명확히
+                            className={`dot ${sectionIndex === index ? 'active' : ''}`}
+                            onClick={() => setSectionIndex(index)}
                         />
                     ))}
                 </div>

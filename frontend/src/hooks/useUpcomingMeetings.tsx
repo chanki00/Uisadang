@@ -12,11 +12,17 @@ export const useUpcomingMeetings = () => {
     useEffect(() => {
         const fetchMeetings = async () => {
             try {
-                const res = await axios.get<Meeting[]>(`${BASE_URL}/v1/meetings/upcoming`);
-                setMeetings(res.data);
-            } catch (err) {
-                console.error('예정된 주주총회 정보 불러오기 실패:', err);
-                setError('주주총회 정보를 불러올 수 없습니다.');
+                const res = await axios.get(`${BASE_URL}/v1/meeting/upcoming`);
+
+                // ✅ id → meetingId로 변환
+                const normalizedData: Meeting[] = res.data.map((m: any) => ({
+                    ...m,
+                    meetingId: m.id, // 핵심 포인트!
+                }));
+
+                setMeetings(normalizedData);
+            } catch (err: any) {
+                setError('예정된 주주총회를 불러오지 못했습니다.');
             } finally {
                 setLoading(false);
             }

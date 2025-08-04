@@ -1,32 +1,46 @@
-import React, {useState} from 'react';
-import {Routes, Route} from 'react-router-dom';
+import React, { useState } from 'react';
+import { Routes, Route, useLocation } from 'react-router-dom';
 
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Login from './pages/Login';
 import Home from './pages/Home';
-import Document from "./pages/Document";
+import ScheduleListRegister from './pages/ShareholderRegister';
 import ScheduleListPage from "./pages/ScheduleListPage";
 import MyPage from "./pages/MyPage";
+import Disagreement from "./pages/Disagreement";
+import Proxy from "./pages/Proxy";
+import VerifyIdentity from "./pages/VerifyIdentity";
 
-import './styles/Main.css';
+import '../src/App.css';
 
 const App: React.FC = () => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+    const location = useLocation();
+    const isHome = location.pathname === '/';
 
     return (
-        <div className="app-container">
-            <Navbar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen}/>
+        <div className={`app-container ${isHome ? 'no-scroll' : 'scroll'}`}>
+            <div className="full-width">
+                <Navbar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
+            </div>
 
-            <Routes>
-                <Route path="/" element={<Home isSidebarOpen={isSidebarOpen}/>}/>
-                <Route path="/login" element={<Login/>}/>
-                <Route path="/document" element={<Document/>}/>
-                <Route path="/schedule" element={<ScheduleListPage/>}/>
-                <Route path="/mypage" element={<MyPage/>}/>
-            </Routes>
+            <main className={`main-content ${isHome ? '' : 'with-margin'}`}>
+                <Routes>
+                    <Route path="/" element={<Home isSidebarOpen={isSidebarOpen} />} />
+                    <Route path="/login" element={<Login />} />
+                    <Route path="/scheduleListregister" element={<ScheduleListRegister />} />
+                    <Route path="/schedule" element={<ScheduleListPage />} />
+                    <Route path="/mypage" element={<MyPage />} />
+                    <Route path="/disagreement" element={<Disagreement />} />
+                    <Route path="/proxy" element={<Proxy />} />
+                    <Route path="/verifyIdentity" element={<VerifyIdentity />} />
+                </Routes>
+            </main>
 
-            <Footer/>
+            <div className="full-width">
+                <Footer />
+            </div>
         </div>
     );
 };

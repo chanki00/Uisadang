@@ -4,6 +4,12 @@ import com.ssafy.uisadang.backend.dto.MemberDto;
 import com.ssafy.uisadang.backend.dto.MemberUpdateRequest;
 import com.ssafy.uisadang.backend.service.MemberService;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -19,21 +25,47 @@ import java.util.Optional;
 public class MemberController {
     private final MemberService mService;
 
+    /**
+     * 인증된 회원의 정보 조회
+     */
+    @Operation(summary = "회원 정보 조회", description = "인증된 회원의 상세 정보를 조회합니다.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "조회 성공",
+                    content = @Content(schema = @Schema(implementation = MemberDto.class))),
+            @ApiResponse(responseCode = "404", description = "회원 정보를 찾을 수 없음")
+    })
     @GetMapping
-    public ResponseEntity<MemberDto> findMemberById(@AuthenticationPrincipal Long id){
+    public ResponseEntity<MemberDto> findMemberById(
+            @Parameter(description = "인증된 회원의 ID", required = true, hidden = true)
+            @AuthenticationPrincipal Long id) {
         Optional<MemberDto> member = mService.findById(id);
-
+        
         System.out.println(SecurityContextHolder.getContext().getAuthentication());
-
 
         System.out.println("멤버조회");
 
         return ResponseEntity.of(member);
-//        return ResponseEntity.ok(null);
     }
 
+    /**
+     * 인증된 회원 정보 업데이트
+     */
+    @Operation(summary = "회원 정보 업데이트", description = "인증된 회원의 정보를 부분 수정합니다.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "업데이트 성공",
+                    content = @Content(schema = @Schema(implementation = MemberDto.class))),
+            @ApiResponse(responseCode = "400", description = "잘못된 요청 데이터")
+    })
     @PatchMapping
-    public ResponseEntity<MemberDto> updateMember(@AuthenticationPrincipal Long id, @RequestBody MemberUpdateRequest request){
+    public ResponseEntity<MemberDto> updateMember(
+            @Parameter(description = "인증된 회원의 ID", required = true, hidden = true)
+            @AuthenticationPrincipal Long id,
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                    description = "수정할 회원 정보 요청 데이터",
+                    required = true,
+                    content = @Content(schema = @Schema(implementation = MemberUpdateRequest.class))
+            )
+            @RequestBody MemberUpdateRequest request) {
         MemberDto updated = mService.updateMember(id, request);
 
         return ResponseEntity.ok(updated);

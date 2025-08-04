@@ -9,7 +9,7 @@ interface NavbarProps {
 
 const Navbar: React.FC<NavbarProps> = ({isOpen, setIsOpen}) => {
     const isLoggedIn: boolean = false;
-    const userName: string = '김준혁';
+    const userName: string = '홍길동';
     const [isDocOpen, setIsDocOpen] = useState(false); // 서류 목록 열기 상태
 
     const toggleSidebar = () => {
@@ -23,16 +23,25 @@ const Navbar: React.FC<NavbarProps> = ({isOpen, setIsOpen}) => {
     return (
         <>
             <div className="navbar">
-                <Link to="/"> <img src="/logo.png" alt="로고" className="logo-image" style={{ height: '40px', objectFit: 'contain' }}/> </Link>
-                <div className="navbar-right-wrapper">
-                    {isLoggedIn && (
-                        <span className="user-info">{userName} 님</span>
-                    )}
-                    <div className="navbar-menu-icon" onClick={toggleSidebar}>
-                        <div className="bar"></div>
-                        <div className="bar"></div>
-                        <div className="bar"></div>
+                <div>
+                    <Link to="/"> <img src="/logo.png" alt="로고" className="logo-image"/> </Link>
+                </div>
+                <div>
+                    <div className="navbar-right-wrapper">
+                        {isLoggedIn ? (
+                            <>
+                                <span className="user-info">{userName} 님 안녕하세요~</span>
+                            </>
+                        ) : (
+                            <Link to="/login" className="menu-item user-info">로그인 / 회원가입</Link>
+                        )}
+                        <div className="navbar-menu-icon" onClick={toggleSidebar}>
+                            <div className="bar"></div>
+                            <div className="bar"></div>
+                            <div className="bar"></div>
+                        </div>
                     </div>
+
                 </div>
             </div>
 
@@ -40,20 +49,20 @@ const Navbar: React.FC<NavbarProps> = ({isOpen, setIsOpen}) => {
 
             <div className={`sidebar ${isOpen ? 'open' : ''}`}>
                 <div className="sidebar-header">
-                    <div className="sidebar-title">온라인 주총장</div>
+                    <div className="sidebar-title">의사당</div>
                     <button className="close-btn" onClick={toggleSidebar}>×</button>
                 </div>
 
                 <div className="menu-group">
                     <div className="menu-label">회원</div>
-                    {isLoggedIn ? (
-                        <>
-                            <div className="menu-item" onClick={toggleSidebar}>마이페이지</div>
+                    {/*{isLoggedIn ? (*/}
+                    {/*    <>*/}
+                            <Link to="/mypage" className="menu-item" onClick={toggleSidebar}>마이페이지</Link>
                             <div className="menu-item" onClick={toggleSidebar}>로그아웃</div>
-                        </>
-                    ) : (
-                        <Link to="/login" className="menu-item" onClick={toggleSidebar}>로그인 / 회원가입</Link>
-                    )}
+                    {/*    </>*/}
+                    {/*) : (*/}
+                    {/*    <Link to="/login" className="menu-item" onClick={toggleSidebar}>로그인 / 회원가입</Link>*/}
+                    {/*)}*/}
                 </div>
 
                 <div className="menu-group">
@@ -68,12 +77,31 @@ const Navbar: React.FC<NavbarProps> = ({isOpen, setIsOpen}) => {
                     </div>
                     {isDocOpen && (
                         <div className="document-sublist">
-                            <div className="document-subitem">주주확인서</div>
-                            <div className="document-subitem">위임장</div>
-                            <div className="document-subitem">주주명부 등재 확인서</div>
+                            <div className="document-subitem">
+                                <Link to="/scheduleListregister" className="menu-item" onClick={toggleSidebar}>
+                                    주주명부
+                                </Link>
+                            </div>
+                            <div className="document-subitem">
+                                <Link to="/document" className="menu-item" onClick={toggleSidebar}>
+                                    기타서류
+                                </Link>
+                            </div>
+                            <div className="document-subitem">
+                                <Link to="/disagreement" className="menu-item" onClick={toggleSidebar}>
+                                    불통일 의결권
+                                </Link>
+                            </div>
+                            <div className="document-subitem">
+                                <Link to="/proxy" className="menu-item" onClick={toggleSidebar}>
+                                    전자위임장
+                                </Link>
+                            </div>
+
+                            {/*<div className="document-subitem">위임장</div>*/}
+                            {/*<div className="document-subitem">주주명부 등재 확인서</div>*/}
                         </div>
                     )}
-                    {/*<div className="menu-item"><Link to="/document" className="menu-item" onClick={toggleSidebar}>서류제출</Link></div>*/}
 
                 </div>
 
