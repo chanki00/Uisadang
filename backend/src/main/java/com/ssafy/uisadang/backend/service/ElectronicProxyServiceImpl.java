@@ -42,7 +42,6 @@ public class ElectronicProxyServiceImpl implements ElectronicProxyService {
 
         ElectronicProxy proxy = dtoToEntity(dto, meeting, delegate);
         proxy.setSubmittedAt(LocalDateTime.now());
-        proxy.setStatus(ApprovalStatus.valueOf("대기")); // 엔티티에는 한글 String으로 저장
 
         ElectronicProxy savedProxy = electronicProxyRepository.save(proxy);
         return entityToDto(savedProxy);

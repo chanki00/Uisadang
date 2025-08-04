@@ -3,6 +3,11 @@ package com.ssafy.uisadang.backend.domain;
 import com.ssafy.uisadang.backend.constants.ApprovalStatus;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.annotations.Type;
+import org.hibernate.dialect.PostgreSQLEnumJdbcType;
+import org.hibernate.type.SqlTypes;
+
 import java.time.LocalDateTime;
 
 @Getter
@@ -38,8 +43,10 @@ public class ElectronicProxy {
     @Column(name = "submitted_at", nullable = false)
     private LocalDateTime submittedAt;
 
+    @Builder.Default
     @Column(name = "status")
-    private ApprovalStatus status;
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    private ApprovalStatus status = ApprovalStatus.대기;
 
     @Column(name = "approved_at")
     private LocalDateTime approvedAt;

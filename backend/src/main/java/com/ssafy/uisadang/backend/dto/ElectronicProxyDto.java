@@ -17,7 +17,10 @@ public class ElectronicProxyDto {
     private String fileName;
     private String filePath;
     private LocalDateTime submittedAt;
-    private ApprovalStatus status; // Java Enum 타입을 직접 사용
+
+    @Builder.Default
+    private ApprovalStatus status = ApprovalStatus.대기;
+
     private LocalDateTime approvedAt;
     private String rejectionReason;
     private Long ownedStocks;
