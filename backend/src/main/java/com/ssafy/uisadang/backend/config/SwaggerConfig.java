@@ -1,20 +1,36 @@
 package com.ssafy.uisadang.backend.config;
 
+import io.swagger.v3.oas.annotations.enums.SecuritySchemeIn;
+import io.swagger.v3.oas.annotations.enums.SecuritySchemeType;
+import io.swagger.v3.oas.annotations.security.SecurityScheme;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.servers.Server;
 import org.springdoc.core.models.GroupedOpenApi;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+
+@SecurityScheme(
+        name = "bearerAuth", // 헤더명
+        type = SecuritySchemeType.HTTP,
+        scheme = "bearer",      // Bearer 방식
+        bearerFormat = "JWT",   // JWT라고 명시(생략해도 무관)
+        in = SecuritySchemeIn.HEADER
+)
 
 @Configuration
 public class SwaggerConfig {
 
+    @Value("${VITE_BACKEND_BASE_URL}")
+    String backendBaseUrl;
+
    @Bean
     public OpenAPI openAPI() {
         // 👇 Server 객체를 메서드 안에서 생성하고
-        Server server = new Server().url("https://i13b109.p.ssafy.io/api").description("운영 서버");
+        Server server = new Server().url(backendBaseUrl).description("운영 서버");
 
         // 👇 .addServersItem()을 사용하여 OpenAPI 객체에 등록합니다.
         return new OpenAPI()
@@ -32,6 +48,9 @@ public class SwaggerConfig {
         return GroupedOpenApi.builder()
                 .group("회원-API")
                 .pathsToMatch("/v1/member/**")
+                .addOpenApiCustomizer(openApi ->
+                        openApi.addSecurityItem(new SecurityRequirement().addList("bearerAuth"))
+                )
                 .build();
     }
 
@@ -60,10 +79,10 @@ public class SwaggerConfig {
     }
 
     @Bean
-    public GroupedOpenApi ElectronicProxyApi() {
+    public GroupedOpenApi MeetingJujuApi() {
         return GroupedOpenApi.builder()
-                .group("전자위임장-API")
-                .pathsToMatch("/v1/electronic-proxy/**")
+                .group("총회 주주-api")
+                .pathsToMatch("/v1/juju/**")
                 .build();
     }
 

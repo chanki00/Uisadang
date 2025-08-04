@@ -28,7 +28,10 @@ public class MemberController {
     /**
      * 인증된 회원의 정보 조회
      */
-    @Operation(summary = "회원 정보 조회", description = "인증된 회원의 상세 정보를 조회합니다.")
+    @Operation(summary = "회원 정보 조회", description = """
+            인증된 회원의 상세 정보를 조회합니다.<br>
+            오른쪽 위 Authorize 누르고 로그인 후 발급 받은 AccessToken 입력 후 사용
+            """)
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "조회 성공",
                     content = @Content(schema = @Schema(implementation = MemberDto.class))),
@@ -50,7 +53,10 @@ public class MemberController {
     /**
      * 인증된 회원 정보 업데이트
      */
-    @Operation(summary = "회원 정보 업데이트", description = "인증된 회원의 정보를 부분 수정합니다.")
+    @Operation(summary = "회원 정보 업데이트", description = """
+            인증된 회원의 상세 정보를 조회합니다.<br>
+            오른쪽 위 Authorize 누르고 로그인 후 발급 받은 AccessToken 입력 후 사용
+            """)
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "업데이트 성공",
                     content = @Content(schema = @Schema(implementation = MemberDto.class))),
