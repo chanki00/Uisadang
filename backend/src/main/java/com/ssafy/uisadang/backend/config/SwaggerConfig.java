@@ -49,7 +49,7 @@ public class SwaggerConfig {
     public GroupedOpenApi JujuListFileApi() {
         return GroupedOpenApi.builder()
                 .group("juju-list-file-api")
-                .pathsToMatch("/v1/juju-list-files/**")
+                .pathsToMatch("/v1/juju-list-file/**")
                 .build();
     }
 

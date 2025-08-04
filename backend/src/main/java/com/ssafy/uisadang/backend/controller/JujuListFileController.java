@@ -17,7 +17,7 @@ import java.util.List;
 
 @Tag(name = "주주명단 파일", description = "주주명단 파일 관련 API")
 @RestController
-@RequestMapping("/v1/juju-list-files")  // API 기본 경로 설정 (버전 v1)
+@RequestMapping("/v1/juju-list-file")  // API 기본 경로 설정 (버전 v1)
 @RequiredArgsConstructor
 public class JujuListFileController {
 
