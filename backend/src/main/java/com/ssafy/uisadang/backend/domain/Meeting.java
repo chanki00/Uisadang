@@ -60,5 +60,5 @@ public class Meeting {
     private LocalDateTime datetime;
 
     @OneToMany(mappedBy = "meeting")
-    private List<MeetingJuju> meetingJujuList = new ArrayList<>();
+    private List<MeetingJuju> meetingJujuList;
 }
