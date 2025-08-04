@@ -47,6 +47,12 @@ const ScheduleItem: React.FC<Meeting> = ({
                     <button className="schedule-button" onClick={handleDetailClick}>
                         상세보기
                     </button>
+                    <button
+                            className="schedule-button"
+                            onClick={() => navigate(`/meeting/${meetingId}/documents/upload`)}
+                        >
+                            관련서류 제출
+                        </button>
 
                 </div>
             )}
