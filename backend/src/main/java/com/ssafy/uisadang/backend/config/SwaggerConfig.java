@@ -3,6 +3,7 @@ package com.ssafy.uisadang.backend.config;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.servers.Server;
 import org.springdoc.core.models.GroupedOpenApi;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -10,9 +11,14 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class SwaggerConfig {
 
-    @Bean
+   @Bean
     public OpenAPI openAPI() {
+        // 👇 Server 객체를 메서드 안에서 생성하고
+        Server server = new Server().url("https://i13b109.p.ssafy.io/api").description("운영 서버");
+
+        // 👇 .addServersItem()을 사용하여 OpenAPI 객체에 등록합니다.
         return new OpenAPI()
+                .addServersItem(server) // 이 줄을 추가하는 것이 핵심입니다.
                 .components(new Components())
                 .info(new Info()
                         .title("API Test")
@@ -24,7 +30,7 @@ public class SwaggerConfig {
     @Bean
     public GroupedOpenApi memberApi() {
         return GroupedOpenApi.builder()
-                .group("member-api")
+                .group("회원-API")
                 .pathsToMatch("/v1/member/**")
                 .build();
     }
@@ -32,7 +38,7 @@ public class SwaggerConfig {
     @Bean
     public GroupedOpenApi meetingApi() {
         return GroupedOpenApi.builder()
-                .group("meeting-api")
+                .group("총회-API")
                 .pathsToMatch("/v1/meeting/**")
                 .build();
     }
@@ -40,7 +46,7 @@ public class SwaggerConfig {
     @Bean
     public GroupedOpenApi agendaApi() {
         return GroupedOpenApi.builder()
-                .group("agenda-api")
+                .group("안건-API")
                 .pathsToMatch("/v1/agenda/**")
                 .build();
     }
@@ -48,7 +54,7 @@ public class SwaggerConfig {
     @Bean
     public GroupedOpenApi JujuListFileApi() {
         return GroupedOpenApi.builder()
-                .group("juju-list-file-api")
+                .group("주주명부 파일-API")
                 .pathsToMatch("/v1/juju-list-file/**")
                 .build();
     }
