@@ -62,7 +62,7 @@ public class SwaggerConfig {
     @Bean
     public GroupedOpenApi ElectronicProxyApi() {
         return GroupedOpenApi.builder()
-                .group("electronic-proxy-api")
+                .group("전자위임장-API")
                 .pathsToMatch("/v1/electronic-proxy/**")
                 .build();
     }
