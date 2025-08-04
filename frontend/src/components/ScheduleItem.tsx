@@ -6,7 +6,6 @@ import { Meeting } from '../types/Meeting';
 import { useNavigate } from 'react-router-dom';
 
 
-
 const ScheduleItem: React.FC<Meeting> = ({
                                              meetingId,
                                              title,

@@ -10,7 +10,7 @@ export const useAgendaList = (meetingId: number) => {
     const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
 
     useEffect(() => {
-        axios.get(`${BASE_URL}/v1/agenda`, { params: { meetingId } })
+        axios.get(`${BASE_URL}/v1/agenda/meeting/${meetingId}`)
             .then(res => setAgendas(res.data))
             .catch(() => setError('안건 목록을 불러오지 못했습니다.'))
             .finally(() => setLoading(false));
