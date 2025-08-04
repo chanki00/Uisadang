@@ -1,6 +1,5 @@
 import React, {useState} from 'react';
 import {Link} from 'react-router-dom';
-import { useAuth } from '../hooks/useAuth';
 import "../styles/Navbar.css";
 
 interface NavbarProps {
@@ -9,13 +8,9 @@ interface NavbarProps {
 }
 
 const Navbar: React.FC<NavbarProps> = ({isOpen, setIsOpen}) => {
-    const { user, loading } = useAuth();
-    const [isDocOpen, setIsDocOpen] = useState(false);
-
-    if (loading) {
-        // 로딩 중엔 아무것도 렌더하지 않거나, 스켈레톤/플레이스홀더를 보여도 좋습니다.
-        return null;
-    }
+    const isLoggedIn: boolean = false;
+    const userName: string = '홍길동';
+    const [isDocOpen, setIsDocOpen] = useState(false); // 서류 목록 열기 상태
 
     const toggleSidebar = () => {
         setIsOpen(!isOpen);
@@ -28,16 +23,25 @@ const Navbar: React.FC<NavbarProps> = ({isOpen, setIsOpen}) => {
     return (
         <>
             <div className="navbar">
-                <Link to="/"><img src="/logo.png" alt="로고" className="logo-image" /></Link>
-                <div className="navbar-right-wrapper">
-                    {user ? (
-                        <span className="user-info">{user.name} 님 안녕하세요~</span>
-                    ) : (
-                        <Link to="/login" className="menu-item user-info">로그인 / 회원가입</Link>
-                    )}
-                    <div className="navbar-menu-icon" onClick={() => setIsOpen(!isOpen)}>
-                        <div className="bar" /><div className="bar" /><div className="bar" />
+                <div>
+                    <Link to="/"> <img src="/logo.png" alt="로고" className="logo-image"/> </Link>
+                </div>
+                <div>
+                    <div className="navbar-right-wrapper">
+                        {isLoggedIn ? (
+                            <>
+                                <span className="user-info">{userName} 님 안녕하세요~</span>
+                            </>
+                        ) : (
+                            <Link to="/login" className="menu-item user-info">로그인 / 회원가입</Link>
+                        )}
+                        <div className="navbar-menu-icon" onClick={toggleSidebar}>
+                            <div className="bar"></div>
+                            <div className="bar"></div>
+                            <div className="bar"></div>
+                        </div>
                     </div>
+
                 </div>
             </div>
 
