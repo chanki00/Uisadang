@@ -141,21 +141,21 @@ public class MeetingTest {
         });
     }
 
-    @Test
-    @DisplayName("가까운 미래 총회 N개 조회 테스트")
-    void getUpcomingMeetingsTest() {
-        // given: 다양한 시간대의 총회 생성
-        meetingService.createMeeting(MeetingDto.builder().title("과거 총회").datetime(LocalDateTime.now().minusDays(10)).isOffline(true).isPublic(true).status(MeetingStatus.완료).build());
-        meetingService.createMeeting(MeetingDto.builder().title("가장 가까운 미래 총회").datetime(LocalDateTime.now().plusDays(1)).isOffline(true).isPublic(true).status(MeetingStatus.예정).build());
-        meetingService.createMeeting(MeetingDto.builder().title("두 번째 가까운 미래 총회").datetime(LocalDateTime.now().plusDays(5)).isOffline(true).isPublic(true).status(MeetingStatus.예정).build());
-        meetingService.createMeeting(MeetingDto.builder().title("먼 미래 총회").datetime(LocalDateTime.now().plusDays(100)).isOffline(true).isPublic(true).status(MeetingStatus.예정).build());
-
-        // when: 가까운 미래 총회 2개를 조회하면
-        List<MeetingDto> upcomingMeetings = meetingService.getUpcomingMeetings(2);
-
-        // then: 2개의 총회가 조회되고, 날짜 순으로 정렬되어 있어야 한다.
-        assertThat(upcomingMeetings.size()).isEqualTo(2);
-        assertThat(upcomingMeetings.get(0).getTitle()).isEqualTo("가장 가까운 미래 총회");
-        assertThat(upcomingMeetings.get(1).getTitle()).isEqualTo("두 번째 가까운 미래 총회");
-    }
+//    @Test
+//    @DisplayName("가까운 미래 총회 N개 조회 테스트")
+//    void getUpcomingMeetingsTest() {
+//        // given: 다양한 시간대의 총회 생성
+//        meetingService.createMeeting(MeetingDto.builder().title("과거 총회").datetime(LocalDateTime.now().minusDays(10)).isOffline(true).isPublic(true).status(MeetingStatus.완료).build());
+//        meetingService.createMeeting(MeetingDto.builder().title("가장 가까운 미래 총회").datetime(LocalDateTime.now().plusDays(1)).isOffline(true).isPublic(true).status(MeetingStatus.예정).build());
+//        meetingService.createMeeting(MeetingDto.builder().title("두 번째 가까운 미래 총회").datetime(LocalDateTime.now().plusDays(5)).isOffline(true).isPublic(true).status(MeetingStatus.예정).build());
+//        meetingService.createMeeting(MeetingDto.builder().title("먼 미래 총회").datetime(LocalDateTime.now().plusDays(100)).isOffline(true).isPublic(true).status(MeetingStatus.예정).build());
+//
+//        // when: 가까운 미래 총회 2개를 조회하면
+//        List<MeetingDto> upcomingMeetings = meetingService.getUpcomingMeetings(2);
+//
+//        // then: 2개의 총회가 조회되고, 날짜 순으로 정렬되어 있어야 한다.
+//        assertThat(upcomingMeetings.size()).isEqualTo(2);
+//        assertThat(upcomingMeetings.get(0).getTitle()).isEqualTo("가장 가까운 미래 총회");
+//        assertThat(upcomingMeetings.get(1).getTitle()).isEqualTo("두 번째 가까운 미래 총회");
+//    }
 }

@@ -32,7 +32,6 @@ public class ElectronicProxyTest {
                 .jujuNum("JUJU003")
                 .ownedStocks(500L)
                 .delegatedStocks(500L)
-                .status(ApprovalStatus.대기)
                 .build();
 
         // when: 위임장을 생성하면
