@@ -150,8 +150,8 @@ function OpenViduPage() {
 
   return (
     <>
-      <h2>{roomName} 회의장 ({role})</h2>
-      <button onClick={leaveRoom}>퇴장</button>
+      {/* <h2>{roomName} 회의장 ({role})</h2>
+      <button onClick={leaveRoom}>퇴장</button> */}
       {role === "관리자" ? (
         <AdminDashboard
           room={room}

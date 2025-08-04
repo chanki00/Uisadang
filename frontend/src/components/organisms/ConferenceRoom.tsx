@@ -33,7 +33,7 @@ function ConferenceRoom({
   setApprovedSpeakers,
   setRoom,
 }: ConferenceRoomProps) {
-    const [activeTab, setActiveTab] = useState<'전체' | '대기중' | '투표중' | '완료'>('전체');
+    const [activeTab, setActiveTab] = useState<'전체' | '대기중' | '진행중' | '완료'>('전체');
     const [roomName, setRoomName] = useState("TestRoom");
     useEffect(() => {
     async function publishAudio() {
@@ -64,7 +64,7 @@ function ConferenceRoom({
         <div className="agenda-section">
           <div className="tabRow">
             <div className="tab-container">
-              {["전체", "대기중", "투표중", "완료"].map((label) => (
+              {["전체", "대기중", "진행중", "완료"].map((label) => (
                 <button
                   key={label}
                   className={`tab-btn ${activeTab === label ? "active" : ""}`}
@@ -155,10 +155,22 @@ function ConferenceRoom({
           {/* 참가자용 요청 버튼 */}
           <div className="request-button-wrapper">
             {!approvedSpeakers.includes(participantName) && (
-              <button className="request-btn" onClick={() => {
-                setSpeakingRequests((prev) => [...prev, participantName]);
-              }}>
-                요청하기
+              <button
+                className="request-btn"
+                onClick={() => {
+                  setSpeakingRequests((prev) => {
+                    if (prev.includes(participantName)) {
+                      // 요청 취소
+                      return prev.filter(name => name !== participantName);
+                    } else {
+                      // 요청 추가
+                      return [...prev, participantName];
+                    }
+                  });
+                  console.log(speakingRequests);
+                }}
+              >
+                {speakingRequests.includes(participantName) ? "요청 취소" : "요청하기"}
               </button>
             )}
           </div>
