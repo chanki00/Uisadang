@@ -14,6 +14,7 @@ import MyPage from "./pages/MyPage";
 import Disagreement from "./pages/Disagreement";
 import Proxy from "./pages/Proxy";
 import VerifyIdentity from "./pages/VerifyIdentity";
+import CreateMeeting from "./pages/CreateMeeting";
 
 import './styles/Main.css';
 import '../src/App.css';
@@ -41,6 +42,7 @@ const App: React.FC = () => {
                     <Route path="/disagreement" element={<Disagreement />} />
                     <Route path="/proxy" element={<Proxy />} />
                     <Route path="/verifyIdentity" element={<VerifyIdentity />} />
+                    <Route path="/createmeeting" element={<CreateMeeting />} />
                 </Routes>
             </main>
 

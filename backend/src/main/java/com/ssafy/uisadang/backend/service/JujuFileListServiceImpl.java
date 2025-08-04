@@ -5,6 +5,7 @@ import com.ssafy.uisadang.backend.domain.Meeting;
 import com.ssafy.uisadang.backend.dto.JujuListFileDto;
 import com.ssafy.uisadang.backend.repository.JujuListFileRepository;
 import com.ssafy.uisadang.backend.repository.MeetingRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,17 +16,11 @@ import java.util.stream.Collectors;
 
 @Service
 @Transactional
+@RequiredArgsConstructor
 public class JujuFileListServiceImpl implements JujuFileListService {
 
     private final JujuListFileRepository jujuListFileRepository;
     private final MeetingRepository meetingRepository;
-
-    @Autowired
-    public JujuFileListServiceImpl(JujuListFileRepository jujuListFileRepository,
-                                   MeetingRepository meetingRepository) {
-        this.jujuListFileRepository = jujuListFileRepository;
-        this.meetingRepository = meetingRepository;
-    }
 
     /**
      * ID로 JujuListFile 조회 후 DTO로 변환 반환

@@ -14,5 +14,5 @@ public class AgendaDto {
     private String title;               // agenda.title
     private String description;         // agenda.description
     private AgendaType type;            // agenda.type (ENUM: 보통결의, 특별결의)
-    private Long issuedStocks;          // agenda.issued_stocks
+    private Long totalStocks;          // agenda.issued_stocks
 }
