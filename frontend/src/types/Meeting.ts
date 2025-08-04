@@ -10,7 +10,7 @@ export interface Meeting {
     status: string;
     issuedShares: number | null;
     videoUrl: string | null;
-    hostId: string;
+    int: string;
     datetime: string;
 }
 

@@ -4,9 +4,12 @@ import { useAgendaList } from '../hooks/useAgendaList';
 import '../styles/ScheduleDetailPage.css';
 
 import dayjs from 'dayjs';
-import 'dayjs/locale/ko'; // 한국어
+import 'dayjs/locale/ko';
+import React from "react"; // 한국어
 
 dayjs.locale('ko');
+
+
 // const formattedDate = dayjs(meeting?.datetime).format('YYYY년 M월 D일 dddd A h:mm');
 
 export default function ScheduleDetailPage() {
@@ -17,6 +20,10 @@ export default function ScheduleDetailPage() {
     const { agendas, loading: agendaLoading } = useAgendaList(meetingId);
 
     if (meetingLoading || agendaLoading) return <div>로딩 중...</div>;
+    const formattedDate = meeting?.datetime
+        ? dayjs(meeting.datetime).format('YYYY년 M월 D일 dddd A h시')
+        : '';
+
 
     return (
         <>
@@ -25,9 +32,9 @@ export default function ScheduleDetailPage() {
             <h2>{meeting?.title}</h2>
 
             <p>
-                {meeting?.companyName} •{' '}
-                {meeting?.datetime && new Date(meeting.datetime).toLocaleString('ko-KR')} •{' '}
-                {meeting?.location}
+                <p><strong>회사명:</strong> {meeting?.companyName} {' '}</p>
+                 <p className="schedule-time"><strong> 개최일: </strong>{formattedDate}</p>
+                <p><strong>개최 장소:</strong> {meeting?.location} </p>
             </p>
                 </div>
                 <div className="meeting-description">

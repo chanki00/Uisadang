@@ -9,6 +9,7 @@ export interface MeetingDetail {
     status: string;
     totalStocks: number;
     videoUrl: string | null;
-    hostId: string;
+    int: string;
+    // int , total stocks 일훈님이 수정하심
     datetime: string;
 }
