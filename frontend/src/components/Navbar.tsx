@@ -4,12 +4,12 @@ import "../styles/Navbar.css";
 
 interface NavbarProps {
     isOpen: boolean;
-    setIsOpen: React.Dispatch<  React.SetStateAction<boolean>>;
+    setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 const Navbar: React.FC<NavbarProps> = ({isOpen, setIsOpen}) => {
     const isLoggedIn: boolean = false;
-    const userName: string = '김준혁';
+    const userName: string = '홍길동';
     const [isDocOpen, setIsDocOpen] = useState(false); // 서류 목록 열기 상태
 
     const toggleSidebar = () => {
@@ -24,17 +24,24 @@ const Navbar: React.FC<NavbarProps> = ({isOpen, setIsOpen}) => {
         <>
             <div className="navbar">
                 <div>
-                <Link to="/"> <img src="/logo.png" alt="로고" className="logo-image"/> </Link>
+                    <Link to="/"> <img src="/logo.png" alt="로고" className="logo-image"/> </Link>
                 </div>
+                <div>
                     <div className="navbar-right-wrapper">
-                    {isLoggedIn && (
-                        <span className="user-info">{userName} 님</span>
-                    )}
-                    <div className="navbar-menu-icon" onClick={toggleSidebar}>
-                        <div className="bar"></div>
-                        <div className="bar"></div>
-                        <div className="bar"></div>
+                        {isLoggedIn ? (
+                            <>
+                                <span className="user-info">{userName} 님 안녕하세요~</span>
+                            </>
+                        ) : (
+                            <Link to="/login" className="menu-item user-info">로그인 / 회원가입</Link>
+                        )}
+                        <div className="navbar-menu-icon" onClick={toggleSidebar}>
+                            <div className="bar"></div>
+                            <div className="bar"></div>
+                            <div className="bar"></div>
+                        </div>
                     </div>
+
                 </div>
             </div>
 
@@ -48,14 +55,14 @@ const Navbar: React.FC<NavbarProps> = ({isOpen, setIsOpen}) => {
 
                 <div className="menu-group">
                     <div className="menu-label">회원</div>
-                    {isLoggedIn ? (
-                        <>
-                            <div className="menu-item" onClick={toggleSidebar}>마이페이지</div>
+                    {/*{isLoggedIn ? (*/}
+                    {/*    <>*/}
+                            <Link to="/mypage" className="menu-item" onClick={toggleSidebar}>마이페이지</Link>
                             <div className="menu-item" onClick={toggleSidebar}>로그아웃</div>
-                        </>
-                    ) : (
-                        <Link to="/login" className="menu-item" onClick={toggleSidebar}>로그인 / 회원가입</Link>
-                    )}
+                    {/*    </>*/}
+                    {/*) : (*/}
+                    {/*    <Link to="/login" className="menu-item" onClick={toggleSidebar}>로그인 / 회원가입</Link>*/}
+                    {/*)}*/}
                 </div>
 
                 <div className="menu-group">
@@ -71,7 +78,7 @@ const Navbar: React.FC<NavbarProps> = ({isOpen, setIsOpen}) => {
                     {isDocOpen && (
                         <div className="document-sublist">
                             <div className="document-subitem">
-                                <Link to="/document" className="menu-item" onClick={toggleSidebar}>
+                                <Link to="/scheduleListregister" className="menu-item" onClick={toggleSidebar}>
                                     주주명부
                                 </Link>
                             </div>
@@ -81,12 +88,12 @@ const Navbar: React.FC<NavbarProps> = ({isOpen, setIsOpen}) => {
                                 </Link>
                             </div>
                             <div className="document-subitem">
-                                <Link to="/document" className="menu-item" onClick={toggleSidebar}>
+                                <Link to="/disagreement" className="menu-item" onClick={toggleSidebar}>
                                     불통일 의결권
                                 </Link>
                             </div>
                             <div className="document-subitem">
-                                <Link to="/document" className="menu-item" onClick={toggleSidebar}>
+                                <Link to="/proxy" className="menu-item" onClick={toggleSidebar}>
                                     전자위임장
                                 </Link>
                             </div>

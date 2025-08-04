@@ -5,16 +5,19 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Login from './pages/Login';
 import Home from './pages/Home';
-import Document from "./pages/Document";
+import ScheduleListRegister from './pages/ShareholderRegister';
 import ScheduleListPage from "./pages/ScheduleListPage";
 import MyPage from "./pages/MyPage";
+import Disagreement from "./pages/Disagreement";
+import Proxy from "./pages/Proxy";
+import VerifyIdentity from "./pages/VerifyIdentity";
 
 import '../src/App.css';
 
 const App: React.FC = () => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const location = useLocation();
-    const isHome = location.pathname === '/'; // ✅ 현재 경로가 메인인지 확인
+    const isHome = location.pathname === '/';
 
     return (
         <div className={`app-container ${isHome ? 'no-scroll' : 'scroll'}`}>
@@ -22,13 +25,16 @@ const App: React.FC = () => {
                 <Navbar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
             </div>
 
-            <main className="main-content">
+            <main className={`main-content ${isHome ? '' : 'with-margin'}`}>
                 <Routes>
                     <Route path="/" element={<Home isSidebarOpen={isSidebarOpen} />} />
                     <Route path="/login" element={<Login />} />
-                    <Route path="/document" element={<Document />} />
+                    <Route path="/scheduleListregister" element={<ScheduleListRegister />} />
                     <Route path="/schedule" element={<ScheduleListPage />} />
                     <Route path="/mypage" element={<MyPage />} />
+                    <Route path="/disagreement" element={<Disagreement />} />
+                    <Route path="/proxy" element={<Proxy />} />
+                    <Route path="/verifyIdentity" element={<VerifyIdentity />} />
                 </Routes>
             </main>
 
