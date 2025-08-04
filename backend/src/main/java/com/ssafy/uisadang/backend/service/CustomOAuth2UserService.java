@@ -52,6 +52,9 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         String uuid = provider + "_" + providerId;
 
         Optional<Member> existing = mRepo.findByUuid(uuid);
+        if (provider.equals("naver")) {
+            existing = mRepo.findByEmail(email);
+        }
 
 
         if (existing.isEmpty()) {

@@ -13,6 +13,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Optional;
@@ -38,6 +39,8 @@ public class MemberController {
             @Parameter(description = "인증된 회원의 ID", required = true, hidden = true)
             @AuthenticationPrincipal Long id) {
         Optional<MemberDto> member = mService.findById(id);
+        
+        System.out.println(SecurityContextHolder.getContext().getAuthentication());
 
         System.out.println("멤버조회");
 

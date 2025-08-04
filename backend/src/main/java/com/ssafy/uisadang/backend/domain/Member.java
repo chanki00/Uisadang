@@ -6,6 +6,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "members")
@@ -39,4 +41,7 @@ public class Member {
             this.createdAt = LocalDateTime.now();
         }
     }
+
+    @OneToMany(mappedBy = "member") // mappedBy는 MeetingJuju의 member 필드명
+    private List<MeetingJuju> meetingJujuList = new ArrayList<>();
 }
