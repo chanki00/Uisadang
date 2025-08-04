@@ -26,7 +26,7 @@ public class JujuManageServiceImpl implements JujuManageService {
     }
 
     @Override
-    public List<Juju> findAllByMeetingId(Long meeting_id) {
-        return jujuManageRepository.findAllByMeetingId(meeting_id);
+    public List<Juju> findAllByMeetingId(Long meetingId) {
+        return jujuManageRepository.findAllByMeetingId(meetingId);
     }
 }

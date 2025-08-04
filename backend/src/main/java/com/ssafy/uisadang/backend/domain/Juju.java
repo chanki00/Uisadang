@@ -21,18 +21,16 @@ public class Juju {
 
     @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "juju_list_file_id")
-    @Column
     private JujuListFile jujuListFile;
 
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "meeting_id")
-    @Column
     private Meeting meeting;
 
     @Column
-    private String jujuName;
+    private Long stocks;
 
     @Column
-    private Long stocks;
+    private String jujuName;
 }

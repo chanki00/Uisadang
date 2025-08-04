@@ -17,8 +17,8 @@ public class Meeting {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "meeting_id")
-    private Long meetingId;
+    @Column
+    private Long id;
 
     @Column(nullable = false, length = 255)
     private String title;
@@ -41,8 +41,8 @@ public class Meeting {
     @Column(nullable = false)
     private MeetingStatus status;
 
-    @Column(name = "issued_shares")
-    private Long totalIssuedShares;
+    @Column
+    private Long totalStocks;
 
     @Column(name = "video_url", length = 2048)
     private String resultVideoUrl;

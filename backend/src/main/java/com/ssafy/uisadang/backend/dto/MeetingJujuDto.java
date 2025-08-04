@@ -9,7 +9,7 @@ import lombok.*;
 @Setter
 @Builder
 public class MeetingJujuDto {
-    private Long id;
+//    private Long id;
     private Long memberId;
     private Long meetingId;
     private String jujuNum;
@@ -19,9 +19,8 @@ public class MeetingJujuDto {
     private String name;
 
     public MeetingJujuDto(MeetingJuju meetingJuju) {
-        this.meetingId = meetingJuju.getId();
         this.memberId = meetingJuju.getMember().getId();
-        this.meetingId = meetingJuju.getMember().getId();
+        this.meetingId = meetingJuju.getMeeting().getId();
         this.jujuNum = meetingJuju.getJujuNum();
         this.stocks = meetingJuju.getStocks();
         this.voting = meetingJuju.getVoting();

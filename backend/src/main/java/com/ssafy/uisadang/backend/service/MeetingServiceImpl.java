@@ -70,7 +70,7 @@ public class MeetingServiceImpl implements MeetingService {
     private MeetingDto toDto(Meeting entity) {
         if (entity == null) return null;
         return MeetingDto.builder()
-                .meetingId(entity.getMeetingId())
+                .meetingId(entity.getId())
                 .title(entity.getTitle())
                 .companyName(entity.getCompanyName())
                 .description(entity.getDescription())
@@ -78,7 +78,7 @@ public class MeetingServiceImpl implements MeetingService {
                 .location(entity.getLocation())
                 .isPublic(entity.getIsPublic())
                 .status(entity.getStatus())
-                .issuedShares(entity.getTotalIssuedShares())
+                .issuedShares(entity.getTotalStocks())
                 .videoUrl(entity.getResultVideoUrl())
                 .hostId(entity.getHostId())
                 .datetime(entity.getDatetime())
@@ -88,7 +88,7 @@ public class MeetingServiceImpl implements MeetingService {
     private Meeting toEntity(MeetingDto dto) {
         if (dto == null) return null;
         return Meeting.builder()
-                .meetingId(dto.getMeetingId())
+                .id(dto.getMeetingId())
                 .title(dto.getTitle())
                 .companyName(dto.getCompanyName())
                 .description(dto.getDescription())
@@ -96,7 +96,7 @@ public class MeetingServiceImpl implements MeetingService {
                 .location(dto.getLocation())
                 .isPublic(dto.getIsPublic())
                 .status(dto.getStatus())
-                .totalIssuedShares(dto.getIssuedShares())
+                .totalStocks(dto.getIssuedShares())
                 .resultVideoUrl(dto.getVideoUrl())
                 .hostId(dto.getHostId())
                 .datetime(dto.getDatetime())

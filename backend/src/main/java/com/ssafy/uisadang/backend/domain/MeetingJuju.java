@@ -1,5 +1,6 @@
 package com.ssafy.uisadang.backend.domain;
 
+import com.ssafy.uisadang.backend.id.MeetingJujuId;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -11,16 +12,15 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 public class MeetingJuju {
+    @EmbeddedId
+    private MeetingJujuId id;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-
+    @MapsId("memberId")  // id.memberId ↔ member.id 매핑
     @ManyToOne
     @JoinColumn(name = "member_id")
     private Member member;
 
+    @MapsId("meetingId") // id.meetingId ↔ meeting.id 매핑
     @ManyToOne
     @JoinColumn(name = "meeting_id")
     private Meeting meeting;
