@@ -60,7 +60,7 @@ public class AgendaTest {
                 .title("제1호 의안: 이사 보수 한도 승인의 건")
                 .description("2025년 이사 보수 한도를 10억원으로 승인합니다.")
                 .type(AgendaType.보통결의) // AgendaType Enum에 '보통결의'가 있어야 함
-                .issuedStocks(5000L)
+                .totalStocks(5000L)
                 .build();
 
         // when: 안건을 생성하면
@@ -137,7 +137,7 @@ public class AgendaTest {
                 .title("원본 제목")
                 .description("원본 설명")
                 .type(AgendaType.보통결의)
-                .issuedStocks(100L)
+                .totalStocks(100L)
                 .build());
 
         // 수정할 내용을 담은 DTO 생성
@@ -147,7 +147,7 @@ public class AgendaTest {
                 .title("수정된 제목")
                 .description("수정된 설명입니다.")
                 .type(AgendaType.특별결의)
-                .issuedStocks(200L)
+                .totalStocks(200L)
                 .build();
 
         // when: 안건 정보를 업데이트하면
@@ -160,7 +160,7 @@ public class AgendaTest {
         Agenda dbAgenda = agendaRepository.findById(originalAgenda.getId()).get();
         assertThat(dbAgenda.getTitle()).isEqualTo("수정된 제목");
         assertThat(dbAgenda.getDescription()).isEqualTo("수정된 설명입니다.");
-        assertThat(dbAgenda.getIssuedStocks()).isEqualTo(200L);
+        assertThat(dbAgenda.getTotalStocks()).isEqualTo(200L);
     }
 
     @Test

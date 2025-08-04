@@ -35,7 +35,7 @@ public class Agenda {
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     private AgendaType type;
 
-    @Column(name = "issued_stocks")
-    private Long issuedStocks;
+    @Column(name = "total_stocks")
+    private Long totalStocks;
 
 }
