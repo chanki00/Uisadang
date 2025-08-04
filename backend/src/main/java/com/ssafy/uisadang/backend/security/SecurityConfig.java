@@ -85,20 +85,20 @@ public class SecurityConfig {
          */
         return http.build();
     }
-
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("http://localhost:3000", 
-                                                "http://localhost:5173", 
-                                                "http://localhost:8080", 
-                                                "https://i13b109.p.ssafy.io", 
-                                                "https://i13b109.p.ssafy.io/api",
-                                                "http://i13b109.p.ssafy.io", 
-                                                "http://i13b109.p.ssafy.io/api",
-                                                "http://i13b109.p.ssafy.io/v1" 
-                                                )); // 허용할 origin
-        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+
+        // 👇 출처(Origin)만 정확하게 기입합니다.
+        configuration.setAllowedOrigins(List.of(
+                "http://localhost:3000",
+                "http://localhost:5173",
+                "http://localhost:8080",
+                "https://i13b109.p.ssafy.io",
+                "http://i13b109.p.ssafy.io"
+        ));
+
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowCredentials(true);
 
@@ -106,5 +106,6 @@ public class SecurityConfig {
         source.registerCorsConfiguration("/**", configuration);
         return source;
     }
+
 
 }

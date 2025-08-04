@@ -10,6 +10,9 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class SwaggerConfig {
 
+    Server server = new Server().url("https://i13b109.p.ssafy.io").description("운영 서버");
+        
+
     @Bean
     public OpenAPI openAPI() {
         return new OpenAPI()
