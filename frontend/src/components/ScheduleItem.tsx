@@ -45,7 +45,7 @@ const ScheduleItem: React.FC<Meeting> = ({
                         </div>
                     )}
                     <button className="schedule-button" onClick={handleDetailClick}>
-                        상세보기
+                        상보기
                     </button>
 
                 </div>
