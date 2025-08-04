@@ -4,6 +4,7 @@ import com.ssafy.uisadang.backend.dto.MeetingDto;
 import com.ssafy.uisadang.backend.domain.Meeting;
 import com.ssafy.uisadang.backend.repository.MeetingRepository;
 import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,13 +14,10 @@ import java.util.stream.Collectors;
 
 @Service
 @Transactional
+@RequiredArgsConstructor
 public class MeetingServiceImpl implements MeetingService {
 
     private final MeetingRepository meetingRepository;
-
-    public MeetingServiceImpl(MeetingRepository meetingRepository) {
-        this.meetingRepository = meetingRepository;
-    }
 
     @Override
     public MeetingDto createMeeting(MeetingDto dto) {

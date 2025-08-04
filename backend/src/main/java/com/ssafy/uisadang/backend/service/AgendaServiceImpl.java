@@ -5,6 +5,7 @@ import com.ssafy.uisadang.backend.domain.Meeting;
 import com.ssafy.uisadang.backend.dto.AgendaDto;
 import com.ssafy.uisadang.backend.repository.AgendaRepository;
 import com.ssafy.uisadang.backend.repository.MeetingRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,16 +15,11 @@ import java.util.stream.Collectors;
 
 @Service
 @Transactional
+@RequiredArgsConstructor
 public class AgendaServiceImpl implements AgendaService {
 
     private final AgendaRepository agendaRepository;
     private final MeetingRepository meetingRepository;
-
-    @Autowired
-    public AgendaServiceImpl(AgendaRepository agendaRepository, MeetingRepository meetingRepository) {
-        this.agendaRepository = agendaRepository;
-        this.meetingRepository = meetingRepository;
-    }
 
     /**
      * 안건 생성
