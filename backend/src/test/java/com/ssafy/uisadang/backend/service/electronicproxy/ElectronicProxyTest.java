@@ -1,4 +1,4 @@
-package com.ssafy.uisadang.backend.ElectronicProxyTest;
+package com.ssafy.uisadang.backend.service.electronicproxy;
 
 import com.ssafy.uisadang.backend.constants.ApprovalStatus;
 import com.ssafy.uisadang.backend.dto.ElectronicProxyDto;

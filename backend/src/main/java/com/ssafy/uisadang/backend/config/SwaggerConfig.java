@@ -46,7 +46,7 @@ public class SwaggerConfig {
     @Bean
     public GroupedOpenApi memberApi() {
         return GroupedOpenApi.builder()
-                .group("회원-API")
+                .group("1. 회원-API")
                 .pathsToMatch("/v1/member/**")
                 .addOpenApiCustomizer(openApi ->
                         openApi.addSecurityItem(new SecurityRequirement().addList("bearerAuth"))
@@ -57,7 +57,7 @@ public class SwaggerConfig {
     @Bean
     public GroupedOpenApi meetingApi() {
         return GroupedOpenApi.builder()
-                .group("총회-API")
+                .group("2. 총회-API")
                 .pathsToMatch("/v1/meeting/**")
                 .build();
     }
@@ -65,26 +65,52 @@ public class SwaggerConfig {
     @Bean
     public GroupedOpenApi agendaApi() {
         return GroupedOpenApi.builder()
-                .group("안건-API")
+                .group("3. 안건-API")
                 .pathsToMatch("/v1/agenda/**")
-                .build();
-    }
-
-    @Bean
-    public GroupedOpenApi JujuListFileApi() {
-        return GroupedOpenApi.builder()
-                .group("주주명부 파일-API")
-                .pathsToMatch("/v1/juju-list-file/**")
                 .build();
     }
 
     @Bean
     public GroupedOpenApi MeetingJujuApi() {
         return GroupedOpenApi.builder()
-                .group("총회 주주-api")
+                .group("4. 총회 주주-api")
                 .pathsToMatch("/v1/juju/**")
                 .build();
     }
+
+
+    @Bean
+    public GroupedOpenApi JujuListFileApi() {
+        return GroupedOpenApi.builder()
+                .group("5. 주주명부 파일-API")
+                .pathsToMatch("/v1/juju-list-file/**")
+                .build();
+    }
+
+    @Bean
+    public GroupedOpenApi ElectronicProxyApi() {
+        return GroupedOpenApi.builder()
+                .group("6. 전자위임장-API")
+                .pathsToMatch("/v1/electronic-proxy/**")
+                .build();
+    }
+
+    @Bean
+    public GroupedOpenApi SplitVoteApi() {
+        return GroupedOpenApi.builder()
+                .group("7. 불통일의결권 행사-API")
+                .pathsToMatch("/v1/split-vote/**")
+                .build();
+    }
+
+    @Bean
+    public GroupedOpenApi DeclarationOfInterestApi() {
+        return GroupedOpenApi.builder()
+                .group("8. 이해관계자-API")
+                .pathsToMatch("/v1/declaration-of-interest/**")
+                .build();
+    }
+
 
 
 }

@@ -4,6 +4,7 @@ import '../styles/ShareholderRegister.css';
 import { useUpcomingMeetings } from '../../hooks/useUpcomingMeetings';
 import { Meeting } from '../../types/Meeting';
 
+
 interface Shareholder {
     name: string;
     id: string;

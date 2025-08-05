@@ -34,7 +34,8 @@ public class CustomSuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
 
         response.addCookie(cookie);
 
-        response.sendRedirect(frontUri);
+//        response.setHeader("Authorization", "Bearer " + token);
 
+        response.sendRedirect(frontUri);
     }
 }
