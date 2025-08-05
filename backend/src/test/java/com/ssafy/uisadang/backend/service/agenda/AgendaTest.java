@@ -1,4 +1,4 @@
-package com.ssafy.uisadang.backend.AgendaTest;
+package com.ssafy.uisadang.backend.service.agenda;
 import com.ssafy.uisadang.backend.constants.AgendaType;
 import com.ssafy.uisadang.backend.constants.MeetingStatus;
 import com.ssafy.uisadang.backend.domain.Agenda;
