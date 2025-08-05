@@ -4,8 +4,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 const DOCUMENT_TYPES = [
     { type: 'proxy', label: '위임장 제출' },
     { type: 'split_vote', label: '불통일 의결권 행사서 제출' },
-    { type: 'proposal', label: '의안제출서 제출' },
-    { type: 'question', label: '질의서 제출' },
+    { type: 'proposal', label: '주주제안서 제출' },
+    { type: 'question', label: '사전질의서 제출' },
     { type: 'notarization', label: '공증위임장 제출' },
 ];
 
