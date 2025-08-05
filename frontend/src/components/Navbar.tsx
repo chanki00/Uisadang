@@ -1,39 +1,51 @@
-import React, {useState} from 'react';
-import {Link} from 'react-router-dom';
-import "../styles/Navbar.css";
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import axiosInstance from '../hooks/axiosInstance';
+import '../styles/Navbar.css';
 
 interface NavbarProps {
     isOpen: boolean;
     setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
-const Navbar: React.FC<NavbarProps> = ({isOpen, setIsOpen}) => {
-    const isLoggedIn: boolean = false;
-    const userName: string = '홍길동';
-    const [isDocOpen, setIsDocOpen] = useState(false); // 서류 목록 열기 상태
+const Navbar: React.FC<NavbarProps> = ({ isOpen, setIsOpen }) => {
+    const [isLoggedIn, setIsLoggedIn] = useState(false);
+    const [userName, setUserName] = useState('');
+    const [isDocOpen, setIsDocOpen] = useState(false);
 
-    const toggleSidebar = () => {
-        setIsOpen(!isOpen);
-    };
+    const toggleSidebar = () => setIsOpen(!isOpen);
+    const toggleDocumentList = () => setIsDocOpen(!isDocOpen);
 
-    const toggleDocumentList = () => {
-        setIsDocOpen(!isDocOpen);
-    };
+    useEffect(() => {
+        const fetchUser = async () => {
+            try {
+                const res = await axiosInstance.get('/v1/member');
+                setUserName(res.data.name);
+                setIsLoggedIn(true); // ✅ 로그인 상태 반영
+            } catch (err) {
+                console.error('유저 정보 조회 실패:', err);
+            }
+        };
+
+        fetchUser();
+    }, []);
 
     return (
         <>
             <div className="navbar">
                 <div>
-                    <Link to="/"> <img src="/logo.png" alt="로고" className="logo-image"/> </Link>
+                    <Link to="/">
+                        <img src="/logo.png" alt="로고" className="logo-image" />
+                    </Link>
                 </div>
                 <div>
                     <div className="navbar-right-wrapper">
                         {isLoggedIn ? (
-                            <>
-                                <span className="user-info">{userName} 님 안녕하세요~</span>
-                            </>
+                            <span className="user-info">{userName} 님 안녕하세요~</span>
                         ) : (
-                            <Link to="/login" className="menu-item user-info">로그인 / 회원가입</Link>
+                            <Link to="/login" className="menu-item user-info">
+                                로그인 / 회원가입
+                            </Link>
                         )}
                         <div className="navbar-menu-icon" onClick={toggleSidebar}>
                             <div className="bar"></div>
@@ -41,7 +53,6 @@ const Navbar: React.FC<NavbarProps> = ({isOpen, setIsOpen}) => {
                             <div className="bar"></div>
                         </div>
                     </div>
-
                 </div>
             </div>
 
@@ -50,19 +61,27 @@ const Navbar: React.FC<NavbarProps> = ({isOpen, setIsOpen}) => {
             <div className={`sidebar ${isOpen ? 'open' : ''}`}>
                 <div className="sidebar-header">
                     <div className="sidebar-title">의사당</div>
-                    <button className="close-btn" onClick={toggleSidebar}>×</button>
+                    <button className="close-btn" onClick={toggleSidebar}>
+                        ×
+                    </button>
                 </div>
 
                 <div className="menu-group">
                     <div className="menu-label">회원</div>
-                    {/*{isLoggedIn ? (*/}
-                    {/*    <>*/}
-                            <Link to="/mypage" className="menu-item" onClick={toggleSidebar}>마이페이지</Link>
-                            <div className="menu-item" onClick={toggleSidebar}>로그아웃</div>
-                    {/*    </>*/}
-                    {/*) : (*/}
-                    {/*    <Link to="/login" className="menu-item" onClick={toggleSidebar}>로그인 / 회원가입</Link>*/}
-                    {/*)}*/}
+                    {isLoggedIn ? (
+                        <>
+                            <Link to="/mypage" className="menu-item" onClick={toggleSidebar}>
+                                마이페이지
+                            </Link>
+                            <div className="menu-item">
+                                로그아웃
+                            </div>
+                        </>
+                    ) : (
+                        <Link to="/login" className="menu-item" onClick={toggleSidebar}>
+                            로그인 / 회원가입
+                        </Link>
+                    )}
                 </div>
 
                 <div className="menu-group">
@@ -73,7 +92,7 @@ const Navbar: React.FC<NavbarProps> = ({isOpen, setIsOpen}) => {
                         </Link>
                     </div>
                     <div className="menu-item" onClick={toggleDocumentList}>
-                        서류제출 {isDocOpen ? '' : ''}
+                        서류제출
                     </div>
                     {isDocOpen && (
                         <div className="document-sublist">
@@ -97,12 +116,8 @@ const Navbar: React.FC<NavbarProps> = ({isOpen, setIsOpen}) => {
                                     전자위임장
                                 </Link>
                             </div>
-
-                            {/*<div className="document-subitem">위임장</div>*/}
-                            {/*<div className="document-subitem">주주명부 등재 확인서</div>*/}
                         </div>
                     )}
-
                 </div>
 
                 <div className="menu-group">
