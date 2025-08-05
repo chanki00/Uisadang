@@ -40,9 +40,6 @@ public class SplitVote {
     @Column(name = "stocks")
     private Long stocks;
 
-    @Column(name = "reason", columnDefinition = "TEXT")
-    private String reason;
-
     @Builder.Default // Lombok 빌더 사용 시 기본값을 '대기'로 설정
     @Column(name = "status")
     @JdbcTypeCode(SqlTypes.NAMED_ENUM) // PostgreSQL 네이티브 ENUM 타입 처리

@@ -18,7 +18,6 @@ public class SplitVoteDto {
     private String jujuNum;
     private LocalDateTime requestedAt;
     private Long stocks;
-    private String reason;
 
     @Builder.Default // Lombok 빌더 사용 시 기본값을 '대기'로 설정
     private SplitVoteStatus status = SplitVoteStatus.대기;

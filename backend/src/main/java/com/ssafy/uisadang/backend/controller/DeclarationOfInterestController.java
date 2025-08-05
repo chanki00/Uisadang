@@ -34,17 +34,12 @@ public class DeclarationOfInterestController {
             @ApiResponse(responseCode = "400", description = "잘못된 요청 데이터"),
             @ApiResponse(responseCode = "404", description = "관련된 총회 또는 안건을 찾을 수 없음")
     })
-    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE) // 파일 업로드를 위해 multipart/form-data 사용
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<DeclarationOfInterestDto> create(
             @Parameter(description = "신고 데이터 (JSON 형식)", required = true) @RequestPart("declaration") DeclarationOfInterestDto dto,
             @Parameter(description = "증빙 파일 (선택)") @RequestPart(value = "file", required = false) MultipartFile file
     ) {
-        // --- 파일 처리 로직 (S3 업로드 등) ---
-        if (file != null && !file.isEmpty()) {
-            // String uploadedFileName = fileStorageService.storeFile(file); // 예: 파일 저장 서비스 호출
-            // dto.setFileName(uploadedFileName);
-        }
-
+        // --- 파일 처리 로직 ---
         DeclarationOfInterestDto createdDto = declarationService.createDeclaration(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdDto);
     }
@@ -68,9 +63,9 @@ public class DeclarationOfInterestController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "조회 성공")
     })
-    @GetMapping(params = "meetingId") // 'meetingId' 파라미터가 있을 때 이 메서드가 매핑됨
+    @GetMapping("/meeting/{meetingId}")
     public ResponseEntity<List<DeclarationOfInterestDto>> getByMeetingId(
-            @Parameter(description = "조회할 총회의 ID", required = true) @RequestParam Long meetingId
+            @Parameter(description = "조회할 총회의 ID", required = true) @PathVariable Long meetingId // <--- @PathVariable로 변경
     ) {
         List<DeclarationOfInterestDto> dtoList = declarationService.getDeclarationsByMeetingId(meetingId);
         return ResponseEntity.ok(dtoList);
@@ -81,9 +76,9 @@ public class DeclarationOfInterestController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "조회 성공")
     })
-    @GetMapping(params = "agendaId") // 'agendaId' 파라미터가 있을 때 이 메서드가 매핑됨
+    @GetMapping("/agenda/{agendaId}")
     public ResponseEntity<List<DeclarationOfInterestDto>> getByAgendaId(
-            @Parameter(description = "조회할 안건의 ID", required = true) @RequestParam Long agendaId
+            @Parameter(description = "조회할 안건의 ID", required = true) @PathVariable Long agendaId // <--- @PathVariable로 변경
     ) {
         List<DeclarationOfInterestDto> dtoList = declarationService.getDeclarationsByAgendaId(agendaId);
         return ResponseEntity.ok(dtoList);

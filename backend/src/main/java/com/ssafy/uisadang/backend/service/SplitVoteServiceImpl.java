@@ -100,7 +100,6 @@ public class SplitVoteServiceImpl implements SplitVoteService {
                 .jujuNum(entity.getJujuNum())
                 .requestedAt(entity.getRequestedAt())
                 .stocks(entity.getStocks())
-                .reason(entity.getReason())
                 .status(entity.getStatus())
                 .rejectionReason(entity.getRejectionReason())
                 .approvedAt(entity.getApprovedAt())
@@ -114,7 +113,6 @@ public class SplitVoteServiceImpl implements SplitVoteService {
                 .jujuNum(dto.getJujuNum())
                 .requestedAt(dto.getRequestedAt() != null ? dto.getRequestedAt() : LocalDateTime.now())
                 .stocks(dto.getStocks())
-                .reason(dto.getReason())
                 .status(dto.getStatus()) // DTO에 설정된 기본값 사용
                 .build();
     }
