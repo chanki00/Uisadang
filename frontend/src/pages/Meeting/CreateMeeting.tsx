@@ -71,7 +71,7 @@ const CreateMeeting: React.FC = () => {
             status: "예정",
             totalStocks: 0,
             videoUrl: '',
-            hostId: '1',
+            hostId: 1,
             datetime: datetime.toISOString(),
         };
 

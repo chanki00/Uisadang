@@ -8,6 +8,6 @@ export interface CreateMeetingRequest {
     status: string;
     totalStocks: number;
     videoUrl: string;
-    hostId: string;
+    hostId: number;
     datetime: string;
 }
