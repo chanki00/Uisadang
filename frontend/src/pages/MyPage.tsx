@@ -44,8 +44,6 @@ const MyPage: React.FC = () => {
                     <tr>
                         <th>총회명</th>
                         <th>일시</th>
-                        <th>투표</th>
-                        <th>발언</th>
                         <th>다시보기</th>
                     </tr>
                     </thead>
@@ -53,15 +51,11 @@ const MyPage: React.FC = () => {
                     <tr>
                         <td>2025년 정기주주총회</td>
                         <td>2025.03.15 14:00</td>
-                        <td><span className="badge">🟢 완료</span></td>
-                        <td><span className="badge">미참여</span></td>
                         <td className="watch-button">▶️</td>
                     </tr>
                     <tr>
                         <td>2024년 임시주주총회</td>
                         <td>2024.11.20 10:00</td>
-                        <td><span className="badge">🟢 완료</span></td>
-                        <td><span className="badge">참여</span></td>
                         <td className="watch-button">▶️</td>
                     </tr>
                     </tbody>
@@ -76,11 +70,23 @@ const MyPage: React.FC = () => {
                 <div className="application-type-tabs">
                     <span className={`type-tab ${selectedType === '불통일' ? 'active' : ''}`}
                           onClick={() => setSelectedType('불통일')}>
-                        불통일 의결 신청
+                        불통일
                     </span>
                     <span className={`type-tab ${selectedType === '전자' ? 'active' : ''}`}
                         onClick={() => setSelectedType('전자')}>
-                        전자 위임장 승인
+                        전자 위임장
+                    </span>
+                    <span className={`type-tab ${selectedType === '의안' ? 'active' : ''}`}
+                          onClick={() => setSelectedType('의안')}>
+                        의안제출서
+                    </span>
+                    <span className={`type-tab ${selectedType === '질의' ? 'active' : ''}`}
+                          onClick={() => setSelectedType('질의')}>
+                        사전질의서
+                    </span>
+                    <span className={`type-tab ${selectedType === '공증' ? 'active' : ''}`}
+                          onClick={() => setSelectedType('공증')}>
+                        공증위임장
                     </span>
                 </div>
 
@@ -139,8 +145,108 @@ const MyPage: React.FC = () => {
                         </tbody>
                     </table>
                 )}
-            </section>
 
+                {/* 의안제출서 승인 테이블 */}
+                {selectedType === '의안' && (
+                    <table className="application-table">
+                        <thead>
+                        <tr>
+                            <th>총회명</th>
+                            <th>안건명</th>
+                            <th>신청인</th>
+                            <th>제출일</th>
+                            <th>상태</th>
+                            <th>첨부파일</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td>제45기 정기주주총회</td>
+                            <td>제1호 의안: 재무제표 승인</td>
+                            <td>이대리</td>
+                            <td>2025-01-15</td>
+                            <td><span className="badge">✅ 승인</span></td>
+                            <td><span className="action-icon">💾</span></td>
+                        </tr>
+                        <tr>
+                            <td>2025년 임시주주총회</td>
+                            <td>제2호 의안: 이사 선임</td>
+                            <td>박대리</td>
+                            <td>2025-01-10</td>
+                            <td><span className="badge">⏳ 검토중</span></td>
+                            <td><span className="action-icon">💾</span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                )}
+
+            {/* 사전 질의서 승인 테이블 */}
+            {selectedType === '질의' && (
+                <table className="application-table">
+                    <thead>
+                    <tr>
+                        <th>총회명</th>
+                        <th>안건명</th>
+                        <th>대리인</th>
+                        <th>제출일</th>
+                        <th>상태</th>
+                        <th>첨부파일</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td>제45기 정기주주총회</td>
+                        <td>제1호 의안: 재무제표 승인</td>
+                        <td>이대리</td>
+                        <td>2025-01-15</td>
+                        <td><span className="badge">✅ 승인</span></td>
+                        <td><span className="action-icon">💾</span></td>
+                    </tr>
+                    <tr>
+                        <td>2025년 임시주주총회</td>
+                        <td>제2호 의안: 이사 선임</td>
+                        <td>박대리</td>
+                        <td>2025-01-10</td>
+                        <td><span className="badge">⏳ 검토중</span></td>
+                        <td><span className="action-icon">💾</span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            )}
+            {/* 공증 위임장 승인 테이블 */}
+            {selectedType === '공증' && (
+                <table className="application-table">
+                    <thead>
+                    <tr>
+                        <th>총회명</th>
+                        <th>안건명</th>
+                        <th>대리인</th>
+                        <th>제출일</th>
+                        <th>상태</th>
+                        <th>첨부파일</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td>제45기 정기주주총회</td>
+                        <td>제1호 의안: 재무제표 승인</td>
+                        <td>이대리</td>
+                        <td>2025-01-15</td>
+                        <td><span className="badge">✅ 승인</span></td>
+                        <td><span className="action-icon">💾</span></td>
+                    </tr>
+                    <tr>
+                        <td>2025년 임시주주총회</td>
+                        <td>제2호 의안: 이사 선임</td>
+                        <td>박대리</td>
+                        <td>2025-01-10</td>
+                        <td><span className="badge">⏳ 검토중</span></td>
+                        <td><span className="action-icon">💾</span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            )}
+            </section>
         </div>
     );
 };
