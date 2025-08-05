@@ -3,6 +3,7 @@ package com.ssafy.uisadang.backend.controller;
 import com.ssafy.uisadang.backend.dto.MemberDto;
 import com.ssafy.uisadang.backend.dto.MemberResponse;
 import com.ssafy.uisadang.backend.dto.MemberUpdateRequest;
+import com.ssafy.uisadang.backend.oauth2.CustomOAuth2User;
 import com.ssafy.uisadang.backend.oauth2.CustomUserDetails;
 import com.ssafy.uisadang.backend.service.MemberService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -42,7 +43,7 @@ public class MemberController {
     @GetMapping
     public ResponseEntity<MemberResponse> findMemberById(
             @Parameter(description = "인증된 회원의 ID", required = true, hidden = true)
-            @AuthenticationPrincipal CustomUserDetails userDetails) {
+            @AuthenticationPrincipal CustomOAuth2User userDetails) {
         System.out.println("멤버조회");
         Long id =  userDetails.getId();
         Optional<MemberResponse> member = mService.findById(id);
