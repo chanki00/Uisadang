@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useParams } from 'react-router-dom';
 import {
   LocalVideoTrack,
   RemoteParticipant,
@@ -77,7 +78,8 @@ function OpenViduPage() {
       voteType: "특별결의" as "보통결의" | "특별결의",
     },
   ]);
-
+  const { meetingId } = useParams<{ meetingId: string }>();
+  const userId = Number(localStorage.getItem("userId"));
 
   // 입장/토큰 함수 및 useEffect는 여기 포함
   async function getToken(roomName: string, participantName: string) {
@@ -186,7 +188,9 @@ function OpenViduPage() {
           setApprovedSpeakers={setApprovedSpeakers}
           setRoom={setRoom}
           agendaData={agendaData}
-          setAgendaData={setAgendaData}
+          setAgendaData={setAgendaData} 
+          meetingId={Number(meetingId)}     // ✅ 숫자 변환 주의
+          userId={userId}
         />
       )}
     </>

@@ -39,4 +39,6 @@ export interface ConferenceRoomProps {
   setRoom: (room?: Room) => void;
   agendaData: AgendaItem[];
   setAgendaData: React.Dispatch<React.SetStateAction<AgendaItem[]>>;
+  meetingId: number;
+  userId: number;
 }

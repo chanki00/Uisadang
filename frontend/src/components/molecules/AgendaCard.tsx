@@ -18,10 +18,12 @@ interface Props {
   voters?: { name: string; vote: string; shares: number }[];
   handleVote?: () => void;
   openResultModal?: () => void;
-  activeVotingAgendaId?: number | null; 
+  activeVotingAgendaId?: number | null;
+  isDelegate?: boolean;
+  handleProxyVote?: () => void; 
 }
 
-const AgendaCard = ({ id, title, description, status, voteType, isActive, voteSummary, quorumStatus,voters,handleVote,openResultModal,activeVotingAgendaId, }: Props) => {
+const AgendaCard = ({ id, title, description, status, voteType, isActive, voteSummary, quorumStatus,voters,handleVote,openResultModal,activeVotingAgendaId,isDelegate,handleProxyVote }: Props) => {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -53,6 +55,11 @@ const AgendaCard = ({ id, title, description, status, voteType, isActive, voteSu
             <div>
                 <p>정족수 현황: {quorumStatus ?? 0}% 충족</p>
                 <button onClick={handleVote}>투표하기</button>
+                {isDelegate && (
+                  <button onClick={handleProxyVote} style={{ marginLeft: 8 }}>
+                    대리인 투표하기
+                  </button>
+                )}
             </div>
             )}
 

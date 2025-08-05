@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ConferenceRoomProps } from "../../types/openvidutype";
 import { createLocalAudioTrack, RoomEvent } from "livekit-client";
+import axios from "axios";
 import VideoComponent from "../molecules/VideoComponent";
 import AudioComponent from "../molecules/AudioComponent";
 import AgendaCard from '../molecules/AgendaCard';
@@ -19,15 +20,25 @@ function ConferenceRoom({
   setApprovedSpeakers,
   setRoom,
   agendaData,
-  setAgendaData
-}: ConferenceRoomProps) {
+  setAgendaData,
+  meetingId,
+  userId
+}: ConferenceRoomProps & { meetingId: number; userId: number }) {
   const [activeTab, setActiveTab] = useState<'전체' | '대기중' | '진행중' | '완료'>('전체');
   const [roomName, setRoomName] = useState("TestRoom");
   const [isVoteModalOpen, setVoteModalOpen] = useState(false);
   const [isVoteResultOpen, setVoteResultOpen] = useState(false);
   const [activeVotingAgendaId, setActiveVotingAgendaId] = useState<number | null>(null);
+  const [isDelegate, setIsDelegate] = useState(false);
+  const [delegateInfo, setDelegateInfo] = useState<null | {
+    proxyId: number;
+    delegatedStocks: number;   // 위임받은 주식수
+    approvedAt?: string | null; // 승인일(승인 여부 판단용)
+  }>(null);
+  const [voteMode, setVoteMode] = useState<null | 'owner' | 'proxy'>(null);
 
-  const handleOpenVoteModal = () => {
+  const handleOpenVoteModal = (mode: 'owner' | 'proxy' = 'owner') => {
+    setVoteMode(mode);
     setVoteModalOpen(true);
   };
 
@@ -92,6 +103,33 @@ function ConferenceRoom({
     };
   }, [room, setAgendaData]);
 
+  useEffect(() => {
+    async function fetchProxyList() {
+      try {
+        console.log("✅ useEffect triggered:", { meetingId, userId });
+        if (!meetingId || !userId) return;
+        const res = await axios.get(`/v1/electronic-proxy/meeting/${meetingId}`);
+        const list: any[] = res.data ?? [];
+        console.log(res.data);
+        // 현재 로그인 사용자가 대리인으로 등록된 위임장(승인 완료)을 찾음
+        const myProxy = list.find((p) => p?.delegateId === userId && (p?.approvedAt ?? null));
+        if (myProxy) {
+          setIsDelegate(true);
+          setDelegateInfo({
+            proxyId: myProxy.id,
+            delegatedStocks: Number(myProxy.delegatedStocks ?? 0),
+            approvedAt: myProxy.approvedAt,
+          });
+        } else {
+          setIsDelegate(false);
+          setDelegateInfo(null);
+        }
+      } catch (e) {
+        console.error("전자위임장 조회 실패:", e);
+      }
+    }
+    fetchProxyList();
+  }, [meetingId, userId]);
 
 
   const voteResultTitle = "제1호 의안 - 제41기 재무제표 승인 의 건";
@@ -146,20 +184,39 @@ function ConferenceRoom({
                   <AgendaCard 
                     key={agenda.id} 
                     {...agenda} isActive={idx === 0} 
-                    handleVote={handleOpenVoteModal} 
+                    handleVote={() => handleOpenVoteModal('owner')}
+                    isDelegate = {isDelegate} 
+                    handleProxyVote={() => handleOpenVoteModal('proxy')}
                     openResultModal={() => setVoteResultOpen(true)}
                     activeVotingAgendaId={activeVotingAgendaId}
                   />
               ))}
               {isVoteModalOpen && (
                 <VoteModal
-                  totalShares={900}
+                  totalShares={
+                    voteMode === 'proxy'
+                      ? (delegateInfo?.delegatedStocks ?? 0)
+                      : 900
+                  }
                   isUninomial={true}
-                  onClose={() => setVoteModalOpen(false)}
+                  onClose={() => {
+                    setVoteModalOpen(false);
+                    setVoteMode(null);
+                  }}
                   onSubmit={(votes) => {
                     console.log('제출된 투표:', votes);
+                    const payload = {
+                      mode: voteMode,
+                      proxyId: voteMode === 'proxy' ? delegateInfo?.proxyId : undefined,
+                      meetingId,
+                      agendaId: activeVotingAgendaId,
+                      votes,
+                    };
+                    console.log('제출된 투표:',payload);
+
                     setVoteModalOpen(false);
                     setVoteResultOpen(true);
+                    setVoteMode(null);
                   }}
                 />
               )}
