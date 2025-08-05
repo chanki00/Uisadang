@@ -11,6 +11,8 @@ import MyPage from "./pages/MyPage";
 import Disagreement from "./pages/Disagreement";
 import Proxy from "./pages/Proxy";
 import VerifyIdentity from "./pages/VerifyIdentity";
+import DocumentSelectPage from './pages/Document/DocumentSelectPage';
+import DocumentUploadPage from './pages/Document/DocumentUploadPage';
 
 import '../src/App.css';
 import ScheduleDetailPage from "./pages/ScheduleDetailPage";
@@ -33,10 +35,14 @@ const App: React.FC = () => {
                     <Route path="/scheduleListregister" element={<ScheduleListRegister />} />
                     <Route path="/schedule" element={<ScheduleListPage />} />
                     <Route path="/Schedule/:generalMeetingId" element={<ScheduleDetailPage />} />
+                    <Route path="/meeting/:id/documents/upload" element={<DocumentUploadPage />} />
                     <Route path="/mypage" element={<MyPage />} />
                     <Route path="/disagreement" element={<Disagreement />} />
                     <Route path="/proxy" element={<Proxy />} />
                     <Route path="/verifyIdentity" element={<VerifyIdentity />} />
+                    <Route path="/documents/select/:id" element={<DocumentSelectPage />} />
+                    <Route path="/documents/upload/:type/:id" element={<DocumentUploadPage />} />
+
                 </Routes>
             </main>
 
