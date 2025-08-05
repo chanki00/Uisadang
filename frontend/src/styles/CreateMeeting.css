@@ -1,0 +1,241 @@
+.meeting-container {
+    width: 700px;
+    margin: 0 auto;
+    padding: 20px 40px;
+    background-color: white;
+    border-radius: 12px;
+    margin-bottom: 40px;
+    font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+label {
+    margin-bottom: 4px;
+    font-weight: 500;
+    font-size: 14px;
+}
+
+input[type="text"],
+input[type="date"],
+input[type="time"],
+input[type="number"],
+input[type="file"],
+select,
+textarea {
+    background-color: #ffffff;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 15px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+input[readonly] {
+    background-color: #f5f5f5;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.form-row {
+    display: flex;
+    flex-direction: column;
+    resize: none;
+}
+
+button.submit-button {
+    width: 100%;
+    padding: 14px;
+    background-color: #1A2A80;
+    color: white;
+    border: none;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 6px;
+}
+
+button.submit-button:hover {
+    background-color: #132066;
+}
+
+.uploaded-file-row {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.uploaded-filename {
+    font-size: 14px;
+    color: #333;
+}
+
+.remove-file-button {
+    background-color: #ff4d4d;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: background-color 0.2s ease;
+}
+
+.remove-file-button:hover {
+    background-color: #d93636;
+}
+
+.info-box {
+    background-color: #f0f4ff;
+    padding: 10px 20px;
+    border-left: 4px solid #1A2A80;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #333;
+    margin-bottom: 24px;
+    line-height: 1.6;
+}
+
+.agenda-item {
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    padding: 16px;
+    margin-bottom: 16px;
+    background-color: #f9f9f9;
+    position: relative;
+    gap: 12px;
+}
+
+.agenda-item button {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: none;
+    border: none;
+    font-size: 18px;
+    color: #888;
+    cursor: pointer;
+}
+
+.agenda-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+.agenda-item .form-row {
+    margin-bottom: 16px; /* 각 항목 간 여백 */
+}
+.create {
+    width: 100%;
+    padding: 12px;
+    background-color: white;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 6px;
+}
+.agenda-label {
+    font-weight: bold;
+    margin-bottom: 10px;
+    font-size: 20px;
+}
+
+.stakeholder-section {
+    margin-top: 40px;
+    padding: 20px;
+    border: 1px solid #eee;
+    border-radius: 10px;
+    background-color: #f9f9f9;
+    font-size: 14px;
+}
+
+.stakeholder-section h4 {
+    font-size: 16px;
+    margin-bottom: 12px;
+}
+
+.stakeholder-tabs {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.stakeholder-tabs .tab {
+    padding: 6px 12px;
+    border: 1px solid #ccc;
+    background-color: white;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.stakeholder-tabs .tab.active {
+    background-color: #1A2A80;
+    color: white;
+    border-color: #1A2A80;
+}
+
+.stakeholder-tabs .tab.disabled {
+    background-color: #eee;
+    color: #999;
+    border-color: #ccc;
+    cursor: not-allowed;
+}
+
+.stakeholder-note {
+    margin-bottom: 10px;
+    color: #333;
+}
+
+.csv-upload-box {
+    padding: 20px;
+    border: 1px dashed #ccc;
+    border-radius: 8px;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.csv-placeholder {
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 10px;
+}
+
+.upload-button {
+    padding: 8px 16px;
+    background-color: black;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.template-download {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #444;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.form-date {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.form-date .form-row {
+    flex: 1;
+    min-width: 200px;
+}

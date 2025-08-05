@@ -1,0 +1,109 @@
+package com.ssafy.uisadang.backend.config;
+
+import io.swagger.v3.oas.annotations.enums.SecuritySchemeIn;
+import io.swagger.v3.oas.annotations.enums.SecuritySchemeType;
+import io.swagger.v3.oas.annotations.security.SecurityScheme;
+import io.swagger.v3.oas.models.Components;
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
+import io.swagger.v3.oas.models.servers.Server;
+import org.springdoc.core.models.GroupedOpenApi;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@SecurityScheme(
+        name = "bearerAuth", // 헤더명
+        type = SecuritySchemeType.HTTP,
+        scheme = "bearer",      // Bearer 방식
+        bearerFormat = "JWT",   // JWT라고 명시(생략해도 무관)
+        in = SecuritySchemeIn.HEADER
+)
+
+@Configuration
+public class SwaggerConfig {
+
+    @Value("${VITE_BACKEND_BASE_URL}")
+    String backendBaseUrl;
+
+   @Bean
+    public OpenAPI openAPI() {
+        // 👇 Server 객체를 메서드 안에서 생성하고
+        Server server = new Server().url(backendBaseUrl).description("운영 서버");
+
+        // 👇 .addServersItem()을 사용하여 OpenAPI 객체에 등록합니다.
+        return new OpenAPI()
+                .addServersItem(server) // 이 줄을 추가하는 것이 핵심입니다.
+                .components(new Components())
+                .info(new Info()
+                        .title("API Test")
+                        .description("API 문서 예시입니다.")
+                        .version("1.0.0")
+                );
+    }
+
+    @Bean
+    public GroupedOpenApi memberApi() {
+        return GroupedOpenApi.builder()
+                .group("1. 회원-API")
+                .pathsToMatch("/v1/member/**")
+                .addOpenApiCustomizer(openApi ->
+                        openApi.addSecurityItem(new SecurityRequirement().addList("bearerAuth"))
+                )
+                .build();
+    }
+
+    @Bean
+    public GroupedOpenApi meetingApi() {
+        return GroupedOpenApi.builder()
+                .group("2. 총회-API")
+                .pathsToMatch("/v1/meeting/**")
+                .build();
+    }
+
+    @Bean
+    public GroupedOpenApi agendaApi() {
+        return GroupedOpenApi.builder()
+                .group("3. 안건-API")
+                .pathsToMatch("/v1/agenda/**")
+                .build();
+    }
+
+    @Bean
+    public GroupedOpenApi MeetingJujuApi() {
+        return GroupedOpenApi.builder()
+                .group("4. 총회 주주-api")
+                .pathsToMatch("/v1/juju/**")
+                .build();
+    }
+
+
+    @Bean
+    public GroupedOpenApi JujuListFileApi() {
+        return GroupedOpenApi.builder()
+                .group("5. 주주명부 파일-API")
+                .pathsToMatch("/v1/juju-list-file/**")
+                .build();
+    }
+
+    @Bean
+    public GroupedOpenApi ElectronicProxyApi() {
+        return GroupedOpenApi.builder()
+                .group("6. 전자위임장-API")
+                .pathsToMatch("/v1/electronic-proxy/**")
+                .build();
+    }
+
+    @Bean
+    public GroupedOpenApi SplitVoteApi() {
+        return GroupedOpenApi.builder()
+                .group("7. 불통일의결권 행사-API")
+                .pathsToMatch("/v1/split-vote/**")
+                .build();
+    }
+
+
+
+
+}

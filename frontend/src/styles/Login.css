@@ -1,0 +1,111 @@
+html, body, #root {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+}
+
+.login-section {
+    background-color: #f9f7f7;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 560px;
+}
+.login-title {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.login-box {
+    max-width: 500px;
+    padding: 24px;
+    background-color: white;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.social-login {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+}
+
+.naverLogin {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 300px;
+    height: 45px;
+    background-color: #03c75a;
+    color: white;
+    font-weight: bold;
+    font-size: 16px;
+    border-radius: 8px;
+    position: relative;
+}
+
+.naverLogin img {
+    position: absolute;
+    width: 45px;
+    object-fit: contain;
+    padding-right: 245px;
+}
+
+.googleLogin {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 300px;
+    height: 45px;
+    background-color: #F2F2F2;
+    color: black;
+    font-weight: bold;
+    font-size: 16px;
+    border-radius: 8px;
+    position: relative;
+}
+
+.googleLogin img {
+    position: absolute;
+    width: 45px;
+    object-fit: contain;
+    padding-right: 245px;
+}
+
+.social-login a {
+    text-decoration: none;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.form input {
+    padding: 10px;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+.form button {
+    padding: 10px;
+    font-size: 15px;
+    background-color: #3f72af;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.form button:hover {
+    background-color: #365f91;
+}
