@@ -147,7 +147,7 @@ function ConferenceRoom({
   };
 
   return (
-    <div className="container">
+    <div className="conf-container">
       <div id="room" style={{ display: "flex", flexDirection: "row", gap: "2rem" }}>
         {/* 왼쪽: 영상 + 안건 */}
         <div className="left-panel">

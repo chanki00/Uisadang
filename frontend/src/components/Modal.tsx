@@ -2,21 +2,20 @@ import React from 'react';
 import '../styles/Modal.css';
 
 interface ModalProps {
-    title ?: string;
+    title: string;
+    content: string;
     onClose: () => void;
-    children: React.ReactNode;
-    className?: string;
 }
 
-const Modal: React.FC<ModalProps> = ({ title,  onClose, children, className = '' }) => {
+const Modal: React.FC<ModalProps> = ({ title, content, onClose }) => {
     return (
         <div className="modal-backdrop" onClick={onClose}>
-            <div className={`modal-box ${className}`} onClick={(e) => e.stopPropagation()}>
+            <div className="modal-box" onClick={(e) => e.stopPropagation()}>
                 <button className="modal-close-icon" onClick={onClose}>
                     &times;
                 </button>
-                {title && <h3 className="modal-title">{title}</h3>}
-                <div className="modal-content">{children}</div>
+                <h3 className="modal-title">{title}</h3>
+                <div className="modal-content">{content}</div>
             </div>
         </div>
     );

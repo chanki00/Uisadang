@@ -27,7 +27,7 @@ const AgendaCard = ({ id, title, description, status, voteType, isActive, voteSu
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div className={`agenda-card ${isActive ? 'active' : ''}`}>
+    <div className={`conf-agenda-card ${isActive ? 'active' : ''}`}>
       <div className="agenda-card-header">
         <div className="agenda-title">{title}</div>
         <div className="badge-group">
@@ -41,7 +41,7 @@ const AgendaCard = ({ id, title, description, status, voteType, isActive, voteSu
       </div>
       <div className="agenda-status">
         <div className="agenda-description">{description}</div>
-        {voteType && <span className="agenda-type">{voteType}</span>}
+        {voteType && <span className="conf-agenda-type">{voteType}</span>}
       </div>
 
         {/* 👇 여기부터 추가된 조건부 상세 정보 */}
