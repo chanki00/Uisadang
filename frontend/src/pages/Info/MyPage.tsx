@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import '../styles/MyPage.css';
+import '../../styles/MyPage.css';
 
 const MyPage: React.FC = () => {
     const [selectedType, setSelectedType] = useState<'불통일' | '전자'>('불통일');

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import '../styles/ScheduleItem.css';
+import '../../styles/ScheduleItem.css';
 import dayjs from 'dayjs';
 import 'dayjs/locale/ko';
 import { Meeting } from '../../types/Meeting';

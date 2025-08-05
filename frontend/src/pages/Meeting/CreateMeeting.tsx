@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import '../styles/CreateMeeting.css';
+import '../../styles/CreateMeeting.css';
 import {useCreateMeeting} from '../../hooks/useCreateMeeting';
 import axios from "axios";
 import {useCreateAgenda} from '../../hooks/useCreateAgenda';

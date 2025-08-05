@@ -1,7 +1,7 @@
 import { useParams } from 'react-router-dom';
 import { useMeetingDetail } from '../../hooks/useMeetingDetail';
 import { useAgendaList } from '../../hooks/useAgendaList';
-import '../styles/ScheduleDetailPage.css';
+import '../../styles/ScheduleDetailPage.css';
 
 import dayjs from 'dayjs';
 import 'dayjs/locale/ko';
