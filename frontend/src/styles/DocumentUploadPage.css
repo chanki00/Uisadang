@@ -1,0 +1,148 @@
+/* 공공기관 스타일 느낌을 위한 DocumentUploadPage 전용 스타일 */
+.document-upload-container {
+    min-height: 100vh;
+    background: #f7fafd;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 40px 0;
+}
+
+.document-upload-card {
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    width: 600px;
+    max-width: 95vw;
+    padding: 36px 40px 32px 40px;
+    border: 1.5px solid #e3e8ee;
+}
+
+.form-section {
+    margin-bottom: 28px;
+}
+
+.form-label {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1a355b;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.form-select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid #bfc9d9;
+    border-radius: 7px;
+    background: #fafdff;
+    font-size: 15px;
+    color: #1a355b;
+}
+
+.upload-box {
+    padding: 22px;
+    text-align: center;
+    border: 2px dashed #bfc9d9;
+    border-radius: 7px;
+    background: #fafdff;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+.upload-box:hover {
+    border-color: #2d8cff;
+}
+
+.upload-message {
+    font-weight: 500;
+    color: #1a355b;
+    font-size: 15px;
+}
+.upload-subtext {
+    font-size: 12px;
+    color: #7a8ca3;
+    margin-top: 4px;
+}
+
+.uploaded-file-row {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.uploaded-filename {
+    font-size: 14px;
+    color: #1a355b;
+}
+.remove-file-button {
+    background: #f5f5f5;
+    border: 1px solid #bfc9d9;
+    border-radius: 6px;
+    padding: 4px 10px;
+    cursor: pointer;
+    color: #888;
+    font-size: 13px;
+    transition: background 0.2s;
+}
+.remove-file-button:hover {
+    background: #e3e8ee;
+}
+
+.submit-button {
+    width: 100%;
+    padding: 13px;
+    background: #2d8cff;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 18px;
+    box-shadow: 0 2px 6px rgba(45,140,255,0.07);
+    letter-spacing: 1px;
+    transition: background 0.2s;
+}
+.submit-button:hover {
+    background: #1a355b;
+}
+
+.document-upload-card h2 {
+    color: #1a355b;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 24px;
+    border-left: 5px solid #2d8cff;
+    padding-left: 12px;
+    background: linear-gradient(90deg, #fafdff 80%, #e3e8ee 100%);
+}
+
+/* 사이드 네비게이션 느낌 (예시) */
+.document-side-nav {
+    position: absolute;
+    left: 0;
+    top: 80px;
+    width: 180px;
+    background: #fafdff;
+    border-right: 1.5px solid #e3e8ee;
+    padding: 30px 0 0 0;
+    min-height: 500px;
+}
+.document-side-nav ul {
+    list-style: none;
+    padding: 0 0 0 24px;
+    margin: 0;
+}
+.document-side-nav li {
+    font-size: 15px;
+    color: #1a355b;
+    margin-bottom: 18px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+.document-side-nav li.active, .document-side-nav li:hover {
+    color: #2d8cff;
+    font-weight: 700;
+}

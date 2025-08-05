@@ -21,6 +21,6 @@ public class MeetingDto {
     private MeetingStatus status;    // status enum ('예정', '진행중', '완료')
     private Long totalStocks;        // total_stocks 컬럼명과 매핑
     private String videoUrl;         // video_url 컬럼명과 매핑
-    private String hostId;           // host_id
+    private Long hostId;           // host_id
     private LocalDateTime datetime;  // datetime
 }

@@ -3,6 +3,8 @@ package com.ssafy.uisadang.backend.domain;
 import com.ssafy.uisadang.backend.constants.AgendaType;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Getter
 @Setter
@@ -30,9 +32,10 @@ public class Agenda {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "type", nullable = false)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     private AgendaType type;
 
-    @Column(name = "issued_stocks")
-    private Long issuedStocks;
+    @Column(name = "total_stocks")
+    private Long totalStocks;
 
 }

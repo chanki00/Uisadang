@@ -1,0 +1,28 @@
+.agenda-item {
+    padding: 16px;
+    border: 1px solid #ddd;
+    margin-bottom: 12px;
+    border-radius: 8px;
+}
+
+.agenda-item .number {
+    font-weight: bold;
+    font-size: 20px;
+    margin-bottom: 4px;
+}
+
+.agenda-item .title {
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.agenda-item .description {
+    font-size: 14px;
+    color: #555;
+    margin: 4px 0;
+}
+
+.agenda-item .meta {
+    font-size: 13px;
+    color: #888;
+}

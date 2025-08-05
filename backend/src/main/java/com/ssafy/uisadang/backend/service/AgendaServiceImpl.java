@@ -5,6 +5,7 @@ import com.ssafy.uisadang.backend.domain.Meeting;
 import com.ssafy.uisadang.backend.dto.AgendaDto;
 import com.ssafy.uisadang.backend.repository.AgendaRepository;
 import com.ssafy.uisadang.backend.repository.MeetingRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,16 +15,11 @@ import java.util.stream.Collectors;
 
 @Service
 @Transactional
+@RequiredArgsConstructor
 public class AgendaServiceImpl implements AgendaService {
 
     private final AgendaRepository agendaRepository;
     private final MeetingRepository meetingRepository;
-
-    @Autowired
-    public AgendaServiceImpl(AgendaRepository agendaRepository, MeetingRepository meetingRepository) {
-        this.agendaRepository = agendaRepository;
-        this.meetingRepository = meetingRepository;
-    }
 
     /**
      * 안건 생성
@@ -46,7 +42,7 @@ public class AgendaServiceImpl implements AgendaService {
                 .title(dto.getTitle())
                 .description(dto.getDescription())
                 .type(dto.getType())
-                .issuedStocks(dto.getIssuedStocks())
+                .totalStocks(dto.getTotalStocks())
                 .build();
 
         // DB에 저장
@@ -120,7 +116,7 @@ public class AgendaServiceImpl implements AgendaService {
         agenda.setTitle(dto.getTitle());
         agenda.setDescription(dto.getDescription());
         agenda.setType(dto.getType());
-        agenda.setIssuedStocks(dto.getIssuedStocks());
+        agenda.setTotalStocks(dto.getTotalStocks());
 
         // 수정 내용 저장
         Agenda updated = agendaRepository.save(agenda);
@@ -154,7 +150,7 @@ public class AgendaServiceImpl implements AgendaService {
                 .title(entity.getTitle())
                 .description(entity.getDescription())
                 .type(entity.getType())
-                .issuedStocks(entity.getIssuedStocks())
+                .totalStocks(entity.getTotalStocks())
                 .build();
     }
 }
