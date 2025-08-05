@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import '../styles/VerifyIdentity.css';
+import '../../styles/VerifyIdentity.css';
 
 const VerifyIdentity: React.FC = () => {
     const [shareholderType, setShareholderType] = useState<'개인' | '법인'>('개인');

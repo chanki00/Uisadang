@@ -1,8 +1,8 @@
 import React, {useState} from 'react';
-import '../styles/CreateMeeting.css';
-import {useCreateMeeting} from '../hooks/useCreateMeeting';
+import '../../styles/CreateMeeting.css';
+import {useCreateMeeting} from '../../hooks/useCreateMeeting';
 import axios from "axios";
-import {useCreateAgenda} from '../hooks/useCreateAgenda';
+import {useCreateAgenda} from '../../hooks/useCreateAgenda';
 
 const CreateMeeting: React.FC = () => {
     const [meeting, setMeeting] = useState({

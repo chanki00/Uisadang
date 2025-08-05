@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import Papa from 'papaparse';
-import '../styles/ShareholderRegister.css';
-import { useUpcomingMeetings } from '../hooks/useUpcomingMeetings';
-import { Meeting } from '../types/Meeting';
+import '../../styles/ShareholderRegister.css';
+import { useUpcomingMeetings } from '../../hooks/useUpcomingMeetings';
+import { Meeting } from '../../types/Meeting';
 
 interface Shareholder {
     name: string;
