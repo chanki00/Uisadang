@@ -1,4 +1,4 @@
-package com.ssafy.uisadang.backend.SplitVoteTest;
+package com.ssafy.uisadang.backend.service.splitvotetest;
 
 import com.ssafy.uisadang.backend.constants.AgendaType;
 import com.ssafy.uisadang.backend.constants.MeetingStatus;
