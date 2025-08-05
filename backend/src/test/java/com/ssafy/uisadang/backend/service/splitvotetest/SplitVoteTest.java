@@ -67,7 +67,6 @@ public class SplitVoteTest {
                 .agendaId(testAgenda.getId())
                 .jujuNum("SH-001")
                 .stocks(1000L)
-                .reason("신탁 계약에 따른 의결권 불통일 행사")
                 .build();
 
         // when: 신청을 생성하면
@@ -167,7 +166,6 @@ public class SplitVoteTest {
                 .agendaId(testAgenda.getId())
                 .jujuNum(jujuNum)
                 .stocks(stocks)
-                .reason("테스트용 신청")
                 .build());
     }
 }
