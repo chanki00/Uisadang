@@ -1,6 +1,6 @@
 import React from 'react';
-import SearchBar from "../components/SearchBar";
-import ScheduleList from '../components/ScheduleList';
+import SearchBar from "../../components/Schedule/SearchBar";
+import ScheduleList from '../../components/Schedule/ScheduleList';
 
 const SchedulePage: React.FC = () => {
     return (

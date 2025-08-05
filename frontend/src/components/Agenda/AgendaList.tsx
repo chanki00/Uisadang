@@ -1,6 +1,6 @@
 // components/AgendaList.tsx
 import React from 'react';
-import { Agenda } from '../types/AgendaItem';
+import Agenda  from '../../types/AgendaItem';
 import AgendaItem from './AgendaItem';
 import './AgendaList.css';
 

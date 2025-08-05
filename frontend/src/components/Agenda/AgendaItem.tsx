@@ -1,6 +1,6 @@
 // components/AgendaItem.tsx
 import React from 'react';
-import { Agenda } from '../types/AgendaItem';
+import Agenda from '../../types/AgendaItem';
 import './AgendaItem.css';
 
 interface AgendaItemProps {
@@ -17,7 +17,7 @@ const AgendaItem: React.FC<AgendaItemProps> = ({ agenda, index }) => {
                 <div className="agenda-description">{agenda.description}</div>
                 <div className="agenda-meta">
                     <span>{agenda.type}</span>
-                    <span>{agenda.issuedStocks.toLocaleString()}주</span>
+                    <span>{agenda.totalStocks.toLocaleString()}주</span>
                 </div>
             </div>
         </div>

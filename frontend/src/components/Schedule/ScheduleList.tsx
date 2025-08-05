@@ -1,6 +1,6 @@
 import React from 'react';
 import ScheduleItem from './ScheduleItem';
-import { useUpcomingMeetings } from '../hooks/useUpcomingMeetings'; // 이미 만든 훅 사용
+import { useUpcomingMeetings } from '../../hooks/useUpcomingMeetings'; // 이미 만든 훅 사용
 
 const ScheduleList: React.FC = () => {
     const { meetings, loading, error } = useUpcomingMeetings();

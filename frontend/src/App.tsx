@@ -3,20 +3,18 @@ import { Routes, Route, useLocation } from 'react-router-dom';
 
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
-import Login from './pages/Login';
+import Login from './pages/Info/Login';
 import Home from './pages/Home';
-import ScheduleListRegister from './pages/ShareholderRegister';
-import ScheduleListPage from "./pages/ScheduleListPage";
-import MyPage from "./pages/MyPage";
-import Disagreement from "./pages/Disagreement";
-import Proxy from "./pages/Proxy";
-import VerifyIdentity from "./pages/VerifyIdentity";
-import CreateMeeting from "./pages/CreateMeeting";
+import ScheduleListRegister from './pages/Meeting/ShareholderRegister';
+import ScheduleListPage from "./pages/Schedule/ScheduleListPage";
+import MyPage from "./pages/Info/MyPage";
+import VerifyIdentity from "./pages/Info/VerifyIdentity";
+import CreateMeeting from "./pages/Meeting/CreateMeeting";
 import DocumentSelectPage from './pages/Document/DocumentSelectPage';
 import DocumentUploadPage from './pages/Document/DocumentUploadPage';
 
 import '../src/App.css';
-import ScheduleDetailPage from "./pages/ScheduleDetailPage";
+import ScheduleDetailPage from "./pages/Schedule/ScheduleDetailPage";
 
 const App: React.FC = () => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -37,8 +35,6 @@ const App: React.FC = () => {
                     <Route path="/schedule" element={<ScheduleListPage />} />
                     <Route path="/Schedule/:generalMeetingId" element={<ScheduleDetailPage />} />
                     <Route path="/mypage" element={<MyPage />} />
-                    <Route path="/disagreement" element={<Disagreement />} />
-                    <Route path="/proxy" element={<Proxy />} />
                     <Route path="/verifyIdentity" element={<VerifyIdentity />} />
                     <Route path="/createmeeting" element={<CreateMeeting />} />
                     <Route path="/documents/select/:id" element={<DocumentSelectPage />} />

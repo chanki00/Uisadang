@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import '../styles/ScheduleItem.css';
 import dayjs from 'dayjs';
 import 'dayjs/locale/ko';
-import { Meeting } from '../types/Meeting';
+import { Meeting } from '../../types/Meeting';
 import { useNavigate } from 'react-router-dom';
 
 
