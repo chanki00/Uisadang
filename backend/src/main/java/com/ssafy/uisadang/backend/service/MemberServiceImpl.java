@@ -2,6 +2,7 @@ package com.ssafy.uisadang.backend.service;
 
 import com.ssafy.uisadang.backend.domain.Member;
 import com.ssafy.uisadang.backend.dto.MemberDto;
+import com.ssafy.uisadang.backend.dto.MemberResponse;
 import com.ssafy.uisadang.backend.dto.MemberUpdateRequest;
 import com.ssafy.uisadang.backend.repository.MemberRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -20,38 +21,38 @@ public class MemberServiceImpl implements MemberService {
     private final MemberRepository mRepo;
 
     @Override
-    public MemberDto saveMember(MemberDto memberDto) {
+    public MemberResponse saveMember(MemberDto memberDto) {
         Member member = new Member();
         member.setUuid(memberDto.getUuid());
         member.setEmail(memberDto.getEmail());
         member.setName(memberDto.getName());
 
-        MemberDto ret = new MemberDto(mRepo.save(member));
+        MemberResponse ret = new MemberResponse(mRepo.save(member));
 
         return ret;
     }
 
     @Override
-    public Optional<MemberDto> findById(Long id) {
-        MemberDto ret = new MemberDto(mRepo.findById(id).get());
+    public Optional<MemberResponse> findById(Long id) {
+        MemberResponse ret = new MemberResponse(mRepo.findById(id).get());
 
         return Optional.of(ret);
     }
 
     @Override
-    public Optional<MemberDto> findByEmail(String email) {
+    public Optional<MemberResponse> findByEmail(String email) {
 
-        MemberDto ret = new MemberDto(mRepo.findByEmail(email).get());
+        MemberResponse ret = new MemberResponse(mRepo.findByEmail(email).get());
 
         return Optional.of(ret);
     }
 
     @Override
-    public List<MemberDto> findAllMembers() {
+    public List<MemberResponse> findAllMembers() {
 
-        List<MemberDto> ret = new ArrayList<>();
+        List<MemberResponse> ret = new ArrayList<>();
         for (Member member : mRepo.findAll()) {
-            ret.add(new MemberDto(member));
+            ret.add(new MemberResponse(member));
         }
 
         return ret;
@@ -59,7 +60,7 @@ public class MemberServiceImpl implements MemberService {
 
     @Override
     @Transactional
-    public MemberDto updateMember(Long id, MemberUpdateRequest request) {
+    public MemberResponse updateMember(Long id, MemberUpdateRequest request) {
         Member member = mRepo.findById(id).orElseThrow(() -> new EntityNotFoundException("멤버 없음"));
         if (request.getName() != null) {
             member.setName(request.getName());
@@ -69,7 +70,7 @@ public class MemberServiceImpl implements MemberService {
             member.setEmail(request.getEmail());
         }
 
-        return new MemberDto(member);
+        return new MemberResponse(member);
     }
 
     @Override
