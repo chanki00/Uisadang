@@ -87,6 +87,15 @@ public class SwaggerConfig {
     }
 
     @Bean
+    public GroupedOpenApi SplitVoteApi() {
+        return GroupedOpenApi.builder()
+                .group("불통일의결권 행사-API")
+                .pathsToMatch("/v1/split-vote/**")
+                .build();
+    }
+
+
+    @Bean
     public GroupedOpenApi MeetingJujuApi() {
         return GroupedOpenApi.builder()
                 .group("총회 주주-api")
