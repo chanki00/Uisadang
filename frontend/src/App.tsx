@@ -8,6 +8,7 @@ import Home from './pages/Home';
 import ScheduleListRegister from './pages/Meeting/ShareholderRegister';
 import ScheduleListPage from "./pages/Schedule/ScheduleListPage";
 import MyPage from "./pages/Info/MyPage";
+import AdminMypage from "./pages/Info/AdminMypage";
 import VerifyIdentity from "./pages/Info/VerifyIdentity";
 import CreateMeeting from "./pages/Meeting/CreateMeeting";
 import DocumentSelectPage from './pages/Document/DocumentSelectPage';
@@ -35,6 +36,7 @@ const App: React.FC = () => {
                     <Route path="/schedule" element={<ScheduleListPage />} />
                     <Route path="/Schedule/:generalMeetingId" element={<ScheduleDetailPage />} />
                     <Route path="/mypage" element={<MyPage />} />
+                    <Route path="/adminmypage" element={<AdminMypage />} />
                     <Route path="/verifyIdentity" element={<VerifyIdentity />} />
                     <Route path="/createmeeting" element={<CreateMeeting />} />
                     <Route path="/documents/select/:id" element={<DocumentSelectPage />} />
