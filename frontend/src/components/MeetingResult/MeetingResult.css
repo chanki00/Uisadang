@@ -1,0 +1,26 @@
+/* .meeting-summary-section {
+  display: flex;
+  flex-direction: row;
+  gap: 0.75rem;           
+  justify-content: center;
+  align-items: flex-start;
+  padding: 1rem 2rem;     
+  flex-wrap: wrap;
+} */
+
+.meeting-summary-section,
+.resultsave-section {
+  width: 100%;
+  max-width: 1024px;       /* 최대 너비 제한 */
+  padding: 0 1.5rem;       /* 좌우 여백 동일하게 */
+  box-sizing: border-box;
+  margin: 0 auto;  
+}
+
+.meeting-summary-section {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 2rem;     /* 아래 여백 */
+}
