@@ -103,6 +103,13 @@ public class SwaggerConfig {
                 .build();
     }
 
+    @Bean
+    public GroupedOpenApi DeclarationOfInterestApi() {
+        return GroupedOpenApi.builder()
+                .group("8. 이해관계자-API")
+                .pathsToMatch("/v1/declaration-of-interest/**")
+                .build();
+    }
 
 
 
