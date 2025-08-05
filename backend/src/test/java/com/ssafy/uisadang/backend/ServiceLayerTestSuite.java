@@ -5,6 +5,8 @@ import com.ssafy.uisadang.backend.service.agenda.AgendaTest;
 import com.ssafy.uisadang.backend.service.declarationofinterest.DeclarationOfInterestTest;
 import com.ssafy.uisadang.backend.service.electronicproxy.ElectronicProxyTest;
 import com.ssafy.uisadang.backend.service.splitvotetest.SplitVoteTest;
+import org.junit.platform.suite.api.SelectClasses;
+import org.junit.platform.suite.api.Suite;
 
 @Suite // 이 클래스가 테스트 묶음임을 나타냅니다.
 @SelectClasses({ // 이 묶음에 포함할 테스트 클래스들을 지정합니다.
