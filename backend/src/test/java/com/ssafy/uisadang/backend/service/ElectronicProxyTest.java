@@ -1,8 +1,7 @@
-package com.ssafy.uisadang.backend.service.electronicproxy;
+package com.ssafy.uisadang.backend.service;
 
 import com.ssafy.uisadang.backend.constants.ApprovalStatus;
 import com.ssafy.uisadang.backend.dto.ElectronicProxyDto;
-import com.ssafy.uisadang.backend.service.ElectronicProxyService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

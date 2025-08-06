@@ -1,4 +1,4 @@
-package com.ssafy.uisadang.backend.service.agenda;
+package com.ssafy.uisadang.backend.service;
 import com.ssafy.uisadang.backend.constants.AgendaType;
 import com.ssafy.uisadang.backend.constants.MeetingStatus;
 import com.ssafy.uisadang.backend.domain.Agenda;
@@ -6,7 +6,6 @@ import com.ssafy.uisadang.backend.domain.Meeting;
 import com.ssafy.uisadang.backend.dto.AgendaDto;
 import com.ssafy.uisadang.backend.repository.AgendaRepository;
 import com.ssafy.uisadang.backend.repository.MeetingRepository;
-import com.ssafy.uisadang.backend.service.AgendaService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

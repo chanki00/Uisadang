@@ -50,4 +50,10 @@ public class SplitVote {
 
     @Column(name = "approved_at")
     private LocalDateTime approvedAt;
+
+    @Column(name = "file_name", length = 255)
+    private String fileName;
+
+    @Column(name = "file_path", length = 255)
+    private String filePath;
 }

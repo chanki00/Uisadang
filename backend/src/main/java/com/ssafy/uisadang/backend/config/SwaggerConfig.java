@@ -111,6 +111,27 @@ public class SwaggerConfig {
                 .build();
     }
 
+    @Bean
+    public GroupedOpenApi ProposalApi() {
+        return GroupedOpenApi.builder()
+                .group("9. 의결제안서-API")
+                .pathsToMatch("/v1/proposal/**")
+                .build();
+    }
 
+    @Bean
+    public GroupedOpenApi PrequestionApi() {
+        return GroupedOpenApi.builder()
+                .group("10. 사전질의서-API")
+                .pathsToMatch("/v1/proposal/**")
+                .build();
+    }
 
+    @Bean
+    public GroupedOpenApi NotarizationApi() {
+        return GroupedOpenApi.builder()
+                .group("11. 공증위임장-API")
+                .pathsToMatch("/v1/proposal/**")
+                .build();
+    }
 }
