@@ -33,7 +33,8 @@ const DocumentUploadPage: React.FC = () => {
     const [nationality, setNationality] = useState('');
     const [proxyName, setProxyName] = useState('');
     const [shares, setShares] = useState('');
-    const [weeks, setWeeks] = useState('');
+    const [jujuNum, setJujuNum] = useState('');
+    const [delegatedStocks, setDelegatedStocks] = useState('');
 
     const formTitle = {
         'proxy': '위임장 제출',
@@ -55,21 +56,28 @@ const DocumentUploadPage: React.FC = () => {
         formData.append('file', file);
         formData.append('meetingId', id!);
 
-        if (type === 'split_vote') formData.append('agenda', agenda.join(','));
+        if (type === 'split_vote') {
+            formData.append('agenda', agenda.join(','));
+        }
+
         if (type === 'proposal') {
             formData.append('proposalTitle', proposalTitle);
             formData.append('proposalContent', proposalContent);
+            formData.append('jujuNum', jujuNum); // 추가
         }
+
         if (type === 'question') {
             formData.append('questionTitle', questionTitle);
             formData.append('questionContent', questionContent);
+            formData.append('jujuNum', jujuNum); // 추가
         }
-        if (type === 'notarization' || type === 'proxy') {
+
+        if (type === 'notarization') {
             formData.append('principalName', principalName);
             formData.append('nationality', nationality);
             formData.append('proxyName', proxyName);
-            formData.append('shares', shares);
-            formData.append('weeks', weeks);
+            formData.append('jujuNum', jujuNum);
+            formData.append('delegatedStocks', delegatedStocks);
         }
 
         fetch('/api/documents/upload', {
@@ -111,8 +119,8 @@ const DocumentUploadPage: React.FC = () => {
                 <div className="form-section">
                     <div><strong>회사명:</strong> {meeting?.companyName || '(회사명 없음)'}</div>
                     <div><strong>일시:</strong> {meeting?.datetime || '(정보 없음)'}</div>
-                    <div><strong>내용:</strong> {meeting?.description || '(내용 없음)'}</div>
                     <div><strong>장소:</strong> {meeting?.location || '(온라인으로만 진행됨)'}</div>
+                    <div><strong>내용:</strong> {meeting?.description || '(내용 없음)'}</div>
                 </div>
 
                 <div style={{ backgroundColor: '#f3f3f3', padding: '1rem', borderRadius: '5px', marginBottom: '1rem' }}>
@@ -124,40 +132,51 @@ const DocumentUploadPage: React.FC = () => {
                         <ProposalForm
                             proposalTitle={proposalTitle}
                             proposalContent={proposalContent}
+                            jujuNum={jujuNum}
                             onChangeTitle={setProposalTitle}
                             onChangeContent={setProposalContent}
+                            onChangeJujuNum={setJujuNum}
                         />
                     )}
+
 
                     {type === 'split_vote' && (
                         <SplitVoteForm
                             agenda={agenda}
+                            jujuNum={jujuNum}
                             toggleAgendaSelection={(v) =>
                                 setAgenda(prev =>
                                     prev.includes(v) ? prev.filter(a => a !== v) : [...prev, v]
                                 )
                             }
+                            onChangeJujuNum={setJujuNum}
                         />
                     )}
+
 
                     {type === 'question' && (
                         <QuestionForm
                             questionTitle={questionTitle}
                             questionContent={questionContent}
+                            jujuNum={jujuNum}
                             onChangeTitle={setQuestionTitle}
                             onChangeContent={setQuestionContent}
+                            onChangeJujuNum={setJujuNum}
                         />
                     )}
+
 
                     {type === 'proxy' && (
                         <ProxyForm
                             authenticated={authenticated}
-                            weeks={weeks}
+                            jujuNum={jujuNum}
+                            delegatedStocks={delegatedStocks}
                             onAuthenticate={() => {
                                 alert('PASS 인증 완료 (모의)');
                                 setAuthenticated(true);
                             }}
-                            onChangeWeeks={setWeeks}
+                            onChangeJujuNum={setJujuNum}
+                            onChangeDelegatedStocks={setDelegatedStocks}
                         />
                     )}
 
@@ -166,13 +185,16 @@ const DocumentUploadPage: React.FC = () => {
                             principalName={principalName}
                             nationality={nationality}
                             proxyName={proxyName}
-                            weeks={weeks}
+                            jujuNum={jujuNum}
+                            delegatedStocks={delegatedStocks}
                             onChangePrincipal={setPrincipalName}
                             onChangeNation={setNationality}
                             onChangeProxy={setProxyName}
-                            onChangeWeeks={setWeeks}
+                            onChangeJujuNum={setJujuNum}
+                            onChangeDelegatedStocks={setDelegatedStocks}
                         />
                     )}
+
 
                     {/* 공통: 파일 업로드 */}
                     <div className="form-section">

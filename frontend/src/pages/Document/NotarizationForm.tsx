@@ -4,22 +4,26 @@ interface NotarizationFormProps {
     principalName: string;
     nationality: string;
     proxyName: string;
-    weeks: string;
+    jujuNum: string;
+    delegatedStocks: string;
     onChangePrincipal: (v: string) => void;
     onChangeNation: (v: string) => void;
     onChangeProxy: (v: string) => void;
-    onChangeWeeks: (v: string) => void;
+    onChangeJujuNum: (v: string) => void;
+    onChangeDelegatedStocks: (v: string) => void;
 }
 
 const NotarizationForm: React.FC<NotarizationFormProps> = ({
     principalName,
     nationality,
     proxyName,
-    weeks,
+    jujuNum,
+    delegatedStocks,
     onChangePrincipal,
     onChangeNation,
     onChangeProxy,
-    onChangeWeeks,
+    onChangeJujuNum,
+    onChangeDelegatedStocks,
 }) => {
     return (
         <>
@@ -36,8 +40,12 @@ const NotarizationForm: React.FC<NotarizationFormProps> = ({
                 <input className="form-input" value={proxyName} onChange={(e) => onChangeProxy(e.target.value)} />
             </div>
             <div className="form-section">
+                <label className="form-label">위임자의 주주번호</label>
+                <input className="form-input" value={jujuNum} onChange={(e) => onChangeJujuNum(e.target.value)} />
+            </div>
+            <div className="form-section">
                 <label className="form-label">위임받은 주식 수</label>
-                <input className="form-input" value={weeks} onChange={(e) => onChangeWeeks(e.target.value)} />
+                <input className="form-input" value={delegatedStocks} onChange={(e) => onChangeDelegatedStocks(e.target.value)} />
             </div>
         </>
     );

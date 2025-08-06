@@ -2,10 +2,12 @@ import React from 'react';
 
 interface SplitVoteFormProps {
     agenda: string[];
+    jujuNum: string;
     toggleAgendaSelection: (value: string) => void;
+    onChangeJujuNum: (value: string) => void;
 }
 
-const SplitVoteForm: React.FC<SplitVoteFormProps> = ({ agenda, toggleAgendaSelection }) => {
+const SplitVoteForm: React.FC<SplitVoteFormProps> = ({ agenda, jujuNum, toggleAgendaSelection, onChangeJujuNum }) => {
     return (
         <div className="form-section">
             <label className="form-label">불통일 의결권 행사할 안건 선택</label>
@@ -23,6 +25,16 @@ const SplitVoteForm: React.FC<SplitVoteFormProps> = ({ agenda, toggleAgendaSelec
                         </label>
                     );
                 })}
+            </div>
+
+            <div className="form-section" style={{ marginTop: '1rem' }}>
+                <label className="form-label">주주번호</label>
+                <input
+                    className="form-input"
+                    value={jujuNum}
+                    onChange={(e) => onChangeJujuNum(e.target.value)}
+                    placeholder="주주번호를 입력하세요"
+                />
             </div>
         </div>
     );
