@@ -1,6 +1,5 @@
 package com.ssafy.uisadang.backend.controller;
 
-import com.ssafy.uisadang.backend.constants.SplitVoteStatus;
 import com.ssafy.uisadang.backend.dto.SplitVoteDto;
 import com.ssafy.uisadang.backend.service.SplitVoteService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -21,7 +20,7 @@ import java.util.List;
 
 @Tag(name = "의결권 불통일 행사", description = "불통일 의결권 신청 및 관리 API")
 @RestController
-@RequestMapping("/v1/split-vote")
+@RequestMapping("/v1/split-vote") // 기본 경로는 복수형으로 수정
 @RequiredArgsConstructor
 public class SplitVoteController {
 
@@ -57,40 +56,39 @@ public class SplitVoteController {
 
     @Operation(summary = "총회별 신청 목록 조회", description = "특정 총회(Meeting) ID에 해당하는 모든 신청 목록을 조회합니다.")
     @ApiResponses(@ApiResponse(responseCode = "200", description = "조회 성공"))
-    @GetMapping(params = "meetingId")
+    @GetMapping("/by-meeting/{meetingId}") // 고유한 경로: /by-meeting/{meetingId}
     public ResponseEntity<List<SplitVoteDto>> getByMeetingId(
-            @Parameter(description = "조회할 총회의 ID", required = true) @RequestParam Long meetingId) {
+            @Parameter(description = "조회할 총회의 ID", required = true)
+            @PathVariable Long meetingId) { // @RequestParam -> @PathVariable
         List<SplitVoteDto> dtoList = splitVoteService.getSplitVotesByMeetingId(meetingId);
         return ResponseEntity.ok(dtoList);
     }
 
     @Operation(summary = "안건별 신청 목록 조회", description = "특정 안건(Agenda) ID에 해당하는 모든 신청 목록을 조회합니다.")
     @ApiResponses(@ApiResponse(responseCode = "200", description = "조회 성공"))
-    @GetMapping(params = "agendaId")
+    @GetMapping("/by-agenda/{agendaId}") // 고유한 경로: /by-agenda/{agendaId}
     public ResponseEntity<List<SplitVoteDto>> getByAgendaId(
-            @Parameter(description = "조회할 안건의 ID", required = true) @RequestParam Long agendaId) {
+            @Parameter(description = "조회할 안건의 ID", required = true)
+            @PathVariable Long agendaId) { // @RequestParam -> @PathVariable
         List<SplitVoteDto> dtoList = splitVoteService.getSplitVotesByAgendaId(agendaId);
         return ResponseEntity.ok(dtoList);
     }
 
     @Operation(summary = "주주별 신청 목록 조회", description = "특정 주주 번호에 해당하는 모든 신청 목록을 조회합니다.")
     @ApiResponses(@ApiResponse(responseCode = "200", description = "조회 성공"))
-    @GetMapping(params = "jujuNum")
+    @GetMapping("/by-juju/{jujuNum}") // 고유한 경로: /by-juju/{jujuNum}
     public ResponseEntity<List<SplitVoteDto>> getByJujuNum(
-            @Parameter(description = "조회할 주주의 번호", required = true) @RequestParam String jujuNum) {
+            @Parameter(description = "조회할 주주의 번호", required = true)
+            @PathVariable String jujuNum) { // @RequestParam -> @PathVariable
         List<SplitVoteDto> dtoList = splitVoteService.getSplitVotesByJujuNum(jujuNum);
         return ResponseEntity.ok(dtoList);
     }
 
-    @Operation(summary = "상태별 신청 목록 조회", description = "특정 상태(대기, 승인, 반려)에 해당하는 모든 신청 목록을 조회합니다.")
-    @ApiResponses(@ApiResponse(responseCode = "200", description = "조회 성공"))
-    @GetMapping(params = "status")
-    public ResponseEntity<List<SplitVoteDto>> getByStatus(
-            @Parameter(description = "조회할 상태", required = true) @RequestParam SplitVoteStatus status) {
-        List<SplitVoteDto> dtoList = splitVoteService.getSplitVotesByStatus(status);
-        return ResponseEntity.ok(dtoList);
-    }
     @Operation(summary = "총회/주주별 단일 신청 조회", description = "특정 총회에서 특정 주주가 신청한 단일 건을 조회합니다.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "조회 성공"),
+            @ApiResponse(responseCode = "404", description = "해당하는 신청을 찾을 수 없음")
+    })
     @GetMapping(params = {"meetingId", "jujuNum"})
     public ResponseEntity<SplitVoteDto> getByMeetingAndJuju(
             @Parameter(description = "조회할 총회의 ID", required = true) @RequestParam Long meetingId,
@@ -100,6 +98,11 @@ public class SplitVoteController {
     }
 
     @Operation(summary = "신청 상태 변경", description = "특정 신청의 상태를 '승인' 또는 '반려'로 변경합니다.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "상태 변경 성공"),
+            @ApiResponse(responseCode = "400", description = "잘못된 상태 값 요청"),
+            @ApiResponse(responseCode = "404", description = "상태를 변경할 신청을 찾을 수 없음")
+    })
     @PatchMapping("/{id}/status")
     public ResponseEntity<SplitVoteDto> updateStatus(
             @Parameter(description = "상태를 변경할 신청의 ID", required = true) @PathVariable Long id,
@@ -109,6 +112,10 @@ public class SplitVoteController {
     }
 
     @Operation(summary = "신청 삭제", description = "ID로 특정 불통일 의결권 신청을 삭제합니다.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "삭제 성공 (콘텐츠 없음)"),
+            @ApiResponse(responseCode = "404", description = "삭제할 신청을 찾을 수 없음")
+    })
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(
             @Parameter(description = "삭제할 신청의 ID", required = true) @PathVariable Long id) {

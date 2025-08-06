@@ -58,13 +58,6 @@ public interface SplitVoteService {
     List<SplitVoteDto> getSplitVotesByJujuNum(String jujuNum);
 
     /**
-     * 특정 상태(대기, 승인, 반려)의 모든 불통일 의결권 신청 목록을 조회합니다.
-     * @param status 조회할 상태 (Enum)
-     * @return 해당 상태의 신청 목록 DTO 리스트
-     */
-    List<SplitVoteDto> getSplitVotesByStatus(SplitVoteStatus status);
-
-    /**
      * 특정 총회에서 특정 주주가 신청한 단일 신청 건을 조회합니다.
      * @param meetingId 총회 ID
      * @param jujuNum 주주 번호

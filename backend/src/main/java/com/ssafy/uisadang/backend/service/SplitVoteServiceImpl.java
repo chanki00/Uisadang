@@ -108,14 +108,6 @@ public class SplitVoteServiceImpl implements SplitVoteService {
                 .collect(Collectors.toList());
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public List<SplitVoteDto> getSplitVotesByStatus(SplitVoteStatus status) {
-        List<SplitVote> splitVotes = splitVoteRepository.findByStatus(status);
-        return splitVotes.stream()
-                .map(this::convertToDto)
-                .collect(Collectors.toList());
-    }
 
     @Override
     @Transactional(readOnly = true)
