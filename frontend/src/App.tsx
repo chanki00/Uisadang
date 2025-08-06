@@ -7,7 +7,7 @@ import Login from './pages/Login';
 import Home from './pages/Home';
 import ScheduleListRegister from './pages/ShareholderRegister';
 import ScheduleListPage from "./pages/ScheduleListPage";
-import MyPage from "./pages/MyPage";
+import JujuMyPage from "./pages/JujuMyPage";
 import Disagreement from "./pages/Disagreement";
 import Proxy from "./pages/Proxy";
 import VerifyIdentity from "./pages/VerifyIdentity";
@@ -36,7 +36,7 @@ const App: React.FC = () => {
                     <Route path="/scheduleListregister" element={<ScheduleListRegister />} />
                     <Route path="/schedule" element={<ScheduleListPage />} />
                     <Route path="/Schedule/:generalMeetingId" element={<ScheduleDetailPage />} />
-                    <Route path="/mypage" element={<MyPage />} />
+                    <Route path="/mypage" element={<JujuMyPage />} />
                     <Route path="/disagreement" element={<Disagreement />} />
                     <Route path="/proxy" element={<Proxy />} />
                     <Route path="/verifyIdentity" element={<VerifyIdentity />} />

@@ -1,8 +1,11 @@
 import React, {useState} from 'react';
+import { useSplitVoteList } from '../hooks/useSplitVoteList';
+
 import '../styles/MyPage.css';
 
-const MyPage: React.FC = () => {
+const JujuMyPage: React.FC = () => {
     const [selectedType, setSelectedType] = useState<'불통일' | '전자'>('불통일');
+    const { data, isLoading, isError } = useSplitVoteList();
 
     return (
         <div className="mypage-container">
@@ -90,28 +93,46 @@ const MyPage: React.FC = () => {
                     </span>
                 </div>
 
-                {/* 불통일 의결 신청 테이블 */}
                 {selectedType === '불통일' && (
                     <table className="application-table">
                         <thead>
                         <tr>
-                            <th>안건명</th>
+                            <th>안건 ID</th>
                             <th>신청일</th>
+                            <th>보유 주식 수</th>
                             <th>승인여부</th>
                             <th>반려 사유</th>
                         </tr>
                         </thead>
                         <tbody>
-                        <tr>
-                            <td>2025년 SKC 정기주주총회</td>
-                            <td>2025-01-15 14:30</td>
-                            <td><span className="badge">✅ 승인</span></td>
-                            <td>-</td>
-                        </tr>
+                        {isLoading ? (
+                            <tr><td colSpan={5}>불러오는 중...</td></tr>
+                        ) : isError ? (
+                            <tr><td colSpan={5}>에러가 발생했습니다</td></tr>
+                        ) : splitvoteList && splitvoteList.length > 0 ? (
+                            splitvoteList.map((item) => (
+                                <tr key={item.id}>
+                                    <td>{item.agendaId}</td>
+                                    <td>{new Date(item.requestedAt).toLocaleString('ko-KR')}</td>
+                                    <td>{item.stocks.toLocaleString()}주</td>
+                                    <td>
+              <span className="badge">
+                {item.status === '승인'
+                    ? '✅ 승인'
+                    : item.status === '대기'
+                        ? '⏳ 대기'
+                        : '❌ 반려'}
+              </span>
+                                    </td>
+                                    <td>{item.rejectionReason || '-'}</td>
+                                </tr>
+                            ))
+                        ) : (
+                            <tr><td colSpan={5}>신청 내역이 없습니다.</td></tr>
+                        )}
                         </tbody>
                     </table>
                 )}
-
                 {/* 전자 위임장 승인 테이블 */}
                 {selectedType === '전자' && (
                     <table className="application-table">
@@ -251,4 +272,4 @@ const MyPage: React.FC = () => {
     );
 };
 
-export default MyPage;
+export default JujuMyPage;
