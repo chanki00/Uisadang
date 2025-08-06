@@ -126,4 +126,12 @@ public class SwaggerConfig {
                 .pathsToMatch("/v1/proposal/**")
                 .build();
     }
+
+    @Bean
+    public GroupedOpenApi NotarizationApi() {
+        return GroupedOpenApi.builder()
+                .group("11. 공증위임장-API")
+                .pathsToMatch("/v1/proposal/**")
+                .build();
+    }
 }
