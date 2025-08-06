@@ -3,25 +3,30 @@ import axios from 'axios';
 import { SplitVote } from '../types/SplitVote';
 
 
-// 환경변수에서 BASE_URL 가져오기
 const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
 
-// API 호출 함수
-const getSplitVoteList = async (): Promise<SplitVote[]> => {
-
+// ✅ 파라미터 받도록 함수 정의
+const getSplitVoteList = async (
+    meetingId: number,
+    jujuNum: string
+): Promise<SplitVote[]> => {
     const response = await axios.get(`${BASE_URL}/v1/split-vote`, {
         params: {
-            meetingId: 1,
-            jujuNum: 'SH-001', // 추후 동적으로 처리 가능
+            meetingId,
+            jujuNum,
         },
     });
     return response.data;
 };
 
-// React Query 훅
-export const useSplitVoteList = () => {
-    return useQuery<SplitVote[]>({
-        queryKey: ['split-voteList'],
-        queryFn: getSplitVoteList,
+// ✅ 커스텀 훅에서 파라미터 받아서 넘기기
+export const useSplitVoteList = (meetingId: number, jujuNum: string) => {
+    return useQuery<SplitVote[], Error, SplitVote[], [string, number, string]>({
+        queryKey: ['split-vote', meetingId, jujuNum],
+        queryFn: ({ queryKey }) => {
+            const [, meetingId, jujuNum] = queryKey;
+            return getSplitVoteList(meetingId, jujuNum);
+        },
+        enabled: !!meetingId && !!jujuNum, // 조건부 요청
     });
 };

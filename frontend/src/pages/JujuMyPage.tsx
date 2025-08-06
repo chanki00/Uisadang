@@ -1,16 +1,19 @@
 import React, {useState} from 'react';
+import { useParams } from 'react-router-dom';
 import { useSplitVoteList } from '../hooks/useSplitVoteList';
 
 import '../styles/MyPage.css';
 
 const JujuMyPage: React.FC = () => {
-    const [selectedType, setSelectedType] = useState<'불통일' | '전자'>('불통일');
-    // const { data, isLoading, isError } = useSplitVoteList();
-    const { data, isLoading, isError, status } = useSplitVoteList();
 
-    console.log('🔍 useSplitVoteList status:', status);
-    console.log('📦 data:', data);
-    console.log('❌ isError:', isError);
+    const meetingId = 1;
+    const jujuNum = 'SH-001'; // 테스트용 주주번호
+
+    const { data: splitVoteList, isLoading, isError } = useSplitVoteList(meetingId, jujuNum);
+
+
+    const [selectedType, setSelectedType] = useState<'불통일' | '전자'>('불통일');
+
     return (
         <div className="mypage-container">
             <div>
@@ -113,10 +116,10 @@ const JujuMyPage: React.FC = () => {
                             <tr><td colSpan={5}>불러오는 중...</td></tr>
                         ) : isError ? (
                             <tr><td colSpan={5}>에러가 발생했습니다</td></tr>
-                        ) : splitvoteList && splitvoteList.length > 0 ? (
-                            splitvoteList.map((item) => (
+                        ) : splitVoteList && splitVoteList.length > 0 ? (
+                            splitvoteList.map((item: any) => (
                                 <tr key={item.id}>
-                                    <td>{item.agendaId}</td>
+                                    <td>{item.meetingId}</td>
                                     <td>{new Date(item.requestedAt).toLocaleString('ko-KR')}</td>
                                     <td>{item.stocks.toLocaleString()}주</td>
                                     <td>
