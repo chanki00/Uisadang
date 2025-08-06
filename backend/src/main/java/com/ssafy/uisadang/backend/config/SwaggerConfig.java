@@ -113,7 +113,7 @@ public class SwaggerConfig {
     @Bean
     public GroupedOpenApi ProposalApi() {
         return GroupedOpenApi.builder()
-                .group("문서 - 의결제안서")
+                .group("문서 - 주주제안서")
                 .pathsToMatch("/v1/proposal/**")
                 .build();
     }
