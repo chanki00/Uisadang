@@ -121,6 +121,11 @@ public class SplitVoteServiceImpl implements SplitVoteService {
 
     // --- private 헬퍼 메서드 (엔티티 <-> DTO 변환) ---
 
+// --- private 헬퍼 메서드 (엔티티 <-> DTO 변환) ---
+
+    /**
+     * SplitVote 엔티티를 SplitVoteDto로 변환합니다.
+     */
     private SplitVoteDto convertToDto(SplitVote entity) {
         return SplitVoteDto.builder()
                 .id(entity.getId())
@@ -132,9 +137,14 @@ public class SplitVoteServiceImpl implements SplitVoteService {
                 .status(entity.getStatus())
                 .rejectionReason(entity.getRejectionReason())
                 .approvedAt(entity.getApprovedAt())
+                .fileName(entity.getFileName())   // --- 추가된 필드
+                .filePath(entity.getFilePath())   // --- 추가된 필드
                 .build();
     }
 
+    /**
+     * SplitVoteDto를 SplitVote 엔티티로 변환합니다.
+     */
     private SplitVote convertToEntity(SplitVoteDto dto, Meeting meeting, Agenda agenda) {
         return SplitVote.builder()
                 .meeting(meeting)
@@ -143,6 +153,9 @@ public class SplitVoteServiceImpl implements SplitVoteService {
                 .requestedAt(dto.getRequestedAt() != null ? dto.getRequestedAt() : LocalDateTime.now())
                 .stocks(dto.getStocks())
                 .status(dto.getStatus()) // DTO에 설정된 기본값 사용
+                .fileName(dto.getFileName())   // --- 추가된 필드
+                .filePath(dto.getFilePath())   // --- 추가된 필드
                 .build();
     }
+
 }
