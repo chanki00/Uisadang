@@ -59,4 +59,7 @@ public class ElectronicProxy {
 
     @Column(name = "delegated_stocks")
     private Long delegatedStocks;
+
+    @OneToOne(mappedBy = "electronicProxy", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    private ProxyRelationship proxyRelationship;
 }
