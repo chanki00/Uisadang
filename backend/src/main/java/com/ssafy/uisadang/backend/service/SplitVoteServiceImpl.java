@@ -90,6 +90,43 @@ public class SplitVoteServiceImpl implements SplitVoteService {
         splitVoteRepository.deleteById(id);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<SplitVoteDto> getSplitVotesByAgendaId(Long agendaId) {
+        List<SplitVote> splitVotes = splitVoteRepository.findByAgendaId(agendaId);
+        return splitVotes.stream()
+                .map(this::convertToDto) // 엔티티 리스트를 DTO 리스트로 변환
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<SplitVoteDto> getSplitVotesByJujuNum(String jujuNum) {
+        List<SplitVote> splitVotes = splitVoteRepository.findByJujuNum(jujuNum);
+        return splitVotes.stream()
+                .map(this::convertToDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<SplitVoteDto> getSplitVotesByStatus(SplitVoteStatus status) {
+        List<SplitVote> splitVotes = splitVoteRepository.findByStatus(status);
+        return splitVotes.stream()
+                .map(this::convertToDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public SplitVoteDto getSplitVoteByMeetingAndJuju(Long meetingId, String jujuNum) {
+        return splitVoteRepository.findByMeetingIdAndJujuNum(meetingId, jujuNum)
+                .map(this::convertToDto) // Optional<SplitVote> -> Optional<SplitVoteDto>
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "해당 총회(ID:" + meetingId + ")에 주주(번호:" + jujuNum + ")의 신청이 존재하지 않습니다."
+                ));
+    }
+
     // --- private 헬퍼 메서드 (엔티티 <-> DTO 변환) ---
 
     private SplitVoteDto convertToDto(SplitVote entity) {
