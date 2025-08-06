@@ -1,5 +1,5 @@
 import React from "react";
-import Modal from "../Modal_vote";
+import Modal from "../../Modal_vote";
 import {
   PieChart,
   Pie,
