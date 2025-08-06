@@ -6,7 +6,7 @@ import Footer from './components/Footer';
 import Login from './pages/Info/Login';
 import Home from './pages/Home';
 import Meeting from './components/Openvidu/organisms/meeting';
-import OpenViduPage from './pages/OpenviduRoom';
+import OpenViduRoom from './pages/OpenviduRoom';
 import ScheduleListRegister from './pages/Meeting/ShareholderRegister';
 import ScheduleListPage from "./pages/Schedule/ScheduleListPage";
 import MyPage from "./pages/Info/MyPage";
@@ -36,7 +36,7 @@ const App: React.FC = () => {
                     <Route path="/" element={<Home isSidebarOpen={isSidebarOpen} />} />
                     <Route path="/login" element={<Login />} />
                     <Route path="/meeting" element={<Meeting />} />
-                    <Route path="/openvidu" element={<OpenViduPage />} />
+                    <Route path="/openvidu" element={<OpenViduRoom />} />
                     <Route path="/scheduleListregister" element={<ScheduleListRegister />} />
                     <Route path="/schedule" element={<ScheduleListPage />} />
                     <Route path="/Schedule/:generalMeetingId" element={<ScheduleDetailPage />} />
