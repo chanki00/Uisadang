@@ -82,7 +82,7 @@ public class SwaggerConfig {
     @Bean
     public GroupedOpenApi JujuListFileApi() {
         return GroupedOpenApi.builder()
-                .group("5. 주주명부 파일-API")
+                .group("문서 - 주주명부")
                 .pathsToMatch("/v1/juju-list-file/**")
                 .build();
     }
@@ -90,31 +90,23 @@ public class SwaggerConfig {
     @Bean
     public GroupedOpenApi ElectronicProxyApi() {
         return GroupedOpenApi.builder()
-                .group("6. 전자위임장-API")
-                .pathsToMatch("/v1/electronic-proxy/**")
+                .group("문서 - 전자위임장")
+                .pathsToMatch("/v1/proxy-file/**")
                 .build();
     }
 
     @Bean
-    public GroupedOpenApi SplitVoteApi() {
+    public GroupedOpenApi NotarizationApi() {
         return GroupedOpenApi.builder()
-                .group("7. 불통일의결권 행사-API")
-                .pathsToMatch("/v1/split-vote/**")
-                .build();
-    }
-
-    @Bean
-    public GroupedOpenApi DeclarationOfInterestApi() {
-        return GroupedOpenApi.builder()
-                .group("8. 이해관계자-API")
-                .pathsToMatch("/v1/declaration-of-interest/**")
+                .group("문서 - 공증위임장")
+                .pathsToMatch("/v1/notarization/**")
                 .build();
     }
 
     @Bean
     public GroupedOpenApi ProposalApi() {
         return GroupedOpenApi.builder()
-                .group("9. 의결제안서-API")
+                .group("문서 - 의결제안서")
                 .pathsToMatch("/v1/proposal/**")
                 .build();
     }
@@ -122,16 +114,25 @@ public class SwaggerConfig {
     @Bean
     public GroupedOpenApi PrequestionApi() {
         return GroupedOpenApi.builder()
-                .group("10. 사전질의서-API")
+                .group("문서 - 사전질의서")
                 .pathsToMatch("/v1/prequestion/**")
                 .build();
     }
 
+
     @Bean
-    public GroupedOpenApi NotarizationApi() {
+    public GroupedOpenApi SplitVoteApi() {
         return GroupedOpenApi.builder()
-                .group("11. 공증위임장-API")
-                .pathsToMatch("/v1/notarization/**")
+                .group("문서 - 불통일 행사")
+                .pathsToMatch("/v1/split-vote/**")
+                .build();
+    }
+
+    @Bean
+    public GroupedOpenApi DeclarationOfInterestApi() {
+        return GroupedOpenApi.builder()
+                .group("문서- 이해관계 신고")
+                .pathsToMatch("/v1/declaration-of-interest/**")
                 .build();
     }
 }

@@ -83,7 +83,7 @@ const DocumentUploadPage: React.FC = () => {
 
         switch (type) {
             case 'proxy':
-                endpoint = '/v1/proxy';
+                endpoint = '/v1/proxyfile';
                 payload = {
                     ...basePayload,
                     delegatedStocks: Number(delegatedStocks),
