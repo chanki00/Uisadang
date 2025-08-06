@@ -6,7 +6,7 @@ import axiosInstance from '../../hooks/axiosInstance';
 import Modal from '../../components/Modal';
 
 const AdminMypage: React.FC = () => {
-    const [selectedType, setSelectedType] = useState<'위임' | '불통일' | '의안' | '사전' | '공중'>('불통일');
+    const [selectedType, setSelectedType] = useState<'위임' | '불통일' | '의안' | '사전' | '공중'>('위임');
     const {user, logout} = useAuth();
 
     const [meetingMap, setMeetingMap] = useState<Record<number, string>>({});
@@ -38,10 +38,14 @@ const AdminMypage: React.FC = () => {
                     axiosInstance.get('/v1/agenda/all'),
                 ]);
 
-                const meetingData = meetingRes.data.reduce((map: any, m: any) => {
+                // ✅ 로그인한 사용자 ID와 같은 hostId만 필터링
+                const filteredMeetings = meetingRes.data.filter((m: any) => m.hostId === user?.id);
+
+                const meetingData = filteredMeetings.reduce((map: any, m: any) => {
                     map[m.id] = m.title;
                     return map;
                 }, {});
+
                 const agendaData = agendaRes.data.reduce((map: any, a: any) => {
                     map[a.id] = a.title;
                     return map;
@@ -54,8 +58,12 @@ const AdminMypage: React.FC = () => {
             }
         };
 
-        fetchData();
-    }, []);
+        // user가 로드되지 않으면 요청 보내지 않도록 조건 설정
+        if (user?.id) {
+            fetchData();
+        }
+    }, [user]);
+
 
     useEffect(() => {
         if (!selectedMeetingId) return;
@@ -69,7 +77,9 @@ const AdminMypage: React.FC = () => {
                 setSplitVoteData(splitVoteRes.data);
 
                 // ✅ 전자 위임장 조회
-                const proxyRes = await axiosInstance.get(`/v1/electronic-proxy/meeting/${selectedMeetingId}`);
+                const proxyRes = await axiosInstance.get(
+                    `/v1/electronic-proxy/meeting/${selectedMeetingId}`
+                );
                 setProxyData(proxyRes.data);
 
             } catch (err) {
@@ -191,7 +201,7 @@ const AdminMypage: React.FC = () => {
                             <th>안건명</th>
                             <th>신청일</th>
                             <th>상태</th>
-                            <th>상세보기</th>
+                            <th>반려사유</th>
                             <th></th>
                         </tr>
                         </thead>
@@ -214,12 +224,17 @@ const AdminMypage: React.FC = () => {
                                                 handleOpenModal('불통일 행사 신청 상세정보', (
                                                     <div>
                                                         <p><strong>주주명(ID):</strong> {doc.jujuNum}</p>
-                                                        <p><strong>신청일시:</strong> {dayjs(doc.requestedAt).format('YYYY-MM-DD HH:mm')}</p>
+                                                        <p>
+                                                            <strong>신청일시:</strong> {dayjs(doc.requestedAt).format('YYYY-MM-DD HH:mm')}
+                                                        </p>
                                                         <p><strong>안건명:</strong> {agendaMap[doc.agendaId]}</p>
                                                         <p><strong>보유 주식 수:</strong> {doc.stocks.toLocaleString()}주</p>
                                                         <p><strong>상태:</strong> {doc.status}</p>
-                                                        {doc.rejectionReason && <p><strong>반려 사유:</strong> {doc.rejectionReason}</p>}
-                                                        {doc.approvedAt && <p><strong>승인일시:</strong> {dayjs(doc.approvedAt).format('YYYY-MM-DD HH:mm')}</p>}
+                                                        {doc.rejectionReason &&
+                                                            <p><strong>반려 사유:</strong> {doc.rejectionReason}</p>}
+                                                        {doc.approvedAt && <p>
+                                                            <strong>승인일시:</strong> {dayjs(doc.approvedAt).format('YYYY-MM-DD HH:mm')}
+                                                        </p>}
                                                     </div>
                                                 ))
                                             }
@@ -242,51 +257,52 @@ const AdminMypage: React.FC = () => {
                             <th>총회명</th>
                             <th>제출일</th>
                             <th>상태</th>
-                            <th>첨부파일</th>
-                            <th>상세보기</th>
-                            <th></th>
+                            <th>수정일</th>
                         </tr>
                         </thead>
                         <tbody>
                         {proxyData.length === 0 ? (
                             <tr>
-                                <td colSpan={7}>전자 위임장 신청 내역이 없습니다.</td>
+                                <td colSpan={4}>전자 위임장 신청 내역이 없습니다.</td>
                             </tr>
                         ) : (
                             proxyData.map((doc: any) => (
-                                <tr key={doc.id}>
+                                <tr
+                                    key={doc.id}
+                                    onClick={() =>
+                                        handleOpenModal('전자 위임장 상세', (
+                                            <div>
+                                                <p><strong>총회명:</strong> {meetingMap[doc.meetingId]}</p>
+                                                <p><strong>주주번호:</strong> {doc.jujuNum}</p>
+                                                <p><strong>제출일:</strong> {dayjs(doc.submittedAt).format('YYYY-MM-DD')}</p>
+                                                <p><strong>상태:</strong> {doc.status}</p>
+                                                <p><strong>보유 주식 수:</strong> {doc.ownedStocks.toLocaleString()}주</p>
+                                                <p><strong>위임 주식 수:</strong> {doc.delegatedStocks.toLocaleString()}주</p>
+                                                {doc.approvedAt && (
+                                                    <p><strong>승인일:</strong> {dayjs(doc.approvedAt).format('YYYY-MM-DD')}</p>
+                                                )}
+                                                {doc.rejectionReason && (
+                                                    <p><strong>반려 사유:</strong> {doc.rejectionReason}</p>
+                                                )}
+                                                <p><strong>파일:</strong> {doc.filePath ? (
+                                                    <a href={doc.filePath} target="_blank" rel="noopener noreferrer">
+                                                        다운로드
+                                                    </a>
+                                                ) : '없음'}</p>
+                                            </div>
+                                        ))
+                                    }
+                                    style={{ cursor: 'pointer' }}
+                                >
                                     <td>{meetingMap[doc.meetingId] || '로딩중'}</td>
                                     <td>{dayjs(doc.submittedAt).format('YYYY-MM-DD')}</td>
                                     <td><span className="badge">{doc.status}</span></td>
                                     <td>
-                                        {doc.fileUrl ? (
-                                            <a href={doc.fileUrl} target="_blank" rel="noopener noreferrer">다운로드</a>
-                                        ) : '없음'}
-                                    </td>
-                                    <td>
-                                        <button
-                                            onClick={() =>
-                                                handleOpenModal('전자 위임장 상세', (
-                                                    <div>
-                                                        <p><strong>총회명:</strong> {meetingMap[doc.meetingId]}</p>
-                                                        <p><strong>제출일:</strong> {dayjs(doc.submittedAt).format('YYYY-MM-DD')}</p>
-                                                        <p><strong>상태:</strong> {doc.status}</p>
-                                                        <p><strong>파일:</strong> {doc.fileUrl ? <a href={doc.fileUrl} target="_blank">다운로드</a> : '없음'}</p>
-                                                    </div>
-                                                ))
-                                            }
-                                        >
-                                            상세보기
-                                        </button>
-                                    </td>
-
-                                    <td>
-                                        <button onClick={() => alert(`승인 예정: ID ${doc.id}`)}>✅ 승인</button>
-                                        <button onClick={() => {
-                                            const reason = prompt('반려 사유를 입력하세요');
-                                            if (reason) alert(`반려 예정: ${reason}`);
-                                        }}>❌ 반려
-                                        </button>
+                                        {doc.approvedAt
+                                            ? dayjs(doc.approvedAt).format('YYYY-MM-DD')
+                                            : doc.status === '반려'
+                                                ? '반려 처리됨'
+                                                : '-'}
                                     </td>
                                 </tr>
                             ))
@@ -294,6 +310,7 @@ const AdminMypage: React.FC = () => {
                         </tbody>
                     </table>
                 )}
+
 
 
                 {/* 🔒 다른 탭은 아직 미구현 */}
