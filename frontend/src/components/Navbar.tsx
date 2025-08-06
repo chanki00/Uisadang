@@ -59,9 +59,16 @@ const Navbar: React.FC<NavbarProps> = ({ isOpen, setIsOpen }) => {
                     <div className="menu-label">회원</div>
                     {isLoggedIn ? (
                         <>
-                            <Link to="/mypage" className="menu-item" onClick={toggleSidebar}>
-                                마이페이지
-                            </Link>
+                            <div className="menu-item">
+                                <Link to="/mypage" className="menu-item" onClick={toggleSidebar}>
+                                    마이페이지
+                                </Link>
+                            </div>
+                            <div className='menu-item'>
+                                <Link to="/adminmypage" className="menu-item" onClick={toggleSidebar}>
+                                    관리자 마이페이지
+                                </Link>
+                            </div>
                             <div className="menu-item" onClick={handleLogout}>
                                 로그아웃
                             </div>
