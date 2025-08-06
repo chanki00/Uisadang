@@ -41,7 +41,7 @@ function configureUrls() {
 }
 
 
-function OpenViduPage() {
+function OpenViduRoom() {
   const [role, setRole] = useState<"관리자" | "참가자">("참가자");
   const [participantName, setParticipantName] = useState("참가자" + Math.floor(Math.random() * 100));
   const [roomName, setRoomName] = useState("TestRoom");
@@ -197,4 +197,4 @@ function OpenViduPage() {
   );
 }
 
-export default OpenViduPage;
+export default OpenViduRoom;
