@@ -91,7 +91,7 @@ public class SwaggerConfig {
     public GroupedOpenApi ElectronicProxyApi() {
         return GroupedOpenApi.builder()
                 .group("문서 - 전자위임장")
-                .pathsToMatch("/v1/electronic-proxy/**")
+                .pathsToMatch("/v1/proxy-file/**")
                 .build();
     }
 
