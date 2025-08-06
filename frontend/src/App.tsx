@@ -5,6 +5,8 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Login from './pages/Info/Login';
 import Home from './pages/Home';
+import Meeting from './components/Openvidu/organisms/meeting';
+import OpenViduPage from './pages/OpenviduRoom';
 import ScheduleListRegister from './pages/Meeting/ShareholderRegister';
 import ScheduleListPage from "./pages/Schedule/ScheduleListPage";
 import MyPage from "./pages/Info/MyPage";
@@ -14,9 +16,9 @@ import CreateMeeting from "./pages/Meeting/CreateMeeting";
 import DocumentSelectPage from './pages/Document/DocumentSelectPage';
 import DocumentUploadPage from './pages/Document/DocumentUploadPage';
 import MeetingResult from './components/MeetingResult/organisms/MeetingResult';
-
 import '../src/App.css';
 import ScheduleDetailPage from "./pages/Schedule/ScheduleDetailPage";
+
 
 const App: React.FC = () => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -33,6 +35,8 @@ const App: React.FC = () => {
                 <Routes>
                     <Route path="/" element={<Home isSidebarOpen={isSidebarOpen} />} />
                     <Route path="/login" element={<Login />} />
+                    <Route path="/meeting" element={<Meeting />} />
+                    <Route path="/openvidu" element={<OpenViduPage />} />
                     <Route path="/scheduleListregister" element={<ScheduleListRegister />} />
                     <Route path="/schedule" element={<ScheduleListPage />} />
                     <Route path="/Schedule/:generalMeetingId" element={<ScheduleDetailPage />} />
@@ -54,3 +58,4 @@ const App: React.FC = () => {
 };
 
 export default App;
+
