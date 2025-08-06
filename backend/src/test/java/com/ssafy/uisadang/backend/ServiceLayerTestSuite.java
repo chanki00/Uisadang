@@ -1,6 +1,7 @@
 package com.ssafy.uisadang.backend;
 
 import com.ssafy.uisadang.backend.service.*;
+import com.ssafy.uisadang.backend.service.proxyrelationship.ProxyRelationshipTest;
 import org.junit.platform.suite.api.SelectClasses;
 import org.junit.platform.suite.api.Suite;
 import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
@@ -14,7 +15,8 @@ import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
         SplitVoteTest.class,
         ProposalTest.class,
         PrequestionTest.class,
-        NotarizationTest.class
+        NotarizationTest.class,
+        ProxyRelationshipTest.class
 })
 public class ServiceLayerTestSuite {
     // 내용은 비워둡니다. 이 클래스는 단지 컨테이너 역할만 합니다.
