@@ -20,7 +20,7 @@ import java.util.List;
 
 @Tag(name = "의결권 불통일 행사", description = "불통일 의결권 신청 및 관리 API")
 @RestController
-@RequestMapping("/v1/split-vote") // 기본 경로는 복수형으로 수정
+@RequestMapping("/v1/split-vote-file") // 기본 경로는 복수형으로 수정
 @RequiredArgsConstructor
 public class SplitVoteController {
 

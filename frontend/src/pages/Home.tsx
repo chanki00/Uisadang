@@ -75,7 +75,7 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
                     <p className="section-desc">
                         언제 어디서나 안전하고 편리하게 주주총회에 참석하세요
                     </p>
-                    <button className="hero-button">시작하기</button>
+                    <button className="hero-button" onClick={() => navigate('/schedule')}>시작하기</button>
                 </div>
 
                 {/* Section 2 */}
