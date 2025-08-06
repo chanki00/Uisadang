@@ -31,7 +31,7 @@ public class NotarizationDto {
     private String rejectionReason;
 
     // 만약 엔티티에 생성/수정 시간이 있다면 여기에 추가
-    // private LocalDateTime createdAt;
-    // private LocalDateTime updatedAt;
+     private LocalDateTime createdAt;
+     private LocalDateTime updatedAt;
 }
 
