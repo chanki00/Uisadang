@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ConferenceRoomProps } from "../../types/openvidutype";
+import { ConferenceRoomProps } from "../../../types/openvidutype";
 import { createLocalAudioTrack, RoomEvent, LocalAudioTrack } from "livekit-client";
 import axios from "axios";
 import VideoComponent from "../molecules/VideoComponent";

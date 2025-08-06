@@ -6,7 +6,7 @@ import {
   LocalAudioTrack,
   RoomEvent
 } from "livekit-client";
-import { AdminDashboardProps } from "../../types/openvidutype";
+import { AdminDashboardProps } from "../../../types/openvidutype";
 import VideoComponent from "../molecules/VideoComponent";
 import AudioComponent from "../molecules/AudioComponent";
 import './AdminDashboard.css'
