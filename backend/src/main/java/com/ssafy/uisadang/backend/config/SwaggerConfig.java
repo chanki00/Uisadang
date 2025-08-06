@@ -111,6 +111,12 @@ public class SwaggerConfig {
                 .build();
     }
 
-
+    @Bean
+    public GroupedOpenApi ProposalApi() {
+        return GroupedOpenApi.builder()
+                .group("9. 의결제안서-API")
+                .pathsToMatch("/v1/proposal/**")
+                .build();
+    }
 
 }
