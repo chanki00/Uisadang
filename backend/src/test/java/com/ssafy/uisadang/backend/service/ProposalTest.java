@@ -1,10 +1,8 @@
-package com.ssafy.uisadang.backend.service.proposal;
+package com.ssafy.uisadang.backend.service;
 
 import com.ssafy.uisadang.backend.constants.MeetingStatus;
 import com.ssafy.uisadang.backend.dto.MeetingDto;
 import com.ssafy.uisadang.backend.dto.ProposalDto;
-import com.ssafy.uisadang.backend.service.MeetingService;
-import com.ssafy.uisadang.backend.service.ProposalService;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

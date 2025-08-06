@@ -1,4 +1,4 @@
-package com.ssafy.uisadang.backend.service.splitvotetest;
+package com.ssafy.uisadang.backend.service;
 
 import com.ssafy.uisadang.backend.constants.AgendaType;
 import com.ssafy.uisadang.backend.constants.MeetingStatus;
@@ -6,9 +6,6 @@ import com.ssafy.uisadang.backend.constants.SplitVoteStatus;
 import com.ssafy.uisadang.backend.dto.AgendaDto;
 import com.ssafy.uisadang.backend.dto.MeetingDto;
 import com.ssafy.uisadang.backend.dto.SplitVoteDto;
-import com.ssafy.uisadang.backend.service.AgendaService;
-import com.ssafy.uisadang.backend.service.MeetingService;
-import com.ssafy.uisadang.backend.service.SplitVoteService;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

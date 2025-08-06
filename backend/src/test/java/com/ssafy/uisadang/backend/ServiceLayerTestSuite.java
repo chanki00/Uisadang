@@ -1,11 +1,6 @@
 package com.ssafy.uisadang.backend;
 
-import com.ssafy.uisadang.backend.service.MeetingTest.MeetingTest;
-import com.ssafy.uisadang.backend.service.agenda.AgendaTest;
-import com.ssafy.uisadang.backend.service.declarationofinterest.DeclarationOfInterestTest;
-import com.ssafy.uisadang.backend.service.electronicproxy.ElectronicProxyTest;
-import com.ssafy.uisadang.backend.service.proposal.ProposalTest;
-import com.ssafy.uisadang.backend.service.splitvotetest.SplitVoteTest;
+import com.ssafy.uisadang.backend.service.*;
 import org.junit.platform.suite.api.SelectClasses;
 import org.junit.platform.suite.api.Suite;
 
@@ -16,7 +11,8 @@ import org.junit.platform.suite.api.Suite;
         ElectronicProxyTest.class,
         MeetingTest.class,
         SplitVoteTest.class,
-        ProposalTest.class
+        ProposalTest.class,
+        PrequestionTest.class
 })
 public class ServiceLayerTestSuite {
     // 내용은 비워둡니다. 이 클래스는 단지 컨테이너 역할만 합니다.

@@ -1,13 +1,10 @@
-package com.ssafy.uisadang.backend.service.declarationofinterest;
+package com.ssafy.uisadang.backend.service;
 
 import com.ssafy.uisadang.backend.constants.AgendaType;
 import com.ssafy.uisadang.backend.constants.MeetingStatus;
 import com.ssafy.uisadang.backend.dto.AgendaDto;
 import com.ssafy.uisadang.backend.dto.DeclarationOfInterestDto;
 import com.ssafy.uisadang.backend.dto.MeetingDto;
-import com.ssafy.uisadang.backend.service.AgendaService;
-import com.ssafy.uisadang.backend.service.DeclarationOfInterestService;
-import com.ssafy.uisadang.backend.service.MeetingService;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
