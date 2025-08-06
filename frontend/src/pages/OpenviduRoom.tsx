@@ -11,8 +11,8 @@ import {
   Room,
   RoomEvent,
 } from "livekit-client";
-import AdminDashboard from "../components/organisms/AdminDashboard";
-import ConferenceRoom from "../components/organisms/ConferenceRoom";
+import AdminDashboard from "../components/Openvidu/organisms/AdminDashboard";
+import ConferenceRoom from "../components/Openvidu/organisms/ConferenceRoom";
 
 // let LIVEKIT_URL =  "wss://i13b109.p.ssafy.io/openvidu/"; // 실제 주소로 바꾸세요
 // let APPLICATION_SERVER_URL = "https://i13b109.p.ssafy.io/call/"; // 테스트용 dummy

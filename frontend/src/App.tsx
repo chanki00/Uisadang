@@ -5,7 +5,7 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Login from './pages/Info/Login';
 import Home from './pages/Home';
-import Meeting from './components/organisms/meeting';
+import Meeting from './components/Openvidu/organisms/meeting';
 import OpenViduPage from './pages/OpenviduRoom';
 import ScheduleListRegister from './pages/Meeting/ShareholderRegister';
 import ScheduleListPage from "./pages/Schedule/ScheduleListPage";

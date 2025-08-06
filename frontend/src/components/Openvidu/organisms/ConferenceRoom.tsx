@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ConferenceRoomProps } from "../../types/openvidutype";
-import { createLocalAudioTrack, RoomEvent } from "livekit-client";
+import { createLocalAudioTrack, RoomEvent, LocalAudioTrack } from "livekit-client";
 import axios from "axios";
 import VideoComponent from "../molecules/VideoComponent";
 import AudioComponent from "../molecules/AudioComponent";
@@ -36,36 +36,35 @@ function ConferenceRoom({
     approvedAt?: string | null; // 승인일(승인 여부 판단용)
   }>(null);
   const [voteMode, setVoteMode] = useState<null | 'owner' | 'proxy'>(null);
-
+  const [localAudioTrack, setLocalAudioTrack] = useState<LocalAudioTrack>();
   const handleOpenVoteModal = (mode: 'owner' | 'proxy' = 'owner') => {
     setVoteMode(mode);
     setVoteModalOpen(true);
   };
 
-  useEffect(() => {
-    async function publishAudio() {
-      if (room && approvedSpeakers.includes(participantName)) {
-        const audioTrack = await createLocalAudioTrack();
-        await room.localParticipant.publishTrack(audioTrack);
-        console.log("🎤 마이크 트랙 publish 완료");
-      }
-    }
-    publishAudio();
-  }, [approvedSpeakers]);
+  // useEffect(() => {
+  //   async function publishAudio() {
+  //     if (room && approvedSpeakers.includes(participantName)) {
+  //       const audioTrack = await createLocalAudioTrack();
+  //       await room.localParticipant.publishTrack(audioTrack);
+  //       console.log("🎤 마이크 트랙 publish 완료");
+  //     }
+  //   }
+  //   publishAudio();
+  // }, [approvedSpeakers]);
 
   useEffect(() => {
     if (!room) return;
 
-    const handleData = (payload: Uint8Array) => {
+    const handleData = async (payload: Uint8Array) => {
       try {
         const decoded = new TextDecoder().decode(payload);
         const message = JSON.parse(decoded);
 
+        // 🔸 투표 제어 처리
         if (message.type === "vote-control") {
           if (message.status === "진행중") {
             console.log(`📩 안건 ${message.agendaId} 투표 시작 수신`);
-
-            // 상태를 '진행중'으로 변경
             setAgendaData(prev =>
               prev.map((agenda) =>
                 agenda.id === message.agendaId
@@ -73,15 +72,11 @@ function ConferenceRoom({
                   : agenda
               )
             );
-
-            // 투표 버튼 활성화
             setActiveVotingAgendaId(message.agendaId);
           }
 
           if (message.status === "완료") {
             console.log(`📩 안건 ${message.agendaId} 투표 종료 수신`);
-
-            // 상태를 '완료'로 변경
             setAgendaData(prev =>
               prev.map((agenda) =>
                 agenda.id === message.agendaId
@@ -91,6 +86,25 @@ function ConferenceRoom({
             );
           }
         }
+
+        // 🔸 발언 승인 처리
+        if (message.type === "speech-approved" && message.participant === participantName) {
+          console.log(`🎤 ${participantName} 발언 승인 수신 → 마이크 켜기`);
+          setApprovedSpeakers([...approvedSpeakers, message.participant]);
+        }
+
+        if (message.type === "speech-ended" && message.participant === participantName) {
+          console.log(`🛑 ${participantName} 발언 종료 수신 → 마이크 끄기`);
+          
+          setApprovedSpeakers(approvedSpeakers.filter(n => n !== participantName));
+          
+          console.log(approvedSpeakers)
+          if (localAudioTrack instanceof LocalAudioTrack) {
+            await room.localParticipant.unpublishTrack(localAudioTrack);
+            localAudioTrack.stop();
+            setLocalAudioTrack(undefined);
+            }
+          }
       } catch (err) {
         console.error("📛 데이터 수신 오류", err);
       }
@@ -101,7 +115,8 @@ function ConferenceRoom({
     return () => {
       room.off(RoomEvent.DataReceived, handleData);
     };
-  }, [room, setAgendaData]);
+  }, [room, participantName, setAgendaData]);
+
 
   useEffect(() => {
     async function fetchProxyList() {
@@ -130,6 +145,59 @@ function ConferenceRoom({
     }
     fetchProxyList();
   }, [meetingId, userId]);
+
+  // 🧠 발언 승인된 경우 마이크 자동 켜기
+  useEffect(() => {
+    async function handleMic() {
+      const isApproved = approvedSpeakers.includes(participantName);
+      if (room && isApproved && !localAudioTrack) {
+        const micTrack = await createLocalAudioTrack();
+        await room.localParticipant.publishTrack(micTrack);
+        setLocalAudioTrack(micTrack);
+      }
+
+      if (room && !isApproved && localAudioTrack) {
+        room.localParticipant.unpublishTrack(localAudioTrack);
+        localAudioTrack.stop();
+        setLocalAudioTrack(undefined);
+      }
+    }
+
+    handleMic();
+  }, [approvedSpeakers]);
+
+
+  // // 📢 발언 요청 (프론트에서만 작동)
+  // const requestSpeaking = () => {
+  //   if (!speakingRequests.includes(participantName)) {
+  //     const updated = [...speakingRequests, participantName];
+  //     console.log("📨 요청 보냄:", updated);
+  //     setSpeakingRequests(updated);
+  //   }
+
+  //   // ✅ 실제 구현에서는 아래 API를 호출
+  //   /*
+  //   await axios.post(`/api/meetings/${meetingId}/speaking-request`, {
+  //     userId: userId,
+  //   });
+  //   */
+  // };
+  const requestSpeaking = async () => {
+    if (!room) return;
+
+    const message = {
+      type: "speaking-request",
+      participant: participantName,
+      time: new Date().toISOString(),
+    };
+
+    const encoder = new TextEncoder();
+    const encoded = encoder.encode(JSON.stringify(message));
+
+    await room.localParticipant.publishData(encoded, { reliable: true });
+
+    console.log("📨 발언 요청 전송:", message);
+  };
 
 
   const voteResultTitle = "제1호 의안 - 제41기 재무제표 승인 의 건";
@@ -300,24 +368,14 @@ function ConferenceRoom({
 
             {/* 참가자용 요청 버튼 */}
             <div className="request-button-wrapper">
-              {!approvedSpeakers.includes(participantName) && (
-                <button
-                  className="request-btn"
-                  onClick={() => {
-                    setSpeakingRequests((prev) => {
-                      if (prev.includes(participantName)) {
-                        // 요청 취소
-                        return prev.filter(name => name !== participantName);
-                      } else {
-                        // 요청 추가
-                        return [...prev, participantName];
-                      }
-                    });
-                    console.log(speakingRequests);
-                  }}
-                >
-                  {speakingRequests.includes(participantName) ? "요청 취소" : "요청하기"}
-                </button>
+              <button onClick={requestSpeaking}>발언 요청</button>
+              {approvedSpeakers.includes(participantName) && (
+                <>
+                  <p>🎤 발언 중입니다</p>
+                  {localAudioTrack && (
+                    <AudioComponent track={localAudioTrack} participantIdentity={participantName} />
+                  )}
+                </>
               )}
             </div>
           </div>

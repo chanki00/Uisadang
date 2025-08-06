@@ -3,9 +3,11 @@ import { useEffect, useRef } from "react";
 
 interface AudioComponentProps {
     track: LocalAudioTrack | RemoteAudioTrack;
+    participantIdentity: string;
+    local?: boolean;
 }
 
-function AudioComponent({ track }: AudioComponentProps) {
+function AudioComponent({ track, participantIdentity, local = false }: AudioComponentProps) {
     const audioElement = useRef<HTMLAudioElement | null>(null);
 
     useEffect(() => {
