@@ -40,35 +40,14 @@ const DocumentUploadPage: React.FC = () => {
         notarization: '공증위임장 제출',
     }[type!] || '문서 제출';
 
-    const uploadFile = async (): Promise<{ filePath: string; fileName: string } | null> => {
-        if (!file || !type) return null;
-
-        const formData = new FormData();
-        formData.append('file', file);
-        formData.append('type', type); // e.g., proxy, proposal, ...
-
-        try {
-            const res = await fetch('/uploads', {
-                method: 'POST',
-                body: formData,
-            });
-            if (!res.ok) throw new Error('파일 업로드 실패');
-            return await res.json();
-        } catch (err) {
-            alert('파일 업로드 중 오류가 발생했습니다.');
-            return null;
-        }
-    };
-
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!file) return alert('파일을 선택해주세요.');
         if (type === 'proxy' && !authenticated) return alert('PASS 인증이 필요합니다.');
 
-        const uploadResult = await uploadFile();
-        if (!uploadResult) return;
+        const fileName = file.name;
+        const filePath = `/uploads/${type}`; // nginx alias에 맞춘 고정 경로
 
-        const { filePath, fileName } = uploadResult;
         const basePayload = {
             meetingId,
             jujuNum,
@@ -78,44 +57,44 @@ const DocumentUploadPage: React.FC = () => {
             status: '대기',
         };
 
+        let dto: any = {};
         let endpoint = '';
-        let payload: any = {};
 
         switch (type) {
             case 'proxy':
-                endpoint = '/v1/proxyfile';
-                payload = {
+                endpoint = '/v1/proxy-file/uploads';
+                dto = {
                     ...basePayload,
                     delegatedStocks: Number(delegatedStocks),
                     ownedStocks: 0,
                 };
                 break;
             case 'proposal':
-                endpoint = '/v1/proposal';
-                payload = {
+                endpoint = '/v1/proposal/uploads';
+                dto = {
                     ...basePayload,
                     proposalTitle,
                     proposalContent,
                 };
                 break;
             case 'question':
-                endpoint = '/v1/question';
-                payload = {
+                endpoint = '/v1/question/uploads';
+                dto = {
                     ...basePayload,
                     questionTitle,
                     questionContent,
                 };
                 break;
             case 'split_vote':
-                endpoint = '/v1/split-vote';
-                payload = {
+                endpoint = '/v1/split-vote/uploads';
+                dto = {
                     ...basePayload,
                     agenda: agenda.join(','),
                 };
                 break;
             case 'notarization':
-                endpoint = '/v1/notarization';
-                payload = {
+                endpoint = '/v1/notarization/uploads';
+                dto = {
                     ...basePayload,
                     principalName,
                     nationality,
@@ -127,17 +106,26 @@ const DocumentUploadPage: React.FC = () => {
                 return alert('올바르지 않은 문서 유형입니다.');
         }
 
-        const res = await fetch(endpoint, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(payload),
-        });
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('dto', new Blob([JSON.stringify(dto)], { type: 'application/json' }));
 
-        if (res.ok) alert('제출 완료!');
-        else alert('제출 실패');
+        try {
+            const res = await fetch(endpoint, {
+                method: 'POST',
+                body: formData,
+            });
+
+            if (!res.ok) throw new Error('제출 실패');
+
+            alert('제출 완료!');
+        } catch (err) {
+            alert('제출 중 오류가 발생했습니다.');
+            console.error(err);
+        }
     };
+
+
 
     const renderNotice = () => {
         switch (type) {
@@ -163,8 +151,8 @@ const DocumentUploadPage: React.FC = () => {
                     {loading
                         ? '총회 정보 불러오는 중...'
                         : error
-                        ? error
-                        : `${meeting?.title} - ${formTitle}`}
+                            ? error
+                            : `${meeting?.title} - ${formTitle}`}
                 </h2>
 
                 <div className="form-section">
