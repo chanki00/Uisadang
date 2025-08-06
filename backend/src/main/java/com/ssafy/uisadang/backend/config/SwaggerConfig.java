@@ -119,4 +119,11 @@ public class SwaggerConfig {
                 .build();
     }
 
+    @Bean
+    public GroupedOpenApi PrequestionApi() {
+        return GroupedOpenApi.builder()
+                .group("10. 사전질의서-API")
+                .pathsToMatch("/v1/proposal/**")
+                .build();
+    }
 }

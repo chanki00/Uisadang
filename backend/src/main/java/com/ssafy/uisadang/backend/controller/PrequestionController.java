@@ -21,7 +21,7 @@ import java.util.List;
 
 @Tag(name = "사전 질문", description = "사전 질문서 관리 API")
 @RestController
-@RequestMapping("/v1/prequestions")
+@RequestMapping("/v1/prequestion")
 @RequiredArgsConstructor
 public class PrequestionController {
 
