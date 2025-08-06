@@ -1,5 +1,6 @@
 package com.ssafy.uisadang.backend.controller;
 
+import com.ssafy.uisadang.backend.constants.SplitVoteStatus;
 import com.ssafy.uisadang.backend.dto.SplitVoteDto;
 import com.ssafy.uisadang.backend.service.SplitVoteService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -20,13 +21,12 @@ import java.util.List;
 
 @Tag(name = "의결권 불통일 행사", description = "불통일 의결권 신청 및 관리 API")
 @RestController
-@RequestMapping("/v1/split-vote") // 리소스는 복수형 사용
+@RequestMapping("/v1/split-vote")
 @RequiredArgsConstructor
 public class SplitVoteController {
 
     private final SplitVoteService splitVoteService;
 
-    // 1. 불통일 의결권 신청 생성
     @Operation(summary = "불통일 의결권 신청 생성", description = "새로운 불통일 의결권 행사를 신청합니다.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "신청 생성 성공",
@@ -42,8 +42,7 @@ public class SplitVoteController {
         return ResponseEntity.status(HttpStatus.CREATED).body(createdDto);
     }
 
-    // 2. ID로 신청 단건 조회
-    @Operation(summary = "신청 단건 조회", description = "ID로 특정 불통일 의결권 신청 정보를 조회합니다.")
+    @Operation(summary = "ID로 신청 단건 조회", description = "ID로 특정 불통일 의결권 신청 정보를 조회합니다.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "조회 성공"),
             @ApiResponse(responseCode = "404", description = "신청을 찾을 수 없음")
@@ -56,47 +55,65 @@ public class SplitVoteController {
         return ResponseEntity.ok(dto);
     }
 
-    // 3. 특정 총회에 접수된 모든 신청 조회
-    @Operation(summary = "총회별 신청 목록 조회", description = "특정 총회(Meeting)에 접수된 모든 불통일 의결권 신청 목록을 조회합니다.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "조회 성공")
-    })
-    @GetMapping
+    @Operation(summary = "총회별 신청 목록 조회", description = "특정 총회(Meeting) ID에 해당하는 모든 신청 목록을 조회합니다.")
+    @ApiResponses(@ApiResponse(responseCode = "200", description = "조회 성공"))
+    @GetMapping(params = "meetingId")
     public ResponseEntity<List<SplitVoteDto>> getByMeetingId(
-            @Parameter(description = "조회할 총회의 ID", required = true)
-            @RequestParam Long meetingId) {
+            @Parameter(description = "조회할 총회의 ID", required = true) @RequestParam Long meetingId) {
         List<SplitVoteDto> dtoList = splitVoteService.getSplitVotesByMeetingId(meetingId);
         return ResponseEntity.ok(dtoList);
     }
 
-    // 4. 신청 상태 변경 (승인 / 반려)
+    @Operation(summary = "안건별 신청 목록 조회", description = "특정 안건(Agenda) ID에 해당하는 모든 신청 목록을 조회합니다.")
+    @ApiResponses(@ApiResponse(responseCode = "200", description = "조회 성공"))
+    @GetMapping(params = "agendaId")
+    public ResponseEntity<List<SplitVoteDto>> getByAgendaId(
+            @Parameter(description = "조회할 안건의 ID", required = true) @RequestParam Long agendaId) {
+        List<SplitVoteDto> dtoList = splitVoteService.getSplitVotesByAgendaId(agendaId);
+        return ResponseEntity.ok(dtoList);
+    }
+
+    @Operation(summary = "주주별 신청 목록 조회", description = "특정 주주 번호에 해당하는 모든 신청 목록을 조회합니다.")
+    @ApiResponses(@ApiResponse(responseCode = "200", description = "조회 성공"))
+    @GetMapping(params = "jujuNum")
+    public ResponseEntity<List<SplitVoteDto>> getByJujuNum(
+            @Parameter(description = "조회할 주주의 번호", required = true) @RequestParam String jujuNum) {
+        List<SplitVoteDto> dtoList = splitVoteService.getSplitVotesByJujuNum(jujuNum);
+        return ResponseEntity.ok(dtoList);
+    }
+
+    @Operation(summary = "상태별 신청 목록 조회", description = "특정 상태(대기, 승인, 반려)에 해당하는 모든 신청 목록을 조회합니다.")
+    @ApiResponses(@ApiResponse(responseCode = "200", description = "조회 성공"))
+    @GetMapping(params = "status")
+    public ResponseEntity<List<SplitVoteDto>> getByStatus(
+            @Parameter(description = "조회할 상태", required = true) @RequestParam SplitVoteStatus status) {
+        List<SplitVoteDto> dtoList = splitVoteService.getSplitVotesByStatus(status);
+        return ResponseEntity.ok(dtoList);
+    }
+    @Operation(summary = "총회/주주별 단일 신청 조회", description = "특정 총회에서 특정 주주가 신청한 단일 건을 조회합니다.")
+    @GetMapping(params = {"meetingId", "jujuNum"})
+    public ResponseEntity<SplitVoteDto> getByMeetingAndJuju(
+            @Parameter(description = "조회할 총회의 ID", required = true) @RequestParam Long meetingId,
+            @Parameter(description = "조회할 주주의 번호", required = true) @RequestParam String jujuNum) {
+        SplitVoteDto dto = splitVoteService.getSplitVoteByMeetingAndJuju(meetingId, jujuNum);
+        return ResponseEntity.ok(dto);
+    }
+
     @Operation(summary = "신청 상태 변경", description = "특정 신청의 상태를 '승인' 또는 '반려'로 변경합니다.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "상태 변경 성공"),
-            @ApiResponse(responseCode = "400", description = "잘못된 상태 값 요청"),
-            @ApiResponse(responseCode = "404", description = "상태를 변경할 신청을 찾을 수 없음")
-    })
-    @PatchMapping("/{id}/status") // 리소스의 일부만 수정하므로 PATCH 사용이 적합
+    @PatchMapping("/{id}/status")
     public ResponseEntity<SplitVoteDto> updateStatus(
-            @Parameter(description = "상태를 변경할 신청의 ID", required = true)
-            @PathVariable Long id,
+            @Parameter(description = "상태를 변경할 신청의 ID", required = true) @PathVariable Long id,
             @RequestBody StatusUpdateRequest request) {
         SplitVoteDto updatedDto = splitVoteService.updateSplitVoteStatus(id, request.getStatus(), request.getRejectionReason());
         return ResponseEntity.ok(updatedDto);
     }
 
-    // 5. 신청 삭제
     @Operation(summary = "신청 삭제", description = "ID로 특정 불통일 의결권 신청을 삭제합니다.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "삭제 성공"),
-            @ApiResponse(responseCode = "404", description = "삭제할 신청을 찾을 수 없음")
-    })
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(
-            @Parameter(description = "삭제할 신청의 ID", required = true)
-            @PathVariable Long id) {
+            @Parameter(description = "삭제할 신청의 ID", required = true) @PathVariable Long id) {
         splitVoteService.deleteSplitVote(id);
-        return ResponseEntity.noContent().build(); // 성공적으로 삭제되었으나 본문 내용은 없음을 의미
+        return ResponseEntity.noContent().build();
     }
 
 
