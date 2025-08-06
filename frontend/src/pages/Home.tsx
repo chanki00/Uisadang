@@ -3,6 +3,8 @@ import '../styles/Main.css';
 import Footer from "../components/Footer";
 import {useUpcomingMeetings} from '../hooks/useUpcomingMeetings';
 import dayjs from 'dayjs';
+import {useNavigate} from "react-router-dom";
+import {Meeting} from '../types/Meeting';
 
 
 interface MainProps {
@@ -23,6 +25,8 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
         page * itemsPerPage,
         page * itemsPerPage + itemsPerPage
     );
+
+    const navigate = useNavigate();
 
     const sections = [0, 1, 2, 3];
 
@@ -98,8 +102,10 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
                                             <div className="card-text">{meeting.description}</div>
                                         </div>
 
-                                        {/* ⬇️ 상세보기 버튼은 하단 고정 */}
-                                        <button className="card-button">상세보기</button>
+                                        <button className="card-button"
+                                                onClick={() => navigate(`/Schedule/${meeting.meetingId}`)}>
+                                            상세보기
+                                        </button>
                                     </div>
                                 ))}
                             </div>
