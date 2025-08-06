@@ -12,8 +12,6 @@ services:
     environment:
       - CHOKIDAR_USEPOLLING=true
     restart: unless-stopped
-    volumes:
-      - /var/www/html:/usr/share/nginx/html
 
   backend:
     build: ./backend
@@ -64,7 +62,6 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
       - /usr/bin/docker:/usr/bin/docker                
       - /usr/local/bin/docker-compose:/usr/local/bin/docker-compose
-      - /var/www/html:/var/www/html
 
     environment:
       - JENKINS_OPTS=--prefix=/jenkins
