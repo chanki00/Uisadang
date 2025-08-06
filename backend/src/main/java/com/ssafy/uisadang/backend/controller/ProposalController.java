@@ -27,17 +27,19 @@ public class ProposalController {
 
     private final ProposalService proposalService;
 
-    @Operation(summary = "주주 제안 생성", description = "새로운 주주 제안을 생성하고 관련 파일을 업로드합니다.")
+    @Operation(summary = "주주 제안 생성", description = "새로운 주주 제안을 생성하고 관련 파일을 업로드합니다. 파일은 PDF, JPG, PNG 형식만 가능합니다.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "제안 생성 성공",
                     content = @Content(schema = @Schema(implementation = ProposalDto.class))),
-            @ApiResponse(responseCode = "400", description = "파일이 없거나 잘못된 요청 데이터"),
-            @ApiResponse(responseCode = "404", description = "관련된 총회를 찾을 수 없음")
+            @ApiResponse(responseCode = "400", description = "파일이 없거나, 지원하지 않는 파일 형식이거나, 잘못된 요청 데이터일 경우",
+                    content = @Content), // 에러 응답에는 본문이 없을 수 있으므로 content만 명시
+            @ApiResponse(responseCode = "404", description = "관련된 총회 또는 회원을 찾을 수 없음",
+                    content = @Content)
     })
-    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE) // 파일 업로드를 위해 multipart/form-data 사용 명시
+    @PostMapping(value = "/uploads", consumes = MediaType.MULTIPART_FORM_DATA_VALUE) // 이전 요청의 '/uploads' 매핑 유지
     public ResponseEntity<ProposalDto> create(
             @Parameter(description = "주주 제안 데이터 (JSON 형식)", required = true) @RequestPart("proposal") ProposalDto dto,
-            @Parameter(description = "업로드할 제안서 파일", required = true) @RequestPart("file") MultipartFile file
+            @Parameter(description = "업로드할 제안서 파일 (pdf, jpg, png)", required = true) @RequestPart("file") MultipartFile file
     ) throws IOException {
         ProposalDto createdDto = proposalService.createProposal(dto, file);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdDto);

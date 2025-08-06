@@ -45,7 +45,7 @@ spring:
             user-name-attribute: response
 
 file:
-  upload-dir: /uploads/
+  upload-dir: ./uploads/
 
 springdoc:
   swagger-ui:
