@@ -2,6 +2,7 @@ import React, {useState} from 'react';
 import '../../styles/CreateMeeting.css';
 import {useCreateMeeting} from '../../hooks/useCreateMeeting';
 import axios from "axios";
+import { useAuth } from '../../contexts/AuthContext';
 import {useCreateAgenda} from '../../hooks/useCreateAgenda';
 
 const CreateMeeting: React.FC = () => {
@@ -19,6 +20,8 @@ const CreateMeeting: React.FC = () => {
     });
 
     const {createMeeting, loading, error} = useCreateMeeting();
+
+    const { user, isLoggedIn } = useAuth();
 
     const {createAgenda} = useCreateAgenda();
 
@@ -59,6 +62,11 @@ const CreateMeeting: React.FC = () => {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
+        if (!user) {
+            alert('로그인이 필요합니다.');
+            return;
+        }
+
         const datetime = new Date(`${meeting.date}T${meeting.time}`);
 
         const payload = {
@@ -71,16 +79,14 @@ const CreateMeeting: React.FC = () => {
             status: "예정",
             totalStocks: 0,
             videoUrl: '',
-            hostId: '1',
+            hostId: user.id,
             datetime: datetime.toISOString(),
         };
 
         try {
-            // 총회 생성
             const created = await createMeeting(payload);
             const meetingId = created.id;
 
-            // 안건 생성
             for (const agenda of agendas) {
                 await createAgenda({
                     meetingId,
@@ -96,6 +102,7 @@ const CreateMeeting: React.FC = () => {
             alert('총회 생성 중 오류가 발생했습니다.');
         }
     };
+
 
 
     return (

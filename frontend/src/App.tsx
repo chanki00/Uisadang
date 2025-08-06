@@ -10,13 +10,15 @@ import OpenViduPage from './pages/OpenviduRoom';
 import ScheduleListRegister from './pages/Meeting/ShareholderRegister';
 import ScheduleListPage from "./pages/Schedule/ScheduleListPage";
 import MyPage from "./pages/Info/MyPage";
+import AdminMypage from "./pages/Info/AdminMypage";
 import VerifyIdentity from "./pages/Info/VerifyIdentity";
 import CreateMeeting from "./pages/Meeting/CreateMeeting";
-import './styles/Main.css';
+import DocumentSelectPage from './pages/Document/DocumentSelectPage';
+import DocumentUploadPage from './pages/Document/DocumentUploadPage';
+import MeetingResult from './components/MeetingResult/organisms/MeetingResult';
 import '../src/App.css';
 import ScheduleDetailPage from "./pages/Schedule/ScheduleDetailPage";
-import DocumentSelectPage from "./pages/Document/DocumentSelectPage";
-import DocumentUploadPage from "./pages/Document/DocumentUploadPage";
+
 
 const App: React.FC = () => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -39,10 +41,12 @@ const App: React.FC = () => {
                     <Route path="/schedule" element={<ScheduleListPage />} />
                     <Route path="/Schedule/:generalMeetingId" element={<ScheduleDetailPage />} />
                     <Route path="/mypage" element={<MyPage />} />
+                    <Route path="/adminmypage" element={<AdminMypage />} />
                     <Route path="/verifyIdentity" element={<VerifyIdentity />} />
                     <Route path="/createmeeting" element={<CreateMeeting />} />
                     <Route path="/documents/select/:id" element={<DocumentSelectPage />} />
                     <Route path="/documents/upload/:type/:id" element={<DocumentUploadPage />} />
+                    <Route path="/meetingresult" element={<MeetingResult />} />
                 </Routes>
             </main>
 

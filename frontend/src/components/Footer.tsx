@@ -29,13 +29,14 @@ function Footer() {
             {modalType && (
                 <Modal
                     title={modalType === 'privacy' ? '개인정보처리방침' : '이용약관'}
-                    content={
-                        modalType === 'privacy'
-                            ? '여기에 개인정보처리방침 내용을 입력하세요.'
-                            : '여기에 이용약관 내용을 입력하세요.'
-                    }
                     onClose={handleCloseModal}
-                />
+                >
+                    <p>
+                        {modalType === 'privacy'
+                            ? '여기에 개인정보처리방침 내용을 입력하세요.'
+                            : '여기에 이용약관 내용을 입력하세요.'}
+                    </p>
+                </Modal>
             )}
         </>
     );

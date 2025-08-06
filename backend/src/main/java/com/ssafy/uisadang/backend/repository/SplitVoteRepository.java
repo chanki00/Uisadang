@@ -36,13 +36,6 @@ public interface SplitVoteRepository extends JpaRepository<SplitVote, Long> {
     List<SplitVote> findByJujuNum(String jujuNum);
 
     /**
-     * 특정 상태(대기, 승인, 반려)의 모든 불통일 의결권 신청 목록을 조회합니다.
-     * @param status 조회할 상태 (SplitVoteStatus Enum)
-     * @return SplitVote 엔티티 리스트
-     */
-    List<SplitVote> findByStatus(SplitVoteStatus status);
-
-    /**
      * 특정 총회의 특정 주주가 신청한 불통일 의결권 신청을 조회합니다.
      * (한 주주는 한 총회에 대해 하나의 신청만 할 수 있다고 가정)
      * @param meetingId 조회할 총회의 ID

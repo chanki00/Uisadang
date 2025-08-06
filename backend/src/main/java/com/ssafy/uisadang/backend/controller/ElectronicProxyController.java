@@ -14,7 +14,7 @@ import java.util.List;
 
 @Tag(name = "전자위임장", description = "전자위임장 관련 API")
 @RestController
-@RequestMapping("/v1/electronic-proxy")
+@RequestMapping("/v1/proxy-file")
 @RequiredArgsConstructor
 public class ElectronicProxyController {
 

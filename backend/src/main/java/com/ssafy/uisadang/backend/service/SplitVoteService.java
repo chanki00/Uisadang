@@ -1,5 +1,6 @@
 package com.ssafy.uisadang.backend.service;;
 
+import com.ssafy.uisadang.backend.constants.SplitVoteStatus;
 import com.ssafy.uisadang.backend.dto.SplitVoteDto;
 
 import java.util.List;
@@ -41,4 +42,26 @@ public interface SplitVoteService {
      * @param id 삭제할 신청의 ID
      */
     void deleteSplitVote(Long id);
+
+    /**
+     * 특정 안건(Agenda)에 접수된 모든 불통일 의결권 신청 목록을 조회합니다.
+     * @param agendaId 조회할 안건의 ID
+     * @return 해당 안건의 신청 목록 DTO 리스트
+     */
+    List<SplitVoteDto> getSplitVotesByAgendaId(Long agendaId);
+
+    /**
+     * 특정 주주가 신청한 모든 불통일 의결권 신청 목록을 조회합니다.
+     * @param jujuNum 조회할 주주의 번호
+     * @return 해당 주주의 신청 목록 DTO 리스트
+     */
+    List<SplitVoteDto> getSplitVotesByJujuNum(String jujuNum);
+
+    /**
+     * 특정 총회에서 특정 주주가 신청한 단일 신청 건을 조회합니다.
+     * @param meetingId 총회 ID
+     * @param jujuNum 주주 번호
+     * @return 조회된 단일 신청 데이터 DTO
+     */
+    SplitVoteDto getSplitVoteByMeetingAndJuju(Long meetingId, String jujuNum);
 }

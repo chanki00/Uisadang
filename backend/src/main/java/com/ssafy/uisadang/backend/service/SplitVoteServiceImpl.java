@@ -90,8 +90,42 @@ public class SplitVoteServiceImpl implements SplitVoteService {
         splitVoteRepository.deleteById(id);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<SplitVoteDto> getSplitVotesByAgendaId(Long agendaId) {
+        List<SplitVote> splitVotes = splitVoteRepository.findByAgendaId(agendaId);
+        return splitVotes.stream()
+                .map(this::convertToDto) // 엔티티 리스트를 DTO 리스트로 변환
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<SplitVoteDto> getSplitVotesByJujuNum(String jujuNum) {
+        List<SplitVote> splitVotes = splitVoteRepository.findByJujuNum(jujuNum);
+        return splitVotes.stream()
+                .map(this::convertToDto)
+                .collect(Collectors.toList());
+    }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public SplitVoteDto getSplitVoteByMeetingAndJuju(Long meetingId, String jujuNum) {
+        return splitVoteRepository.findByMeetingIdAndJujuNum(meetingId, jujuNum)
+                .map(this::convertToDto) // Optional<SplitVote> -> Optional<SplitVoteDto>
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "해당 총회(ID:" + meetingId + ")에 주주(번호:" + jujuNum + ")의 신청이 존재하지 않습니다."
+                ));
+    }
+
     // --- private 헬퍼 메서드 (엔티티 <-> DTO 변환) ---
 
+// --- private 헬퍼 메서드 (엔티티 <-> DTO 변환) ---
+
+    /**
+     * SplitVote 엔티티를 SplitVoteDto로 변환합니다.
+     */
     private SplitVoteDto convertToDto(SplitVote entity) {
         return SplitVoteDto.builder()
                 .id(entity.getId())
@@ -103,9 +137,14 @@ public class SplitVoteServiceImpl implements SplitVoteService {
                 .status(entity.getStatus())
                 .rejectionReason(entity.getRejectionReason())
                 .approvedAt(entity.getApprovedAt())
+                .fileName(entity.getFileName())   // --- 추가된 필드
+                .filePath(entity.getFilePath())   // --- 추가된 필드
                 .build();
     }
 
+    /**
+     * SplitVoteDto를 SplitVote 엔티티로 변환합니다.
+     */
     private SplitVote convertToEntity(SplitVoteDto dto, Meeting meeting, Agenda agenda) {
         return SplitVote.builder()
                 .meeting(meeting)
@@ -114,6 +153,9 @@ public class SplitVoteServiceImpl implements SplitVoteService {
                 .requestedAt(dto.getRequestedAt() != null ? dto.getRequestedAt() : LocalDateTime.now())
                 .stocks(dto.getStocks())
                 .status(dto.getStatus()) // DTO에 설정된 기본값 사용
+                .fileName(dto.getFileName())   // --- 추가된 필드
+                .filePath(dto.getFilePath())   // --- 추가된 필드
                 .build();
     }
+
 }

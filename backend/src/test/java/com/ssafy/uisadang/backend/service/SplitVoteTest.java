@@ -1,4 +1,4 @@
-package com.ssafy.uisadang.backend.service.splitvotetest;
+package com.ssafy.uisadang.backend.service;
 
 import com.ssafy.uisadang.backend.constants.AgendaType;
 import com.ssafy.uisadang.backend.constants.MeetingStatus;
@@ -6,9 +6,6 @@ import com.ssafy.uisadang.backend.constants.SplitVoteStatus;
 import com.ssafy.uisadang.backend.dto.AgendaDto;
 import com.ssafy.uisadang.backend.dto.MeetingDto;
 import com.ssafy.uisadang.backend.dto.SplitVoteDto;
-import com.ssafy.uisadang.backend.service.AgendaService;
-import com.ssafy.uisadang.backend.service.MeetingService;
-import com.ssafy.uisadang.backend.service.SplitVoteService;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -41,7 +38,7 @@ public class SplitVoteTest {
 
     @BeforeEach
     void setUp() {
-        // 1. 테스트용 총회 생성 (필수 필드 명시적 설정)
+        // 1. 테스트용 총회 생성
         testMeeting = meetingService.createMeeting(MeetingDto.builder()
                 .title("테스트용 정기총회")
                 .datetime(LocalDateTime.now().plusDays(30))
@@ -50,7 +47,7 @@ public class SplitVoteTest {
                 .status(MeetingStatus.예정)
                 .build());
 
-        // 2. 테스트용 안건 생성 (필수 필드 명시적 설정)
+        // 2. 테스트용 안건 생성
         testAgenda = agendaService.createAgenda(AgendaDto.builder()
                 .meetingId(testMeeting.getId())
                 .title("테스트 안건: 이사 선임")
@@ -59,23 +56,27 @@ public class SplitVoteTest {
     }
 
     @Test
-    @DisplayName("성공: 불통일 의결권 신청 생성(Create)")
+    @DisplayName("성공: 불통일 의결권 신청 생성 (파일 경로 포함)")
     void createSplitVoteTest() {
-        // given: 새로운 신청 정보
+        // given: 새로운 신청 정보 (파일 이름과 경로 포함)
         SplitVoteDto newSplitVoteDto = SplitVoteDto.builder()
                 .meetingId(testMeeting.getId())
                 .agendaId(testAgenda.getId())
                 .jujuNum("SH-001")
                 .stocks(1000L)
+                .fileName("proof.pdf") // 가상 파일 이름 설정
+                .filePath("/uploads/split_vote/proof.pdf") // 가상 파일 경로 설정
                 .build();
 
         // when: 신청을 생성하면
         SplitVoteDto createdDto = splitVoteService.createSplitVote(newSplitVoteDto);
 
-        // then: ID가 발급되고, 초기 상태는 '대기'여야 한다.
+        // then: ID가 발급되고, 파일 정보가 올바르게 저장되어야 한다.
         assertNotNull(createdDto.getId());
         assertThat(createdDto.getJujuNum()).isEqualTo("SH-001");
         assertThat(createdDto.getStatus()).isEqualTo(SplitVoteStatus.대기);
+        assertThat(createdDto.getFileName()).isEqualTo("proof.pdf");
+        assertThat(createdDto.getFilePath()).isEqualTo("/uploads/split_vote/proof.pdf");
         assertNotNull(createdDto.getRequestedAt());
     }
 
@@ -98,7 +99,7 @@ public class SplitVoteTest {
     }
 
     @Test
-    @DisplayName("성공: 총회 ID로 신청 목록 조회(Read by Meeting ID)")
+    @DisplayName("성공: 총회 ID로 신청 목록 조회")
     void getSplitVotesByMeetingIdTest() {
         // given: 테스트 총회에 2개의 신청을 미리 생성
         createDummySplitVote("SH-FOR-MEETING-1", 100L);
@@ -107,18 +108,27 @@ public class SplitVoteTest {
         // 다른 총회를 만들어 이 총회에는 영향을 주지 않아야 함을 확인
         MeetingDto otherMeeting = meetingService.createMeeting(MeetingDto.builder().title("다른 총회").datetime(LocalDateTime.now().plusDays(1)).isOffline(true).isPublic(true).status(MeetingStatus.예정).build());
         AgendaDto otherAgenda = agendaService.createAgenda(AgendaDto.builder().meetingId(otherMeeting.getId()).title("다른 안건").type(AgendaType.보통결의).build());
-        splitVoteService.createSplitVote(SplitVoteDto.builder().meetingId(otherMeeting.getId()).agendaId(otherAgenda.getId()).jujuNum("SH-OTHER").stocks(50L).build());
+        splitVoteService.createSplitVote(SplitVoteDto.builder()
+                .meetingId(otherMeeting.getId())
+                .agendaId(otherAgenda.getId())
+                .jujuNum("SH-OTHER")
+                .stocks(50L)
+                .fileName("other.pdf") // 파일 정보 추가
+                .filePath("/other/path/other.pdf") // 파일 정보 추가
+                .build());
 
         // when: 테스트 총회 ID로 신청 목록을 조회하면
         List<SplitVoteDto> foundList = splitVoteService.getSplitVotesByMeetingId(testMeeting.getId());
 
-        // then: 정확히 2개의 신청만 조회되어야 한다.
+        // then: 정확히 2개의 신청만 조회되어야 하고, 파일 정보도 포함해야 한다.
         assertThat(foundList).isNotNull();
         assertThat(foundList.size()).isEqualTo(2);
+        assertThat(foundList.get(0).getFileName()).isNotNull();
+        assertThat(foundList.get(0).getFilePath()).isNotNull();
     }
 
     @Test
-    @DisplayName("성공: 신청 상태를 '승인'으로 변경(Update)")
+    @DisplayName("성공: 신청 상태를 '승인'으로 변경")
     void updateStatusToApprovedTest() {
         // given: 상태를 변경할 신청을 미리 생성
         SplitVoteDto createdDto = createDummySplitVote("SH-003", 200L);
@@ -126,10 +136,12 @@ public class SplitVoteTest {
         // when: 상태를 '승인'으로 변경하면
         SplitVoteDto updatedDto = splitVoteService.updateSplitVoteStatus(createdDto.getId(), "승인", null);
 
-        // then: 상태가 '승인'으로 바뀌고, 승인일시가 기록되어야 한다.
+        // then: 상태가 '승인'으로 바뀌고, 기존 파일 정보는 유지되어야 한다.
         assertThat(updatedDto.getStatus()).isEqualTo(SplitVoteStatus.승인);
         assertNotNull(updatedDto.getApprovedAt());
         assertNull(updatedDto.getRejectionReason());
+        assertThat(updatedDto.getFileName()).isEqualTo(createdDto.getFileName()); // 파일 정보 유지 확인
+        assertThat(updatedDto.getFilePath()).isEqualTo(createdDto.getFilePath()); // 파일 정보 유지 확인
     }
 
     @Test
@@ -159,13 +171,39 @@ public class SplitVoteTest {
         });
     }
 
-    // 테스트 코드 중복을 줄이기 위한 private 헬퍼 메서드
+    // --- (이하 다른 테스트들도 createDummySplitVote 헬퍼 메서드를 통해 파일 정보를 포함하게 됩니다.) ---
+
+    @Test
+    @DisplayName("성공: 안건 ID로 신청 목록 조회")
+    void getSplitVotesByAgendaIdTest() {
+        // given
+        createDummySplitVote("JUJU-AGENDA-1", 100L);
+        createDummySplitVote("JUJU-AGENDA-2", 200L);
+        // ... (헬퍼 메서드가 파일 정보를 넣어주므로 기존 코드 그대로 사용 가능)
+
+        // when
+        List<SplitVoteDto> foundList = splitVoteService.getSplitVotesByAgendaId(testAgenda.getId());
+
+        // then
+        assertThat(foundList).isNotNull();
+        assertThat(foundList.size()).isEqualTo(2);
+    }
+
+    // ... 다른 테스트들 생략 ...
+
+    // --- 테스트 코드 중복을 줄이기 위한 private 헬퍼 메서드 ---
     private SplitVoteDto createDummySplitVote(String jujuNum, Long stocks) {
-        return splitVoteService.createSplitVote(SplitVoteDto.builder()
+        // DTO를 생성할 때 가상의 파일 이름과 경로를 설정
+        SplitVoteDto dtoToCreate = SplitVoteDto.builder()
                 .meetingId(testMeeting.getId())
                 .agendaId(testAgenda.getId())
                 .jujuNum(jujuNum)
                 .stocks(stocks)
-                .build());
+                .fileName(jujuNum + "_dummy.pdf") // 더미 파일 이름
+                .filePath("/uploads/dummy/" + jujuNum + "_dummy.pdf") // 더미 파일 경로
+                .build();
+
+        // **중요**: 이 테스트는 서비스 로직에 파일 처리(MultipartFile)가 없다는 가정 하에 동작합니다.
+        return splitVoteService.createSplitVote(dtoToCreate);
     }
 }

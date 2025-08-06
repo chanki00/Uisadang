@@ -20,7 +20,7 @@ import java.util.List;
 
 @Tag(name = "이해관계자 신고", description = "이해관계자 신고 및 조회 API")
 @RestController
-@RequestMapping("/v1/declaration-of-interest")
+@RequestMapping("/v1/related-file")
 @RequiredArgsConstructor
 public class DeclarationOfInterestController {
 

@@ -13,6 +13,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -80,5 +82,24 @@ public class MemberController {
         MemberResponse updated = mService.updateMember(id, request);
 
         return ResponseEntity.ok(updated);
+    }
+
+    @Operation(summary = "로그아웃", description = """
+    현재 인증된 사용자를 로그아웃합니다.<br>
+    쿠키, 세션 및 인증정보를 삭제합니다.
+    """)
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "로그아웃 성공"),
+            @ApiResponse(responseCode = "401", description = "인증 안됨")
+    })
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(HttpServletResponse response) {
+        SecurityContextHolder.clearContext();
+        Cookie cookie = new Cookie("Authorization", null);
+        cookie.setPath("/"); // 쿠키 경로 설정 (대부분 "/"가 안전)
+        cookie.setHttpOnly(true); // 보안을 위해 HttpOnly 설정 (원래 쿠키 설정에 맞게)
+        cookie.setMaxAge(0); // 유효기간 0으로 설정해서 즉시 삭제 요청
+        response.addCookie(cookie);
+        return ResponseEntity.ok().build();
     }
 }

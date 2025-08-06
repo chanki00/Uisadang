@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import axiosInstance from '../hooks/axiosInstance';
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import '../styles/Navbar.css';
+import { useAuth } from '../contexts/AuthContext';
 
 interface NavbarProps {
     isOpen: boolean;
@@ -9,26 +9,17 @@ interface NavbarProps {
 }
 
 const Navbar: React.FC<NavbarProps> = ({ isOpen, setIsOpen }) => {
-    const [isLoggedIn, setIsLoggedIn] = useState(false);
-    const [userName, setUserName] = useState('');
+    const { user, isLoggedIn, logout } = useAuth();
     const [isDocOpen, setIsDocOpen] = useState(false);
+    const navigate = useNavigate();
 
     const toggleSidebar = () => setIsOpen(!isOpen);
     const toggleDocumentList = () => setIsDocOpen(!isDocOpen);
 
-    useEffect(() => {
-        const fetchUser = async () => {
-            try {
-                const res = await axiosInstance.get('/v1/member');
-                setUserName(res.data.name);
-                setIsLoggedIn(true); // ✅ 로그인 상태 반영
-            } catch (err) {
-                console.error('유저 정보 조회 실패:', err);
-            }
-        };
-
-        fetchUser();
-    }, []);
+    const handleLogout = () => {
+        logout();
+        navigate('/');
+    };
 
     return (
         <>
@@ -40,12 +31,10 @@ const Navbar: React.FC<NavbarProps> = ({ isOpen, setIsOpen }) => {
                 </div>
                 <div>
                     <div className="navbar-right-wrapper">
-                        {isLoggedIn ? (
-                            <span className="user-info">{userName} 님 안녕하세요~</span>
+                        {isLoggedIn && user ? (
+                            <span className="user-info">{user.name} 님 안녕하세요~</span>
                         ) : (
-                            <Link to="/login" className="menu-item user-info">
-                                로그인 / 회원가입
-                            </Link>
+                            <Link to="/login" className="menu-item user-info">로그인 / 회원가입</Link>
                         )}
                         <div className="navbar-menu-icon" onClick={toggleSidebar}>
                             <div className="bar"></div>
@@ -70,10 +59,17 @@ const Navbar: React.FC<NavbarProps> = ({ isOpen, setIsOpen }) => {
                     <div className="menu-label">회원</div>
                     {isLoggedIn ? (
                         <>
-                            <Link to="/mypage" className="menu-item" onClick={toggleSidebar}>
-                                마이페이지
-                            </Link>
                             <div className="menu-item">
+                                <Link to="/mypage" className="menu-item" onClick={toggleSidebar}>
+                                    마이페이지
+                                </Link>
+                            </div>
+                            <div className='menu-item'>
+                                <Link to="/adminmypage" className="menu-item" onClick={toggleSidebar}>
+                                    관리자 마이페이지
+                                </Link>
+                            </div>
+                            <div className="menu-item" onClick={handleLogout}>
                                 로그아웃
                             </div>
                         </>

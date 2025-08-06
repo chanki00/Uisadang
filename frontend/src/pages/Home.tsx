@@ -3,6 +3,8 @@ import '../styles/Main.css';
 import Footer from "../components/Footer";
 import {useUpcomingMeetings} from '../hooks/useUpcomingMeetings';
 import dayjs from 'dayjs';
+import {useNavigate} from "react-router-dom";
+import {Meeting} from '../types/Meeting';
 
 
 interface MainProps {
@@ -23,6 +25,8 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
         page * itemsPerPage,
         page * itemsPerPage + itemsPerPage
     );
+
+    const navigate = useNavigate();
 
     const sections = [0, 1, 2, 3];
 
@@ -67,11 +71,11 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
             <div ref={containerRef} className="scroll-container">
                 {/* Section 1 */}
                 <div className="section section--light">
-                    <h1 className="section-title-1">전자주주총회의 새로운 시작</h1>
+                    <h1 className="section-title-1">전자주주총회 시대의 시작</h1>
                     <p className="section-desc">
                         언제 어디서나 안전하고 편리하게 주주총회에 참석하세요
                     </p>
-                    <button className="hero-button">시작하기</button>
+                    <button className="hero-button" onClick={() => navigate('/schedule')}>시작하기</button>
                 </div>
 
                 {/* Section 2 */}
@@ -98,8 +102,10 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
                                             <div className="card-text">{meeting.description}</div>
                                         </div>
 
-                                        {/* ⬇️ 상세보기 버튼은 하단 고정 */}
-                                        <button className="card-button">상세보기</button>
+                                        <button className="card-button"
+                                                onClick={() => navigate(`/Schedule/${meeting.meetingId}`)}>
+                                            상세보기
+                                        </button>
                                     </div>
                                 ))}
                             </div>
@@ -165,9 +171,9 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
                 <div className="section section--bottom">
                     <div className="cta-wrapper">
                         <h2 className="section-title-2">지금 시작하세요</h2>
-                        <p className="section-desc2">의사당과 함께 더 스마트한 주주총회를 경험해보세요</p>
+                        <p className="section-desc2">의사당과 함께 더 스마트한 주주총회를 시작해보세요</p>
                         <div className="btn">
-                            <button className="bottom-button1">무료 체험하기</button>
+                            <button className="bottom-button1" onClick={() => navigate('/createmeeting')}>총회 생성하기</button>
                             <button className="bottom-button2">서비스 문의</button>
                         </div>
                     </div>
