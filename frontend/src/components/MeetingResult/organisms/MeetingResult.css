@@ -22,5 +22,27 @@
   gap: 1rem;
   justify-content: center;
   flex-wrap: wrap;
-  margin-bottom: 2rem;     /* 아래 여백 */
+  margin-bottom: 2rem;    /* 아래 여백 */
+  padding: 0 0;
+}
+
+.resultsave-section{
+    background-color: white;
+    border-radius: 5px;
+}
+
+.ai-report-section {
+  display: flex;
+  justify-content: space-between;
+  gap: 2rem;
+  flex-wrap: wrap;
+  margin-top: 2rem;
+
+  /* ✅ 상단 summary-section과 동일한 너비로 맞춤 */
+  width: 100%;
+  max-width: 1024px;
+  padding: 0 0;
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
 }

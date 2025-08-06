@@ -12,7 +12,7 @@ import VerifyIdentity from "./pages/Info/VerifyIdentity";
 import CreateMeeting from "./pages/Meeting/CreateMeeting";
 import DocumentSelectPage from './pages/Document/DocumentSelectPage';
 import DocumentUploadPage from './pages/Document/DocumentUploadPage';
-import MeetingResult from './components/MeetingResult/MeetingResult';
+import MeetingResult from './components/MeetingResult/organisms/MeetingResult';
 
 import '../src/App.css';
 import ScheduleDetailPage from "./pages/Schedule/ScheduleDetailPage";

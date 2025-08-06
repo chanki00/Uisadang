@@ -1,6 +1,11 @@
-import React, { useState } from "react";
-import TabNavigation from "./TabNavigation";
-import SummaryCard from './SummaryCard';
+import React, { useState, useEffect } from "react";
+import TabNavigation from "../molecules/TabNavigation";
+import SummaryCard from '../molecules/SummaryCard';
+import VoteResultSummary from "../molecules/VoteResultSummary";
+import VoteParticipationList from "../molecules/VoteParticipationList";
+import GenerateSummaryAI from "../molecules/GenerateSummaryAI";
+import ReportOptionsAI from "../molecules/ReportOptionsAI";
+import SpeechLog from "../molecules/SpeechLog";
 import './MeetingResult.css';
 
 const tabs = [
@@ -8,6 +13,7 @@ const tabs = [
   { label: "참여 내역", value: "participation" },
   { label: "발언 로그", value: "log" },
 ];
+
 
 const MeetingResult = () => {
     const [activeTab, setActiveTab] = useState("result");
@@ -46,9 +52,14 @@ const MeetingResult = () => {
             </div>
             <div className="resultsave-section">
                 <TabNavigation tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} />
-                {activeTab === "result" && <div>✅ 안건별 투표 결과 컴포넌트(여기에 데이터 받아야 함)</div>}
-                {activeTab === "participation" && <div>📋 참여 내역 컴포넌트(여기에 데이터 받아야 함)</div>}
-                {activeTab === "log" && <div>🗣️ 발언 로그 컴포넌트(여기에 데이터 받아야 함)</div>}
+                {activeTab === "result" && <VoteResultSummary />}
+                {activeTab === "participation" && <VoteParticipationList />}
+                {activeTab === "log" && <SpeechLog />}
+            </div>
+
+            <div className="ai-report-section">
+                <GenerateSummaryAI />
+                <ReportOptionsAI /> {/* 보고서 생성 옵션 영역 */}
             </div>
         </div>
     );
