@@ -123,7 +123,7 @@ public class SwaggerConfig {
     public GroupedOpenApi PrequestionApi() {
         return GroupedOpenApi.builder()
                 .group("10. 사전질의서-API")
-                .pathsToMatch("/v1/proposal/**")
+                .pathsToMatch("/v1/prequestion/**")
                 .build();
     }
 
@@ -131,7 +131,7 @@ public class SwaggerConfig {
     public GroupedOpenApi NotarizationApi() {
         return GroupedOpenApi.builder()
                 .group("11. 공증위임장-API")
-                .pathsToMatch("/v1/proposal/**")
+                .pathsToMatch("/v1/notarization/**")
                 .build();
     }
 }
