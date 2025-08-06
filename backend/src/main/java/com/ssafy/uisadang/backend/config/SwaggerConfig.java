@@ -131,7 +131,7 @@ public class SwaggerConfig {
     public GroupedOpenApi SplitVoteApi() {
         return GroupedOpenApi.builder()
                 .group("문서 - 불통일 행사")
-                .pathsToMatch("/v1/split-vote/**")
+                .pathsToMatch("/v1/split-vote-file/**")
                 .build();
     }
 
@@ -139,7 +139,7 @@ public class SwaggerConfig {
     public GroupedOpenApi DeclarationOfInterestApi() {
         return GroupedOpenApi.builder()
                 .group("문서- 이해관계 신고")
-                .pathsToMatch("/v1/declaration-of-interest/**")
+                .pathsToMatch("/v1/related-file/**")
                 .build();
     }
 }
