@@ -96,9 +96,17 @@ public class SwaggerConfig {
     }
 
     @Bean
+    public GroupedOpenApi ProxyRelationshipApi() {
+        return GroupedOpenApi.builder()
+                .group("7. 위임 관계-API")
+                .pathsToMatch("/v1/proxy/**")
+                .build();
+    }
+
+    @Bean
     public GroupedOpenApi SplitVoteApi() {
         return GroupedOpenApi.builder()
-                .group("7. 불통일의결권 행사-API")
+                .group("8. 불통일의결권 행사-API")
                 .pathsToMatch("/v1/split-vote/**")
                 .build();
     }
@@ -106,7 +114,7 @@ public class SwaggerConfig {
     @Bean
     public GroupedOpenApi DeclarationOfInterestApi() {
         return GroupedOpenApi.builder()
-                .group("8. 이해관계자-API")
+                .group("10. 이해관계자-API")
                 .pathsToMatch("/v1/declaration-of-interest/**")
                 .build();
     }
@@ -114,7 +122,7 @@ public class SwaggerConfig {
     @Bean
     public GroupedOpenApi ProposalApi() {
         return GroupedOpenApi.builder()
-                .group("9. 의결제안서-API")
+                .group("12. 의결제안서-API")
                 .pathsToMatch("/v1/proposal/**")
                 .build();
     }
@@ -122,7 +130,7 @@ public class SwaggerConfig {
     @Bean
     public GroupedOpenApi PrequestionApi() {
         return GroupedOpenApi.builder()
-                .group("10. 사전질의서-API")
+                .group("13. 사전질의서-API")
                 .pathsToMatch("/v1/proposal/**")
                 .build();
     }
@@ -130,7 +138,7 @@ public class SwaggerConfig {
     @Bean
     public GroupedOpenApi NotarizationApi() {
         return GroupedOpenApi.builder()
-                .group("11. 공증위임장-API")
+                .group("14. 공증위임장-API")
                 .pathsToMatch("/v1/proposal/**")
                 .build();
     }
