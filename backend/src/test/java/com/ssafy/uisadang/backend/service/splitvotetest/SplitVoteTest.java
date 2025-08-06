@@ -41,7 +41,7 @@ public class SplitVoteTest {
 
     @BeforeEach
     void setUp() {
-        // 1. 테스트용 총회 생성 (필수 필드 명시적 설정)
+        // 1. 테스트용 총회 생성
         testMeeting = meetingService.createMeeting(MeetingDto.builder()
                 .title("테스트용 정기총회")
                 .datetime(LocalDateTime.now().plusDays(30))
@@ -50,13 +50,15 @@ public class SplitVoteTest {
                 .status(MeetingStatus.예정)
                 .build());
 
-        // 2. 테스트용 안건 생성 (필수 필드 명시적 설정)
+        // 2. 테스트용 안건 생성
         testAgenda = agendaService.createAgenda(AgendaDto.builder()
                 .meetingId(testMeeting.getId())
                 .title("테스트 안건: 이사 선임")
                 .type(AgendaType.보통결의)
                 .build());
     }
+
+    // --- 기존 테스트 메서드 ---
 
     @Test
     @DisplayName("성공: 불통일 의결권 신청 생성(Create)")
@@ -67,6 +69,7 @@ public class SplitVoteTest {
                 .agendaId(testAgenda.getId())
                 .jujuNum("SH-001")
                 .stocks(1000L)
+                .rejectionReason("")
                 .build();
 
         // when: 신청을 생성하면
@@ -159,13 +162,119 @@ public class SplitVoteTest {
         });
     }
 
-    // 테스트 코드 중복을 줄이기 위한 private 헬퍼 메서드
+    // --- 새로 추가된 기능에 대한 테스트 ---
+
+    @Test
+    @DisplayName("성공: 안건 ID로 신청 목록 조회")
+    void getSplitVotesByAgendaIdTest() {
+        // given:
+        // 1. 테스트 안건(testAgenda)에 2개의 신청을 생성
+        createDummySplitVote("JUJU-AGENDA-1", 100L);
+        createDummySplitVote("JUJU-AGENDA-2", 200L);
+
+        // 2. 다른 안건을 만들고, 이 안건에는 영향을 주지 않아야 함을 확인
+        AgendaDto otherAgenda = agendaService.createAgenda(AgendaDto.builder()
+                .meetingId(testMeeting.getId())
+                .title("영향 없는 다른 안건")
+                .type(AgendaType.보통결의)
+                .build());
+        splitVoteService.createSplitVote(SplitVoteDto.builder()
+                .meetingId(testMeeting.getId())
+                .agendaId(otherAgenda.getId())
+                .jujuNum("JUJU-OTHER-AGENDA")
+                .stocks(50L).build());
+
+        // when: 테스트 안건 ID로 목록을 조회하면
+        List<SplitVoteDto> foundList = splitVoteService.getSplitVotesByAgendaId(testAgenda.getId());
+
+        // then: 정확히 2개의 신청만 조회되어야 한다.
+        assertThat(foundList).isNotNull();
+        assertThat(foundList.size()).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("성공: 주주 번호로 신청 목록 조회")
+    void getSplitVotesByJujuNumTest() {
+        // given: 같은 주주가 다른 안건에 대해 2개의 신청을 함
+        createDummySplitVote("TARGET-JUJU-007", 100L);
+
+        AgendaDto anotherAgenda = agendaService.createAgenda(AgendaDto.builder()
+                .meetingId(testMeeting.getId())
+                .title("추가 안건")
+                .type(AgendaType.특별결의)
+                .build());
+        splitVoteService.createSplitVote(SplitVoteDto.builder()
+                .meetingId(testMeeting.getId())
+                .agendaId(anotherAgenda.getId())
+                .jujuNum("TARGET-JUJU-007")
+                .stocks(500L).build());
+
+        // 다른 주주의 신청
+        createDummySplitVote("OTHER-JUJU-001", 300L);
+
+        // when: 특정 주주 번호로 목록을 조회하면
+        List<SplitVoteDto> foundList = splitVoteService.getSplitVotesByJujuNum("TARGET-JUJU-007");
+
+        // then: 해당 주주가 신청한 2개의 신청만 조회되어야 한다.
+        assertThat(foundList).isNotNull();
+        assertThat(foundList.size()).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("성공: 상태(Status)로 신청 목록 조회")
+    void getSplitVotesByStatusTest() {
+        // given: '승인' 상태인 신청 2개와 '대기' 상태인 신청 1개를 생성
+        SplitVoteDto approvedVote1 = createDummySplitVote("STATUS-JUJU-1", 100L);
+        SplitVoteDto approvedVote2 = createDummySplitVote("STATUS-JUJU-2", 200L);
+        createDummySplitVote("STATUS-JUJU-3", 300L); // 이 신청은 '대기' 상태로 둠
+
+        splitVoteService.updateSplitVoteStatus(approvedVote1.getId(), "승인", null);
+        splitVoteService.updateSplitVoteStatus(approvedVote2.getId(), "승인", null);
+
+        // when: '승인' 상태로 목록을 조회하면
+        List<SplitVoteDto> approvedList = splitVoteService.getSplitVotesByStatus(SplitVoteStatus.승인);
+
+        // then: 정확히 2개의 신청만 조회되어야 한다.
+        assertThat(approvedList).isNotNull();
+        assertThat(approvedList.size()).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("성공: 총회 ID와 주주 번호로 단건 조회")
+    void getSplitVoteByMeetingAndJujuTest_Success() {
+        // given: 특정 총회에 특정 주주가 신청을 하나 생성
+        String targetJujuNum = "UNIQUE-JUJU-009";
+        createDummySplitVote(targetJujuNum, 500L);
+
+        // when: 해당 총회 ID와 주주 번호로 조회하면
+        SplitVoteDto foundDto = splitVoteService.getSplitVoteByMeetingAndJuju(testMeeting.getId(), targetJujuNum);
+
+        // then: 해당 신청 정보가 정확히 조회되어야 한다.
+        assertNotNull(foundDto);
+        assertThat(foundDto.getJujuNum()).isEqualTo(targetJujuNum);
+        assertThat(foundDto.getMeetingId()).isEqualTo(testMeeting.getId());
+    }
+
+    @Test
+    @DisplayName("실패: 총회 ID와 주주 번호로 조회 시 결과가 없으면 예외 발생")
+    void getSplitVoteByMeetingAndJujuTest_Failure() {
+        // given: 존재하지 않는 주주 번호
+        String nonExistentJujuNum = "NON-EXISTENT-JUJU";
+
+        // when & then: 조회 시 EntityNotFoundException 예외가 발생해야 한다.
+        assertThrows(EntityNotFoundException.class, () -> {
+            splitVoteService.getSplitVoteByMeetingAndJuju(testMeeting.getId(), nonExistentJujuNum);
+        });
+    }
+
+    // --- 테스트 코드 중복을 줄이기 위한 private 헬퍼 메서드 ---
     private SplitVoteDto createDummySplitVote(String jujuNum, Long stocks) {
         return splitVoteService.createSplitVote(SplitVoteDto.builder()
                 .meetingId(testMeeting.getId())
                 .agendaId(testAgenda.getId())
                 .jujuNum(jujuNum)
                 .stocks(stocks)
+                .rejectionReason("")
                 .build());
     }
 }
