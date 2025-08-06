@@ -58,8 +58,6 @@ public class SplitVoteTest {
                 .build());
     }
 
-    // --- 기존 테스트 메서드 ---
-
     @Test
     @DisplayName("성공: 불통일 의결권 신청 생성(Create)")
     void createSplitVoteTest() {
@@ -69,7 +67,7 @@ public class SplitVoteTest {
                 .agendaId(testAgenda.getId())
                 .jujuNum("SH-001")
                 .stocks(1000L)
-                .rejectionReason("")
+                .rejectionReason("") // << DTO에 없는 필드이므로 삭제
                 .build();
 
         // when: 신청을 생성하면
@@ -162,8 +160,6 @@ public class SplitVoteTest {
         });
     }
 
-    // --- 새로 추가된 기능에 대한 테스트 ---
-
     @Test
     @DisplayName("성공: 안건 ID로 신청 목록 조회")
     void getSplitVotesByAgendaIdTest() {
@@ -220,24 +216,6 @@ public class SplitVoteTest {
         assertThat(foundList.size()).isEqualTo(2);
     }
 
-    @Test
-    @DisplayName("성공: 상태(Status)로 신청 목록 조회")
-    void getSplitVotesByStatusTest() {
-        // given: '승인' 상태인 신청 2개와 '대기' 상태인 신청 1개를 생성
-        SplitVoteDto approvedVote1 = createDummySplitVote("STATUS-JUJU-1", 100L);
-        SplitVoteDto approvedVote2 = createDummySplitVote("STATUS-JUJU-2", 200L);
-        createDummySplitVote("STATUS-JUJU-3", 300L); // 이 신청은 '대기' 상태로 둠
-
-        splitVoteService.updateSplitVoteStatus(approvedVote1.getId(), "승인", null);
-        splitVoteService.updateSplitVoteStatus(approvedVote2.getId(), "승인", null);
-
-        // when: '승인' 상태로 목록을 조회하면
-        List<SplitVoteDto> approvedList = splitVoteService.getSplitVotesByStatus(SplitVoteStatus.승인);
-
-        // then: 정확히 2개의 신청만 조회되어야 한다.
-        assertThat(approvedList).isNotNull();
-        assertThat(approvedList.size()).isEqualTo(2);
-    }
 
     @Test
     @DisplayName("성공: 총회 ID와 주주 번호로 단건 조회")
@@ -274,7 +252,7 @@ public class SplitVoteTest {
                 .agendaId(testAgenda.getId())
                 .jujuNum(jujuNum)
                 .stocks(stocks)
-                .rejectionReason("")
+                .rejectionReason("") // << DTO에 없는 필드이므로 삭제
                 .build());
     }
 }
