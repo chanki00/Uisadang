@@ -60,7 +60,7 @@ const Navbar: React.FC<NavbarProps> = ({ isOpen, setIsOpen }) => {
                     {isLoggedIn ? (
                         <>
                             <div className="menu-item">
-                                <Link to="/mypage" className="menu-item" onClick={toggleSidebar}>
+                                <Link to="/jujumypage" className="menu-item" onClick={toggleSidebar}>
                                     마이페이지
                                 </Link>
                             </div>

@@ -13,6 +13,7 @@ const JujuMyPage: React.FC = () => {
 
 
     const [selectedType, setSelectedType] = useState<'불통일' | '전자'>('불통일');
+    console.log("스플릿리스트", splitVoteList);
 
     return (
         <div className="mypage-container">
@@ -117,7 +118,7 @@ const JujuMyPage: React.FC = () => {
                         ) : isError ? (
                             <tr><td colSpan={5}>에러가 발생했습니다</td></tr>
                         ) : splitVoteList && splitVoteList.length > 0 ? (
-                            splitvoteList.map((item: any) => (
+                            splitVoteList.map((item: any) => (
                                 <tr key={item.id}>
                                     <td>{item.meetingId}</td>
                                     <td>{new Date(item.requestedAt).toLocaleString('ko-KR')}</td>
