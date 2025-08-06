@@ -69,9 +69,10 @@ public class JwtTokenProvider {
                 .getBody();
     }
 
-    // claims에서 유저 정보(ID) 파싱
-    public Long getUserFromJwt(String token) {
-        Claims claims = getBody(token);
-        return claims.get(MEMBER_ID, Long.class);
+    // claims 반환
+    public Claims getUserFromJwt(String token) {
+//        Claims claims = getBody(token);
+//        return claims.get(MEMBER_ID, Long.class);
+        return getBody(token);
     }
 }

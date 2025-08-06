@@ -1,7 +1,10 @@
 package com.ssafy.uisadang.backend.controller;
 
 import com.ssafy.uisadang.backend.dto.MemberDto;
+import com.ssafy.uisadang.backend.dto.MemberResponse;
 import com.ssafy.uisadang.backend.dto.MemberUpdateRequest;
+import com.ssafy.uisadang.backend.oauth2.CustomOAuth2User;
+import com.ssafy.uisadang.backend.oauth2.CustomUserDetails;
 import com.ssafy.uisadang.backend.service.MemberService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
@@ -38,14 +41,15 @@ public class MemberController {
             @ApiResponse(responseCode = "404", description = "회원 정보를 찾을 수 없음")
     })
     @GetMapping
-    public ResponseEntity<MemberDto> findMemberById(
+    public ResponseEntity<MemberResponse> findMemberById(
             @Parameter(description = "인증된 회원의 ID", required = true, hidden = true)
-            @AuthenticationPrincipal Long id) {
-        Optional<MemberDto> member = mService.findById(id);
-        
+            @AuthenticationPrincipal CustomOAuth2User userDetails) {
+        System.out.println("멤버조회");
+        Long id =  userDetails.getId();
+        Optional<MemberResponse> member = mService.findById(id);
+
         System.out.println(SecurityContextHolder.getContext().getAuthentication());
 
-        System.out.println("멤버조회");
 
         return ResponseEntity.of(member);
     }
@@ -63,16 +67,17 @@ public class MemberController {
             @ApiResponse(responseCode = "400", description = "잘못된 요청 데이터")
     })
     @PatchMapping
-    public ResponseEntity<MemberDto> updateMember(
+    public ResponseEntity<MemberResponse> updateMember(
             @Parameter(description = "인증된 회원의 ID", required = true, hidden = true)
-            @AuthenticationPrincipal Long id,
+            @AuthenticationPrincipal CustomUserDetails userDetails,
             @io.swagger.v3.oas.annotations.parameters.RequestBody(
                     description = "수정할 회원 정보 요청 데이터",
                     required = true,
                     content = @Content(schema = @Schema(implementation = MemberUpdateRequest.class))
             )
             @RequestBody MemberUpdateRequest request) {
-        MemberDto updated = mService.updateMember(id, request);
+        Long id =  userDetails.getId();
+        MemberResponse updated = mService.updateMember(id, request);
 
         return ResponseEntity.ok(updated);
     }

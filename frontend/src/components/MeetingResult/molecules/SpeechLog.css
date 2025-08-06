@@ -1,0 +1,26 @@
+.speech-log {
+  width: 100%;
+}
+
+.speech-log h2 {
+  font-size: 1.2rem;
+  margin-bottom: 1rem;
+}
+
+.speech-table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: white;
+  font-size: 0.95rem;
+}
+
+.speech-table th,
+.speech-table td {
+  padding: 0.75rem;
+  border-bottom: 1px solid #ddd;
+  text-align: left;
+}
+
+.speech-table th {
+  background-color: #f9f9f9;
+}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
-import { AgendaItem } from '../types/AgendaItem';
+import AgendaItem from '../types/AgendaItem';
 
 export const useAgendaList = (meetingId: number) => {
     const [agendas, setAgendas] = useState<AgendaItem[]>([]);
