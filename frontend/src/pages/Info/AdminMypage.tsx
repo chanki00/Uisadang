@@ -3,6 +3,7 @@ import '../../styles/MyPage.css';
 import {useAuth} from '../../contexts/AuthContext';
 import dayjs from 'dayjs';
 import axiosInstance from '../../hooks/axiosInstance';
+import Modal from '../../components/Modal';
 
 const AdminMypage: React.FC = () => {
     const [selectedType, setSelectedType] = useState<'위임' | '불통일' | '의안' | '사전' | '공중'>('불통일');
@@ -16,6 +17,18 @@ const AdminMypage: React.FC = () => {
     const [filteredMeetings, setFilteredMeetings] = useState<{ id: number; title: string }[]>([]);
     const [selectedMeetingId, setSelectedMeetingId] = useState<number | null>(null);
     const [proxyData, setProxyData] = useState<any[]>([]);
+
+    const [modalContent, setModalContent] = useState<React.ReactNode>(null);
+    const [modalOpen, setModalOpen] = useState(false);
+    const [modalTitle, setModalTitle] = useState('');
+
+
+    // 모달 열기 함수
+    const handleOpenModal = (title: string, content: React.ReactNode) => {
+        setModalTitle(title);
+        setModalContent(content); // 그대로 사용
+        setModalOpen(true);
+    };
 
     useEffect(() => {
         const fetchData = async () => {
@@ -50,9 +63,9 @@ const AdminMypage: React.FC = () => {
         const fetchDocuments = async () => {
             try {
                 // 불통일 의결권 조회
-                const splitVoteRes = await axiosInstance.get('/v1/split-vote', {
-                    params: {meetingId: selectedMeetingId},
-                });
+                const splitVoteRes = await axiosInstance.get(
+                    `/v1/split-vote/by-meeting/${selectedMeetingId}`
+                );
                 setSplitVoteData(splitVoteRes.data);
 
                 // ✅ 전자 위임장 조회
@@ -72,6 +85,13 @@ const AdminMypage: React.FC = () => {
 
     return (
         <div className="mypage-container">
+            {modalOpen && (
+                <Modal title={modalTitle} onClose={() => setModalOpen(false)}>
+                    {modalContent}
+                </Modal>
+            )}
+
+
             <div>
                 <h2>관리자 마이페이지</h2>
                 <p>전체 주주 서류를 관리할 수 있습니다</p>
@@ -171,7 +191,7 @@ const AdminMypage: React.FC = () => {
                             <th>안건명</th>
                             <th>신청일</th>
                             <th>상태</th>
-                            <th>반려 사유</th>
+                            <th>상세보기</th>
                             <th></th>
                         </tr>
                         </thead>
@@ -189,13 +209,25 @@ const AdminMypage: React.FC = () => {
                                     <td><span className="badge">⏳ {doc.status}</span></td>
                                     <td>{doc.rejectionReason || '-'}</td>
                                     <td>
-                                        <button onClick={() => alert(`승인 예정: ID ${doc.id}`)}>✅ 승인</button>
-                                        <button onClick={() => {
-                                            const reason = prompt('반려 사유를 입력하세요');
-                                            if (reason) alert(`반려 예정: ${reason}`);
-                                        }}>❌ 반려
+                                        <button
+                                            onClick={() =>
+                                                handleOpenModal('불통일 행사 신청 상세정보', (
+                                                    <div>
+                                                        <p><strong>주주명(ID):</strong> {doc.jujuNum}</p>
+                                                        <p><strong>신청일시:</strong> {dayjs(doc.requestedAt).format('YYYY-MM-DD HH:mm')}</p>
+                                                        <p><strong>안건명:</strong> {agendaMap[doc.agendaId]}</p>
+                                                        <p><strong>보유 주식 수:</strong> {doc.stocks.toLocaleString()}주</p>
+                                                        <p><strong>상태:</strong> {doc.status}</p>
+                                                        {doc.rejectionReason && <p><strong>반려 사유:</strong> {doc.rejectionReason}</p>}
+                                                        {doc.approvedAt && <p><strong>승인일시:</strong> {dayjs(doc.approvedAt).format('YYYY-MM-DD HH:mm')}</p>}
+                                                    </div>
+                                                ))
+                                            }
+                                        >
+                                            상세보기
                                         </button>
                                     </td>
+
                                 </tr>
                             ))
                         )}
@@ -231,7 +263,23 @@ const AdminMypage: React.FC = () => {
                                             <a href={doc.fileUrl} target="_blank" rel="noopener noreferrer">다운로드</a>
                                         ) : '없음'}
                                     </td>
-                                    <td>상세보기</td>
+                                    <td>
+                                        <button
+                                            onClick={() =>
+                                                handleOpenModal('전자 위임장 상세', (
+                                                    <div>
+                                                        <p><strong>총회명:</strong> {meetingMap[doc.meetingId]}</p>
+                                                        <p><strong>제출일:</strong> {dayjs(doc.submittedAt).format('YYYY-MM-DD')}</p>
+                                                        <p><strong>상태:</strong> {doc.status}</p>
+                                                        <p><strong>파일:</strong> {doc.fileUrl ? <a href={doc.fileUrl} target="_blank">다운로드</a> : '없음'}</p>
+                                                    </div>
+                                                ))
+                                            }
+                                        >
+                                            상세보기
+                                        </button>
+                                    </td>
+
                                     <td>
                                         <button onClick={() => alert(`승인 예정: ID ${doc.id}`)}>✅ 승인</button>
                                         <button onClick={() => {

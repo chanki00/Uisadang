@@ -13,6 +13,7 @@ import VerifyIdentity from "./pages/Info/VerifyIdentity";
 import CreateMeeting from "./pages/Meeting/CreateMeeting";
 import DocumentSelectPage from './pages/Document/DocumentSelectPage';
 import DocumentUploadPage from './pages/Document/DocumentUploadPage';
+import MeetingResult from './components/MeetingResult/organisms/MeetingResult';
 
 import '../src/App.css';
 import ScheduleDetailPage from "./pages/Schedule/ScheduleDetailPage";
@@ -41,6 +42,7 @@ const App: React.FC = () => {
                     <Route path="/createmeeting" element={<CreateMeeting />} />
                     <Route path="/documents/select/:id" element={<DocumentSelectPage />} />
                     <Route path="/documents/upload/:type/:id" element={<DocumentUploadPage />} />
+                    <Route path="/meetingresult" element={<MeetingResult />} />
                 </Routes>
             </main>
 
