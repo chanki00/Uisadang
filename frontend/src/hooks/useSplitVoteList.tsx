@@ -8,10 +8,11 @@ const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
 
 // API 호출 함수
 const getSplitVoteList = async (): Promise<SplitVote[]> => {
+
     const response = await axios.get(`${BASE_URL}/v1/split-vote`, {
         params: {
-            meetingId: 3,
-            jujuNum: 'A1234', // 추후 동적으로 처리 가능
+            meetingId: 1,
+            jujuNum: 'SH-001', // 추후 동적으로 처리 가능
         },
     });
     return response.data;

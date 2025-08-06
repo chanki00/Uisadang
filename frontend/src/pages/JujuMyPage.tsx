@@ -5,8 +5,12 @@ import '../styles/MyPage.css';
 
 const JujuMyPage: React.FC = () => {
     const [selectedType, setSelectedType] = useState<'불통일' | '전자'>('불통일');
-    const { data, isLoading, isError } = useSplitVoteList();
+    // const { data, isLoading, isError } = useSplitVoteList();
+    const { data, isLoading, isError, status } = useSplitVoteList();
 
+    console.log('🔍 useSplitVoteList status:', status);
+    console.log('📦 data:', data);
+    console.log('❌ isError:', isError);
     return (
         <div className="mypage-container">
             <div>
