@@ -21,7 +21,7 @@ import java.util.List;
 
 @Tag(name = "공증위임장 API", description = "공증위임장 등록, 조회, 승인/반려, 삭제 API")
 @RestController
-@RequestMapping("/api/notarization")
+@RequestMapping("/v1/notarization")
 @RequiredArgsConstructor
 public class NotarizationController {
 
