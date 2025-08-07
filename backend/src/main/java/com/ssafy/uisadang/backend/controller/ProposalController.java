@@ -23,7 +23,7 @@ import java.util.List;
 @Tag(name = "주주 제안", description = "주주 제안(의안제출서) 관리 API")
 @SecurityRequirement(name = "bearer-key") // Swagger에서 인증 토큰을 요구하도록 설정
 @RestController
-@RequestMapping("/v1/proposals") // URL을 복수형으로 수정
+@RequestMapping("/v1/proposal") // URL을 복수형으로 수정
 @RequiredArgsConstructor
 public class ProposalController {
 

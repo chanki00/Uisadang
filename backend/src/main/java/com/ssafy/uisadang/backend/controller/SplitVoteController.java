@@ -28,7 +28,7 @@ import java.util.List;
 @Tag(name = "의결권 불통일 행사", description = "불통일 의결권 신청 및 관리 API")
 @SecurityRequirement(name = "bearer-key")
 @RestController
-@RequestMapping("/v1/split-votes")
+@RequestMapping("/v1/split-vote-file")
 @RequiredArgsConstructor
 public class SplitVoteController {
 
