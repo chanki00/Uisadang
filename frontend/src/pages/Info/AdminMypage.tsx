@@ -118,10 +118,11 @@ const AdminMypage: React.FC = () => {
         const fetchDocuments = async () => {
             try {
                 const [splitVoteRes, proxyRes, proposalRes, prequestionRes] = await Promise.all([
-                    axiosInstance.get(`/v1/split-vote-file/by-meeting/${selectedMeetingId}`),
+                    axiosInstance.get(`/v1/split-vote-file/meeting/${selectedMeetingId}`),
                     axiosInstance.get(`/v1/proxy-file/meeting/${selectedMeetingId}`),
-                    axiosInstance.get(`/v1/proposal?meetingId=${selectedMeetingId}`),
-                    axiosInstance.get(`/v1/prequestion?meetingId=${selectedMeetingId}`),
+                    axiosInstance.get(`/v1/proposal/meeting/${selectedMeetingId}`),
+                    axiosInstance.get(`/v1/prequestion/meeting/${selectedMeetingId}`),
+
                 ]);
                 setSplitVoteData(splitVoteRes.data);
                 setProxyData(proxyRes.data);
