@@ -7,6 +7,7 @@ import AudioComponent from "../molecules/AudioComponent";
 import AgendaCard from '../molecules/AgendaCard';
 import VoteModal from '../molecules/VoteModal';
 import VoteResult from '../molecules/VoteResult';
+import FlipVideo from "../atoms/FoldVideo";
 import "./ConferenceRoom.css";
 
 
@@ -219,14 +220,12 @@ function ConferenceRoom({
       <div id="room" style={{ display: "flex", flexDirection: "row", gap: "2rem" }}>
         {/* 왼쪽: 영상 + 안건 */}
         <div className="left-panel">
-          {/* 영상 */}
-          <div className="video-wrapper">
-            <div className="video-container">
-              {remoteAdminTrack && (
-                <VideoComponent track={remoteAdminTrack} participantIdentity="관리자" />
-              )}
-            </div>
-          </div>
+          <FlipVideo>
+            {/* 영상 */}
+            {remoteAdminTrack && (
+              <VideoComponent track={remoteAdminTrack} participantIdentity="관리자" />
+            )}
+          </FlipVideo>
 
           {/* 탭 + 안건 카드 */}
           <div className="agenda-section">

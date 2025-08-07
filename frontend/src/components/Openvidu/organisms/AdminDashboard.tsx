@@ -9,6 +9,7 @@ import {
 import { AdminDashboardProps } from "../../../types/openvidutype";
 import VideoComponent from "../molecules/VideoComponent";
 import AudioComponent from "../molecules/AudioComponent";
+import VideoWrapper from "../atoms/VideoWrapper";
 import './AdminDashboard.css'
 
 function AdminDashboard({
@@ -296,7 +297,9 @@ function AdminDashboard({
             <h3>스트리밍 제어</h3>
             {localTrack && (
               <div className="admin-video-preview">
-                <VideoComponent track={localTrack} participantIdentity={participantName} local />
+                <VideoWrapper>
+                  <VideoComponent track={localTrack} participantIdentity={participantName} local />
+                </VideoWrapper>
               </div>
             )}
             {localAudioTrack && (
