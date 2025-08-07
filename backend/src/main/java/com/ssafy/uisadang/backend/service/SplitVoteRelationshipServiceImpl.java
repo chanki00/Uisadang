@@ -17,7 +17,7 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 @Transactional
-public class SplitVoteRelationshipImpl implements SplitVoteRelationshipService {
+public class SplitVoteRelationshipServiceImpl implements SplitVoteRelationshipService {
 
     private final SplitVoteRelationshipRepository repo;
     private final SplitVoteRepository svRepo;
