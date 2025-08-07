@@ -7,7 +7,7 @@ import org.junit.platform.suite.api.Suite;
 @Suite
 @SelectClasses({
         AgendaTest.class,
-        DeclarationOfInterestTest.class,
+        RelatedTest.class,
         MeetingTest.class,
         SplitVoteTest.class,
         ProposalTest.class,
