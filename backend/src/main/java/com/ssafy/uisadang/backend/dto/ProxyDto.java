@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 @Builder
 public class ProxyDto {
 
-    private Long id;
+    private Long proxyId;
     private Long meetingId;
     private Long memberId;
     private String jujuNum;

@@ -91,7 +91,7 @@ public class ProxyTest {
         ProxyDto createdDto = proxyService.createProxy(dto, file);
 
         // then
-        assertThat(createdDto.getId()).isNotNull();
+        assertThat(createdDto.getProxyId()).isNotNull();
         assertThat(createdDto.getJujuNum()).isEqualTo("SH-001");
         assertThat(createdDto.getStatus()).isEqualTo(ProxyStatus.대기);
         assertThat(createdDto.getFileName()).isEqualTo("test.pdf");
@@ -114,7 +114,7 @@ public class ProxyTest {
         ProxyDto foundDto = proxyService.getProxyById(savedProxy.getId());
 
         // then
-        assertThat(foundDto.getId()).isEqualTo(savedProxy.getId());
+        assertThat(foundDto.getProxyId()).isEqualTo(savedProxy.getId());
         assertThat(foundDto.getJujuNum()).isEqualTo("SH-002");
     }
 

@@ -28,7 +28,7 @@ public class ProxyRelationshipTest {
     void createProxyRelationship() {
         // given : 위임장 ID가 주어지고
         ProxyRelationshipDto proxyRelationship = new ProxyRelationshipDto();
-        proxyRelationship.setId(43L); // 실제 존재하는 ID
+        proxyRelationship.setProxyId(43L); // 실제 존재하는 ID
         proxyRelationship.setJujuNum("J-001");
         proxyRelationship.setDelegatedStocks(1200L);
 

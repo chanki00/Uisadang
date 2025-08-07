@@ -129,7 +129,7 @@ public class ProxyServiceImpl implements ProxyService {
     // Entity -> DTO 변환을 위한 private 헬퍼 메소드
     private ProxyDto entityToDto(Proxy entity) {
         return ProxyDto.builder()
-                .id(entity.getId())
+                .proxyId(entity.getId())
                 .meetingId(entity.getMeeting() != null ? entity.getMeeting().getId() : null)
                 .memberId(entity.getMember() != null ? entity.getMember().getId() : null)
                 .jujuNum(entity.getJujuNum())
