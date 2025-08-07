@@ -137,9 +137,9 @@ public class SwaggerConfig {
     }
 
     @Bean
-    public GroupedOpenApi DeclarationOfInterestApi() {
+    public GroupedOpenApi RelatedApi() {
         return GroupedOpenApi.builder()
-                .group("문서- 이해관계 신고")
+                .group("문서 - 이해관계 신고")
                 .pathsToMatch("/v1/related-file/**")
                 .build();
     }

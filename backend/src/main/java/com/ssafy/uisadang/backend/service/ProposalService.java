@@ -3,7 +3,6 @@ package com.ssafy.uisadang.backend.service;
 import com.ssafy.uisadang.backend.dto.ProposalDto;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
 import java.util.List;
 
 /**
@@ -12,14 +11,15 @@ import java.util.List;
 public interface ProposalService {
 
     /**
-     * 새로운 주주 제안을 생성합니다. (파일 업로드 포함)
+     * 새로운 주주 제안을 생성합니다.
+     * 파일이 있는 경우 파일 업로드도 함께 처리합니다.
      *
      * @param dto 생성할 제안 데이터가 담긴 DTO
-     * @param file 함께 업로드된 증빙 파일
+     * @param proposerId 제안한 사용자의 ID (JWT 등에서 추출)
+     * @param file 함께 업로드된 증빙 파일 (선택 사항)
      * @return 생성된 주주 제안 정보 (ID 및 파일 경로 포함)
-     * @throws IOException 파일 처리 중 오류 발생 시
      */
-    ProposalDto createProposal(ProposalDto dto, MultipartFile file) throws IOException;
+    ProposalDto createProposal(ProposalDto dto, Long proposerId, MultipartFile file);
 
     /**
      * ID로 특정 주주 제안을 조회합니다.
@@ -36,6 +36,14 @@ public interface ProposalService {
      * @return 해당 총회에 제출된 제안 목록 DTO 리스트
      */
     List<ProposalDto> getProposalsByMeetingId(Long meetingId);
+
+    /**
+     * 특정 제안자(Proposer)가 제출한 모든 주주 제안 목록을 조회합니다.
+     *
+     * @param proposerId 조회할 제안자의 ID
+     * @return 해당 사용자가 제출한 제안 목록 DTO 리스트
+     */
+    List<ProposalDto> getProposalsByProposerId(Long proposerId);
 
     /**
      * ID로 특정 주주 제안을 삭제합니다.
