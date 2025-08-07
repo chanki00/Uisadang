@@ -1,4 +1,4 @@
-export interface Prequestiontype {
+export interface Prequestion {
     id: number;
     meetingId: number;
     jujuNum: string;

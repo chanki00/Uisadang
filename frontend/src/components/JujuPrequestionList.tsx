@@ -5,8 +5,8 @@ interface Props {
     meetingId: number;
 }
 
-export default function JujuPrequestionList({ meetingId }: Props) {
-    const { data: prequestions, isLoading, isError } = usePrequestionList(meetingId);
+export default function JujuPrequestionList({ Id }: Props) {
+    const { data: prequestions, isLoading, isError } = usePrequestionList(Id);
 
     if (isLoading) return <p>불러오는 중...</p>;
     if (isError) return <p>데이터를 불러오지 못했습니다.</p>;
