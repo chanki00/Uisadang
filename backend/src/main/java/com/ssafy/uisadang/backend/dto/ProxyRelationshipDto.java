@@ -11,12 +11,12 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ProxyRelationshipDto {
-    private Long electronicProxyId;
+    private Long ProxyId;
     private Long delegatedStocks;
     private String jujuNum;
 
     public ProxyRelationshipDto(ProxyRelationship proxyRelationship) {
-        this.electronicProxyId = proxyRelationship.getElectronicProxy().getId();
+        this.ProxyId = proxyRelationship.getProxy().getId();
         this.delegatedStocks = proxyRelationship.getDelegatedStocks();
         this.jujuNum = proxyRelationship.getJujuNum();
     }
