@@ -25,7 +25,7 @@ public class RelatedServiceImpl implements RelatedService {
 
     @Override
     @Transactional // 데이터 변경이 있으므로 트랜잭션 처리
-    public RelatedDto createDeclaration(RelatedDto dto) {
+    public RelatedDto createRelated(RelatedDto dto) {
         // 1. DTO의 ID를 사용하여 실제 부모 엔티티들을 조회합니다.
         Meeting meeting = meetingRepository.findById(dto.getMeetingId())
                 .orElseThrow(() -> new EntityNotFoundException("총회를 찾을 수 없습니다. ID: " + dto.getMeetingId()));
@@ -44,7 +44,7 @@ public class RelatedServiceImpl implements RelatedService {
 
     @Override
     @Transactional(readOnly = true) // 데이터 변경이 없는 조회 전용 트랜잭션
-    public RelatedDto getDeclarationById(Long id) {
+    public RelatedDto getRelatedById(Long id) {
         Related declaration = declarationRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("이해관계자 신고를 찾을 수 없습니다. ID: " + id));
         return convertToDto(declaration);
@@ -52,7 +52,7 @@ public class RelatedServiceImpl implements RelatedService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<RelatedDto> getDeclarationsByMeetingId(Long meetingId) {
+    public List<RelatedDto> getRelatedByMeetingId(Long meetingId) {
         // DeclarationOfInterestRepository에 findByMeetingId 쿼리 메서드가 정의되어 있어야 합니다.
         List<Related> declarations = declarationRepository.findByMeetingId(meetingId);
         return declarations.stream()
@@ -62,7 +62,7 @@ public class RelatedServiceImpl implements RelatedService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<RelatedDto> getDeclarationsByAgendaId(Long agendaId) {
+    public List<RelatedDto> getRelatedByAgendaId(Long agendaId) {
         // DeclarationOfInterestRepository에 findByAgendaId 쿼리 메서드가 정의되어 있어야 합니다.
         List<Related> declarations = declarationRepository.findByAgendaId(agendaId);
         return declarations.stream()
@@ -72,7 +72,7 @@ public class RelatedServiceImpl implements RelatedService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<RelatedDto> getDeclarationsByJujuNum(String jujuNum) {
+    public List<RelatedDto> getRelatedByJujuNum(String jujuNum) {
         // DeclarationOfInterestRepository에 findByJujuNum 쿼리 메서드가 정의되어 있어야 합니다.
         List<Related> declarations = declarationRepository.findByJujuNum(jujuNum);
         return declarations.stream()
@@ -82,7 +82,7 @@ public class RelatedServiceImpl implements RelatedService {
 
     @Override
     @Transactional
-    public void deleteDeclaration(Long id) {
+    public void deleteRelated(Long id) {
         if (!declarationRepository.existsById(id)) {
             throw new EntityNotFoundException("삭제할 신고를 찾을 수 없습니다. ID: " + id);
         }

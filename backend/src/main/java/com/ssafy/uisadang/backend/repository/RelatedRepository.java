@@ -1,6 +1,5 @@
 package com.ssafy.uisadang.backend.repository;
 
-import com.ssafy.uisadang.backend.domain.DeclarationOfInterest;
 import com.ssafy.uisadang.backend.domain.Related;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
