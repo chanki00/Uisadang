@@ -103,13 +103,6 @@ public class SwaggerConfig {
                 .build();
     }
 
-    public GroupedOpenApi NotarizationApi() {
-        return GroupedOpenApi.builder()
-                .group("문서 - 공증위임장")
-                .pathsToMatch("/v1/notarization/**")
-                .build();
-    }
-
     @Bean
     public GroupedOpenApi ProposalApi() {
         return GroupedOpenApi.builder()
@@ -140,6 +133,13 @@ public class SwaggerConfig {
         return GroupedOpenApi.builder()
                 .group("문서- 이해관계 신고")
                 .pathsToMatch("/v1/related-file/**")
+                .build();
+    }
+
+    public GroupedOpenApi NotarizationApi() {
+        return GroupedOpenApi.builder()
+                .group("문서 - 공증위임장")
+                .pathsToMatch("/v1/notarization/**")
                 .build();
     }
 }
