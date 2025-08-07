@@ -1,9 +1,7 @@
-package com.ssafy.uisadang.backend.service.proxyrelationship;
+package com.ssafy.uisadang.backend.service;
 
 import com.ssafy.uisadang.backend.dto.ProxyRelationshipDto;
 import com.ssafy.uisadang.backend.repository.ProxyRelationshipRepository;
-import com.ssafy.uisadang.backend.service.ProxyRelationshipService;
-import com.ssafy.uisadang.backend.service.ProxyService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
