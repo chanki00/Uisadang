@@ -1,7 +1,7 @@
 package com.ssafy.uisadang.backend.controller;
 
-import com.ssafy.uisadang.backend.dto.DeclarationOfInterestDto;
-import com.ssafy.uisadang.backend.service.DeclarationOfInterestService;
+import com.ssafy.uisadang.backend.dto.RelatedDto;
+import com.ssafy.uisadang.backend.service.RelatedService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -22,25 +22,25 @@ import java.util.List;
 @RestController
 @RequestMapping("/v1/related-file")
 @RequiredArgsConstructor
-public class DeclarationOfInterestController {
+public class RelatedController {
 
-    private final DeclarationOfInterestService declarationService;
+    private final RelatedService relatedService;
 
     // 1. 이해관계자 신고 생성 (파일 포함 가능)
     @Operation(summary = "이해관계자 신고 생성", description = "새로운 이해관계자 신고를 생성합니다. 증빙 파일을 함께 업로드할 수 있습니다.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "신고 생성 성공",
-                    content = @Content(schema = @Schema(implementation = DeclarationOfInterestDto.class))),
+                    content = @Content(schema = @Schema(implementation = RelatedDto.class))),
             @ApiResponse(responseCode = "400", description = "잘못된 요청 데이터"),
             @ApiResponse(responseCode = "404", description = "관련된 총회 또는 안건을 찾을 수 없음")
     })
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<DeclarationOfInterestDto> create(
-            @Parameter(description = "신고 데이터 (JSON 형식)", required = true) @RequestPart("declaration") DeclarationOfInterestDto dto,
+    public ResponseEntity<RelatedDto> create(
+            @Parameter(description = "신고 데이터 (JSON 형식)", required = true) @RequestPart("declaration") RelatedDto dto,
             @Parameter(description = "증빙 파일 (선택)") @RequestPart(value = "file", required = false) MultipartFile file
     ) {
         // --- 파일 처리 로직 ---
-        DeclarationOfInterestDto createdDto = declarationService.createDeclaration(dto);
+        RelatedDto createdDto = relatedService.createRelated(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdDto);
     }
 
@@ -51,10 +51,10 @@ public class DeclarationOfInterestController {
             @ApiResponse(responseCode = "404", description = "신고를 찾을 수 없음")
     })
     @GetMapping("/{id}")
-    public ResponseEntity<DeclarationOfInterestDto> getById(
+    public ResponseEntity<RelatedDto> getById(
             @Parameter(description = "조회할 신고의 ID", required = true) @PathVariable Long id
     ) {
-        DeclarationOfInterestDto dto = declarationService.getDeclarationById(id);
+        RelatedDto dto = relatedService.getRelatedById(id);
         return ResponseEntity.ok(dto);
     }
 
@@ -64,10 +64,10 @@ public class DeclarationOfInterestController {
             @ApiResponse(responseCode = "200", description = "조회 성공")
     })
     @GetMapping("/meeting/{meetingId}")
-    public ResponseEntity<List<DeclarationOfInterestDto>> getByMeetingId(
+    public ResponseEntity<List<RelatedDto>> getByMeetingId(
             @Parameter(description = "조회할 총회의 ID", required = true) @PathVariable Long meetingId // <--- @PathVariable로 변경
     ) {
-        List<DeclarationOfInterestDto> dtoList = declarationService.getDeclarationsByMeetingId(meetingId);
+        List<RelatedDto> dtoList = relatedService.getRelatedByMeetingId(meetingId);
         return ResponseEntity.ok(dtoList);
     }
 
@@ -77,10 +77,10 @@ public class DeclarationOfInterestController {
             @ApiResponse(responseCode = "200", description = "조회 성공")
     })
     @GetMapping("/agenda/{agendaId}")
-    public ResponseEntity<List<DeclarationOfInterestDto>> getByAgendaId(
+    public ResponseEntity<List<RelatedDto>> getByAgendaId(
             @Parameter(description = "조회할 안건의 ID", required = true) @PathVariable Long agendaId // <--- @PathVariable로 변경
     ) {
-        List<DeclarationOfInterestDto> dtoList = declarationService.getDeclarationsByAgendaId(agendaId);
+        List<RelatedDto> dtoList = relatedService.getRelatedByAgendaId(agendaId);
         return ResponseEntity.ok(dtoList);
     }
 
@@ -94,7 +94,7 @@ public class DeclarationOfInterestController {
     public ResponseEntity<Void> delete(
             @Parameter(description = "삭제할 신고의 ID", required = true) @PathVariable Long id
     ) {
-        declarationService.deleteDeclaration(id);
+        relatedService.deleteRelated(id);
         return ResponseEntity.noContent().build();
     }
 }
