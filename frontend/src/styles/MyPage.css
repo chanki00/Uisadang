@@ -97,13 +97,13 @@ input {
 }
 
 .type-tab + .type-tab {
-    margin-left: -1px; /* 테두리 겹침 방지 */
+    margin-left: -1px;
 }
 
 .type-tab.active {
     color: #000;
     font-weight: 700;
-    border-bottom: 2px solid #000; /* ✅ 밑줄만 유지 */
+    border-bottom: 2px solid #000;
 }
 
 .badge {
@@ -154,6 +154,7 @@ input {
 .application-table tr:hover {
     background-color: #f9f9f9;
 }
+
 .application-table td .subtext {
     font-size: 13px;
     color: #888;
@@ -221,7 +222,7 @@ input {
     font-weight: bold;
     border-color: #007bff;
 }
-/* 공통 버튼 스타일 */
+
 .button {
     padding: 8px 12px;
     border: none;
@@ -230,14 +231,17 @@ input {
     font-size: 14px;
     font-weight: 500;
     color: white;
+    width: 50px;
 }
 
-/* 수정 버튼: 어두운 회색 */
 .edit-button {
     background-color: #222;
 }
 
-/* 삭제 버튼: 빨간색 */
 .delete-button {
     background-color: #e74c3c;
+}
+.buttonedit {
+    display: flex;
+    gap: 10px;
 }
