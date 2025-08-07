@@ -11,24 +11,30 @@ import org.hibernate.annotations.OnDeleteAction;
 @AllArgsConstructor
 @Builder
 @Entity
-@Table(name = "related") // DB 테이블명과 매핑
+@Table(name = "related")
 public class Related {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY) // PostgreSQL의 SERIAL 타입과 호환
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // Agenda 엔티티와 다대일 관계 설정
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "agenda_id")
-    @OnDelete(action = OnDeleteAction.CASCADE) // 부모(Agenda)가 삭제되면 함께 삭제됨
+    @JoinColumn(name = "agenda_id", nullable = false)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private Agenda agenda;
 
-    // Meeting 엔티티와 다대일 관계 설정
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "meeting_id")
-    @OnDelete(action = OnDeleteAction.CASCADE) // 부모(Meeting)가 삭제되면 함께 삭제됨
+    @JoinColumn(name = "meeting_id", nullable = false)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private Meeting meeting;
+
+    // Member 엔티티와 다대일 관계 (제출자 정보)
+    @ManyToOne(fetch = FetchType.LAZY)
+    // SQL의 submitter_id 컬럼과 매핑, 필드명도 submitter로 변경
+    @JoinColumn(name = "submitter_id", nullable = false)
+    // SQL의 ON DELETE 정책에 따라 CASCADE로 설정
+    @OnDelete(action = OnDeleteAction.CASCADE)
+    private Member submitter; // 필드명 변경: declarer -> submitter
 
     @Column(name = "juju_num", length = 100, nullable = false)
     private String jujuNum;
@@ -38,4 +44,7 @@ public class Related {
 
     @Column(name = "file_name", length = 255)
     private String fileName;
+
+    @Column(name = "file_path", length = 255)
+    private String filePath;
 }
