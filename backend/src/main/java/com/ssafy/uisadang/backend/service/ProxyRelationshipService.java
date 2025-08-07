@@ -6,8 +6,8 @@ import com.ssafy.uisadang.backend.dto.ProxyRelationshipDto;
 import java.util.List;
 
 public interface ProxyRelationshipService {
-    ProxyRelationshipDto findProxyRelationshipById(Long electronicProxyId);
-    ProxyRelationshipDto saveProxyRelationship(Long electronicProxyId);
+    ProxyRelationshipDto findProxyRelationshipById(Long ProxyId);
+    ProxyRelationshipDto saveProxyRelationship(Long ProxyId);
     List<ProxyRelationshipDto> findAllByMeetingId(Long meetingId);
-    void deleteProxyRelationship(Long electronicProxyId);
+    void deleteProxyRelationship(Long ProxyId);
 }

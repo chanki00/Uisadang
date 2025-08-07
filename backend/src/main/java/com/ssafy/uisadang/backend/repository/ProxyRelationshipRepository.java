@@ -12,7 +12,7 @@ import java.util.List;
 public interface ProxyRelationshipRepository extends JpaRepository<ProxyRelationship, Long> {
     @Query("""
         SELECT pr FROM ProxyRelationship pr
-        JOIN pr.electronicProxy ep
+        JOIN pr.proxy ep
         WHERE ep.meeting.id = :meetingId
     """)
     List<ProxyRelationship> findAllByMeetingId(@Param("meetingId") Long meetingId);
