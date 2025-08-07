@@ -6,7 +6,7 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class DeclarationOfInterestDto {
+public class RelatedDto {
 
     private Long id;
     private Long agendaId;      // Agenda 엔티티 객체 대신 ID를 사용

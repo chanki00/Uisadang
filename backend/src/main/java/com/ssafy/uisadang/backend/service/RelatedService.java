@@ -1,13 +1,14 @@
 package com.ssafy.uisadang.backend.service;
 
 import com.ssafy.uisadang.backend.dto.DeclarationOfInterestDto;
+import com.ssafy.uisadang.backend.dto.RelatedDto;
 
 import java.util.List;
 
 /**
  * 이해관계자 신고 관련 비즈니스 로직을 처리하는 서비스 인터페이스
  */
-public interface DeclarationOfInterestService {
+public interface RelatedService {
 
     /**
      * 새로운 이해관계자 신고를 생성합니다.
@@ -15,7 +16,7 @@ public interface DeclarationOfInterestService {
      * @param dto 생성할 신고 데이터가 담긴 DTO
      * @return 생성된 신고의 정보 (ID 포함)
      */
-    DeclarationOfInterestDto createDeclaration(DeclarationOfInterestDto dto);
+    RelatedDto createDeclaration(RelatedDto dto);
 
     /**
      * ID로 특정 이해관계자 신고를 조회합니다.
@@ -23,7 +24,7 @@ public interface DeclarationOfInterestService {
      * @param id 조회할 신고의 ID
      * @return 조회된 신고 데이터 DTO
      */
-    DeclarationOfInterestDto getDeclarationById(Long id);
+    RelatedDto getDeclarationById(Long id);
 
     /**
      * 특정 총회(Meeting)에 접수된 모든 이해관계자 신고 목록을 조회합니다.
@@ -31,7 +32,7 @@ public interface DeclarationOfInterestService {
      * @param meetingId 조회할 총회의 ID
      * @return 해당 총회에 접수된 신고 목록 DTO 리스트
      */
-    List<DeclarationOfInterestDto> getDeclarationsByMeetingId(Long meetingId);
+    List<RelatedDto> getDeclarationsByMeetingId(Long meetingId);
 
     /**
      * 특정 안건(Agenda)에 접수된 모든 이해관계자 신고 목록을 조회합니다.
@@ -39,7 +40,7 @@ public interface DeclarationOfInterestService {
      * @param agendaId 조회할 안건의 ID
      * @return 해당 안건에 접수된 신고 목록 DTO 리스트
      */
-    List<DeclarationOfInterestDto> getDeclarationsByAgendaId(Long agendaId);
+    List<RelatedDto> getDeclarationsByAgendaId(Long agendaId);
 
     /**
      * 특정 주주(Juju)가 제출한 모든 이해관계자 신고 목록을 조회합니다.
@@ -47,7 +48,7 @@ public interface DeclarationOfInterestService {
      * @param jujuNum 조회할 주주의 번호
      * @return 해당 주주가 제출한 신고 목록 DTO 리스트
      */
-    List<DeclarationOfInterestDto> getDeclarationsByJujuNum(String jujuNum);
+    List<RelatedDto> getDeclarationsByJujuNum(String jujuNum);
 
     /**
      * ID로 특정 이해관계자 신고를 삭제합니다.

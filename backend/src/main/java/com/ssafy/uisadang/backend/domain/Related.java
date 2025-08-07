@@ -11,8 +11,8 @@ import org.hibernate.annotations.OnDeleteAction;
 @AllArgsConstructor
 @Builder
 @Entity
-@Table(name = "declaration_of_interest") // DB 테이블명과 매핑
-public class DeclarationOfInterest {
+@Table(name = "related") // DB 테이블명과 매핑
+public class Related {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY) // PostgreSQL의 SERIAL 타입과 호환

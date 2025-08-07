@@ -3,8 +3,8 @@ package com.ssafy.uisadang.backend.service;
 import com.ssafy.uisadang.backend.constants.AgendaType;
 import com.ssafy.uisadang.backend.constants.MeetingStatus;
 import com.ssafy.uisadang.backend.dto.AgendaDto;
-import com.ssafy.uisadang.backend.dto.DeclarationOfInterestDto;
 import com.ssafy.uisadang.backend.dto.MeetingDto;
+import com.ssafy.uisadang.backend.dto.RelatedDto;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -21,10 +21,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @Transactional
-public class DeclarationOfInterestTest {
+public class RelatedTest {
 
     @Autowired
-    private DeclarationOfInterestService declarationService;
+    private RelatedService relatedService;
 
     // --- 테스트 데이터 생성을 위한 사전 준비 ---
     @Autowired
@@ -57,9 +57,9 @@ public class DeclarationOfInterestTest {
 
     @Test
     @DisplayName("성공: 이해관계자 신고 생성(Create)")
-    void createDeclarationTest() {
+    void createRelatedTest() {
         // given: 새로운 신고 정보
-        DeclarationOfInterestDto newDto = DeclarationOfInterestDto.builder()
+        RelatedDto newDto = RelatedDto.builder()
                 .meetingId(testMeeting.getId())
                 .agendaId(testAgenda.getId())
                 .jujuNum("SH-DEC-001")
@@ -68,7 +68,7 @@ public class DeclarationOfInterestTest {
                 .build();
 
         // when: 신고를 생성하면
-        DeclarationOfInterestDto createdDto = declarationService.createDeclaration(newDto);
+        RelatedDto createdDto = relatedService.createRelated(newDto);
 
         // then: ID가 발급되고, 모든 정보가 올바르게 저장되어야 한다.
         assertNotNull(createdDto.getId());
@@ -81,11 +81,11 @@ public class DeclarationOfInterestTest {
     @DisplayName("성공: ID로 신고 단건 조회(Read)")
     void getDeclarationByIdTest() {
         // given: 조회할 신고를 미리 생성
-        DeclarationOfInterestDto createdDto = createDummyDeclaration("SH-DEC-002", "Dummy Reason");
+        RelatedDto createdDto = createDummyRelated("SH-DEC-002", "Dummy Reason");
         Long declarationId = createdDto.getId();
 
         // when: 해당 ID로 신고를 조회하면
-        DeclarationOfInterestDto foundDto = declarationService.getDeclarationById(declarationId);
+        RelatedDto foundDto = relatedService.getRelatedById(declarationId);
 
         // then: 정보가 정확히 조회되어야 한다.
         assertNotNull(foundDto);
@@ -95,13 +95,13 @@ public class DeclarationOfInterestTest {
 
     @Test
     @DisplayName("성공: 총회 ID로 신고 목록 조회(Read by Meeting ID)")
-    void getDeclarationsByMeetingIdTest() {
+    void getRelatedByMeetingIdTest() {
         // given: 테스트 총회에 2개의 신고를 미리 생성
-        createDummyDeclaration("SH-DEC-003", "Reason A");
-        createDummyDeclaration("SH-DEC-004", "Reason B");
+        createDummyRelated("SH-DEC-003", "Reason A");
+        createDummyRelated("SH-DEC-004", "Reason B");
 
         // when: 테스트 총회 ID로 신고 목록을 조회하면
-        List<DeclarationOfInterestDto> foundList = declarationService.getDeclarationsByMeetingId(testMeeting.getId());
+        List<RelatedDto> foundList = relatedService.getRelatedByMeetingId(testMeeting.getId());
 
         // then: 정확히 2개의 신고만 조회되어야 한다.
         assertThat(foundList).isNotNull();
@@ -110,26 +110,26 @@ public class DeclarationOfInterestTest {
 
     @Test
     @DisplayName("성공: 신고 삭제(Delete)")
-    void deleteDeclarationTest() {
+    void deleteRelatedTest() {
         // given: 삭제할 신고를 미리 생성
-        DeclarationOfInterestDto createdDto = createDummyDeclaration("SH-DEC-005", "To be deleted");
+        RelatedDto createdDto = createDummyRelated("SH-DEC-005", "To be deleted");
         Long declarationId = createdDto.getId();
 
         // when: 해당 신고를 삭제하면
-        declarationService.deleteDeclaration(declarationId);
+        relatedService.deleteRelated(declarationId);
 
         // then: 다시 조회했을 때 예외가 발생해야 한다.
         assertThrows(EntityNotFoundException.class, () -> {
-            declarationService.getDeclarationById(declarationId);
+            relatedService.getRelatedById(declarationId);
         });
     }
 
     @Test
     @DisplayName("실패: 존재하지 않는 안건 ID로 신고 생성 시 예외 발생")
-    void createDeclaration_WithNonExistentAgenda_ShouldThrowException() {
+    void createRelated_WithNonExistentAgenda_ShouldThrowException() {
         // given: 존재하지 않는 안건 ID를 사용한 신고 정보
         Long nonExistentAgendaId = 9999L;
-        DeclarationOfInterestDto dto = DeclarationOfInterestDto.builder()
+        RelatedDto dto = RelatedDto.builder()
                 .meetingId(testMeeting.getId())
                 .agendaId(nonExistentAgendaId)
                 .jujuNum("SH-FAIL-01")
@@ -138,13 +138,13 @@ public class DeclarationOfInterestTest {
 
         // when & then: 신고 생성 시 EntityNotFoundException 예외가 발생해야 한다.
         assertThrows(EntityNotFoundException.class, () -> {
-            declarationService.createDeclaration(dto);
+            relatedService.createRelated(dto);
         });
     }
 
     // 테스트 코드 중복을 줄이기 위한 private 헬퍼 메서드
-    private DeclarationOfInterestDto createDummyDeclaration(String jujuNum, String reason) {
-        return declarationService.createDeclaration(DeclarationOfInterestDto.builder()
+    private RelatedDto createDummyRelated(String jujuNum, String reason) {
+        return relatedService.createRelated(RelatedDto.builder()
                 .meetingId(testMeeting.getId())
                 .agendaId(testAgenda.getId())
                 .jujuNum(jujuNum)
