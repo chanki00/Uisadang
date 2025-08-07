@@ -1,9 +1,12 @@
 package com.ssafy.uisadang.backend.service;
 
+import com.ssafy.uisadang.backend.domain.MeetingJuju;
 import com.ssafy.uisadang.backend.domain.Member;
+import com.ssafy.uisadang.backend.dto.MeetingResponse;
 import com.ssafy.uisadang.backend.dto.MemberDto;
 import com.ssafy.uisadang.backend.dto.MemberResponse;
 import com.ssafy.uisadang.backend.dto.MemberUpdateRequest;
+import com.ssafy.uisadang.backend.repository.MeetingJujuRepository;
 import com.ssafy.uisadang.backend.repository.MemberRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
@@ -19,6 +22,7 @@ import java.util.Optional;
 public class MemberServiceImpl implements MemberService {
 
     private final MemberRepository mRepo;
+    private final MeetingJujuRepository jujuRepo;
 
     @Override
     public MemberResponse saveMember(MemberDto memberDto) {
@@ -53,6 +57,18 @@ public class MemberServiceImpl implements MemberService {
         List<MemberResponse> ret = new ArrayList<>();
         for (Member member : mRepo.findAll()) {
             ret.add(new MemberResponse(member));
+        }
+
+        return ret;
+    }
+
+    @Override
+    public List<MeetingResponse> findMeetingByMemberId(Long memberId) {
+
+        List<MeetingJuju> jujuList = jujuRepo.findAllByMemberId(memberId);
+        List<MeetingResponse> ret = new ArrayList<>();
+        for (MeetingJuju juju : jujuList) {
+            ret.add(new MeetingResponse(juju.getMeeting()));
         }
 
         return ret;

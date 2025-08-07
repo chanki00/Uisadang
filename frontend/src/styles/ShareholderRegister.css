@@ -132,9 +132,3 @@ button.submit-button:hover {
     background-color: #f0f0f0;
     font-weight: 600;
 }
-.form-row2 {
-    padding: 0px 10px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    font-size: 15px;
-}

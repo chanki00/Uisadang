@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import '../../styles/CreateMeeting.css';
-import {useParams} from 'react-router-dom';
+import {useNavigate, useParams} from 'react-router-dom';
 import {useAuth} from '../../contexts/AuthContext';
 import {useModifyMeeting} from '../../hooks/useModifyMeeting';
 import {useModifyAgenda} from '../../hooks/useModifyAgenda';
@@ -36,6 +36,7 @@ const ModifyMeeting = () => {
     const {modifyMeeting} = useModifyMeeting();
     const {modifyAgenda} = useModifyAgenda();
     const {createAgenda} = useCreateAgenda();
+    const navigate = useNavigate();
 
     useEffect(() => {
         const fetchMeetingDetails = async () => {
@@ -123,6 +124,7 @@ const ModifyMeeting = () => {
             // 총회 수정 요청
             await modifyMeeting(Number(id), payload);
 
+
             // 안건 수정 또는 생성 요청
             for (const agenda of agendas) {
                 if (agenda.id) {
@@ -145,7 +147,8 @@ const ModifyMeeting = () => {
                 }
             }
 
-            alert('총회가 성공적으로 수정되었습니다!');
+            alert('총회가 성공적으로 수정되었습니다');
+            navigate(`/Schedule/${id}`);
         } catch (err) {
             alert('총회 수정 중 오류가 발생했습니다.');
         }

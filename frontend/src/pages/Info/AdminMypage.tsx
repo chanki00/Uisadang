@@ -4,10 +4,10 @@ import {useAuth} from '../../contexts/AuthContext';
 import dayjs from 'dayjs';
 import axiosInstance from '../../hooks/axiosInstance';
 import Modal from '../../components/Modal';
-import { useNavigate } from 'react-router-dom';
+import {useNavigate} from 'react-router-dom';
 
 const AdminMypage: React.FC = () => {
-    const [selectedType, setSelectedType] = useState<'위임' | '불통일' | '주주' | '사전' | '공중'>('위임');
+    const [selectedType, setSelectedType] = useState<'위임-일반' | '위임-공증' | '불통일' | '주주' | '사전'>('위임-일반');
     const {user, logout} = useAuth();
 
     const [myMeetings, setMyMeetings] = useState<any[]>([]);
@@ -30,6 +30,10 @@ const AdminMypage: React.FC = () => {
     const [modalContent, setModalContent] = useState<React.ReactNode>(null);
     const [modalOpen, setModalOpen] = useState(false);
     const [modalTitle, setModalTitle] = useState('');
+
+    const notarizedProxies = proxyData.filter(doc => doc.proxyType === '공증');
+    const generalProxies = proxyData.filter(doc => doc.proxyType === '일반');
+
 
     // 모달 열기 함수
     const handleOpenModal = (title: string, content: React.ReactNode) => {
@@ -168,7 +172,13 @@ const AdminMypage: React.FC = () => {
 
                 <div className="form-buttons">
                     <button className="edit-button">회원정보 수정</button>
-                    <button className="logout-button" onClick={logout}>로그아웃</button>
+                    <button className="logout-button"
+                            onClick={() => {
+                                logout();
+                                navigate('/');
+                            }}>
+                        로그아웃
+                    </button>
                 </div>
             </section>
 
@@ -181,9 +191,9 @@ const AdminMypage: React.FC = () => {
                     <>
                         <table className="meeting-table">
                             <colgroup>
-                                <col style={{ width: '60%' }} />
-                                <col style={{ width: '30%' }} />
-                                <col style={{ width: '10%' }} />
+                                <col style={{width: '60%'}}/>
+                                <col style={{width: '30%'}}/>
+                                <col style={{width: '10%'}}/>
                             </colgroup>
                             <thead>
                             <tr>
@@ -200,24 +210,23 @@ const AdminMypage: React.FC = () => {
                                         <td>{meeting.title}</td>
                                         <td>{dayjs(meeting.datetime).format('YYYY-MM-DD')}</td>
                                         <td>
-                                            <button
-                                                className="button edit-button"
-                                                onClick={() => navigate(`/modifymeeting/${meeting.id}`)}
-                                            >
-                                                수정
-                                            </button>
+                                            <div className="buttonedit">
+                                                <button
+                                                    className="button edit-button"
+                                                    onClick={() => navigate(`/modifymeeting/${meeting.id}`)}>
+                                                    수정
+                                                </button>
 
-                                            <button
-                                                className="button delete-button"
-                                                onClick={() => {
-                                                    if (window.confirm('정말 이 총회와 안건들을 모두 삭제하시겠습니까?')) {
-                                                        deleteMeetingWithAgendas(meeting.id);
-                                                    }
-                                                }}
-                                            >
-                                                삭제
-                                            </button>
-
+                                                <button
+                                                    className="button delete-button"
+                                                    onClick={() => {
+                                                        if (window.confirm('정말 이 총회와 안건들을 모두 삭제하시겠습니까?')) {
+                                                            deleteMeetingWithAgendas(meeting.id);
+                                                        }
+                                                    }}>
+                                                    삭제
+                                                </button>
+                                            </div>
                                         </td>
                                     </tr>
                                 ))}
@@ -226,7 +235,7 @@ const AdminMypage: React.FC = () => {
 
                         {/* 페이지 네비게이션 */}
                         <div className="pagination">
-                            {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                            {Array.from({length: totalPages}, (_, i) => i + 1).map((page) => (
                                 <button
                                     key={page}
                                     onClick={() => setCurrentPage(page)}
@@ -277,17 +286,17 @@ const AdminMypage: React.FC = () => {
                 </div>
 
                 <div className="application-type-tabs">
-                    {['위임', '불통일', '주주', '사전', '공중'].map((type) => (
+                    {['위임-일반', '위임-공증', '불통일', '주주', '사전'].map((type) => (
                         <span
                             key={type}
                             className={`type-tab ${selectedType === type ? 'active' : ''}`}
                             onClick={() => setSelectedType(type as any)}
                         >
-                            {type === '위임' ? '전자 위임장' :
-                                type === '불통일' ? '불통일 의결권 행사서' :
-                                    type === '주주' ? '주주 제안서' :
-                                        type === '사전' ? '사전 질의서' :
-                                            '공증 위임장'}
+                            {type === '위임-일반' ? '일반 위임장'
+                                : type === '위임-공증' ? '공증 위임장'
+                                    : type === '불통일' ? '불통일 의결권 행사서'
+                                        : type === '주주' ? '주주 제안서'
+                                            : '사전 질의서'}
                         </span>
                     ))}
                 </div>
@@ -350,7 +359,7 @@ const AdminMypage: React.FC = () => {
                     </table>
                 )}
 
-                {selectedType === '위임' && (
+                {selectedType === '위임-일반' && (
                     <table className="application-table">
                         <thead>
                         <tr>
@@ -361,12 +370,12 @@ const AdminMypage: React.FC = () => {
                         </tr>
                         </thead>
                         <tbody>
-                        {proxyData.length === 0 ? (
+                        {generalProxies.length === 0 ? (
                             <tr>
-                                <td colSpan={4}>전자 위임장 신청 내역이 없습니다.</td>
+                                <td colSpan={4}>일반 전자 위임장 신청 내역이 없습니다.</td>
                             </tr>
                         ) : (
-                            proxyData.map((doc: any) => (
+                            generalProxies.map((doc) => (
                                 <tr
                                     key={doc.id}
                                     onClick={() =>
@@ -374,12 +383,15 @@ const AdminMypage: React.FC = () => {
                                             <div>
                                                 <p><strong>총회명:</strong> {meetingMap[doc.meetingId]}</p>
                                                 <p><strong>주주번호:</strong> {doc.jujuNum}</p>
-                                                <p><strong>제출일:</strong> {dayjs(doc.submittedAt).format('YYYY-MM-DD')}</p>
+                                                <p><strong>제출일:</strong> {dayjs(doc.submittedAt).format('YYYY-MM-DD')}
+                                                </p>
                                                 <p><strong>상태:</strong> {doc.status}</p>
                                                 <p><strong>보유 주식 수:</strong> {doc.ownedStocks.toLocaleString()}주</p>
                                                 <p><strong>위임 주식 수:</strong> {doc.delegatedStocks.toLocaleString()}주</p>
                                                 {doc.approvedAt && (
-                                                    <p><strong>승인일:</strong> {dayjs(doc.approvedAt).format('YYYY-MM-DD')}</p>
+                                                    <p>
+                                                        <strong>승인일:</strong> {dayjs(doc.approvedAt).format('YYYY-MM-DD')}
+                                                    </p>
                                                 )}
                                                 {doc.rejectionReason && (
                                                     <p><strong>반려 사유:</strong> {doc.rejectionReason}</p>
@@ -392,7 +404,7 @@ const AdminMypage: React.FC = () => {
                                             </div>
                                         ))
                                     }
-                                    style={{ cursor: 'pointer' }}
+                                    style={{cursor: 'pointer'}}
                                 >
                                     <td>{meetingMap[doc.meetingId] || '로딩중'}</td>
                                     <td>{dayjs(doc.submittedAt).format('YYYY-MM-DD')}</td>
@@ -481,10 +493,60 @@ const AdminMypage: React.FC = () => {
                     </table>
                 )}
 
-
-                {/* 🔒 다른 탭은 아직 미구현 */}
-                {selectedType !== '불통일' && selectedType !== '위임' && selectedType !== '주주' && selectedType !== '사전' && (
-                    <p style={{marginTop: '20px'}}>❗ 해당 서류 항목은 아직 준비 중입니다.</p>
+                {selectedType === '위임-공증' && (
+                    <table className="application-table">
+                        <thead>
+                        <tr>
+                            <th>총회명</th>
+                            <th>공증 사무소</th>
+                            <th>제출일</th>
+                            <th>상태</th>
+                            <th>수정일</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {notarizedProxies.length === 0 ? (
+                            <tr>
+                                <td colSpan={5}>공증 위임장 신청 내역이 없습니다.</td>
+                            </tr>
+                        ) : (
+                            notarizedProxies.map((doc) => (
+                                <tr
+                                    key={doc.id}
+                                    onClick={() =>
+                                        handleOpenModal('공증 위임장 상세', (
+                                            <div>
+                                                <p><strong>총회명:</strong> {meetingMap[doc.meetingId]}</p>
+                                                <p><strong>주주번호:</strong> {doc.jujuNum}</p>
+                                                <p><strong>국적:</strong> {doc.nationality}</p>
+                                                <p><strong>공증사무소:</strong> {doc.notaryOffice || '-'}</p>
+                                                <p><strong>제출일:</strong> {dayjs(doc.submittedAt).format('YYYY-MM-DD')}</p>
+                                                <p><strong>상태:</strong> {doc.status}</p>
+                                                <p><strong>위임 주식 수:</strong> {doc.delegatedStocks.toLocaleString()}주</p>
+                                                <p><strong>파일:</strong> {doc.filePath ? (
+                                                    <a href={doc.filePath} target="_blank" rel="noopener noreferrer">다운로드</a>
+                                                ) : '없음'}</p>
+                                            </div>
+                                        ))
+                                    }
+                                    style={{ cursor: 'pointer' }}
+                                >
+                                    <td>{meetingMap[doc.meetingId]}</td>
+                                    <td>{doc.notaryOffice || '-'}</td>
+                                    <td>{dayjs(doc.submittedAt).format('YYYY-MM-DD')}</td>
+                                    <td><span className="badge">{doc.status}</span></td>
+                                    <td>
+                                        {doc.approvedAt
+                                            ? dayjs(doc.approvedAt).format('YYYY-MM-DD')
+                                            : doc.status === '반려'
+                                                ? '반려 처리됨'
+                                                : '-'}
+                                    </td>
+                                </tr>
+                            ))
+                        )}
+                        </tbody>
+                    </table>
                 )}
             </section>
         </div>
