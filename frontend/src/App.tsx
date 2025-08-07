@@ -11,7 +11,7 @@ import MyPage from "./pages/Info/MyPage";
 import AdminMypage from "./pages/Info/AdminMypage";
 import VerifyIdentity from "./pages/Info/VerifyIdentity";
 import CreateMeeting from "./pages/Meeting/CreateMeeting";
-import JujuMyPage from "./pages/JujuMyPage";
+import JujuMyPage from "./pages/Info/JujuMyPage";
 // import Disagreement from "./pages/info/disagree";
 import ProxyForm from "./pages/Document/ProxyForm";
 import DocumentSelectPage from './pages/Document/DocumentSelectPage';

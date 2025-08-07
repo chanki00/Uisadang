@@ -1,8 +1,8 @@
 import React, {useState} from 'react';
 import { useParams } from 'react-router-dom';
-import { useSplitVoteList } from '../hooks/useSplitVoteList';
+import { useSplitVoteList } from '../../hooks/useSplitVoteList';
 
-import '../styles/MyPage.css';
+import '../../styles/MyPage.css';
 
 const JujuMyPage: React.FC = () => {
 
@@ -100,12 +100,12 @@ const JujuMyPage: React.FC = () => {
                         공증위임장
                     </span>
                 </div>
-
+                {/* 불통일 테이블 */}
                 {selectedType === '불통일' && (
                     <table className="application-table">
                         <thead>
                         <tr>
-                            <th>안건 ID</th>
+                            <th>주주번호</th>
                             <th>신청일</th>
                             <th>보유 주식 수</th>
                             <th>승인여부</th>
@@ -120,7 +120,7 @@ const JujuMyPage: React.FC = () => {
                         ) : splitVoteList && splitVoteList.length > 0 ? (
                             splitVoteList.map((item: any) => (
                                 <tr key={item.id}>
-                                    <td>{item.meetingId}</td>
+                                    <td>{item.jujuNum}</td>
                                     <td>{new Date(item.requestedAt).toLocaleString('ko-KR')}</td>
                                     <td>{item.stocks.toLocaleString()}주</td>
                                     <td>
@@ -147,8 +147,7 @@ const JujuMyPage: React.FC = () => {
                         <thead>
                         <tr>
                             <th>총회명</th>
-                            <th>안건명</th>
-                            <th>대리인</th>
+                            <th>위임인</th>
                             <th>제출일</th>
                             <th>상태</th>
                             <th>첨부파일</th>
@@ -157,7 +156,6 @@ const JujuMyPage: React.FC = () => {
                         <tbody>
                         <tr>
                             <td>제45기 정기주주총회</td>
-                            <td>제1호 의안: 재무제표 승인</td>
                             <td>이대리</td>
                             <td>2025-01-15</td>
                             <td><span className="badge">✅ 승인</span></td>
@@ -165,7 +163,6 @@ const JujuMyPage: React.FC = () => {
                         </tr>
                         <tr>
                             <td>2025년 임시주주총회</td>
-                            <td>제2호 의안: 이사 선임</td>
                             <td>박대리</td>
                             <td>2025-01-10</td>
                             <td><span className="badge">⏳ 검토중</span></td>
@@ -175,14 +172,14 @@ const JujuMyPage: React.FC = () => {
                     </table>
                 )}
 
-                {/* 의안제출서 승인 테이블 */}
+                {/* 주주제안서 승인 테이블 */}
                 {selectedType === '의안' && (
                     <table className="application-table">
                         <thead>
                         <tr>
                             <th>총회명</th>
                             <th>안건명</th>
-                            <th>신청인</th>
+                            <th>제안명</th>
                             <th>제출일</th>
                             <th>상태</th>
                             <th>첨부파일</th>
@@ -192,7 +189,7 @@ const JujuMyPage: React.FC = () => {
                         <tr>
                             <td>제45기 정기주주총회</td>
                             <td>제1호 의안: 재무제표 승인</td>
-                            <td>이대리</td>
+                            <td>재무제표 변경의 건</td>
                             <td>2025-01-15</td>
                             <td><span className="badge">✅ 승인</span></td>
                             <td><span className="action-icon">💾</span></td>
@@ -200,7 +197,7 @@ const JujuMyPage: React.FC = () => {
                         <tr>
                             <td>2025년 임시주주총회</td>
                             <td>제2호 의안: 이사 선임</td>
-                            <td>박대리</td>
+                            <td>이사 교체 건의</td>
                             <td>2025-01-10</td>
                             <td><span className="badge">⏳ 검토중</span></td>
                             <td><span className="action-icon">💾</span></td>
@@ -216,9 +213,8 @@ const JujuMyPage: React.FC = () => {
                     <tr>
                         <th>총회명</th>
                         <th>안건명</th>
-                        <th>대리인</th>
                         <th>제출일</th>
-                        <th>상태</th>
+                        <th>질의</th>
                         <th>첨부파일</th>
                     </tr>
                     </thead>
@@ -226,17 +222,15 @@ const JujuMyPage: React.FC = () => {
                     <tr>
                         <td>제45기 정기주주총회</td>
                         <td>제1호 의안: 재무제표 승인</td>
-                        <td>이대리</td>
                         <td>2025-01-15</td>
-                        <td><span className="badge">✅ 승인</span></td>
+                        <td>재무제표 주가관련질의</td>
                         <td><span className="action-icon">💾</span></td>
                     </tr>
                     <tr>
                         <td>2025년 임시주주총회</td>
                         <td>제2호 의안: 이사 선임</td>
-                        <td>박대리</td>
                         <td>2025-01-10</td>
-                        <td><span className="badge">⏳ 검토중</span></td>
+                        <td>재무제표 주가관련질의</td>
                         <td><span className="action-icon">💾</span></td>
                     </tr>
                     </tbody>

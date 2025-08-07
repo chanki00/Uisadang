@@ -10,7 +10,7 @@ const getSplitVoteList = async (
     meetingId: number,
     jujuNum: string
 ): Promise<SplitVote[]> => {
-    const response = await axios.get(`${BASE_URL}/v1/split-vote`, {
+    const response = await axios.get(`${BASE_URL}/v1/split-vote-file`, {
         params: {
             meetingId,
             jujuNum,
@@ -22,7 +22,7 @@ const getSplitVoteList = async (
 // ✅ 커스텀 훅에서 파라미터 받아서 넘기기
 export const useSplitVoteList = (meetingId: number, jujuNum: string) => {
     return useQuery<SplitVote[], Error, SplitVote[], [string, number, string]>({
-        queryKey: ['split-vote', meetingId, jujuNum],
+        queryKey: ['split-vote-file', meetingId, jujuNum],
         queryFn: ({ queryKey }) => {
             const [, meetingId, jujuNum] = queryKey;
             return getSplitVoteList(meetingId, jujuNum);
