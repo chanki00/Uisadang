@@ -10,12 +10,10 @@ import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 @SelectClasses({ // 이 묶음에 포함할 테스트 클래스들을 지정합니다.
         AgendaTest.class,
         DeclarationOfInterestTest.class,
-        ElectronicProxyTest.class,
         MeetingTest.class,
         SplitVoteTest.class,
         ProposalTest.class,
         PrequestionTest.class,
-        NotarizationTest.class,
         ProxyRelationshipTest.class
 })
 public class ServiceLayerTestSuite {

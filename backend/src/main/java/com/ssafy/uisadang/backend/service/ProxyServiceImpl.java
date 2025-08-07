@@ -1,9 +1,7 @@
 package com.ssafy.uisadang.backend.service;
 
-import com.ssafy.uisadang.backend.domain.ElectronicProxy;
 import com.ssafy.uisadang.backend.domain.ProxyRelationship;
 import com.ssafy.uisadang.backend.dto.ProxyRelationshipDto;
-import com.ssafy.uisadang.backend.repository.ElectronicProxyRepository;
 import com.ssafy.uisadang.backend.repository.ProxyRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

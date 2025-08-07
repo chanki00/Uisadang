@@ -1,10 +1,6 @@
 package com.ssafy.uisadang.backend.service.proxyrelationship;
 
-import com.ssafy.uisadang.backend.domain.ElectronicProxy;
-import com.ssafy.uisadang.backend.domain.ProxyRelationship;
 import com.ssafy.uisadang.backend.dto.ProxyRelationshipDto;
-import com.ssafy.uisadang.backend.repository.ElectronicProxyRepository;
-import com.ssafy.uisadang.backend.repository.ProxyRepository;
 import com.ssafy.uisadang.backend.service.ProxyService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -13,7 +9,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertNull;
