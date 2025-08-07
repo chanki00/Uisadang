@@ -41,6 +41,7 @@ function configureUrls() {
 }
 
 
+
 function OpenViduRoom() {
   const [role, setRole] = useState<"관리자" | "참가자">("참가자");
   const [participantName, setParticipantName] = useState("참가자" + Math.floor(Math.random() * 100));
@@ -55,6 +56,7 @@ function OpenViduRoom() {
   }[]>([]);
   const [speakingRequests, setSpeakingRequests] = useState<string[]>([]);
   const [approvedSpeakers, setApprovedSpeakers] = useState<string[]>([]);
+  const [isRecording, setIsRecording] = useState(false);
   const [agendaData, setAgendaData] = useState([
     {
       id: 1,
@@ -80,6 +82,12 @@ function OpenViduRoom() {
   ]);
   const { meetingId } = useParams<{ meetingId: string }>();
   const userId = Number(localStorage.getItem("userId"));
+
+  async function updateRecordingInfo(isRecording: boolean) {
+  console.log("녹화 상태 변경됨:", isRecording);
+  // 서버에 상태를 알리거나 UI에 반영하는 로직 작성 가능
+  setIsRecording(isRecording);
+  }
 
   // 입장/토큰 함수 및 useEffect는 여기 포함
   async function getToken(roomName: string, participantName: string) {
@@ -121,6 +129,10 @@ function OpenViduRoom() {
             setRemoteAdminTrack(track as RemoteVideoTrack);
           }
         });
+      });
+      // ✅ 녹화 상태 변경 이벤트 리스너 등록
+      room.on(RoomEvent.RecordingStatusChanged, async (isRecording) => {
+        await updateRecordingInfo(isRecording);
       });
     } catch (err) {
       console.error("입장 실패:", err);
@@ -176,6 +188,8 @@ function OpenViduRoom() {
           setRoom={setRoom}
           agendaData={agendaData}
           setAgendaData={setAgendaData}
+          isRecording = {isRecording}
+          setIsRecording={setIsRecording}
         />
       ) : (
         <ConferenceRoom

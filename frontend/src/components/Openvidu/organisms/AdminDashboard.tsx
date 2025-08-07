@@ -1,5 +1,6 @@
 // components/organisms/AdminDashboard.tsx
 import { useState, useEffect } from "react";
+import axios from "axios";
 import {
   createLocalAudioTrack,
   createLocalVideoTrack,
@@ -10,7 +11,8 @@ import { AdminDashboardProps } from "../../../types/openvidutype";
 import VideoComponent from "../molecules/VideoComponent";
 import AudioComponent from "../molecules/AudioComponent";
 import VideoWrapper from "../atoms/VideoWrapper";
-import './AdminDashboard.css'
+import RecordingList, {Recording} from "../molecules/RecordingList";
+import './AdminDashboard.css';
 
 function AdminDashboard({
   room,
@@ -23,11 +25,13 @@ function AdminDashboard({
   setApprovedSpeakers,
   setRoom,
   agendaData,
-  setAgendaData
+  setAgendaData,
+  isRecording,
+  setIsRecording
 }: AdminDashboardProps) {
   const [isStreaming, setIsStreaming] = useState(false);
   const [localAudioTrack, setLocalAudioTrack] = useState<LocalAudioTrack | undefined>(undefined);
-
+  const [recordings, setRecordings] = useState<Recording[]>([]);
 
   async function startStreaming() {
     if (room) {
@@ -115,6 +119,33 @@ function AdminDashboard({
       console.log(`🚫 안건 ${agendaId} 투표 종료 signal 전송됨`);
     } catch (err) {
       console.error("❌ 투표 종료 signal 전송 실패", err);
+    }
+  };
+
+  const handleRecordingToggle = async () => {
+    try {
+      const roomName = room?.name;
+      if (!roomName) {
+        alert("방 정보가 없습니다.");
+        return;
+      }
+
+      if (!isRecording) {
+        const res = await axios.post("http://localhost:6080/recordings/start", {
+          roomName,
+        });
+        console.log("🎥 녹화 시작:", res.data);
+        setIsRecording(true);
+      } else {
+        const res = await axios.post("http://localhost:6080/recordings/stop", {
+          roomName,
+        });
+        console.log("🛑 녹화 종료:", res.data);
+        setIsRecording(false);
+      }
+    } catch (error) {
+      console.error("녹화 제어 중 오류:", error);
+      alert("녹화 중 문제가 발생했습니다.");
     }
   };
 
@@ -326,6 +357,20 @@ function AdminDashboard({
               <li>이투자 (8.7%)</li>
               <li>박기업 (6.3%)</li>
             </ul>
+          </div>
+          <div className="recording-control">
+            <button
+              onClick={handleRecordingToggle}
+              className={isRecording ? "btn btn-danger" : "btn btn-primary"}
+            >
+              {isRecording ? "Stop Recording" : "Start Recording"}
+            </button>
+            <h3>녹화 목록</h3>
+            <RecordingList
+              recordings={recordings}
+              // onPlay={handlePlay}
+              // onDelete={handleDelete}
+            />
           </div>
         </aside>
       </main>
