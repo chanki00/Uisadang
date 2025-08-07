@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import kakaoLogin from '../../assets/images/kakao_login_medium_wide.png';
-import naverLogin from '../../assets/images/btnG_아이콘원형.png';
-import googleLogin from '../../assets/images/web_neutral_rd_na@1x.png'
+import naverLogin from '../../assets/images/naverlogin.png';
+import googleLogin from '../../assets/images/googlelogin.png'
 import '../../styles/Login.css';
 
 const Login: React.FC = () => {

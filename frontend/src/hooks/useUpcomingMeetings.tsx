@@ -12,7 +12,7 @@ export const useUpcomingMeetings = () => {
     useEffect(() => {
         const fetchMeetings = async () => {
             try {
-                const res = await axios.get(`${BASE_URL}/v1/meeting/upcoming`);
+                const res = await axios.get(`${BASE_URL}/v1/meeting/all`);
 
                 // ✅ id → meetingId로 변환
                 const normalizedData: Meeting[] = res.data.map((m: any) => ({

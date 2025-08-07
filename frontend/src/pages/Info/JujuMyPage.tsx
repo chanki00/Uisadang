@@ -1,6 +1,7 @@
 import React, {useState} from 'react';
 import { useParams } from 'react-router-dom';
 import { useSplitVoteList } from '../../hooks/useSplitVoteList';
+import JujuPrequestionList from '../../components/JujuPrequestionList';
 
 import '../../styles/MyPage.css';
 
@@ -207,37 +208,14 @@ const JujuMyPage: React.FC = () => {
                 )}
 
             {/* 사전 질의서 승인 테이블 */}
-            {selectedType === '질의' && (
-                <table className="application-table">
-                    <thead>
-                    <tr>
-                        <th>총회명</th>
-                        <th>안건명</th>
-                        <th>제출일</th>
-                        <th>질의</th>
-                        <th>첨부파일</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr>
-                        <td>제45기 정기주주총회</td>
-                        <td>제1호 의안: 재무제표 승인</td>
-                        <td>2025-01-15</td>
-                        <td>재무제표 주가관련질의</td>
-                        <td><span className="action-icon">💾</span></td>
-                    </tr>
-                    <tr>
-                        <td>2025년 임시주주총회</td>
-                        <td>제2호 의안: 이사 선임</td>
-                        <td>2025-01-10</td>
-                        <td>재무제표 주가관련질의</td>
-                        <td><span className="action-icon">💾</span></td>
-                    </tr>
-                    </tbody>
-                </table>
-            )}
+                {selectedType === '질의' && (
+                    <div className="application-table">
+                        <JujuPrequestionList meetingId={meetingId} />
+                    </div>
+                )}
             {/* 공증 위임장 승인 테이블 */}
             {selectedType === '공증' && (
+
                 <table className="application-table">
                     <thead>
                     <tr>

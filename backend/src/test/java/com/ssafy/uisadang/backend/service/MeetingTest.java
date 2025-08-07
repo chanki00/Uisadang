@@ -1,8 +1,7 @@
-package com.ssafy.uisadang.backend.service.MeetingTest;
+package com.ssafy.uisadang.backend.service;
 
 import com.ssafy.uisadang.backend.constants.MeetingStatus;
 import com.ssafy.uisadang.backend.dto.MeetingDto;
-import com.ssafy.uisadang.backend.service.MeetingService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

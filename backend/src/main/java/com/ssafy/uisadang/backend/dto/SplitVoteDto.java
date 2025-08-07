@@ -24,4 +24,6 @@ public class SplitVoteDto {
 
     private String rejectionReason;
     private LocalDateTime approvedAt;
+    private String fileName;
+    private String filePath;
 }

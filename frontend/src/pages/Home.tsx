@@ -71,11 +71,11 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
             <div ref={containerRef} className="scroll-container">
                 {/* Section 1 */}
                 <div className="section section--light">
-                    <h1 className="section-title-1">전자주주총회의 새로운 시작</h1>
+                    <h1 className="section-title-1">전자주주총회 시대의 시작</h1>
                     <p className="section-desc">
                         언제 어디서나 안전하고 편리하게 주주총회에 참석하세요
                     </p>
-                    <button className="hero-button">시작하기</button>
+                    <button className="hero-button" onClick={() => navigate('/schedule')}>시작하기</button>
                 </div>
 
                 {/* Section 2 */}

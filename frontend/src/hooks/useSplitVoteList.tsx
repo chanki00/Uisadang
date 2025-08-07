@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
-import { SplitVote } from '../types/SplitVote';
+import SplitVote from '../types/SplitVote';
 
 
 const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
