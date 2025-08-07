@@ -1,4 +1,4 @@
-export interface SplitVoteFile {
+export interface SplitVote {
     id: number;
     agendaId: number;
     meetingId: number;
@@ -8,4 +8,6 @@ export interface SplitVoteFile {
     status: string;
     rejectionReason: string;
     approvedAt: string;
+    fileName: string;
+    filePath: string;
 }

@@ -1,70 +1,82 @@
 package com.ssafy.uisadang.backend.controller;
 
-import com.ssafy.uisadang.backend.dto.MemberDto;
-import com.ssafy.uisadang.backend.dto.ProxyRelationshipDto;
+import com.ssafy.uisadang.backend.constants.ProxyStatus;
+import com.ssafy.uisadang.backend.dto.ProxyDto;
 import com.ssafy.uisadang.backend.service.ProxyService;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.media.ArraySchema;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import lombok.Setter;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 
-@Tag(name = "위임 관계", description = "위임 관계 API")
+@Tag(name = "전자위임장 API", description = "전자위임장 관련 API")
 @RestController
-@RequestMapping("/v1/proxy")
+@RequestMapping("/v1/proxy-file")
 @RequiredArgsConstructor
 public class ProxyController {
 
     private final ProxyService proxyService;
 
-    @Operation(summary = "위임 관계 조회", description = """
-            특정 총회와 관련된 모든 위임 관계를 조회.
-            """)
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "조회 성공",
-                    content = @Content(array = @ArraySchema(schema = @Schema(implementation = ProxyRelationshipDto.class)))),
-            @ApiResponse(responseCode = "404", description = "해당 미팅 찾을 수 없음")
-    })
-    @GetMapping("/{meetingId}")
-    public ResponseEntity<List<ProxyRelationshipDto>> getProxyRelationshipByMeetingId(@PathVariable Long meetingId) {
-        List<ProxyRelationshipDto> proxyRelationshipList = proxyService.findAllByMeetingId(meetingId);
-
-        return ResponseEntity.ok(proxyRelationshipList);
+    @Operation(summary = "위임장 등록", description = "새로운 위임장 정보와 파일을 등록합니다.")
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ProxyDto> createProxy(
+            @Parameter(description = "위임장 정보 (JSON 형식)", required = true) @RequestPart("proxy") ProxyDto dto,
+            @Parameter(description = "업로드할 위임장 파일", required = true) @RequestPart("file") MultipartFile file) throws IOException {
+        ProxyDto createdProxy = proxyService.createProxy(dto, file);
+        return ResponseEntity.status(HttpStatus.CREATED).body(createdProxy);
     }
 
-    @Operation(summary = "위임 관계 생성", description = """
-            위임장 승인 시 위임 관계 생성
-            """)
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "조회 성공",
-                    content = @Content(schema = @Schema(implementation = ProxyRelationshipDto.class))),
-            @ApiResponse(responseCode = "404", description = "위임 관계 생성 실패")
-    })
-    @PostMapping("/{electronicProxyId}")
-    public ResponseEntity<ProxyRelationshipDto> createRelationship(@PathVariable Long electronicProxyId) {
-        ProxyRelationshipDto proxyRelationshipDto = proxyService.saveProxyRelationship(electronicProxyId);
-        return ResponseEntity.ok(proxyRelationshipDto);
+    @Operation(summary = "위임장 단건 조회", description = "ID로 특정 위임장을 조회합니다.")
+    @GetMapping("/{proxyId}")
+    public ResponseEntity<ProxyDto> getProxyById(@PathVariable Long proxyId) {
+        ProxyDto proxy = proxyService.getProxyById(proxyId);
+        return ResponseEntity.ok(proxy);
     }
 
-    @Operation(summary = "위임 관계 삭제", description = """
-            위임 관계 삭제
-            """)
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "조회 성공",
-                    content = @Content(schema = @Schema(implementation = ProxyRelationshipDto.class))),
-            @ApiResponse(responseCode = "404", description = "위임 관계 삭제 실패")
-    })
-    @DeleteMapping("/{electronicProxyId}")
-    public ResponseEntity<Void> deleteProxyRelationship(@PathVariable Long electronicProxyId) {
-        proxyService.deleteProxyRelationship(electronicProxyId);
+    @Operation(summary = "총회별 위임장 목록 조회", description = "특정 총회에 제출된 모든 위임장 목록을 조회합니다.")
+    @GetMapping("/meeting/{meetingId}")
+    public ResponseEntity<List<ProxyDto>> getProxiesByMeetingId(@PathVariable Long meetingId) {
+        List<ProxyDto> proxies = proxyService.getProxiesByMeetingId(meetingId);
+        return ResponseEntity.ok(proxies);
+    }
 
-        return ResponseEntity.ok().build();
+    @Operation(summary = "회원별 위임받은 목록 조회", description = "특정 회원(대리인)에게 위임된 모든 위임장 목록을 조회합니다.")
+    @GetMapping("/member/{memberId}")
+    public ResponseEntity<List<ProxyDto>> getProxiesByMemberId(@PathVariable Long memberId) {
+        List<ProxyDto> proxies = proxyService.getProxiesByMemberId(memberId);
+        return ResponseEntity.ok(proxies);
+    }
+
+    @Operation(summary = "위임장 상태 변경", description = "특정 위임장의 상태를 '승인' 또는 '반려'로 변경합니다.")
+    @PatchMapping("/{proxyId}/status")
+    public ResponseEntity<ProxyDto> updateProxyStatus(
+            @PathVariable Long proxyId,
+            @RequestBody UpdateProxyStatusRequest request) {
+        ProxyDto updatedProxy = proxyService.updateProxyStatus(proxyId, request.getStatus(), request.getRejectionReason());
+        return ResponseEntity.ok(updatedProxy);
+    }
+
+    @Operation(summary = "위임장 삭제", description = "특정 위임장과 관련 파일을 삭제합니다.")
+    @DeleteMapping("/{proxyId}")
+    public ResponseEntity<Void> deleteProxy(@PathVariable Long proxyId) throws IOException {
+        proxyService.deleteProxy(proxyId);
+        return ResponseEntity.noContent().build();
+    }
+
+    // 상태 변경 요청을 받기 위한 내부 DTO 클래스
+    @Getter
+    @Setter
+    private static class UpdateProxyStatusRequest {
+        private ProxyStatus status;
+        private String rejectionReason;
     }
 }

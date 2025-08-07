@@ -18,8 +18,10 @@ const Navbar: React.FC<NavbarProps> = ({ isOpen, setIsOpen }) => {
 
     const handleLogout = () => {
         logout();
+        setIsOpen(false); // 사이드바 닫기
         navigate('/');
     };
+
 
     return (
         <>

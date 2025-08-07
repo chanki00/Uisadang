@@ -9,11 +9,11 @@ import Meeting from './components/Openvidu/organisms/meeting';
 import OpenViduRoom from './pages/OpenviduRoom';
 import ScheduleListRegister from './pages/Meeting/ShareholderRegister';
 import ScheduleListPage from './pages/Schedule/ScheduleListPage';
-import MyPage from "./pages/Info/MyPage";
+import JujuMyPage from "./pages/Info/JujuMyPage";
 import AdminMypage from "./pages/Info/AdminMypage";
 import VerifyIdentity from "./pages/Info/VerifyIdentity";
 import CreateMeeting from "./pages/Meeting/CreateMeeting";
-import JujuMyPage from "./pages/Info/JujuMyPage";
+import ModifyMeeting from "./pages/Meeting/ModifyMeeting"
 // import Disagreement from "./pages/info/disagree";
 import ProxyForm from "./pages/Document/ProxyForm";
 import DocumentSelectPage from './pages/Document/DocumentSelectPage';
@@ -43,11 +43,8 @@ const App: React.FC = () => {
                     <Route path="/scheduleListregister" element={<ScheduleListRegister />} />
                     <Route path="/schedule" element={<ScheduleListPage />} />
                     <Route path="/Schedule/:generalMeetingId" element={<ScheduleDetailPage />} />
-                    <Route path="/mypage" element={<MyPage />} />
+                    <Route path="/Jujumypage" element={<JujuMyPage />} />
                     <Route path="/adminmypage" element={<AdminMypage />} />
-                    <Route path="/jujumypage" element={<JujuMyPage />} />
-                    {/*<Route path="/disagreement" element={<Disagreement />} />*/}
-                    <Route path="/proxy" element={<ProxyForm />} />
                     <Route path="/verifyIdentity" element={<VerifyIdentity />} />
                     <Route path="/createmeeting" element={<CreateMeeting />} />
                     <Route path="/documents/select/:id" element={<DocumentSelectPage />} />

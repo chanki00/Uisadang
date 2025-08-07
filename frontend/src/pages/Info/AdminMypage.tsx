@@ -4,10 +4,17 @@ import {useAuth} from '../../contexts/AuthContext';
 import dayjs from 'dayjs';
 import axiosInstance from '../../hooks/axiosInstance';
 import Modal from '../../components/Modal';
+import { useNavigate } from 'react-router-dom';
 
 const AdminMypage: React.FC = () => {
-    const [selectedType, setSelectedType] = useState<'위임' | '불통일' | '의안' | '사전' | '공중'>('위임');
+    const [selectedType, setSelectedType] = useState<'위임' | '불통일' | '주주' | '사전' | '공중'>('위임');
     const {user, logout} = useAuth();
+
+    const [myMeetings, setMyMeetings] = useState<any[]>([]);
+    const [currentPage, setCurrentPage] = useState(1);
+    const ITEMS_PER_PAGE = 5;
+    const totalPages = Math.ceil(myMeetings.length / ITEMS_PER_PAGE);
+    const navigate = useNavigate();
 
     const [meetingMap, setMeetingMap] = useState<Record<number, string>>({});
     const [agendaMap, setAgendaMap] = useState<Record<number, string>>({});
@@ -17,18 +24,62 @@ const AdminMypage: React.FC = () => {
     const [filteredMeetings, setFilteredMeetings] = useState<{ id: number; title: string }[]>([]);
     const [selectedMeetingId, setSelectedMeetingId] = useState<number | null>(null);
     const [proxyData, setProxyData] = useState<any[]>([]);
+    const [proposalData, setProposalData] = useState<any[]>([]);
+    const [prequestionData, setPrequestionData] = useState<any[]>([]);
 
     const [modalContent, setModalContent] = useState<React.ReactNode>(null);
     const [modalOpen, setModalOpen] = useState(false);
     const [modalTitle, setModalTitle] = useState('');
 
-
     // 모달 열기 함수
     const handleOpenModal = (title: string, content: React.ReactNode) => {
         setModalTitle(title);
-        setModalContent(content); // 그대로 사용
+        setModalContent(content);
         setModalOpen(true);
     };
+
+    const deleteMeetingWithAgendas = async (meetingId: number) => {
+        try {
+            // 1. 전체 안건 목록 가져오기
+            const agendaRes = await axiosInstance.get('/v1/agenda/all');
+            const agendas = agendaRes.data;
+
+            // 2. 이 총회(meetingId)에 해당하는 안건만 필터링
+            const agendasToDelete = agendas.filter((a: any) => a.meetingId === meetingId);
+
+            // 3. 각 안건 삭제
+            for (const agenda of agendasToDelete) {
+                await axiosInstance.delete(`/v1/agenda/${agenda.id}`);
+            }
+
+            // 4. 안건 삭제 후 총회 삭제
+            await axiosInstance.delete(`/v1/meeting/${meetingId}`);
+            alert('총회와 해당 안건들이 모두 삭제되었습니다.');
+
+            // 총회 목록 업데이트
+            setMyMeetings(prev => prev.filter(m => m.id !== meetingId));
+        } catch (error) {
+            console.error('총회 삭제 실패:', error);
+            alert('총회 삭제 중 오류가 발생했습니다.');
+        }
+    };
+
+
+    useEffect(() => {
+        const fetchMyMeetings = async () => {
+            try {
+                const res = await axiosInstance.get('/v1/meeting/all');
+                const myMeetings = res.data.filter((meeting: any) => meeting.hostId === user?.id);
+                setMyMeetings(myMeetings);
+            } catch (error) {
+                console.error('내 총회 조회 실패:', error);
+                setMyMeetings([]);
+            }
+        };
+        if (user?.id) {
+            fetchMyMeetings();
+        }
+    }, [user]);
 
     useEffect(() => {
         const fetchData = async () => {
@@ -37,20 +88,15 @@ const AdminMypage: React.FC = () => {
                     axiosInstance.get('/v1/meeting/all'),
                     axiosInstance.get('/v1/agenda/all'),
                 ]);
-
-                // ✅ 로그인한 사용자 ID와 같은 hostId만 필터링
                 const filteredMeetings = meetingRes.data.filter((m: any) => m.hostId === user?.id);
-
                 const meetingData = filteredMeetings.reduce((map: any, m: any) => {
                     map[m.id] = m.title;
                     return map;
                 }, {});
-
                 const agendaData = agendaRes.data.reduce((map: any, a: any) => {
                     map[a.id] = a.title;
                     return map;
                 }, {});
-
                 setMeetingMap(meetingData);
                 setAgendaMap(agendaData);
             } catch (error) {
@@ -58,40 +104,35 @@ const AdminMypage: React.FC = () => {
             }
         };
 
-        // user가 로드되지 않으면 요청 보내지 않도록 조건 설정
         if (user?.id) {
             fetchData();
         }
     }, [user]);
 
-
     useEffect(() => {
         if (!selectedMeetingId) return;
-
         const fetchDocuments = async () => {
             try {
-                // 불통일 의결권 조회
-                const splitVoteRes = await axiosInstance.get(
-                    `/v1/split-vote/by-meeting/${selectedMeetingId}`
-                );
+                const [splitVoteRes, proxyRes, proposalRes, prequestionRes] = await Promise.all([
+                    axiosInstance.get(`/v1/split-vote-file/by-meeting/${selectedMeetingId}`),
+                    axiosInstance.get(`/v1/proxy-file/meeting/${selectedMeetingId}`),
+                    axiosInstance.get(`/v1/proposal?meetingId=${selectedMeetingId}`),
+                    axiosInstance.get(`/v1/prequestion?meetingId=${selectedMeetingId}`),
+                ]);
                 setSplitVoteData(splitVoteRes.data);
-
-                // ✅ 전자 위임장 조회
-                const proxyRes = await axiosInstance.get(
-                    `/v1/electronic-proxy/meeting/${selectedMeetingId}`
-                );
                 setProxyData(proxyRes.data);
-
+                setProposalData(proposalRes.data);
+                setPrequestionData(prequestionRes.data);
             } catch (err) {
                 console.error('서류 조회 실패:', err);
                 setSplitVoteData([]);
                 setProxyData([]);
+                setProposalData([]);
+                setPrequestionData([]);
             }
         };
-
         fetchDocuments();
     }, [selectedMeetingId]);
-
 
     return (
         <div className="mypage-container">
@@ -100,7 +141,6 @@ const AdminMypage: React.FC = () => {
                     {modalContent}
                 </Modal>
             )}
-
 
             <div>
                 <h2>관리자 마이페이지</h2>
@@ -132,14 +172,76 @@ const AdminMypage: React.FC = () => {
                 </div>
             </section>
 
+            {/* 내가 생성한 총회 목록 */}
+            <section className="my-meetings">
+                <h3 className="no-top-margin">내가 생성한 총회</h3>
+                {myMeetings.length === 0 ? (
+                    <p>생성한 총회가 없습니다.</p>
+                ) : (
+                    <>
+                        <table className="meeting-table">
+                            <colgroup>
+                                <col style={{ width: '60%' }} />
+                                <col style={{ width: '30%' }} />
+                                <col style={{ width: '10%' }} />
+                            </colgroup>
+                            <thead>
+                            <tr>
+                                <th>제목</th>
+                                <th>작성일자</th>
+                                <th></th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {myMeetings
+                                .slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE)
+                                .map((meeting) => (
+                                    <tr key={meeting.id}>
+                                        <td>{meeting.title}</td>
+                                        <td>{dayjs(meeting.datetime).format('YYYY-MM-DD')}</td>
+                                        <td>
+                                            <button
+                                                className="button edit-button"
+                                                onClick={() => navigate(`/modifymeeting/${meeting.id}`)}
+                                            >
+                                                수정
+                                            </button>
 
+                                            <button
+                                                className="button delete-button"
+                                                onClick={() => {
+                                                    if (window.confirm('정말 이 총회와 안건들을 모두 삭제하시겠습니까?')) {
+                                                        deleteMeetingWithAgendas(meeting.id);
+                                                    }
+                                                }}
+                                            >
+                                                삭제
+                                            </button>
 
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
 
-            {/* 신청 내역 */}
+                        {/* 페이지 네비게이션 */}
+                        <div className="pagination">
+                            {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                                <button
+                                    key={page}
+                                    onClick={() => setCurrentPage(page)}
+                                    className={page === currentPage ? 'active' : ''}
+                                >
+                                    {page}
+                                </button>
+                            ))}
+                        </div>
+                    </>
+                )}
+            </section>
+
             <section className="application-history">
-                <h3>서류 관리</h3>
-
-                <h4></h4>
+                <h3 className="no-top-margin">서류 관리</h3>
                 <div className="meeting-search-wrapper">
                     <input
                         type="text"
@@ -156,8 +258,7 @@ const AdminMypage: React.FC = () => {
                                 .filter(([_, title]) => title.includes(value))
                                 .map(([id, title]) => ({id: Number(id), title}));
                             setFilteredMeetings(results);
-                        }}
-                    />
+                        }}/>
                     {filteredMeetings.length > 0 && (
                         <ul className="autocomplete-list">
                             {filteredMeetings.map((meeting) => (
@@ -167,8 +268,7 @@ const AdminMypage: React.FC = () => {
                                         setSelectedMeetingId(meeting.id);
                                         setSearchTerm(meeting.title);
                                         setFilteredMeetings([]);
-                                    }}
-                                >
+                                    }}>
                                     {meeting.title}
                                 </li>
                             ))}
@@ -177,7 +277,7 @@ const AdminMypage: React.FC = () => {
                 </div>
 
                 <div className="application-type-tabs">
-                    {['위임', '불통일', '의안', '사전', '공중'].map((type) => (
+                    {['위임', '불통일', '주주', '사전', '공중'].map((type) => (
                         <span
                             key={type}
                             className={`type-tab ${selectedType === type ? 'active' : ''}`}
@@ -185,7 +285,7 @@ const AdminMypage: React.FC = () => {
                         >
                             {type === '위임' ? '전자 위임장' :
                                 type === '불통일' ? '불통일 의결권 행사서' :
-                                    type === '의안' ? '의안 제출서' :
+                                    type === '주주' ? '주주 제안서' :
                                         type === '사전' ? '사전 질의서' :
                                             '공증 위임장'}
                         </span>
@@ -311,10 +411,79 @@ const AdminMypage: React.FC = () => {
                     </table>
                 )}
 
+                {selectedType === '주주' && (
+                    <table className="application-table">
+                        <thead>
+                        <tr>
+                            <th>주주번호</th>
+                            <th>제안 제목</th>
+                            <th>제안 요약</th>
+                            <th>파일</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {proposalData.length === 0 ? (
+                            <tr>
+                                <td colSpan={4}>주주 제안서 내역이 없습니다.</td>
+                            </tr>
+                        ) : (
+                            proposalData.map((doc: any) => (
+                                <tr key={doc.id}>
+                                    <td>{doc.jujuNum || '알 수 없음'}</td>
+                                    <td>{doc.proposalTitle}</td>
+                                    <td>{doc.proposalSummary}</td>
+                                    <td>
+                                        {doc.filePath ? (
+                                            <a href={doc.filePath} target="_blank" rel="noopener noreferrer">
+                                                다운로드
+                                            </a>
+                                        ) : '없음'}
+                                    </td>
+                                </tr>
+                            ))
+                        )}
+                        </tbody>
+                    </table>
+                )}
+
+                {selectedType === '사전' && (
+                    <table className="application-table">
+                        <thead>
+                        <tr>
+                            <th>주주번호</th>
+                            <th>질문 제목</th>
+                            <th>질문 내용</th>
+                            <th>파일</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {prequestionData.length === 0 ? (
+                            <tr>
+                                <td colSpan={4}>사전 질의서 내역이 없습니다.</td>
+                            </tr>
+                        ) : (
+                            prequestionData.map((doc: any) => (
+                                <tr key={doc.id}>
+                                    <td>{doc.jujuNum}</td>
+                                    <td>{doc.questionTitle}</td>
+                                    <td>{doc.questionContent}</td>
+                                    <td>
+                                        {doc.filePath ? (
+                                            <a href={doc.filePath} target="_blank" rel="noopener noreferrer">
+                                                다운로드
+                                            </a>
+                                        ) : '없음'}
+                                    </td>
+                                </tr>
+                            ))
+                        )}
+                        </tbody>
+                    </table>
+                )}
 
 
                 {/* 🔒 다른 탭은 아직 미구현 */}
-                {selectedType !== '불통일' && selectedType !== '위임' && (
+                {selectedType !== '불통일' && selectedType !== '위임' && selectedType !== '주주' && selectedType !== '사전' && (
                     <p style={{marginTop: '20px'}}>❗ 해당 서류 항목은 아직 준비 중입니다.</p>
                 )}
             </section>

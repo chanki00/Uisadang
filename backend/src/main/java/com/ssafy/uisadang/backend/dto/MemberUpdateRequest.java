@@ -1,5 +1,6 @@
 package com.ssafy.uisadang.backend.dto;
 
+import com.ssafy.uisadang.backend.constants.UserRole;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -7,5 +8,5 @@ import lombok.Setter;
 @Setter
 public class MemberUpdateRequest {
     private String name;
-    private String email;
+    private UserRole role;
 }

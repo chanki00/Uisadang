@@ -1,24 +1,24 @@
 package com.ssafy.uisadang.backend.domain;
 
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 @Entity
 @Getter
 @Setter
+@Builder
+@AllArgsConstructor
 @NoArgsConstructor
 @Table(name = "proxy_relationships")
 public class ProxyRelationship {
 
     @Id
-    private Long electronicProxyId;
+    private Long id;
 
     @OneToOne(fetch = FetchType.LAZY)
     @MapsId
-    @JoinColumn(name = "electronic_proxy_id", nullable = false)
-    private ElectronicProxy electronicProxy;
+    @JoinColumn(name = "proxy_id", nullable = false)
+    private Proxy proxy;
 
     @Column
     private Long delegatedStocks;

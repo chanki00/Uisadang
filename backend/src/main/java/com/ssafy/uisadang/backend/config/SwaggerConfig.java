@@ -85,6 +85,14 @@ public class SwaggerConfig {
                 .pathsToMatch("/v1/proxy/**")
                 .build();
     }
+    
+    @Bean
+    public GroupedOpenApi SplitVoteRelationshipApi() {
+        return GroupedOpenApi.builder()
+                .group("6. 불통일 행사 관계-API")
+                .pathsToMatch("/v1/split-vote/**")
+                .build();
+    }
 
 
     @Bean
@@ -98,7 +106,7 @@ public class SwaggerConfig {
     @Bean
     public GroupedOpenApi ElectronicProxyApi() {
         return GroupedOpenApi.builder()
-                .group("문서 - 전자위임장")
+                .group("문서 - 위임장")
                 .pathsToMatch("/v1/proxy-file/**")
                 .build();
     }
@@ -133,13 +141,6 @@ public class SwaggerConfig {
         return GroupedOpenApi.builder()
                 .group("문서- 이해관계 신고")
                 .pathsToMatch("/v1/related-file/**")
-                .build();
-    }
-
-    public GroupedOpenApi NotarizationApi() {
-        return GroupedOpenApi.builder()
-                .group("문서 - 공증위임장")
-                .pathsToMatch("/v1/notarization/**")
                 .build();
     }
 }

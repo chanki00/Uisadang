@@ -1,6 +1,5 @@
 package com.ssafy.uisadang.backend.domain;
 
-import com.ssafy.uisadang.backend.constants.ApprovalStatus;
 import com.ssafy.uisadang.backend.constants.MeetingStatus;
 import jakarta.persistence.*;
 import lombok.*;
@@ -8,7 +7,6 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 
 @Entity

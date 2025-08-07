@@ -4,10 +4,12 @@ import com.ssafy.uisadang.backend.dto.MemberDto;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Map;
 
 @Getter
@@ -19,7 +21,14 @@ public class CustomOAuth2User implements OAuth2User, UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return null;
+        // MemberDto의 role이 null이 아니면 ROLE_ 접두사 붙여서 반환
+        if (memberDto.getRole() != null) {
+            return Collections.singletonList(
+                    new SimpleGrantedAuthority("ROLE_" + memberDto.getRole().name())
+            );
+        }
+        // role이 null이면 빈 리스트 반환 (최소한 null 반환은 안 됨)
+        return Collections.emptyList();
     }
 
     @Override
