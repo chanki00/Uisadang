@@ -35,10 +35,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
     };
 
-    const logout = () => {
-        setUser(null);
-        setIsLoggedIn(false);
+    const logout = async () => {
+        try {
+            await axiosInstance.post('/v1/member/logout');
+        } catch (err) {
+            console.error('로그아웃 실패:', err);
+        } finally {
+            setUser(null);
+            setIsLoggedIn(false);
+        }
     };
+
 
     useEffect(() => {
         fetchUser();
