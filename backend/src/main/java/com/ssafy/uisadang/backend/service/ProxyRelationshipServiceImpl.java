@@ -1,7 +1,9 @@
 package com.ssafy.uisadang.backend.service;
 
+import com.ssafy.uisadang.backend.domain.Proxy;
 import com.ssafy.uisadang.backend.domain.ProxyRelationship;
 import com.ssafy.uisadang.backend.dto.ProxyRelationshipDto;
+import com.ssafy.uisadang.backend.repository.ProxyRelationshipRepository;
 import com.ssafy.uisadang.backend.repository.ProxyRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -16,12 +18,12 @@ import java.util.Optional;
 @Transactional
 public class ProxyRelationshipServiceImpl implements ProxyRelationshipService {
 
-    private final ProxyRepository proxyRepository;
-    private final ElectronicProxyRepository electronicProxyRepository;
+    private final ProxyRelationshipRepository proxyRelationshipRepository;
+    private final ProxyRepository ProxyRepository;
 
     @Override
     public ProxyRelationshipDto findProxyRelationshipById(Long electronicProxyId) {
-        Optional<ProxyRelationship> byId = proxyRepository.findById(electronicProxyId);
+        Optional<ProxyRelationship> byId = proxyRelationshipRepository.findById(electronicProxyId);
         if (!byId.isPresent()) {
             return null;
         }
@@ -30,14 +32,14 @@ public class ProxyRelationshipServiceImpl implements ProxyRelationshipService {
     }
 
     @Override
-    public ProxyRelationshipDto saveProxyRelationship(Long electronicProxyId) {
-        Optional<ElectronicProxy> byId = electronicProxyRepository.findById(electronicProxyId);
+    public ProxyRelationshipDto saveProxyRelationship(Long ProxyId) {
+        Optional<Proxy> byId = ProxyRepository.findById(ProxyId);
         ProxyRelationship proxyRelationship = new ProxyRelationship();
-        proxyRelationship.setElectronicProxy(byId.get());
+        proxyRelationship.setProxy(byId.get());
         proxyRelationship.setDelegatedStocks(byId.get().getDelegatedStocks());
         proxyRelationship.setJujuNum(byId.get().getJujuNum());
 
-        ProxyRelationship saved = proxyRepository.save(proxyRelationship);
+        ProxyRelationship saved = proxyRelationshipRepository.save(proxyRelationship);
 
         return new  ProxyRelationshipDto(saved);
     }
@@ -45,7 +47,7 @@ public class ProxyRelationshipServiceImpl implements ProxyRelationshipService {
     @Transactional(readOnly = true)
     @Override
     public List<ProxyRelationshipDto> findAllByMeetingId(Long meetingId) {
-        List<ProxyRelationship> allByMeetingId = proxyRepository.findAllByMeetingId(meetingId);
+        List<ProxyRelationship> allByMeetingId = proxyRelationshipRepository.findAllByMeetingId(meetingId);
 
         List<ProxyRelationshipDto> ret = new ArrayList<>();
         for (ProxyRelationship proxyRelationship : allByMeetingId) {
@@ -57,6 +59,6 @@ public class ProxyRelationshipServiceImpl implements ProxyRelationshipService {
 
     @Override
     public void deleteProxyRelationship(Long electronicProxyId) {
-        proxyRepository.deleteById(electronicProxyId);
+        proxyRelationshipRepository.deleteById(electronicProxyId);
     }
 }

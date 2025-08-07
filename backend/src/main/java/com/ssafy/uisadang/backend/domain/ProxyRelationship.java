@@ -17,8 +17,8 @@ public class ProxyRelationship {
 
     @OneToOne(fetch = FetchType.LAZY)
     @MapsId
-    @JoinColumn(name = "electronic_proxy_id", nullable = false)
-    private ElectronicProxy electronicProxy;
+    @JoinColumn(name = "proxy_id", nullable = false)
+    private Proxy Proxy;
 
     @Column
     private Long delegatedStocks;

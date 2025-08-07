@@ -1,6 +1,8 @@
 package com.ssafy.uisadang.backend.service.proxyrelationship;
 
 import com.ssafy.uisadang.backend.dto.ProxyRelationshipDto;
+import com.ssafy.uisadang.backend.repository.ProxyRelationshipRepository;
+import com.ssafy.uisadang.backend.service.ProxyRelationshipService;
 import com.ssafy.uisadang.backend.service.ProxyService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -18,10 +20,10 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 public class ProxyRelationshipTest {
 
     @Autowired
-    private ProxyService proxyService;
+    private ProxyRelationshipService proxyRelationshipService;
 
     @Autowired
-    private ElectronicProxyRepository electronicProxyRepository;
+    private ProxyRelationshipRepository ProxyRelationshipRepository;
 
     @Test
     @DisplayName("위임 관계 생성 테스트")
@@ -33,7 +35,7 @@ public class ProxyRelationshipTest {
         proxy.setDelegatedStocks(12000L);
 
         // when : 위임 관계를 생성했을 때
-        ProxyRelationshipDto saved = proxyService.saveProxyRelationship(2L);
+        ProxyRelationshipDto saved = proxyRelationshipService.saveProxyRelationship(2L);
 
         // then : 위임장에 저장된 값과 동일한 내용을 가진 위임 관계가 생성된다.
         assertThat(saved.getJujuNum()).isEqualTo("SH-002");
@@ -47,7 +49,7 @@ public class ProxyRelationshipTest {
         Long meetingId = 1L;
 
         // when : 해당 meetingId로 위임 관계를 조회할 때
-        List<ProxyRelationshipDto> allByMeetingId = proxyService.findAllByMeetingId(meetingId);
+        List<ProxyRelationshipDto> allByMeetingId = proxyRelationshipService.findAllByMeetingId(meetingId);
 
         // then : 해당 미팅과 관련된 위임 관계들이 조회된다.
         assertThat(allByMeetingId.size()).isEqualTo(1);
@@ -62,10 +64,10 @@ public class ProxyRelationshipTest {
         Long electronicProxyId = 1L;
 
         // when : 해당 id의 위임 관계를 삭제할 때
-        proxyService.deleteProxyRelationship(electronicProxyId);
+        proxyRelationshipService.deleteProxyRelationship(electronicProxyId);
 
         // then : 해당 id를 가진 위임 관계가 삭제된다.
-        assertNull(proxyService.findProxyRelationshipById(electronicProxyId));
+        assertNull(proxyRelationshipService.findProxyRelationshipById(electronicProxyId));
     }
 
 }

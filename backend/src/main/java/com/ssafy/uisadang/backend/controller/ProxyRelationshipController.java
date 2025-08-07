@@ -1,8 +1,7 @@
 package com.ssafy.uisadang.backend.controller;
 
-import com.ssafy.uisadang.backend.dto.MemberDto;
 import com.ssafy.uisadang.backend.dto.ProxyRelationshipDto;
-import com.ssafy.uisadang.backend.service.ProxyService;
+import com.ssafy.uisadang.backend.service.ProxyRelationshipService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -22,7 +21,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ProxyRelationshipController {
 
-    private final ProxyService proxyService;
+    private final ProxyRelationshipService ProxyRelationshipService;
 
     @Operation(summary = "위임 관계 조회", description = """
             특정 총회와 관련된 모든 위임 관계를 조회.
@@ -34,7 +33,7 @@ public class ProxyRelationshipController {
     })
     @GetMapping("/{meetingId}")
     public ResponseEntity<List<ProxyRelationshipDto>> getProxyRelationshipByMeetingId(@PathVariable Long meetingId) {
-        List<ProxyRelationshipDto> proxyRelationshipList = proxyService.findAllByMeetingId(meetingId);
+        List<ProxyRelationshipDto> proxyRelationshipList = ProxyRelationshipService.findAllByMeetingId(meetingId);
 
         return ResponseEntity.ok(proxyRelationshipList);
     }
@@ -49,7 +48,7 @@ public class ProxyRelationshipController {
     })
     @PostMapping("/{electronicProxyId}")
     public ResponseEntity<ProxyRelationshipDto> createRelationship(@PathVariable Long electronicProxyId) {
-        ProxyRelationshipDto proxyRelationshipDto = proxyService.saveProxyRelationship(electronicProxyId);
+        ProxyRelationshipDto proxyRelationshipDto = ProxyRelationshipService.saveProxyRelationship(electronicProxyId);
         return ResponseEntity.ok(proxyRelationshipDto);
     }
 
@@ -63,7 +62,7 @@ public class ProxyRelationshipController {
     })
     @DeleteMapping("/{electronicProxyId}")
     public ResponseEntity<Void> deleteProxyRelationship(@PathVariable Long electronicProxyId) {
-        proxyService.deleteProxyRelationship(electronicProxyId);
+        ProxyRelationshipService.deleteProxyRelationship(electronicProxyId);
 
         return ResponseEntity.ok().build();
     }
