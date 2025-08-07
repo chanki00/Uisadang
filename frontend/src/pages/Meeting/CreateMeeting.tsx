@@ -4,6 +4,8 @@ import {useCreateMeeting} from '../../hooks/useCreateMeeting';
 import axios from "axios";
 import { useAuth } from '../../contexts/AuthContext';
 import {useCreateAgenda} from '../../hooks/useCreateAgenda';
+import { useNavigate } from 'react-router-dom';
+
 
 const CreateMeeting: React.FC = () => {
     const [meeting, setMeeting] = useState({
@@ -11,7 +13,7 @@ const CreateMeeting: React.FC = () => {
         companyName: '',
         date: '',
         time: '',
-        location: '서울시 강남구 테헤란로 123',
+        location: '',
         status: '',
         description: '',
         isPublic: false,
@@ -32,6 +34,12 @@ const CreateMeeting: React.FC = () => {
     const [csvFile, setCsvFile] = useState<File | null>(null);
 
     const isOffline = meeting.mode === 'offline';
+
+    const navigate = useNavigate();
+
+    const handleGoBack = () => {
+        navigate(-1);
+    };
 
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -98,6 +106,13 @@ const CreateMeeting: React.FC = () => {
             }
 
             alert('총회가 성공적으로 생성되었습니다!');
+            navigate('/scheduleListregister', {
+                state: {
+                    meetingId,
+                    meetingTitle: payload.title,
+                },
+            });
+
         } catch (err) {
             alert('총회 생성 중 오류가 발생했습니다.');
         }
@@ -139,7 +154,7 @@ const CreateMeeting: React.FC = () => {
 
                 <div className="form-row">
                     <label>장소</label>
-                    <input type="text" name="location" value={meeting.location} required/>
+                    <input type="text" name="location" value={meeting.location} onChange={handleChange} required/>
                 </div>
 
                 <div className="form-row">
@@ -313,8 +328,9 @@ const CreateMeeting: React.FC = () => {
                     <button className="create" type="button" onClick={addAgenda}>+ 안건 추가</button>
                 </div>
 
-                <div className="form-row">
-                    <button type="submit" className="submit-button">총회 생성 완료</button>
+                <div className="form-row2">
+                    <button className="back-button" onClick={handleGoBack}>뒤로 가기</button>
+                    <button type="submit" className="submit-button">총회 생성</button>
                 </div>
             </form>
         </div>

@@ -23,4 +23,14 @@ public interface ProposalRepository extends JpaRepository<Proposal, Long> {
      */
     List<Proposal> findByJujuNum(String jujuNum);
 
+    /**
+     * (추가된 메서드)
+     * 특정 제안자(Proposer)가 제출한 모든 주주 제안을 조회합니다.
+     * Spring Data JPA가 메서드 이름을 분석하여 "proposer.id"를 기준으로 쿼리를 생성합니다.
+     *
+     * @param proposerId 조회할 제안자의 ID
+     * @return Proposal 엔티티 리스트
+     */
+    List<Proposal> findByProposerId(Long proposerId);
+
 }

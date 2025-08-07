@@ -11,23 +11,29 @@ import org.hibernate.annotations.OnDeleteAction;
 @AllArgsConstructor
 @Builder
 @Entity
-@Table(name = "proposal") // DB 테이블명 'proposal'과 매핑
+@Table(name = "proposal")
 public class Proposal {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY) // PostgreSQL의 SERIAL 타입과 호환
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // Meeting 엔티티와 다대일(ManyToOne) 관계 설정
+    // Meeting 엔티티와 다대일(ManyToOne) 관계 설정 (수정됨)
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "meeting_id")
-    @OnDelete(action = OnDeleteAction.CASCADE) // 부모(Meeting)가 삭제되면 함께 삭제됨 (ON DELETE CASCADE)
+    @JoinColumn(name = "meeting_id", nullable = false) // NOT NULL 제약 조건 추가
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private Meeting meeting;
+
+    // Member 엔티티와 다대일 관계 (제안자 정보)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "proposer_id", nullable = false)
+    @OnDelete(action = OnDeleteAction.CASCADE)
+    private Member proposer; // 'members' 테이블과 매핑되는 Member 엔티티
 
     @Column(name = "juju_num", length = 100)
     private String jujuNum;
 
-    @Column(name = "proposal_title", length = 255)
+    @Column(name = "proposal_title", length = 255, nullable = false) // NOT NULL 제약 조건 추가
     private String proposalTitle;
 
     @Column(name = "proposal_summary", columnDefinition = "TEXT")
@@ -36,6 +42,6 @@ public class Proposal {
     @Column(name = "file_name", length = 255)
     private String fileName;
 
-    @Column(name = "file_path", nullable = false, length = 255)
+    @Column(name = "file_path", length = 255) // NOT NULL 제약 조건 제거
     private String filePath;
 }

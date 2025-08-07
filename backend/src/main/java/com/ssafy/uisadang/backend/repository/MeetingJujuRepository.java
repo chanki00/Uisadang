@@ -12,6 +12,7 @@ import java.util.Optional;
 public interface MeetingJujuRepository extends JpaRepository<MeetingJuju,Long> {
     Optional<MeetingJuju> findByJujuNum(String jujuNum);
     List<MeetingJuju> findAllByMeetingId(Long meetingId);
+    List<MeetingJuju> findAllByMemberId(Long memberId);
     MeetingJuju findByMeetingIdAndMemberId(Long meetingId, Long memberId);
     Boolean existsByMeetingIdAndMemberId(Long meetingId, Long memberId);
 }
