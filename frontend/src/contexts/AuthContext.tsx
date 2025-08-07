@@ -26,7 +26,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const fetchUser = async () => {
         try {
-            const res = await axiosInstance.get('/v1/member');
+            const res = await axiosInstance.get('/v1/member/me');
             setUser(res.data); // 전체 유저 정보 저장
             setIsLoggedIn(true);
         } catch (err) {

@@ -221,3 +221,23 @@ input {
     font-weight: bold;
     border-color: #007bff;
 }
+/* 공통 버튼 스타일 */
+.button {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    color: white;
+}
+
+/* 수정 버튼: 어두운 회색 */
+.edit-button {
+    background-color: #222;
+}
+
+/* 삭제 버튼: 빨간색 */
+.delete-button {
+    background-color: #e74c3c;
+}

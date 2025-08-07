@@ -38,6 +38,33 @@ const AdminMypage: React.FC = () => {
         setModalOpen(true);
     };
 
+    const deleteMeetingWithAgendas = async (meetingId: number) => {
+        try {
+            // 1. 전체 안건 목록 가져오기
+            const agendaRes = await axiosInstance.get('/v1/agenda/all');
+            const agendas = agendaRes.data;
+
+            // 2. 이 총회(meetingId)에 해당하는 안건만 필터링
+            const agendasToDelete = agendas.filter((a: any) => a.meetingId === meetingId);
+
+            // 3. 각 안건 삭제
+            for (const agenda of agendasToDelete) {
+                await axiosInstance.delete(`/v1/agenda/${agenda.id}`);
+            }
+
+            // 4. 안건 삭제 후 총회 삭제
+            await axiosInstance.delete(`/v1/meeting/${meetingId}`);
+            alert('총회와 해당 안건들이 모두 삭제되었습니다.');
+
+            // 총회 목록 업데이트
+            setMyMeetings(prev => prev.filter(m => m.id !== meetingId));
+        } catch (error) {
+            console.error('총회 삭제 실패:', error);
+            alert('총회 삭제 중 오류가 발생했습니다.');
+        }
+    };
+
+
     useEffect(() => {
         const fetchMyMeetings = async () => {
             try {
@@ -162,7 +189,7 @@ const AdminMypage: React.FC = () => {
                             <tr>
                                 <th>제목</th>
                                 <th>작성일자</th>
-                                <th>수정</th>
+                                <th></th>
                             </tr>
                             </thead>
                             <tbody>
@@ -173,7 +200,24 @@ const AdminMypage: React.FC = () => {
                                         <td>{meeting.title}</td>
                                         <td>{dayjs(meeting.datetime).format('YYYY-MM-DD')}</td>
                                         <td>
-                                            <button className="edit-button" onClick={() => navigate(`/modifymeeting/${meeting.id}`)}>수정</button>
+                                            <button
+                                                className="button edit-button"
+                                                onClick={() => navigate(`/modifymeeting/${meeting.id}`)}
+                                            >
+                                                수정
+                                            </button>
+
+                                            <button
+                                                className="button delete-button"
+                                                onClick={() => {
+                                                    if (window.confirm('정말 이 총회와 안건들을 모두 삭제하시겠습니까?')) {
+                                                        deleteMeetingWithAgendas(meeting.id);
+                                                    }
+                                                }}
+                                            >
+                                                삭제
+                                            </button>
+
                                         </td>
                                     </tr>
                                 ))}
