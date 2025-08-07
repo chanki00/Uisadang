@@ -10,7 +10,7 @@ import lombok.*;
 public class JujuListFileDto {
     private Long id;
     private Long meetingId;
-    private String registrantId;
+    private Long submitterId; // 제출자 ID (수정된 필드)
     private String fileName;
     private String filePath;
 }
