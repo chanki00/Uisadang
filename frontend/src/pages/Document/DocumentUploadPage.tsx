@@ -25,7 +25,6 @@ const DocumentUploadPage: React.FC = () => {
     const [questionTitle, setQuestionTitle] = useState('');
     const [questionContent, setQuestionContent] = useState('');
 
-    const [principalName, setPrincipalName] = useState('');
     const [nationality, setNationality] = useState('');
     const [proxyName, setProxyName] = useState('');
     const [shares, setShares] = useState('');
@@ -46,12 +45,10 @@ const DocumentUploadPage: React.FC = () => {
         if (type === 'proxy' && !authenticated) return alert('PASS 인증이 필요합니다.');
 
         const fileName = file.name;
-        const filePath = `/uploads/${type}`; // nginx alias에 맞춘 고정 경로
 
         const basePayload = {
             meetingId,
             jujuNum,
-            filePath,
             fileName,
             submittedAt: new Date().toISOString(),
             status: '대기',
@@ -96,7 +93,6 @@ const DocumentUploadPage: React.FC = () => {
                 endpoint = '/v1/notarization/uploads';
                 dto = {
                     ...basePayload,
-                    principalName,
                     nationality,
                     proxyName,
                     delegatedStocks: Number(delegatedStocks),
@@ -106,14 +102,29 @@ const DocumentUploadPage: React.FC = () => {
                 return alert('올바르지 않은 문서 유형입니다.');
         }
 
-        const formData = new FormData();
-        formData.append('file', file);
-        formData.append('dto', new Blob([JSON.stringify(dto)], { type: 'application/json' }));
-
         try {
+            // [1] 백엔드에서 presigned URL 요청
+            const presignedRes = await fetch(`/v1/upload-url?fileName=${encodeURIComponent(fileName)}&type=${type}`, {
+                method: 'GET',
+            });
+            if (!presignedRes.ok) throw new Error('Presigned URL 요청 실패');
+
+            const { presignedUrl, s3Url } = await presignedRes.json();
+
+            // [2] 파일을 S3에 직접 업로드
+            await fetch(presignedUrl, {
+                method: 'PUT',
+                headers: { 'Content-Type': file.type },
+                body: file,
+            });
+
+            // [3] 파일 업로드 후 서버에 DTO 전송
+            dto.fileUrl = s3Url;
+
             const res = await fetch(endpoint, {
                 method: 'POST',
-                body: formData,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(dto),
             });
 
             if (!res.ok) throw new Error('제출 실패');
@@ -124,8 +135,6 @@ const DocumentUploadPage: React.FC = () => {
             console.error(err);
         }
     };
-
-
 
     const renderNotice = () => {
         switch (type) {
@@ -151,33 +160,23 @@ const DocumentUploadPage: React.FC = () => {
                     {loading
                         ? '총회 정보 불러오는 중...'
                         : error
-                            ? error
-                            : `${meeting?.title} - ${formTitle}`}
+                        ? error
+                        : `${meeting?.title} - ${formTitle}`}
                 </h2>
 
                 <div className="form-section">
-                    <div>
-                        <strong>회사명:</strong> {meeting?.companyName || '(회사명 없음)'}
-                    </div>
-                    <div>
-                        <strong>일시:</strong> {meeting?.datetime || '(정보 없음)'}
-                    </div>
-                    <div>
-                        <strong>장소:</strong> {meeting?.location || '(온라인으로만 진행됨)'}
-                    </div>
-                    <div>
-                        <strong>내용:</strong> {meeting?.description || '(내용 없음)'}
-                    </div>
+                    <div><strong>회사명:</strong> {meeting?.companyName || '(회사명 없음)'}</div>
+                    <div><strong>일시:</strong> {meeting?.datetime || '(정보 없음)'}</div>
+                    <div><strong>장소:</strong> {meeting?.location || '(온라인으로만 진행됨)'}</div>
+                    <div><strong>내용:</strong> {meeting?.description || '(내용 없음)'}</div>
                 </div>
 
-                <div
-                    style={{
-                        backgroundColor: '#f3f3f3',
-                        padding: '1rem',
-                        borderRadius: '5px',
-                        marginBottom: '1rem',
-                    }}
-                >
+                <div style={{
+                    backgroundColor: '#f3f3f3',
+                    padding: '1rem',
+                    borderRadius: '5px',
+                    marginBottom: '1rem',
+                }}>
                     {renderNotice()}
                 </div>
 
@@ -192,7 +191,6 @@ const DocumentUploadPage: React.FC = () => {
                             onChangeJujuNum={setJujuNum}
                         />
                     )}
-
                     {type === 'split_vote' && (
                         <SplitVoteForm
                             agenda={agenda}
@@ -205,7 +203,6 @@ const DocumentUploadPage: React.FC = () => {
                             onChangeJujuNum={setJujuNum}
                         />
                     )}
-
                     {type === 'question' && (
                         <QuestionForm
                             questionTitle={questionTitle}
@@ -216,7 +213,6 @@ const DocumentUploadPage: React.FC = () => {
                             onChangeJujuNum={setJujuNum}
                         />
                     )}
-
                     {type === 'proxy' && (
                         <ProxyForm
                             authenticated={authenticated}
@@ -230,15 +226,12 @@ const DocumentUploadPage: React.FC = () => {
                             onChangeDelegatedStocks={setDelegatedStocks}
                         />
                     )}
-
                     {type === 'notarization' && (
                         <NotarizationForm
-                            principalName={principalName}
                             nationality={nationality}
                             proxyName={proxyName}
                             jujuNum={jujuNum}
                             delegatedStocks={delegatedStocks}
-                            onChangePrincipal={setPrincipalName}
                             onChangeNation={setNationality}
                             onChangeProxy={setProxyName}
                             onChangeJujuNum={setJujuNum}
@@ -246,14 +239,11 @@ const DocumentUploadPage: React.FC = () => {
                         />
                     )}
 
-                    {/* 공통: 파일 업로드 */}
                     <div className="form-section">
                         <label className="form-label">파일 업로드</label>
                         <div
                             className="upload-box"
-                            onClick={() =>
-                                document.getElementById('document-upload-input')?.click()
-                            }
+                            onClick={() => document.getElementById('document-upload-input')?.click()}
                         >
                             <span className="upload-message">파일을 클릭하여 업로드</span>
                             <div className="upload-subtext">PDF, JPG, PNG</div>
@@ -271,11 +261,7 @@ const DocumentUploadPage: React.FC = () => {
                         {file && (
                             <div className="uploaded-file-row">
                                 <span>업로드 파일: {file.name}</span>
-                                <button
-                                    type="button"
-                                    onClick={() => setFile(null)}
-                                    className="remove-file-button"
-                                >
+                                <button type="button" onClick={() => setFile(null)} className="remove-file-button">
                                     삭제
                                 </button>
                             </div>
@@ -283,9 +269,7 @@ const DocumentUploadPage: React.FC = () => {
                     </div>
 
                     {(type !== 'proxy' || authenticated) && (
-                        <button type="submit" className="submit-button">
-                            제출하기
-                        </button>
+                        <button type="submit" className="submit-button">제출하기</button>
                     )}
                 </form>
             </div>
