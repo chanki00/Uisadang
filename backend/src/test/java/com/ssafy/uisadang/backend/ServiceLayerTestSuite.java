@@ -13,7 +13,8 @@ import org.junit.platform.suite.api.Suite;
         ProposalTest.class,
         PrequestionTest.class,
         ProxyRelationshipTest.class,
-        ProxyTest.class
+        ProxyTest.class,
+        JujuListFileTest.class
 })
 public class ServiceLayerTestSuite {
 }
