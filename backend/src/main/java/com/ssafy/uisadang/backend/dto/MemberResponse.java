@@ -1,5 +1,6 @@
 package com.ssafy.uisadang.backend.dto;
 
+import com.ssafy.uisadang.backend.constants.UserRole;
 import com.ssafy.uisadang.backend.domain.Member;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -17,6 +18,7 @@ public class MemberResponse {
     private String name;
     private String email;
     private String provider;
+    private UserRole role;
     private LocalDateTime createdAt;
 
     public MemberResponse(Member member) {
@@ -24,6 +26,7 @@ public class MemberResponse {
         this.name = member.getName();
         this.email = member.getEmail();
         this.provider = member.getProvider();
+        this.role = member.getRole();
         this.createdAt = member.getCreatedAt();
     }
 
@@ -32,6 +35,7 @@ public class MemberResponse {
         this.name = memberDto.getName();
         this.email = memberDto.getEmail();
         this.provider = memberDto.getProvider();
+        this.role = memberDto.getRole();
         this.createdAt = memberDto.getCreatedAt();
     }
 }

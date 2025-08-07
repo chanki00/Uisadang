@@ -66,8 +66,8 @@ public class MemberServiceImpl implements MemberService {
             member.setName(request.getName());
         }
 
-        if (request.getEmail() != null) {
-            member.setEmail(request.getEmail());
+        if (request.getRole() != null) {
+            member.setRole(request.getRole());
         }
 
         return new MemberResponse(member);

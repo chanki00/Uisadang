@@ -2,7 +2,6 @@ package com.ssafy.uisadang.backend.security.jwt;
 
 import com.ssafy.uisadang.backend.dto.MemberDto;
 import com.ssafy.uisadang.backend.oauth2.CustomOAuth2User;
-import com.ssafy.uisadang.backend.oauth2.CustomUserDetails;
 import com.ssafy.uisadang.backend.repository.MemberRepository;
 import com.ssafy.uisadang.backend.security.UserAuthentication;
 import com.ssafy.uisadang.backend.service.MemberService;

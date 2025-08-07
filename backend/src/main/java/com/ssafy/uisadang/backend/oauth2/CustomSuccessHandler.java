@@ -25,7 +25,7 @@ public class CustomSuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException, ServletException {
         CustomOAuth2User oAuth2User = (CustomOAuth2User) authentication.getPrincipal();
 
-        String token = jwtTokenProvider.generateToken(oAuth2User.getId(), oAuth2User.getName());
+        String token = jwtTokenProvider.generateToken(oAuth2User.getId(), oAuth2User.getName(), oAuth2User.getMemberDto().getRole());
 
         Cookie cookie = new Cookie("Authorization", token);
         cookie.setHttpOnly(true);
