@@ -20,7 +20,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/v1/proxy")
 @RequiredArgsConstructor
-public class ProxyController {
+public class ProxyRelationshipController {
 
     private final ProxyService proxyService;
 

@@ -9,7 +9,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface ProxyRepository extends JpaRepository<ProxyRelationship, Long> {
+public interface ProxyRelationshipRepository extends JpaRepository<ProxyRelationship, Long> {
     @Query("""
         SELECT pr FROM ProxyRelationship pr
         JOIN pr.electronicProxy ep
