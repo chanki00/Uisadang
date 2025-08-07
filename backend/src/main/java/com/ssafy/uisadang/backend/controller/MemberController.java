@@ -4,7 +4,6 @@ import com.ssafy.uisadang.backend.dto.MemberDto;
 import com.ssafy.uisadang.backend.dto.MemberResponse;
 import com.ssafy.uisadang.backend.dto.MemberUpdateRequest;
 import com.ssafy.uisadang.backend.oauth2.CustomOAuth2User;
-import com.ssafy.uisadang.backend.oauth2.CustomUserDetails;
 import com.ssafy.uisadang.backend.service.MemberService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
@@ -71,7 +70,7 @@ public class MemberController {
     @PatchMapping
     public ResponseEntity<MemberResponse> updateMember(
             @Parameter(description = "인증된 회원의 ID", required = true, hidden = true)
-            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @AuthenticationPrincipal CustomOAuth2User userDetails,
             @io.swagger.v3.oas.annotations.parameters.RequestBody(
                     description = "수정할 회원 정보 요청 데이터",
                     required = true,
