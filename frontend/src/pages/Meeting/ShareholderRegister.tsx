@@ -3,6 +3,7 @@ import Papa from 'papaparse';
 import '../../styles/ShareholderRegister.css';
 import { useUpcomingMeetings } from '../../hooks/useUpcomingMeetings';
 import { Meeting } from '../../types/Meeting';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 
 interface Shareholder {
@@ -15,9 +16,11 @@ interface Shareholder {
 
 const ShareholderRegister: React.FC = () => {
     const { meetings } = useUpcomingMeetings();
-    const [selectedMeetingTitle, setSelectedMeetingTitle] = useState('');
     const [file, setFile] = useState<File | null>(null);
     const [shareholders, setShareholders] = useState<Shareholder[]>([]);
+    const location = useLocation();
+    const { meetingId, meetingTitle } = location.state || {};
+    const [selectedMeetingTitle, setSelectedMeetingTitle] = useState(meetingTitle || '');
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -75,19 +78,8 @@ const ShareholderRegister: React.FC = () => {
             >
 
                 <div className="form-row">
-                    <label>총회 선택 *</label>
-                    <select
-                        value={selectedMeetingTitle}
-                        onChange={(e) => setSelectedMeetingTitle(e.target.value)}
-                        required
-                    >
-                        <option value="">총회를 선택해주세요</option>
-                        {meetings.map((m: Meeting) => (
-                            <option key={m.meetingId} value={m.title}>
-                                {m.title}
-                            </option>
-                        ))}
-                    </select>
+                    <label>총회 제목</label>
+                    <input type="text" value={meetingTitle || ''} readOnly />
                 </div>
 
                 {/* 파일 업로드 */}
