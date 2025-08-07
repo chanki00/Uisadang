@@ -41,7 +41,7 @@ public class MemberController {
                     content = @Content(schema = @Schema(implementation = MemberDto.class))),
             @ApiResponse(responseCode = "404", description = "회원 정보를 찾을 수 없음")
     })
-    @GetMapping
+    @GetMapping("/me")
     public ResponseEntity<MemberResponse> findMemberById(
             @Parameter(description = "인증된 회원의 ID", required = true, hidden = true)
             @AuthenticationPrincipal CustomOAuth2User userDetails) {
