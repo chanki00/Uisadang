@@ -31,9 +31,9 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
     const lastCardDelay = 0.6 + (pagedMeetings.length - 1) * 0.1;
 
     const cardData = [
-        { icon: "📋", title: "실시간 주주총회", text: "온라인으로 안전하고 편리하게 안건에 투표할 수 있습니다." },
-        { icon: "👥", title: "주주 관리", text: "주주명부 확인부터 본인 인증까지 종합적인 주주 서비스를 제공합니다." },
-        { icon: "📅", title: "총회 관리", text: "주주총회 생성부터 관리까지 통합된 솔루션을 제공합니다." },
+        {icon: "📋", title: "실시간 주주총회", text: "온라인으로 안전하고 편리하게 안건에 투표할 수 있습니다."},
+        {icon: "👥", title: "주주 관리", text: "주주명부 확인부터 본인 인증까지 종합적인 주주 서비스를 제공합니다."},
+        {icon: "📅", title: "총회 관리", text: "주주총회 생성부터 관리까지 통합된 솔루션을 제공합니다."},
     ];
 
 
@@ -80,7 +80,7 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
             }
         };
 
-        window.addEventListener('wheel', handleWheel, { passive: false });
+        window.addEventListener('wheel', handleWheel, {passive: false});
         window.addEventListener('keydown', handleKeyDown);
 
         return () => {
@@ -143,10 +143,10 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
                     {/* 제목 */}
                     <motion.h1
                         className="section-title-1"
-                        initial={{ opacity: 0, y: 40 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.6 }}
-                        viewport={{ once: true }}
+                        initial={{opacity: 0, y: 40}}
+                        whileInView={{opacity: 1, y: 0}}
+                        transition={{duration: 0.6}}
+                        viewport={{once: true}}
                     >
                         예정된 주주총회
                     </motion.h1>
@@ -154,10 +154,10 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
                     {/* 설명 */}
                     <motion.p
                         className="section-desc"
-                        initial={{ opacity: 0, y: 40 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.6, delay: 0.2 }}
-                        viewport={{ once: true }}
+                        initial={{opacity: 0, y: 40}}
+                        whileInView={{opacity: 1, y: 0}}
+                        transition={{duration: 0.6, delay: 0.2}}
+                        viewport={{once: true}}
                     >
                         다가오는 주주총회 일정을 확인해보세요
                     </motion.p>
@@ -171,25 +171,13 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
                             {/* 카드 목록 */}
                             <motion.div
                                 className="card-wrapper"
-                                initial="hidden"
-                                whileInView="visible"
-                                viewport={{ once: true, amount: 0.3 }}
+                                initial={{opacity: 0, y: 40}}
+                                whileInView={{opacity: 1, y: 0}}
+                                transition={{duration: 0.6, delay: 0.4}}
+                                viewport={{once: true}}
                             >
-                                {pagedMeetings.map((meeting, index) => (
-                                    <motion.div
-                                        key={meeting.meetingId}
-                                        className="card1"
-                                        variants={{
-                                            hidden: { opacity: 0 },
-                                            visible: {
-                                                opacity: 1,
-                                                transition: {
-                                                    duration: 0.6,
-                                                    delay: 0.6 + index * 0.2, // ✅ 제목/설명 끝나고 카드 등장
-                                                },
-                                            },
-                                        }}
-                                    >
+                                {pagedMeetings.map((meeting) => (
+                                    <div key={meeting.meetingId} className="card1">
                                         <div className="card-content">
                                             <div className="card-header">
                                                 <div>{dayjs(meeting.datetime).format('YYYY.MM.DD HH:mm')}</div>
@@ -205,34 +193,34 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
                                         >
                                             상세보기
                                         </button>
-                                    </motion.div>
+                                    </div>
                                 ))}
                             </motion.div>
 
                             {/* 페이지 네비게이션 */}
                             <motion.div
                                 className="card-pagination"
-                                initial={{ opacity: 0 }}
-                                whileInView={{ opacity: 1 }}
-                                transition={{ duration: 0.6, delay: lastCardDelay + 0.4 }}
-                                viewport={{ once: true, amount: 0.3 }}
+                                initial={{opacity: 0, y: 40}}
+                                whileInView={{opacity: 1, y: 0}}
+                                transition={{duration: 0.6, delay: 0.6}}
+                                viewport={{once: true, amount: 0.3}}
                             >
-                            <div className="card-pagination">
-                                <button
-                                    className="prev-button"
-                                    onClick={() => setPage((prev) => Math.max(prev - 1, 0))}
-                                    disabled={page === 0}
-                                >
-                                    ◀ 이전
-                                </button>
-                                <button
-                                    className="next-button"
-                                    onClick={() => setPage((prev) => Math.min(prev + 1, totalPages - 1))}
-                                    disabled={page >= totalPages - 1}
-                                >
-                                    다음 ▶
-                                </button>
-                            </div>
+                                <div className="card-pagination">
+                                    <button
+                                        className="prev-button"
+                                        onClick={() => setPage((prev) => Math.max(prev - 1, 0))}
+                                        disabled={page === 0}
+                                    >
+                                        ◀ 이전
+                                    </button>
+                                    <button
+                                        className="next-button"
+                                        onClick={() => setPage((prev) => Math.min(prev + 1, totalPages - 1))}
+                                        disabled={page >= totalPages - 1}
+                                    >
+                                        다음 ▶
+                                    </button>
+                                </div>
                             </motion.div>
                         </>
                     )}
@@ -244,10 +232,10 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
                     {/* 제목 */}
                     <motion.h2
                         className="section-title-1"
-                        initial={{ opacity: 0, y: 40 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.6 }}
-                        viewport={{ once: true, amount: 0.3 }}
+                        initial={{opacity: 0, y: 40}}
+                        whileInView={{opacity: 1, y: 0}}
+                        transition={{duration: 0.6}}
+                        viewport={{once: true}}
                     >
                         주요 서비스
                     </motion.h2>
@@ -255,10 +243,10 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
                     {/* 설명 */}
                     <motion.p
                         className="section-desc"
-                        initial={{ opacity: 0, y: 40 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.6, delay: 0.2 }}
-                        viewport={{ once: true, amount: 0.3 }}
+                        initial={{opacity: 0, y: 40}}
+                        whileInView={{opacity: 1, y: 0}}
+                        transition={{duration: 0.6, delay: 0.2}}
+                        viewport={{once: true}}
                     >
                         의사당이 제공하는 핵심 기능들을 확인해보세요
                     </motion.p>
@@ -266,31 +254,19 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
                     {/* 카드 */}
                     <motion.div
                         className="card-wrapper"
-                        initial="hidden"
-                        whileInView="visible"
-                        viewport={{ once: true, amount: 0.3 }}
+                        initial={{opacity: 0, y: 40}}
+                        whileInView={{opacity: 1, y: 0}}
+                        transition={{duration: 0.6, delay: 0.4}}
+                        viewport={{once: true}}
                     >
                         {cardData.map((card, index) => (
-                            <motion.div
-                                key={index}
-                                className="card2"
-                                variants={{
-                                    hidden: { opacity: 0 },
-                                    visible: {
-                                        opacity: 1,
-                                        transition: {
-                                            duration: 0.6,
-                                            delay: 0.6 + index * 0.2, // ✅ 동일하게 0.8초 후부터 순차 등장
-                                        },
-                                    },
-                                }}
-                            >
+                            <div key={index} className="card2">
                                 <div className="card-top">
                                     <div className="card-icon">{card.icon}</div>
                                     <div className="card-title">{card.title}</div>
                                 </div>
                                 <div className="card-text">{card.text}</div>
-                            </motion.div>
+                            </div>
                         ))}
                     </motion.div>
                 </div>
