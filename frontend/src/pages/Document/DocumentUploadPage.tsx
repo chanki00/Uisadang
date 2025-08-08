@@ -53,10 +53,10 @@ const DocumentUploadPage: React.FC = () => {
   // ✅ Swagger 기준 proxy는 /v1/proxy-file (uploads 없음)
   const endpoints: Record<UploadType, string> = {
     proxy: '/v1/proxy-file',
-    proposal: '/v1/proposal/uploads',
-    question: '/v1/question/uploads',
-    split_vote: '/v1/split-vote/uploads',
-    notarization: '/v1/notarization/uploads',
+    proposal: '/v1/proposal',
+    question: '/v1/question',
+    split_vote: '/v1/split-vote',
+    notarization: '/v1/notarization',
   };
 
   const validate = () => {
