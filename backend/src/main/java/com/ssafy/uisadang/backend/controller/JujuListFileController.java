@@ -21,7 +21,7 @@ import java.util.List;
 @Tag(name = "주주명부 파일", description = "주주명부 파일 관리 API")
 @SecurityRequirement(name = "bearer-key")
 @RestController
-@RequestMapping("/v1/juju-list-files") // URL 경로를 복수형으로 수정
+@RequestMapping("/v1/juju-list-file")
 @RequiredArgsConstructor
 public class JujuListFileController {
 

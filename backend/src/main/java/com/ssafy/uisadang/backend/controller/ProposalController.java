@@ -21,7 +21,7 @@ import java.util.List;
 @Tag(name = "주주 제안", description = "주주 제안(의안제출서) 관리 API")
 @SecurityRequirement(name = "bearer-key")
 @RestController
-@RequestMapping("/v1/proposals") // URL을 복수형으로 수정
+@RequestMapping("/v1/proposal")
 @RequiredArgsConstructor
 public class ProposalController {
 

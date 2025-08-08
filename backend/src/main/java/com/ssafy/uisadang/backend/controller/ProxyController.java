@@ -23,7 +23,7 @@ import java.util.List;
 
 @Tag(name = "전자위임장 API", description = "전자위임장 관련 API")
 @RestController
-@RequestMapping("/v1/proxies") // [수정] URL을 '-file' 없이 변경
+@RequestMapping("/v1/proxy-file")
 @RequiredArgsConstructor
 public class ProxyController {
 
