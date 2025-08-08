@@ -14,23 +14,16 @@ import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.mock.web.MockMultipartFile;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
+// 파일 관련 import 제거
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
@@ -52,18 +45,11 @@ public class ProxyTest {
     @Autowired
     private EntityManager em;
 
-    // 테스트용 임시 파일 디렉토리 생성
-    @TempDir
-    static Path tempDir;
+    // [수정] 파일 관련 테스트 설정 제거
+    // @TempDir, @DynamicPropertySource 제거
 
     private Member member; // 위임받는 대리인
     private Meeting meeting;
-
-    // 테스트 실행 전, application.properties의 file.upload-dir 값을 임시 디렉토리로 변경
-    @DynamicPropertySource
-    static void properties(DynamicPropertyRegistry registry) {
-        registry.add("file.upload-dir", tempDir::toString);
-    }
 
     @BeforeEach
     void setUp() {
@@ -76,8 +62,8 @@ public class ProxyTest {
     }
 
     @Test
-    @DisplayName("위임장 생성 및 파일 업로드 테스트")
-    void createProxyTest() throws IOException {
+    @DisplayName("위임장 생성 테스트") // [수정] 테스트 이름 변경
+    void createProxyTest() { // [수정] throws IOException 제거
         // given
         ProxyDto dto = ProxyDto.builder()
                 .meetingId(meeting.getId())
@@ -85,20 +71,18 @@ public class ProxyTest {
                 .jujuNum("SH-001")
                 .proxyType(ProxyType.일반)
                 .build();
-        MockMultipartFile file = new MockMultipartFile("file", "test.pdf", "application/pdf", "proxy content".getBytes());
+        // [수정] MockMultipartFile 제거
 
         // when
-        ProxyDto createdDto = proxyService.createProxy(dto, file);
+        // [수정] 파일 인자 없이 서비스 호출
+        ProxyDto createdDto = proxyService.createProxy(dto);
 
         // then
         assertThat(createdDto.getProxyId()).isNotNull();
         assertThat(createdDto.getJujuNum()).isEqualTo("SH-001");
         assertThat(createdDto.getStatus()).isEqualTo(ProxyStatus.대기);
-        assertThat(createdDto.getFileName()).isEqualTo("test.pdf");
 
-        // 파일이 실제 경로에 저장되었는지 확인
-        Path expectedFilePath = tempDir.resolve(createdDto.getFilePath().substring(tempDir.toString().length() + 1));
-        assertTrue(Files.exists(expectedFilePath));
+        // [수정] 파일 관련 검증 로직 제거
     }
 
     @Test
@@ -107,8 +91,8 @@ public class ProxyTest {
         // given: 테스트용 위임장 미리 저장
         Proxy savedProxy = proxyRepository.save(Proxy.builder()
                 .meeting(meeting).member(member).jujuNum("SH-002").proxyType(ProxyType.공증)
-                .filePath("dummy.path").status(ProxyStatus.대기).submittedAt(LocalDateTime.now())
-                .build());
+                .status(ProxyStatus.대기).submittedAt(LocalDateTime.now())
+                .build()); // [수정] filePath 제거
 
         // when
         ProxyDto foundDto = proxyService.getProxyById(savedProxy.getId());
@@ -122,8 +106,9 @@ public class ProxyTest {
     @DisplayName("총회별 위임장 목록 조회 테스트")
     void getProxiesByMeetingIdTest() {
         // given
-        proxyRepository.save(Proxy.builder().meeting(meeting).member(member).proxyType(ProxyType.일반).status(ProxyStatus.대기).submittedAt(LocalDateTime.now()).filePath("path1").build());
-        proxyRepository.save(Proxy.builder().meeting(meeting).member(member).proxyType(ProxyType.일반).status(ProxyStatus.대기).submittedAt(LocalDateTime.now()).filePath("path2").build());
+        proxyRepository.save(Proxy.builder().meeting(meeting).member(member).proxyType(ProxyType.일반).status(ProxyStatus.대기).submittedAt(LocalDateTime.now()).build());
+        proxyRepository.save(Proxy.builder().meeting(meeting).member(member).proxyType(ProxyType.일반).status(ProxyStatus.대기).submittedAt(LocalDateTime.now()).build());
+        // [수정] filePath 제거
 
         // when
         List<ProxyDto> proxies = proxyService.getProxiesByMeetingId(meeting.getId());
@@ -136,7 +121,8 @@ public class ProxyTest {
     @DisplayName("위임장 상태 '승인' 변경 테스트")
     void updateProxyStatusToApprovedTest() {
         // given
-        Proxy savedProxy = proxyRepository.save(Proxy.builder().meeting(meeting).member(member).proxyType(ProxyType.일반).status(ProxyStatus.대기).submittedAt(LocalDateTime.now()).filePath("path_approve").build());
+        Proxy savedProxy = proxyRepository.save(Proxy.builder().meeting(meeting).member(member).proxyType(ProxyType.일반).status(ProxyStatus.대기).submittedAt(LocalDateTime.now()).build());
+        // [수정] filePath 제거
 
         // when
         ProxyDto updatedDto = proxyService.updateProxyStatus(savedProxy.getId(), ProxyStatus.승인, null);
@@ -151,7 +137,8 @@ public class ProxyTest {
     @DisplayName("위임장 상태 '반려' 변경 테스트")
     void updateProxyStatusToRejectedTest() {
         // given
-        Proxy savedProxy = proxyRepository.save(Proxy.builder().meeting(meeting).member(member).proxyType(ProxyType.일반).status(ProxyStatus.대기).submittedAt(LocalDateTime.now()).filePath("path_reject").build());
+        Proxy savedProxy = proxyRepository.save(Proxy.builder().meeting(meeting).member(member).proxyType(ProxyType.일반).status(ProxyStatus.대기).submittedAt(LocalDateTime.now()).build());
+        // [수정] filePath 제거
         String reason = "서명 누락";
 
         // when
@@ -164,13 +151,11 @@ public class ProxyTest {
     }
 
     @Test
-    @DisplayName("위임장 삭제 및 파일 삭제 테스트")
-    void deleteProxyTest() throws IOException {
-        // given: 실제 삭제할 파일 생성
-        Path dummyFile = tempDir.resolve("delete_me.txt");
-        Files.createFile(dummyFile);
-
-        Proxy savedProxy = proxyRepository.save(Proxy.builder().meeting(meeting).member(member).proxyType(ProxyType.일반).status(ProxyStatus.대기).submittedAt(LocalDateTime.now()).filePath(dummyFile.toString()).build());
+    @DisplayName("위임장 삭제 테스트") // [수정] 테스트 이름 변경
+    void deleteProxyTest() { // [수정] throws IOException 제거
+        // given
+        Proxy savedProxy = proxyRepository.save(Proxy.builder().meeting(meeting).member(member).proxyType(ProxyType.일반).status(ProxyStatus.대기).submittedAt(LocalDateTime.now()).build());
+        // [수정] 파일 생성 및 filePath 설정 제거
         em.flush();
 
         // when
@@ -182,7 +167,6 @@ public class ProxyTest {
         Optional<Proxy> result = proxyRepository.findById(savedProxy.getId());
         assertTrue(result.isEmpty());
 
-        // 물리적 파일이 삭제되었는지 확인
-        assertFalse(Files.exists(dummyFile));
+        // [수정] 물리적 파일 삭제 여부 확인 로직 제거
     }
 }
