@@ -31,7 +31,7 @@ public class RelatedServiceImpl implements RelatedService {
 
     @Override
     @Transactional
-    public RelatedDto createRelated(RelatedDto dto, Long submitterId, MultipartFile file) {
+    public RelatedDto createRelated(RelatedDto dto, Long submitterId) {
         // 1. 연관 엔티티 조회
         Member submitter = memberRepository.findById(submitterId)
                 .orElseThrow(() -> new EntityNotFoundException("사용자를 찾을 수 없습니다. ID: " + submitterId));
@@ -40,26 +40,17 @@ public class RelatedServiceImpl implements RelatedService {
         Agenda agenda = agendaRepository.findById(dto.getAgendaId())
                 .orElseThrow(() -> new EntityNotFoundException("안건을 찾을 수 없습니다. ID: " + dto.getAgendaId()));
 
-        // 2. DTO를 엔티티로 변환
+        // 2. [수정] 제공해주신 convertToEntity 헬퍼 메소드를 사용하여 엔티티로 변환
         Related related = convertToEntity(dto, meeting, agenda, submitter);
 
-        // 3. 파일 처리 로직 (파일이 존재할 경우)
-        if (file != null && !file.isEmpty()) {
-            // String originalFileName = file.getOriginalFilename();
-            // String storedFilePath = fileUtil.upload(file, "related-files"); // 예시: 파일을 저장하고 경로 반환
-            // related.setFileName(originalFileName);
-            // related.setFilePath(storedFilePath);
-            // DTO로부터 파일명, 경로를 받는다면 아래와 같이 설정
-            related.setFileName(dto.getFileName());
-            related.setFilePath(dto.getFilePath());
-        }
-
-        // 4. 엔티티 저장
+        // 3. 엔티티 저장
         Related savedRelated = relatedRepository.save(related);
 
-        // 5. 저장된 엔티티를 DTO로 변환하여 반환
+        // 4. [수정] 제공해주신 convertToDto 헬퍼 메소드를 사용하여 DTO로 변환 후 반환
         return convertToDto(savedRelated);
     }
+
+
 
     @Override
     @Transactional(readOnly = true)
