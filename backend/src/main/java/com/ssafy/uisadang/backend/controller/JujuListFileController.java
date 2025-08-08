@@ -35,13 +35,11 @@ public class JujuListFileController {
             @ApiResponse(responseCode = "401", description = "인증되지 않은 사용자"),
             @ApiResponse(responseCode = "404", description = "관련된 총회 또는 사용자를 찾을 수 없음")
     })
-    @PostMapping // consumes 속성 제거, 이제 일반 JSON 요청을 처리합니다.
+    @PostMapping
     public ResponseEntity<JujuListFileDto> create(
             @Parameter(hidden = true) @AuthenticationPrincipal Long userId,
-            @RequestBody JujuListFileDto dto // RequestPart -> RequestBody로 변경
+            @RequestBody JujuListFileDto dto
     ) {
-        // 서비스 호출 시 더 이상 MultipartFile을 전달하지 않습니다.
-        // 이 변경에 맞춰 JujuListFileService.createJujuListFile의 파라미터에서도 MultipartFile이 제거되어야 합니다.
         JujuListFileDto createdDto = jujuListFileService.createJujuListFile(dto, userId);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdDto);
     }

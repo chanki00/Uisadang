@@ -26,8 +26,7 @@ public class RelatedServiceImpl implements RelatedService {
     private final RelatedRepository relatedRepository; // 변수명 수정
     private final MeetingRepository meetingRepository;
     private final AgendaRepository agendaRepository;
-    private final MemberRepository memberRepository; // MemberRepository 의존성 추가
-    // private final FileUtil fileUtil; // 파일 처리를 위한 유틸 클래스 (가정)
+    private final MemberRepository memberRepository;
 
     @Override
     @Transactional
@@ -40,13 +39,13 @@ public class RelatedServiceImpl implements RelatedService {
         Agenda agenda = agendaRepository.findById(dto.getAgendaId())
                 .orElseThrow(() -> new EntityNotFoundException("안건을 찾을 수 없습니다. ID: " + dto.getAgendaId()));
 
-        // 2. [수정] 제공해주신 convertToEntity 헬퍼 메소드를 사용하여 엔티티로 변환
+        // 2. convertToEntity 헬퍼 메소드를 사용하여 엔티티로 변환
         Related related = convertToEntity(dto, meeting, agenda, submitter);
 
         // 3. 엔티티 저장
         Related savedRelated = relatedRepository.save(related);
 
-        // 4. [수정] 제공해주신 convertToDto 헬퍼 메소드를 사용하여 DTO로 변환 후 반환
+        // 4. convertToDto 헬퍼 메소드를 사용하여 DTO로 변환 후 반환
         return convertToDto(savedRelated);
     }
 

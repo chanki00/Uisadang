@@ -38,10 +38,8 @@ public class ProposalController {
     @PostMapping // consumes 속성 제거
     public ResponseEntity<ProposalDto> create(
             @Parameter(hidden = true) @AuthenticationPrincipal Long userId,
-            @RequestBody ProposalDto dto // @RequestPart -> @RequestBody로 변경
+            @RequestBody ProposalDto dto
     ) {
-        // 서비스 호출 시, 파일 객체 없이 DTO와 사용자 ID만 전달합니다.
-        // 이 변경에 맞춰 ProposalService.createProposal의 파라미터에서도 MultipartFile이 제거되어야 합니다.
         ProposalDto createdDto = proposalService.createProposal(dto, userId);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdDto);
     }

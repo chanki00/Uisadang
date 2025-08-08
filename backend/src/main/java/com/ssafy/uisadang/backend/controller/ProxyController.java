@@ -13,12 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-// [수정] MultipartFile 관련 import 제거
-// import org.springframework.web.multipart.MultipartFile;
-// import org.springframework.http.MediaType;
 
-// [수정] IOException 제거
-// import java.io.IOException;
 import java.util.List;
 
 @Tag(name = "전자위임장 API", description = "전자위임장 관련 API")
@@ -33,9 +28,8 @@ public class ProxyController {
     @Operation(summary = "위임장 등록", description = "새로운 위임장 정보를 등록합니다.")
     @PostMapping
     public ResponseEntity<ProxyDto> createProxy(
-            @Parameter(hidden = true) @AuthenticationPrincipal Long userId, // [추가] 토큰에서 userId 추출
+            @Parameter(hidden = true) @AuthenticationPrincipal Long userId,
             @RequestBody ProxyDto dto) {
-        // [수정] 서비스 호출 시 userId 전달
         ProxyDto createdProxy = proxyService.createProxy(dto, userId);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdProxy);
     }

@@ -18,10 +18,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-// [수정] 파일 관련 import 제거
-// import org.springframework.http.MediaType;
-// import org.springframework.web.multipart.MultipartFile;
-// import lombok.AllArgsConstructor;
 
 import java.util.List;
 
@@ -33,8 +29,6 @@ import java.util.List;
 public class SplitVoteController {
 
     private final SplitVoteService splitVoteService;
-
-    // [수정] 파일 업로드 기능이 제거되었으므로, 관련 엔드포인트와 DTO를 삭제합니다.
 
     @Operation(summary = "불통일 의결권 신청 생성", description = "새로운 불통일 의결권 행사를 신청합니다.") // 파일 관련 설명 수정
     @ApiResponses({
@@ -49,7 +43,6 @@ public class SplitVoteController {
             @Parameter(hidden = true) @AuthenticationPrincipal Long userId,
             @RequestBody SplitVoteDto dto
     ) {
-        // [수정] 서비스 호출 시, 파일 파라미터를 제거하여 변경된 인터페이스에 맞춥니다.
         SplitVoteDto createdDto = splitVoteService.createSplitVote(dto, userId);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdDto);
     }

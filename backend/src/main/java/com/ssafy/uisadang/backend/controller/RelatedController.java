@@ -39,14 +39,11 @@ public class RelatedController {
             @ApiResponse(responseCode = "401", description = "인증되지 않은 사용자"),
             @ApiResponse(responseCode = "404", description = "관련된 총회, 안건 또는 사용자를 찾을 수 없음")
     })
-    @PostMapping // [수정] consumes 속성 제거
+    @PostMapping
     public ResponseEntity<RelatedDto> create(
             @Parameter(hidden = true) @AuthenticationPrincipal Long userId,
-            // [수정] @RequestPart 대신 @RequestBody를 사용하여 JSON 본문을 받음
             @Parameter(description = "신고 데이터 (JSON 형식)", required = true) @RequestBody RelatedDto dto
     ) {
-        // [수정] 서비스 호출 시 파일 파라미터를 제거
-        // 이 변경을 적용하려면 RelatedService의 createRelated 메소드 시그니처도 함께 수정되어야 합니다.
         RelatedDto createdDto = relatedService.createRelated(dto, userId);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdDto);
     }

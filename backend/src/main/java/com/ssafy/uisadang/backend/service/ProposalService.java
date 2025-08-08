@@ -12,13 +12,12 @@ public interface ProposalService {
 
     /**
      * 새로운 주주 제안 정보를 DB에 저장합니다.
-     * (파일 첨부는 선택 사항이며, 첨부 시 /api/v1/files/upload API를 먼저 사용해야 합니다.)
      *
      * @param dto 생성할 제안 정보(파일 경로, 원본명 포함)가 담긴 DTO
      * @param proposerId 제안한 사용자의 ID
      * @return 생성된 주주 제안 정보
      */
-    ProposalDto createProposal(ProposalDto dto, Long proposerId); // MultipartFile 제거
+    ProposalDto createProposal(ProposalDto dto, Long proposerId);
 
     /**
      * ID로 특정 주주 제안을 조회합니다.

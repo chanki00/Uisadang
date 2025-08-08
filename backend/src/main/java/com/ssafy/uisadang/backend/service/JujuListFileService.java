@@ -12,13 +12,12 @@ public interface JujuListFileService {
 
     /**
      * 새로운 주주명부 파일 정보를 DB에 저장합니다.
-     * (파일 업로드는 FileController에서 이미 처리된 후)
      *
      * @param dto 파일 정보(경로, 원본명 등)가 포함된 DTO
      * @param submitterId 파일을 제출한 사용자의 ID
      * @return 생성된 파일 정보
      */
-    JujuListFileDto createJujuListFile(JujuListFileDto dto, Long submitterId); // MultipartFile 제거
+    JujuListFileDto createJujuListFile(JujuListFileDto dto, Long submitterId);
 
     /**
      * ID로 특정 주주명부 파일 정보를 조회합니다.

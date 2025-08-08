@@ -32,7 +32,7 @@ public class SplitVoteServiceImpl implements SplitVoteService {
 
     @Override
     @Transactional
-    // [수정] 인터페이스에 맞게 MultipartFile 파라미터를 제거합니다.
+
     public SplitVoteDto createSplitVote(SplitVoteDto dto, Long requesterId) {
         // 1. 연관 엔티티 조회
         Member requester = memberRepository.findById(requesterId)
@@ -46,7 +46,7 @@ public class SplitVoteServiceImpl implements SplitVoteService {
         SplitVote splitVote = convertToEntity(dto, meeting, agenda, requester);
         splitVote.setRequestedAt(LocalDateTime.now()); // 신청 시각은 서버 시간 기준으로 설정
 
-        // 3. [수정] 파일 처리 로직 전체를 제거합니다.
+        // 3. 파일 처리 로직 전체를 제거합니다.
 
         // 4. 엔티티 저장
         SplitVote savedSplitVote = splitVoteRepository.save(splitVote);

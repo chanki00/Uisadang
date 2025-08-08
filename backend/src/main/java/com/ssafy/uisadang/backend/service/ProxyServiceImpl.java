@@ -27,8 +27,6 @@ public class ProxyServiceImpl implements ProxyService {
     private final MeetingRepository meetingRepository;
     private final MemberRepository memberRepository;
 
-    // @Value 필드 제거
-
     @Override
     @Transactional
 // [수정] 인터페이스에 맞게 userId 파라미터를 추가합니다.
@@ -38,7 +36,6 @@ public class ProxyServiceImpl implements ProxyService {
                 .orElseThrow(() -> new EntityNotFoundException("해당 총회를 찾을 수 없습니다. ID: " + dto.getMeetingId()));
 
         // 2. 위임장을 생성하는 'Member' 조회
-        // [수정] DTO의 memberId 대신, 보안 토큰에서 가져온 userId를 사용합니다.
         Member member = memberRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundException("해당 회원을 찾을 수 없습니다. ID: " + userId));
 

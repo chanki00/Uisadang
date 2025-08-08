@@ -35,13 +35,11 @@ public class PrequestionController {
             @ApiResponse(responseCode = "401", description = "인증되지 않은 사용자"),
             @ApiResponse(responseCode = "404", description = "관련된 총회를 찾을 수 없음")
     })
-    @PostMapping // consumes 속성 제거
+    @PostMapping
     public ResponseEntity<PrequestionDto> create(
             @Parameter(hidden = true) @AuthenticationPrincipal Long userId,
-            @RequestBody PrequestionDto dto // @RequestPart -> @RequestBody로 변경
+            @RequestBody PrequestionDto dto
     ) {
-        // 서비스 호출 시, 파일 객체 없이 DTO와 사용자 ID만 전달합니다.
-        // 이 변경에 맞춰 PrequestionService.createPrequestion의 파라미터에서도 MultipartFile이 제거되어야 합니다.
         PrequestionDto createdDto = prequestionService.createPrequestion(dto, userId);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdDto);
     }

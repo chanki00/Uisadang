@@ -26,7 +26,7 @@ public class PrequestionServiceImpl implements PrequestionService {
 
     @Override
     @Transactional
-    public PrequestionDto createPrequestion(PrequestionDto dto, Long submitterId) { // MultipartFile 파라미터 제거
+    public PrequestionDto createPrequestion(PrequestionDto dto, Long submitterId) {
         // 1. 연관 엔티티 조회
         Member submitter = memberRepository.findById(submitterId)
                 .orElseThrow(() -> new EntityNotFoundException("사용자를 찾을 수 없습니다. ID: " + submitterId));
@@ -80,8 +80,6 @@ public class PrequestionServiceImpl implements PrequestionService {
         Prequestion prequestion = prequestionRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("삭제할 사전 질문을 찾을 수 없습니다. ID: " + id));
 
-        // 실제 파일 삭제 로직은 이제 FileService의 역할이 됩니다.
-        // 필요하다면 여기서 FileService.delete(prequestion.getFilePath())를 호출할 수 있습니다.
         prequestionRepository.deleteById(id);
     }
 

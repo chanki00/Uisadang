@@ -11,7 +11,6 @@ import java.util.List;
 public interface RelatedService {
 
     /**
-     * [수정된 부분]
      * 새로운 이해관계자 신고를 생성합니다.
      *
      * @param dto 생성할 신고 데이터가 담긴 DTO
