@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 // [수정] MultipartFile 관련 import 제거
 // import org.springframework.web.multipart.MultipartFile;
@@ -28,12 +29,14 @@ public class ProxyController {
 
     private final ProxyService proxyService;
 
+
     @Operation(summary = "위임장 등록", description = "새로운 위임장 정보를 등록합니다.")
-    // [수정] consumes 속성 제거, 파라미터를 @RequestBody로 변경
     @PostMapping
-    public ResponseEntity<ProxyDto> createProxy(@RequestBody ProxyDto dto) {
-        // [수정] 파일 없이 DTO만 전달
-        ProxyDto createdProxy = proxyService.createProxy(dto);
+    public ResponseEntity<ProxyDto> createProxy(
+            @Parameter(hidden = true) @AuthenticationPrincipal Long userId, // [추가] 토큰에서 userId 추출
+            @RequestBody ProxyDto dto) {
+        // [수정] 서비스 호출 시 userId 전달
+        ProxyDto createdProxy = proxyService.createProxy(dto, userId);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdProxy);
     }
 

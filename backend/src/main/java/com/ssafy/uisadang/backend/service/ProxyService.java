@@ -8,7 +8,7 @@ import java.io.IOException;
 import java.util.List;
 
 public interface ProxyService {
-    ProxyDto createProxy(ProxyDto dto);
+    ProxyDto createProxy(ProxyDto dto, Long userId);
     ProxyDto getProxyById(Long proxyId);
     List<ProxyDto> getProxiesByMeetingId(Long meetingId);
     List<ProxyDto> getProxiesByMemberId(Long memberId);

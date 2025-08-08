@@ -31,26 +31,26 @@ public class ProxyServiceImpl implements ProxyService {
 
     @Override
     @Transactional
-    // 인터페이스와 동일하게 파라미터 및 throws 구문 수정
-    public ProxyDto createProxy(ProxyDto dto) {
-        // 1. 연관 엔티티 조회
+// [수정] 인터페이스에 맞게 userId 파라미터를 추가합니다.
+    public ProxyDto createProxy(ProxyDto dto, Long userId) {
+        // 1. 연관 엔티티 'Meeting' 조회
         Meeting meeting = meetingRepository.findById(dto.getMeetingId())
                 .orElseThrow(() -> new EntityNotFoundException("해당 총회를 찾을 수 없습니다. ID: " + dto.getMeetingId()));
-        Member member = memberRepository.findById(dto.getMemberId())
-                .orElseThrow(() -> new EntityNotFoundException("해당 회원을 찾을 수 없습니다. ID: " + dto.getMemberId()));
 
-        // 2. 파일 저장 로직 전체 제거
+        // 2. 위임장을 생성하는 'Member' 조회
+        // [수정] DTO의 memberId 대신, 보안 토큰에서 가져온 userId를 사용합니다.
+        Member member = memberRepository.findById(userId)
+                .orElseThrow(() -> new EntityNotFoundException("해당 회원을 찾을 수 없습니다. ID: " + userId));
 
-        // 3. DTO -> Entity 변환 (파일 관련 필드 설정 제거)
+        // 3. DTO -> Entity 변환
         Proxy proxy = Proxy.builder()
                 .meeting(meeting)
-                .member(member)
+                .member(member) // 인증된 사용자로 설정
                 .jujuNum(dto.getJujuNum())
                 .nationality(dto.getNationality())
                 .notaryOffice(dto.getNotaryOffice())
                 .delegatedStocks(dto.getDelegatedStocks())
                 .proxyType(dto.getProxyType())
-                // .fileName(...) 및 .filePath(...) 빌더 체인 제거
                 .build();
 
         Proxy savedProxy = proxyRepository.save(proxy);

@@ -18,7 +18,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
-// 파일 관련 import 제거
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -45,10 +44,7 @@ public class ProxyTest {
     @Autowired
     private EntityManager em;
 
-    // [수정] 파일 관련 테스트 설정 제거
-    // @TempDir, @DynamicPropertySource 제거
-
-    private Member member; // 위임받는 대리인
+    private Member member; // 위임장을 생성할 사용자
     private Meeting meeting;
 
     @BeforeEach
@@ -62,27 +58,29 @@ public class ProxyTest {
     }
 
     @Test
-    @DisplayName("위임장 생성 테스트") // [수정] 테스트 이름 변경
-    void createProxyTest() { // [수정] throws IOException 제거
+    @DisplayName("위임장 생성 테스트")
+    void createProxyTest() {
         // given
+        // 인증된 사용자의 ID를 가정
+        Long userId = member.getId();
+
+        // DTO에는 위임장 생성 주체(memberId)에 대한 정보가 없음
         ProxyDto dto = ProxyDto.builder()
                 .meetingId(meeting.getId())
-                .memberId(member.getId())
                 .jujuNum("SH-001")
                 .proxyType(ProxyType.일반)
                 .build();
-        // [수정] MockMultipartFile 제거
 
         // when
-        // [수정] 파일 인자 없이 서비스 호출
-        ProxyDto createdDto = proxyService.createProxy(dto);
+        // [수정] 서비스 호출 시, 인증된 userId를 함께 전달
+        ProxyDto createdDto = proxyService.createProxy(dto, userId);
 
         // then
         assertThat(createdDto.getProxyId()).isNotNull();
-        assertThat(createdDto.getJujuNum()).isEqualTo("SH-001");
         assertThat(createdDto.getStatus()).isEqualTo(ProxyStatus.대기);
-
-        // [수정] 파일 관련 검증 로직 제거
+        assertThat(createdDto.getJujuNum()).isEqualTo("SH-001");
+        // [추가] 생성된 위임장의 소유자(memberId)가 인증된 사용자의 ID와 일치하는지 확인
+        assertThat(createdDto.getMemberId()).isEqualTo(userId);
     }
 
     @Test
@@ -92,7 +90,7 @@ public class ProxyTest {
         Proxy savedProxy = proxyRepository.save(Proxy.builder()
                 .meeting(meeting).member(member).jujuNum("SH-002").proxyType(ProxyType.공증)
                 .status(ProxyStatus.대기).submittedAt(LocalDateTime.now())
-                .build()); // [수정] filePath 제거
+                .build());
 
         // when
         ProxyDto foundDto = proxyService.getProxyById(savedProxy.getId());
@@ -108,7 +106,6 @@ public class ProxyTest {
         // given
         proxyRepository.save(Proxy.builder().meeting(meeting).member(member).proxyType(ProxyType.일반).status(ProxyStatus.대기).submittedAt(LocalDateTime.now()).build());
         proxyRepository.save(Proxy.builder().meeting(meeting).member(member).proxyType(ProxyType.일반).status(ProxyStatus.대기).submittedAt(LocalDateTime.now()).build());
-        // [수정] filePath 제거
 
         // when
         List<ProxyDto> proxies = proxyService.getProxiesByMeetingId(meeting.getId());
@@ -122,7 +119,6 @@ public class ProxyTest {
     void updateProxyStatusToApprovedTest() {
         // given
         Proxy savedProxy = proxyRepository.save(Proxy.builder().meeting(meeting).member(member).proxyType(ProxyType.일반).status(ProxyStatus.대기).submittedAt(LocalDateTime.now()).build());
-        // [수정] filePath 제거
 
         // when
         ProxyDto updatedDto = proxyService.updateProxyStatus(savedProxy.getId(), ProxyStatus.승인, null);
@@ -138,7 +134,6 @@ public class ProxyTest {
     void updateProxyStatusToRejectedTest() {
         // given
         Proxy savedProxy = proxyRepository.save(Proxy.builder().meeting(meeting).member(member).proxyType(ProxyType.일반).status(ProxyStatus.대기).submittedAt(LocalDateTime.now()).build());
-        // [수정] filePath 제거
         String reason = "서명 누락";
 
         // when
@@ -151,11 +146,10 @@ public class ProxyTest {
     }
 
     @Test
-    @DisplayName("위임장 삭제 테스트") // [수정] 테스트 이름 변경
-    void deleteProxyTest() { // [수정] throws IOException 제거
+    @DisplayName("위임장 삭제 테스트")
+    void deleteProxyTest() {
         // given
         Proxy savedProxy = proxyRepository.save(Proxy.builder().meeting(meeting).member(member).proxyType(ProxyType.일반).status(ProxyStatus.대기).submittedAt(LocalDateTime.now()).build());
-        // [수정] 파일 생성 및 filePath 설정 제거
         em.flush();
 
         // when
@@ -166,7 +160,5 @@ public class ProxyTest {
         // DB에서 삭제되었는지 확인
         Optional<Proxy> result = proxyRepository.findById(savedProxy.getId());
         assertTrue(result.isEmpty());
-
-        // [수정] 물리적 파일 삭제 여부 확인 로직 제거
     }
 }
