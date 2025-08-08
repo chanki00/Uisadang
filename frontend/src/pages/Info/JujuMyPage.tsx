@@ -1,12 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import '../../styles/MyPage.css';
+import '../../styles/Modal.css'
 import { useAuth } from '../../contexts/AuthContext';
 import axiosInstance from '../../hooks/axiosInstance';
 import dayjs from 'dayjs';
 
+
 const JujuMyPage: React.FC = () => {
     const { user, logout } = useAuth();
     const [selectedType, setSelectedType] = useState('일반 위임장');
+
+    const [participationData, setParticipationData] = useState<any[]>([]);
+    // 모달용 상태
+    const [selectedMeeting, setSelectedMeeting] = useState<any | null>(null);
+    const [showModal, setShowModal] = useState(false);
 
     const [proxyData, setProxyData] = useState<any[]>([]);
     const [splitVoteData, setSplitVoteData] = useState<any[]>([]);
@@ -21,6 +28,31 @@ const JujuMyPage: React.FC = () => {
     const generalProxies = proxyData.filter(d => d.proxyType === '일반');
     const notarizedProxies = proxyData.filter(d => d.proxyType === '공증');
 
+    // 총회참여이력상세보기모달더미데이터
+
+    const dummyVoteDetails = {
+        "삼성SDI 차세대 배터리 기술 공개 (InterBattery 2026)": [
+            {
+                agendaId: 1,
+                agendaTitle: "제1호 의안 - 차세대 배터리 사업 계획 승인",
+                voted: "찬성"
+            },
+            {
+                agendaId: 2,
+                agendaTitle: "제2호 의안 - 신규 이사 선임의 건",
+                voted: "반대"
+            }
+        ],
+        "제57기 정기주주총회": [
+            {
+                agendaId: 1,
+                agendaTitle: "제1호 의안 - 정관 변경의 건",
+                voted: "찬성"
+            }
+        ]
+    };
+
+
     useEffect(() => {
         const fetchData = async () => {
             try {
@@ -30,20 +62,25 @@ const JujuMyPage: React.FC = () => {
                     proposalRes,
                     prequestionRes,
                     meetingRes,
-                    agendaRes
+                    agendaRes,
+                    participationRes // ✅ 추가
+
                 ] = await Promise.all([
                     axiosInstance.get(`/v1/proxy-file/member/${user?.id}`),
                     axiosInstance.get('/v1/split-vote-file/me'),
                     axiosInstance.get('/v1/proposal/me'),
                     axiosInstance.get('/v1/prequestion/me'),
                     axiosInstance.get('/v1/meeting/all'),  // ✅ 총회 매핑
-                    axiosInstance.get('/v1/agenda/all'),   // ✅ 안건 매핑
+                    axiosInstance.get('/v1/agenda/all'),
+                    axiosInstance.get('/v1/member/meetings')// ✅ 안건 매핑
                 ]);
 
                 setProxyData(proxyRes.data);
                 setSplitVoteData(splitRes.data);
                 setProposalData(proposalRes.data);
                 setPrequestionData(prequestionRes.data);
+
+                setParticipationData(participationRes.data);  // ✅ 참여 이력 저장
 
                 const meetingMap: Record<number, string> = {};
                 meetingRes.data.forEach((m: any) => {
@@ -97,6 +134,68 @@ const JujuMyPage: React.FC = () => {
                     <button className="logout-button" onClick={logout}>로그아웃</button>
                 </div>
             </section>
+
+            {/*총회참여이력*/}
+            <section className="participation-history">
+                <h3>총회 참여 이력</h3>
+                <table className="application-table">
+                    <thead>
+                    <tr>
+                        <th>총회명</th>
+                        <th>일시</th>
+                        <th>다시보기</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {participationData.length === 0 ? (
+                        <tr><td colSpan={3}>참여 이력이 없습니다.</td></tr>
+                    ) : participationData.map((item, idx) => (
+                        <tr key={idx}>
+
+                            <td style={{ cursor: 'pointer', textDecoration: 'underline' }}
+                                onClick={() => {
+                                    setSelectedMeeting(item);
+                                    setShowModal(true);
+                                }}
+                            >{item.companyName} - {item.title}</td>
+                            <td>{dayjs(item.dateTime).format('YYYY.MM.DD HH:mm')}</td>
+                            <td>
+                                {item.videoUrl ? (
+                                    <a href={item.videoUrl} target="_blank" rel="noopener noreferrer">
+                                        ▶️
+                                    </a>
+                                ) : '없음'}
+                            </td>
+                        </tr>
+                    ))}
+                    </tbody>
+                </table>
+            </section>
+
+            {showModal && selectedMeeting && (
+                <div className="vote-modal-overlay" onClick={() => setShowModal(false)}>
+                    <div className="vote-modal-content" onClick={(e) => e.stopPropagation()}>
+                        <h3>{selectedMeeting.title}</h3>
+                        <table className="vote-table">
+                            <thead>
+                            <tr>
+                                <th>안건명</th>
+                                <th>투표 여부</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {(dummyVoteDetails[selectedMeeting.title] || []).map((v, idx) => (
+                                <tr key={idx}>
+                                    <td>{v.agendaTitle}</td>
+                                    <td>{v.voted}</td>
+                                </tr>
+                            ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            )}
+
 
             {/* 탭 메뉴 */}
             <section className="application-history">
