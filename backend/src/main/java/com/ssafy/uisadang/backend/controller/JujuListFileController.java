@@ -2,49 +2,47 @@ package com.ssafy.uisadang.backend.controller;
 
 import com.ssafy.uisadang.backend.dto.JujuListFileDto;
 import com.ssafy.uisadang.backend.service.JujuListFileService;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
 @Tag(name = "주주명부 파일", description = "주주명부 파일 관리 API")
-@SecurityRequirement(name = "bearer-key") // Swagger에서 인증 토큰을 요구하도록 설정
+@SecurityRequirement(name = "bearer-key")
 @RestController
-@RequestMapping("/v1/juju-list-file")  // URL을 복수형으로 수정
+@RequestMapping("/v1/juju-list-files") // URL 경로를 복수형으로 수정
 @RequiredArgsConstructor
 public class JujuListFileController {
 
     private final JujuListFileService jujuListFileService;
 
-    @Operation(summary = "주주명부 파일 생성", description = "새로운 주주명부 파일을 생성하고 업로드합니다.")
+    @Operation(summary = "주주명부 파일 정보 생성", description = "업로드된 주주명부 파일의 정보를 DB에 저장합니다. (파일 업로드는 /api/v1/files/upload API를 먼저 사용해야 합니다.)")
     @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "파일 생성 성공",
+            @ApiResponse(responseCode = "201", description = "파일 정보 생성 성공",
                     content = @Content(schema = @Schema(implementation = JujuListFileDto.class))),
             @ApiResponse(responseCode = "400", description = "잘못된 요청 데이터"),
             @ApiResponse(responseCode = "401", description = "인증되지 않은 사용자"),
             @ApiResponse(responseCode = "404", description = "관련된 총회 또는 사용자를 찾을 수 없음")
     })
-    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping // consumes 속성 제거, 이제 일반 JSON 요청을 처리합니다.
     public ResponseEntity<JujuListFileDto> create(
-            @Parameter(hidden = true) @AuthenticationPrincipal Long userId, // JWT 토큰에서 사용자 ID 추출
-            @Parameter(description = "주주명부 파일 데이터 (JSON 형식)", required = true) @RequestPart("jujuListFile") JujuListFileDto dto,
-            @Parameter(description = "업로드할 주주명부 파일", required = true) @RequestPart("file") MultipartFile file
+            @Parameter(hidden = true) @AuthenticationPrincipal Long userId,
+            @RequestBody JujuListFileDto dto // RequestPart -> RequestBody로 변경
     ) {
-        // 서비스 호출 시, 인증된 사용자 ID와 파일을 함께 전달
-        JujuListFileDto createdDto = jujuListFileService.createJujuListFile(dto, userId, file);
+        // 서비스 호출 시 더 이상 MultipartFile을 전달하지 않습니다.
+        // 이 변경에 맞춰 JujuListFileService.createJujuListFile의 파라미터에서도 MultipartFile이 제거되어야 합니다.
+        JujuListFileDto createdDto = jujuListFileService.createJujuListFile(dto, userId);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdDto);
     }
 
