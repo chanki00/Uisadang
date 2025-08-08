@@ -1,7 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import '../styles/Main.css';
 import Footer from "../components/Footer";
-import {useUpcomingMeetings} from '../hooks/useUpcomingMeetings';
+import { useUpcomingMeetings10 } from '../hooks/useUpcomingMeetings10';
 import dayjs from 'dayjs';
 import {useNavigate} from "react-router-dom";
 import {Meeting} from '../types/Meeting';
@@ -16,7 +16,7 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
     const containerRef = useRef<HTMLDivElement | null>(null);
     const [sectionIndex, setSectionIndex] = useState(0);
     const NUM_SECTIONS = 4;
-    const {meetings, loading, error} = useUpcomingMeetings();
+    const { meetings, loading, error } = useUpcomingMeetings10();
 
     const [page, setPage] = useState(0);
     const itemsPerPage = 3;
