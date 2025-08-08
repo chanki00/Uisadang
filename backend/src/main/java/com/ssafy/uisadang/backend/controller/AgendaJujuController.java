@@ -8,6 +8,7 @@ import com.ssafy.uisadang.backend.id.AgendaJujuId;
 import com.ssafy.uisadang.backend.oauth2.CustomOAuth2User;
 import com.ssafy.uisadang.backend.service.AgendaJujuService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@Tag(name = "안건 주주", description = "안건 주주 API")
 @RestController
 @RequestMapping("/v1/agenda/juju")
 @RequiredArgsConstructor
@@ -33,6 +35,10 @@ public class AgendaJujuController {
         return ResponseEntity.ok(saved);
     }
 
+    @Operation(summary = "안건 주주 조회", description = """
+    해당 총회에 대한 현재 로그인한 회원의 안건 주주 정보 조회<br>
+    오른쪽 위 Authorize 누르고 로그인 후 발급 받은 AccessToken 입력 후 사용
+    """)
     @GetMapping("/{meetingId}")
     public ResponseEntity<List<AgendaJujuDto>> findByMeetingIdAndMemberId(@PathVariable Long meetingId,
                                                                @AuthenticationPrincipal CustomOAuth2User userDetails) {
@@ -41,6 +47,7 @@ public class AgendaJujuController {
         return ResponseEntity.ok(ret);
     }
 
+    @Operation(summary = "안건 주주 목록 조회", description = "해당 총회에 대한 모든 안건 주주 목록 조회")
     @GetMapping("/all/{meetingId}")
     public ResponseEntity<List<AgendaJujuDto>> findAllByMeetingId(@PathVariable Long meetingId) {
         List<AgendaJujuDto> ret = agendaJujuService.findAllByMeetingId(meetingId);
@@ -48,6 +55,10 @@ public class AgendaJujuController {
         return ResponseEntity.ok(ret);
     }
 
+    @Operation(summary = "안건 주주 목록 조회", description = """
+            총회 id와 주주번호로 조회<br>
+            json에는 jujuNum 데이터 담기
+        """)
     @PostMapping("/{meetingId}")
     public ResponseEntity<List<AgendaJujuDto>> findByMeetingIdAndJujuNum(@PathVariable Long meetingId,
                                                                          @RequestBody AgendaJujuRequest request) {
@@ -56,6 +67,7 @@ public class AgendaJujuController {
         return ResponseEntity.ok(ret);
     }
 
+    @Operation(summary = "안건 주주 투표 여부 업데이트", description = "안건 주주 투표 여부 업데이트")
     @PostMapping("/member/{memberId}/meeting/{meetingId}/agenda/{agendaId}")
     public ResponseEntity<AgendaJujuDto> updateAgendaJujuVote(@PathVariable Long memberId,
                                                               @PathVariable Long meetingId,
@@ -67,6 +79,7 @@ public class AgendaJujuController {
         return ResponseEntity.ok(updated);
     }
 
+    @Operation(summary = "안건 주주 삭제", description = "안건 주주 삭제")
     @DeleteMapping("/member/{memberId}/meeting/{meetingId}/agenda/{agendaId}")
     public ResponseEntity<AgendaJujuDto> updateAgendaJujuVote(@PathVariable Long memberId,
                                                               @PathVariable Long meetingId,
