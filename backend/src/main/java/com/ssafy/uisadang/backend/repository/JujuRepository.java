@@ -11,4 +11,5 @@ import java.util.Optional;
 public interface JujuRepository extends JpaRepository<Juju, Long> {
     Optional<Juju> findByJujuNum(String jujuNum);
     List<Juju> findAllByMeetingId(Long meetingId);
+    void deleteAllByMeetingId(Long meetingId);
 }
