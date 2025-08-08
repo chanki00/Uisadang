@@ -35,12 +35,12 @@ public class SplitVoteTest {
     @Autowired
     private AgendaService agendaService;
     @Autowired
-    private MemberRepository memberRepository; // 사용자 생성을 위해 MemberRepository 주입
+    private MemberRepository memberRepository;
 
     // 각 테스트에서 공통으로 사용할 데이터
     private MeetingDto testMeeting;
     private AgendaDto testAgenda;
-    private Member testRequester; // 테스트용 사용자(신청자)
+    private Member testRequester;
 
     @BeforeEach
     void setUp() {
@@ -48,13 +48,12 @@ public class SplitVoteTest {
         testRequester = memberRepository.save(Member.builder()
                 .email("test.requester@example.com")
                 .name("테스트신청자")
-                // ... 기타 Member 엔티티의 필수 필드들을 여기에 추가 ...
                 .build());
 
         // 2. 생성된 사용자를 'host'로 하여 테스트용 총회를 생성합니다.
         MeetingDto meetingDto = MeetingDto.builder()
                 .title("테스트용 정기총회")
-                .hostId(testRequester.getId()) // DTO에 hostId를 설정하여 전달
+                .hostId(testRequester.getId())
                 .datetime(LocalDateTime.now().plusDays(30))
                 .isOffline(true)
                 .isPublic(true)
@@ -80,19 +79,20 @@ public class SplitVoteTest {
                 .agendaId(testAgenda.getId())
                 .jujuNum("SH-001")
                 .stocks(1000L)
-                .fileName("proof.pdf")
+                .fileName("proof.pdf") // DTO 필드가 존재하므로 테스트 데이터 생성은 가능
                 .filePath("/uploads/proof.pdf")
                 .build();
 
-        // when: 신청을 생성하면 (requesterId를 전달하고, 파일 부분은 null로 처리)
-        // 파일 처리 로직은 Controller의 별도 API(/uploads)에서 담당하므로 Service 테스트에서는 null을 전달합니다.
-        SplitVoteDto createdDto = splitVoteService.createSplitVote(newDto, testRequester.getId(), null);
+        // when: 신청을 생성하면 (requesterId를 전달)
+        // [수정] 파일 관련 파라미터(null)를 제거합니다.
+        SplitVoteDto createdDto = splitVoteService.createSplitVote(newDto, testRequester.getId());
 
         // then: ID가 발급되고, 모든 정보가 올바르게 저장되어야 한다.
         assertNotNull(createdDto.getId());
         assertThat(createdDto.getRequesterId()).isEqualTo(testRequester.getId());
         assertThat(createdDto.getJujuNum()).isEqualTo("SH-001");
         assertThat(createdDto.getStatus()).isEqualTo(SplitVoteStatus.대기);
+        // DTO와 엔티티 간 변환 로직이 파일 필드를 유지하므로, 이 Assertions는 유효합니다.
         assertThat(createdDto.getFileName()).isEqualTo("proof.pdf");
         assertThat(createdDto.getFilePath()).isEqualTo("/uploads/proof.pdf");
     }
@@ -118,7 +118,7 @@ public class SplitVoteTest {
         // given: 상태를 변경할 신청을 미리 생성
         SplitVoteDto createdDto = createDummySplitVote("SH-003", 200L);
 
-        // when: 상태를 '승인'으로 변경하면 (서비스 인터페이스에 맞게 Enum 타입을 직접 사용)
+        // when: 상태를 '승인'으로 변경하면
         SplitVoteDto updatedDto = splitVoteService.updateSplitVoteStatus(createdDto.getId(), SplitVoteStatus.승인, null);
 
         // then: 상태가 '승인'으로 바뀌고, 승인 일시가 기록되어야 한다.
@@ -156,9 +156,9 @@ public class SplitVoteTest {
                 .build();
 
         // when & then: 신청 생성 시 EntityNotFoundException 예외가 발생해야 한다.
+        // [수정] 파일 관련 파라미터(null)를 제거합니다.
         assertThrows(EntityNotFoundException.class, () -> {
-            // 서비스 호출 시그니처를 올바르게 수정
-            splitVoteService.createSplitVote(dto, testRequester.getId(), null);
+            splitVoteService.createSplitVote(dto, testRequester.getId());
         });
     }
 
@@ -173,7 +173,7 @@ public class SplitVoteTest {
                 .filePath("/uploads/dummy/" + jujuNum + "_dummy.pdf")
                 .build();
 
-        // createSplitVote 호출 시 반드시 requesterId를 전달하고, 파일은 null로 처리
-        return splitVoteService.createSplitVote(dtoToCreate, testRequester.getId(), null);
+        // [수정] 파일 관련 파라미터(null)를 제거합니다.
+        return splitVoteService.createSplitVote(dtoToCreate, testRequester.getId());
     }
 }
