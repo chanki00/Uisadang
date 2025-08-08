@@ -24,4 +24,15 @@ public interface SplitVoteRelationshipRepository extends JpaRepository<SplitVote
 """)
     List<SplitVoteRelationship> findAllByMeetingIdAndJujuNum(@Param("meetingId") Long meetingId,
                                                              @Param("jujuNum") String jujuNum);
+    @Query("""
+        SELECT svr FROM SplitVoteRelationship svr
+        JOIN svr.splitVote sv
+        WHERE sv.meeting.id = :meetingId
+          AND sv.agenda.id = :agendaId
+          AND svr.jujuNum = :jujuNum
+    """)
+    SplitVoteRelationship findByMeetingIdAndAgendaIdAndJujuNum(
+            @Param("meetingId") Long meetingId,
+            @Param("agendaId") Long agendaId,
+            @Param("jujuNum") String jujuNum);
 }
