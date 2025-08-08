@@ -41,6 +41,7 @@ public class SecurityConfig {
             // "/**",
             "/swagger-ui/**",
             "/v3/api-docs/**",
+            "/v1/meeting/upcoming",
             "/api/**",
     };
 
