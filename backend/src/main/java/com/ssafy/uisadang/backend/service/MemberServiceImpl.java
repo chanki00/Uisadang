@@ -65,7 +65,7 @@ public class MemberServiceImpl implements MemberService {
     @Override
     public List<MeetingResponse> findMeetingByMemberId(Long memberId) {
 
-        List<MeetingJuju> jujuList = jujuRepo.findAllByMemberId(memberId);
+        List<MeetingJuju> jujuList = jujuRepo.findAllByMember_Id(memberId);
         List<MeetingResponse> ret = new ArrayList<>();
         for (MeetingJuju juju : jujuList) {
             ret.add(new MeetingResponse(juju.getMeeting()));
