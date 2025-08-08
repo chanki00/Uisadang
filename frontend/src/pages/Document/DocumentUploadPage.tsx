@@ -14,8 +14,8 @@ import NotarizationForm from './NotarizationForm';
 type UploadType = 'proxy' | 'split_vote' | 'proposal' | 'question' | 'notarization';
 
 interface FileUploadResponse {
-  fileName: string; // S3에 저장된 고유 파일명 (예: uuid_원본이름.ext)
-  filePath: string; // S3 경로 또는 키
+  fileName: string; // S3 저장된 고유 파일명 (예: uuid_원본이름.ext)
+  filePath: string; // S3 키/경로
 }
 
 const DocumentUploadPage: React.FC = () => {
@@ -91,7 +91,7 @@ const DocumentUploadPage: React.FC = () => {
     try {
       setSubmitting(true);
 
-      // [1] 파일 업로드 (multipart/form-data) — 헤더 명시 ❌ (브라우저가 boundary 자동 세팅)
+      // [1] 파일 업로드 — Content-Type 헤더 수동 지정 X (브라우저가 boundary 포함해 자동 세팅)
       const form = new FormData();
       form.append('file', file as File);
 
@@ -135,7 +135,7 @@ const DocumentUploadPage: React.FC = () => {
       const res = await axiosInstance.post(endpoints[uploadType], dto);
       if (res.status >= 200 && res.status < 300) {
         alert('제출 완료!');
-        setFile(null); // 선택적으로 리셋
+        setFile(null); // 필요시 리셋
       } else {
         throw new Error('제출 실패');
       }
