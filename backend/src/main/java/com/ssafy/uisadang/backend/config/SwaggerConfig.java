@@ -114,6 +114,13 @@ public class SwaggerConfig {
                 .build();
     }
 
+    @Bean
+    public GroupedOpenApi JujuApi() {
+        return GroupedOpenApi.builder()
+                .group("8. 주주 목록-API")
+                .pathsToMatch("/v1/juju/**")
+                .build();
+    }
 
     @Bean
     public GroupedOpenApi JujuListFileApi() {
