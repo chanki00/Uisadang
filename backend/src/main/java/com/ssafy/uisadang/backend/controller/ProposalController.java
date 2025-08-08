@@ -8,40 +8,43 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
 import java.util.List;
 
 @Tag(name = "주주 제안", description = "주주 제안(의안제출서) 관리 API")
+@SecurityRequirement(name = "bearer-key") // Swagger에서 인증 토큰을 요구하도록 설정
 @RestController
-@RequestMapping("/v1/proposal")
+@RequestMapping("/v1/proposal") // URL을 복수형으로 수정
 @RequiredArgsConstructor
 public class ProposalController {
 
     private final ProposalService proposalService;
 
-    @Operation(summary = "주주 제안 생성", description = "새로운 주주 제안을 생성하고 관련 파일을 업로드합니다. 파일은 PDF, JPG, PNG 형식만 가능합니다.")
+    @Operation(summary = "주주 제안 생성", description = "새로운 주주 제안을 생성하고 관련 파일을 업로드합니다.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "제안 생성 성공",
                     content = @Content(schema = @Schema(implementation = ProposalDto.class))),
-            @ApiResponse(responseCode = "400", description = "파일이 없거나, 지원하지 않는 파일 형식이거나, 잘못된 요청 데이터일 경우",
-                    content = @Content), // 에러 응답에는 본문이 없을 수 있으므로 content만 명시
-            @ApiResponse(responseCode = "404", description = "관련된 총회 또는 회원을 찾을 수 없음",
-                    content = @Content)
+            @ApiResponse(responseCode = "400", description = "잘못된 요청 데이터"),
+            @ApiResponse(responseCode = "401", description = "인증되지 않은 사용자"),
+            @ApiResponse(responseCode = "404", description = "관련된 총회 또는 사용자를 찾을 수 없음")
     })
-    @PostMapping(value = "/uploads", consumes = MediaType.MULTIPART_FORM_DATA_VALUE) // 이전 요청의 '/uploads' 매핑 유지
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE) // 파일과 JSON을 함께 받음
     public ResponseEntity<ProposalDto> create(
+            @Parameter(hidden = true) @AuthenticationPrincipal Long userId, // JWT 토큰에서 사용자 ID 추출
             @Parameter(description = "주주 제안 데이터 (JSON 형식)", required = true) @RequestPart("proposal") ProposalDto dto,
-            @Parameter(description = "업로드할 제안서 파일 (pdf, jpg, png)", required = true) @RequestPart("file") MultipartFile file
-    ) throws IOException {
-        ProposalDto createdDto = proposalService.createProposal(dto, file);
+            @Parameter(description = "업로드할 제안서 파일 (선택)") @RequestPart(value = "file", required = false) MultipartFile file
+    ) {
+        // 서비스 호출 시, 인증된 사용자 ID와 파일을 함께 전달
+        ProposalDto createdDto = proposalService.createProposal(dto, userId, file);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdDto);
     }
 
@@ -51,20 +54,26 @@ public class ProposalController {
             @ApiResponse(responseCode = "404", description = "제안을 찾을 수 없음")
     })
     @GetMapping("/{id}")
-    public ResponseEntity<ProposalDto> getById(
-            @Parameter(description = "조회할 제안의 ID", required = true) @PathVariable Long id
-    ) {
+    public ResponseEntity<ProposalDto> getById(@PathVariable Long id) {
         ProposalDto dto = proposalService.getProposalById(id);
         return ResponseEntity.ok(dto);
     }
 
+    @Operation(summary = "내 제안 목록 조회", description = "현재 로그인한 사용자가 제출한 모든 주주 제안 목록을 조회합니다.")
+    @ApiResponse(responseCode = "200", description = "조회 성공")
+    @GetMapping("/me")
+    public ResponseEntity<List<ProposalDto>> getByCurrentProposer(
+            @Parameter(hidden = true) @AuthenticationPrincipal Long userId
+    ) {
+        List<ProposalDto> dtoList = proposalService.getProposalsByProposerId(userId);
+        return ResponseEntity.ok(dtoList);
+    }
+
     @Operation(summary = "총회별 주주 제안 목록 조회", description = "특정 총회(Meeting)에 제출된 모든 주주 제안 목록을 조회합니다.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "조회 성공")
-    })
-    @GetMapping(params = "meetingId") // /v1/proposals?meetingId=... 요청을 처리
+    @ApiResponse(responseCode = "200", description = "조회 성공")
+    @GetMapping("/meeting/{meetingId}") // 경로 변수 사용으로 수정
     public ResponseEntity<List<ProposalDto>> getByMeetingId(
-            @Parameter(description = "조회할 총회의 ID", required = true) @RequestParam Long meetingId
+            @Parameter(description = "조회할 총회의 ID", required = true) @PathVariable Long meetingId
     ) {
         List<ProposalDto> dtoList = proposalService.getProposalsByMeetingId(meetingId);
         return ResponseEntity.ok(dtoList);
@@ -72,13 +81,11 @@ public class ProposalController {
 
     @Operation(summary = "주주 제안 삭제", description = "ID로 특정 주주 제안 및 관련 파일을 삭제합니다.")
     @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "삭제 성공 (콘텐츠 없음)"),
+            @ApiResponse(responseCode = "204", description = "삭제 성공"),
             @ApiResponse(responseCode = "404", description = "삭제할 제안을 찾을 수 없음")
     })
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(
-            @Parameter(description = "삭제할 제안의 ID", required = true) @PathVariable Long id
-    ) {
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
         proposalService.deleteProposal(id);
         return ResponseEntity.noContent().build();
     }

@@ -8,6 +8,8 @@ const JujuMyPage: React.FC = () => {
     const { user, logout } = useAuth();
     const [selectedType, setSelectedType] = useState('일반 위임장');
 
+    const [participationData, setParticipationData] = useState<any[]>([]);
+
     const [proxyData, setProxyData] = useState<any[]>([]);
     const [splitVoteData, setSplitVoteData] = useState<any[]>([]);
     const [proposalData, setProposalData] = useState<any[]>([]);
@@ -30,20 +32,25 @@ const JujuMyPage: React.FC = () => {
                     proposalRes,
                     prequestionRes,
                     meetingRes,
-                    agendaRes
+                    agendaRes,
+                    participationRes // ✅ 추가
+
                 ] = await Promise.all([
                     axiosInstance.get(`/v1/proxy-file/member/${user?.id}`),
-                    axiosInstance.get('/v1/split-vote-file/${Id}'),
+                    axiosInstance.get('/v1/split-vote-file/me'),
                     axiosInstance.get('/v1/proposal/me'),
                     axiosInstance.get('/v1/prequestion/me'),
                     axiosInstance.get('/v1/meeting/all'),  // ✅ 총회 매핑
-                    axiosInstance.get('/v1/agenda/all'),   // ✅ 안건 매핑
+                    axiosInstance.get('/v1/agenda/all'),
+                    axiosInstance.get('/v1/member/meetings')// ✅ 안건 매핑
                 ]);
 
                 setProxyData(proxyRes.data);
                 setSplitVoteData(splitRes.data);
                 setProposalData(proposalRes.data);
                 setPrequestionData(prequestionRes.data);
+
+                setParticipationData(participationRes.data);  // ✅ 참여 이력 저장
 
                 const meetingMap: Record<number, string> = {};
                 meetingRes.data.forEach((m: any) => {
@@ -96,6 +103,37 @@ const JujuMyPage: React.FC = () => {
                     <button className="edit-button">회원정보 수정</button>
                     <button className="logout-button" onClick={logout}>로그아웃</button>
                 </div>
+            </section>
+
+            {/*총회참여이력*/}
+            <section className="participation-history">
+                <h3>총회 참여 이력</h3>
+                <table className="application-table">
+                    <thead>
+                    <tr>
+                        <th>총회명</th>
+                        <th>일시</th>
+                        <th>다시보기</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {participationData.length === 0 ? (
+                        <tr><td colSpan={3}>참여 이력이 없습니다.</td></tr>
+                    ) : participationData.map((item, idx) => (
+                        <tr key={idx}>
+                            <td>{item.companyName} - {item.title}</td>
+                            <td>{dayjs(item.dateTime).format('YYYY.MM.DD HH:mm')}</td>
+                            <td>
+                                {item.videoUrl ? (
+                                    <a href={item.videoUrl} target="_blank" rel="noopener noreferrer">
+                                        ▶️
+                                    </a>
+                                ) : '없음'}
+                            </td>
+                        </tr>
+                    ))}
+                    </tbody>
+                </table>
             </section>
 
             {/* 탭 메뉴 */}
