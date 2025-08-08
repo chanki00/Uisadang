@@ -59,8 +59,6 @@ cloud:
     stack:
       auto: false
 
-
-
 aws:
   s3:
     bucket: ${AWS_BUCKET}
