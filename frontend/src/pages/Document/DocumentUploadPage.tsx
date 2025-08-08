@@ -1,4 +1,4 @@
-// DocumentUploadPage.tsx
+// src/pages/Document/DocumentUploadPage.tsx
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import '../../styles/DocumentUploadPage.css';
@@ -14,8 +14,8 @@ import NotarizationForm from './NotarizationForm';
 type UploadType = 'proxy' | 'split_vote' | 'proposal' | 'question' | 'notarization';
 
 interface FileUploadResponse {
-  fileName: string; // S3에 저장된 고유 파일명 (예: uuid_원본이름.ext)
-  filePath: string; // S3 경로 또는 키
+  fileName: string; // S3 저장된 고유 파일명 (예: uuid_원본이름.ext)
+  filePath: string; // S3 키/경로
 }
 
 const DocumentUploadPage: React.FC = () => {
@@ -42,27 +42,29 @@ const DocumentUploadPage: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
 
   const formTitle =
-    {
+    ({
       proxy: '위임장 제출',
       split_vote: '불통일 의결권 행사서 제출',
       proposal: '주주제안서 제출',
       question: '사전질의서 제출',
       notarization: '공증위임장 제출',
-    }[uploadType] || '문서 제출';
+    }[uploadType] ?? '문서 제출');
 
+  // ✅ Swagger 기준 proxy는 /v1/proxy-file (uploads 없음)
   const endpoints: Record<UploadType, string> = {
-    proxy: '/v1/proxy-file/uploads',
-    proposal: '/v1/proposal/uploads',
-    question: '/v1/question/uploads',
-    split_vote: '/v1/split-vote/uploads',
-    notarization: '/v1/notarization/uploads',
+    proxy: '/v1/proxy-file',
+    proposal: '/v1/proposal',
+    question: '/v1/question',
+    split_vote: '/v1/split-vote',
+    notarization: '/v1/notarization',
   };
 
   const validate = () => {
     if (!file) return '파일을 선택해주세요.';
-    if (uploadType === 'proxy' && !authenticated) return 'PASS 인증이 필요합니다.';
+    if (Number.isNaN(meetingId)) return '유효하지 않은 총회 ID입니다.';
     if (!jujuNum) return '주주번호(jujuNum)를 입력해주세요.';
 
+    if (uploadType === 'proxy' && !authenticated) return 'PASS 인증이 필요합니다.';
     if (uploadType === 'proposal' && (!proposalTitle || !proposalContent)) {
       return '제안서 제목과 내용을 입력해주세요.';
     }
@@ -89,22 +91,17 @@ const DocumentUploadPage: React.FC = () => {
     try {
       setSubmitting(true);
 
-      // [1] 파일 업로드 (multipart/form-data)
+      // [1] 파일 업로드 — Content-Type 헤더 수동 지정 X (브라우저가 boundary 포함해 자동 세팅)
       const form = new FormData();
       form.append('file', file as File);
 
-      // axiosInstance는 baseURL/인증헤더 포함 가정
-      const uploadRes = await axiosInstance.post<FileUploadResponse>('/v1/file/upload', form, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
-
+      const uploadRes = await axiosInstance.post<FileUploadResponse>('/v1/file/upload', form);
       const { fileName, filePath } = uploadRes.data;
 
       // [2] DTO 구성 후 각 문서 엔드포인트로 제출
       const basePayload = {
         meetingId,
         jujuNum,
-        // ⬇️ 백엔드 DTO 명세에 맞춰 사용
         fileName, // S3 저장명
         filePath, // S3 키/경로
         submittedAt: new Date().toISOString(),
@@ -122,46 +119,34 @@ const DocumentUploadPage: React.FC = () => {
           };
           break;
         case 'proposal':
-          dto = {
-            ...basePayload,
-            proposalTitle,
-            proposalContent,
-          };
+          dto = { ...basePayload, proposalTitle, proposalContent };
           break;
         case 'question':
-          dto = {
-            ...basePayload,
-            questionTitle,
-            questionContent,
-          };
+          dto = { ...basePayload, questionTitle, questionContent };
           break;
         case 'split_vote':
-          dto = {
-            ...basePayload,
-            agenda: agenda.join(','),
-          };
+          dto = { ...basePayload, agenda: agenda.join(',') };
           break;
         case 'notarization':
-          dto = {
-            ...basePayload,
-            nationality,
-            proxyName,
-            delegatedStocks: Number(delegatedStocks),
-          };
+          dto = { ...basePayload, nationality, proxyName, delegatedStocks: Number(delegatedStocks) };
           break;
       }
 
       const res = await axiosInstance.post(endpoints[uploadType], dto);
       if (res.status >= 200 && res.status < 300) {
         alert('제출 완료!');
-        // 폼 리셋(선택)
-        setFile(null);
+        setFile(null); // 필요시 리셋
       } else {
         throw new Error('제출 실패');
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
-      alert('제출 중 오류가 발생했습니다.');
+      const m =
+        err?.response?.data?.message ||
+        err?.response?.data?.error ||
+        err?.message ||
+        '제출 중 오류가 발생했습니다.';
+      alert(m);
     } finally {
       setSubmitting(false);
     }

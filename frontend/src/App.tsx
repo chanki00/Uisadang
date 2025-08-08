@@ -60,7 +60,7 @@ const App: React.FC = () => {
 
                         {/* 일정/총회 관리 */}
                         <Route path="/schedule" element={<SchedulePage status={'ongoing'} />} />
-                        <Route path="/schedule/detail/:id" element={<ScheduleDetailPage />} />
+                        <Route path="/schedule/detail/:meetingId" element={<ScheduleDetailPage />} />
                         <Route path="/scheduleListregister" element={<ScheduleListRegister />} />
                         <Route path="/createmeeting" element={<CreateMeeting />} />
                         <Route path="/modifymeeting/:id" element={<ModifyMeeting />} />

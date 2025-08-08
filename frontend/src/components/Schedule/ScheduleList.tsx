@@ -1,63 +1,89 @@
+// src/components/Schedule/ScheduleList.tsx
 import { useEffect, useState } from 'react';
 import axiosInstance from '../../hooks/axiosInstance';
 import ScheduleItem from './ScheduleItem';
 
-interface ScheduleListProps {
-    status: 'ongoing' | 'upcoming' | 'ended';
-    searchKeyword?: string;
-    filterType?: 'company' | 'date';
+interface MeetingListItem {
+  id: number;
+  title: string;
+  companyName?: string | null;
+  datetime: string;
+  location?: string | null;
+  description?: string | null;
 }
 
-const ScheduleList: React.FC<ScheduleListProps> = ({ status, searchKeyword = '', filterType = 'company' }) => {
-    const [meetings, setMeetings] = useState<any[]>([]);
+interface ScheduleListProps {
+  status: 'ongoing' | 'upcoming' | 'ended';
+  searchKeyword?: string;
+  filterType?: 'company' | 'date';
+}
 
-    useEffect(() => {
-        axiosInstance
-            .get(`/v1/meeting/status/${status}`)
-            .then((res) => {
-                let data = res.data;
+const ScheduleList: React.FC<ScheduleListProps> = ({
+  status,
+  searchKeyword = '',
+  filterType = 'company',
+}) => {
+  const [meetings, setMeetings] = useState<MeetingListItem[]>([]);
 
-                // 검색 필터링
-                if (searchKeyword.trim()) {
-                    const lowerKeyword = searchKeyword.toLowerCase();
-                    data = data.filter((m: any) => 
-                        m.name.toLowerCase().includes(lowerKeyword) ||
-                        m.companyName?.toLowerCase().includes(lowerKeyword)
-                    );
-                }
+  useEffect(() => {
+    axiosInstance
+      .get<MeetingListItem[]>(`/v1/meeting/status/${status}`)
+      .then((res) => {
+        let data = [...res.data];
 
-                // 정렬 필터
-                if (filterType === 'date') {
-                    data.sort((a: any, b: any) => new Date(a.date).getTime() - new Date(b.date).getTime());
-                } else {
-                    data.sort((a: any, b: any) => a.companyName.localeCompare(b.companyName));
-                }
+        // 🔎 검색(제목/회사명)
+        const keyword = searchKeyword.trim().toLowerCase();
+        if (keyword) {
+          data = data.filter(
+            (m) =>
+              (m.title?.toLowerCase().includes(keyword) ?? false) ||
+              (m.companyName?.toLowerCase().includes(keyword) ?? false)
+          );
+        }
 
-                setMeetings(data);
-            })
-            .catch((err) => {
-                console.error(err);
-            });
-    }, [status, searchKeyword, filterType]);
+        // ⏱ 정렬
+        if (filterType === 'date') {
+          data.sort(
+            (a, b) =>
+              new Date(a.datetime).getTime() - new Date(b.datetime).getTime()
+          );
+        } else {
+          data.sort((a, b) =>
+            (a.companyName ?? '').localeCompare(b.companyName ?? '')
+          );
+        }
 
-    const statusText = {
-        ongoing: '진행중인 주주총회',
-        upcoming: '예정된 주주총회',
-        ended: '끝난 주주총회'
-    };
+        setMeetings(data);
+      })
+      .catch(console.error);
+  }, [status, searchKeyword, filterType]);
 
-    return (
-        <div>
-            <h2>{statusText[status]}</h2>
-            {meetings.length > 0 ? (
-                meetings.map((m) => (
-                    <ScheduleItem key={m.id} {...m} />
-                ))
-            ) : (
-                <p>해당 상태의 주주총회가 없습니다.</p>
-            )}
-        </div>
-    );
+  const statusText = {
+    ongoing: '진행중인 주주총회',
+    upcoming: '예정된 주주총회',
+    ended: '끝난 주주총회',
+  } as const;
+
+  return (
+    <div>
+      <h2>{statusText[status]}</h2>
+      {meetings.length > 0 ? (
+        meetings.map((m) => (
+          <ScheduleItem
+            key={m.id}
+            meetingId={m.id}                 
+            title={m.title}
+            datetime={m.datetime}
+            companyName={m.companyName ?? ''}
+            location={m.location ?? ''}
+            description={m.description ?? ''}
+          />
+        ))
+      ) : (
+        <p>해당 상태의 주주총회가 없습니다.</p>
+      )}
+    </div>
+  );
 };
 
 export default ScheduleList;
