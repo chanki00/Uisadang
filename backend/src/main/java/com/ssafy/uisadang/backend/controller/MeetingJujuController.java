@@ -18,7 +18,7 @@ import java.util.Optional;
 
 @Tag(name = "총회 주주", description = "총회 주주 API")
 @RestController
-@RequestMapping("/v1/juju")
+@RequestMapping("/v1/meeting/juju")
 @RequiredArgsConstructor
 public class MeetingJujuController {
     private final MeetingJujuService meetingJujuService;
