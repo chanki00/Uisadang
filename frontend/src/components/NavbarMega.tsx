@@ -1,9 +1,20 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import '../styles/NavbarMega.css';
+import { useAuth } from '../contexts/AuthContext';
 
 // 역할 중심 상단 네비 (서류 업로드 직행 링크 없음)
+
+// 로그인 상태 가져오는거
 const NavbarMega: React.FC = () => {
+  const { user, isLoggedIn, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/');
+  };
+
   return (
     <nav className="navbar">
       <div className="navbar-inner">
@@ -58,7 +69,14 @@ const NavbarMega: React.FC = () => {
         </div>
 
         <div className="nav-actions">
-          <Link to="/login">로그인</Link>
+          {isLoggedIn ? (
+              <>
+                <span className="user-info">{user?.name ?? '회원'} 님 환영합니다</span>
+                <button onClick={handleLogout} className="logout-btn">로그아웃</button>
+              </>
+          ) : (
+              <Link to="/login">로그인</Link>
+          )}
         </div>
       </div>
     </nav>
