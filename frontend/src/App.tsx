@@ -50,6 +50,7 @@ const App: React.FC = () => {
                     <Route path="/documents/select/:id" element={<DocumentSelectPage />} />
                     <Route path="/documents/upload/:type/:id" element={<DocumentUploadPage />} />
                     <Route path="/meetingresult" element={<MeetingResult />} />
+                    <Route path="/modifymeeting/:id" element={<ModifyMeeting />} />
                 </Routes>
             </main>
 
