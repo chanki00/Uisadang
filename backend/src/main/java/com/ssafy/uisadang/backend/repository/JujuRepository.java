@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface JujuManageRepository extends JpaRepository<Juju, Long> {
+public interface JujuRepository extends JpaRepository<Juju, Long> {
     Optional<Juju> findByJujuNum(String jujuNum);
     List<Juju> findAllByMeetingId(Long meetingId);
 }

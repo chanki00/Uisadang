@@ -24,4 +24,16 @@ public interface RelatedJujuRepository extends JpaRepository<RelatedJuju, Long> 
 """)
     List<RelatedJuju> findAllByMeetingIdAndJujuNum(@Param("meetingId") Long meetingId,
                                                    @Param("jujuNum") String jujuNum);
+
+    @Query("""
+        SELECT rj FROM RelatedJuju rj
+        JOIN rj.related r
+        WHERE r.meeting.id = :meetingId
+          AND r.agenda.id = :agendaId
+          AND rj.jujuNum = :jujuNum
+    """)
+    RelatedJuju findByMeetingIdAndAgendaIdAndJujuNum(
+            @Param("meetingId") Long meetingId,
+            @Param("agendaId") Long agendaId,
+            @Param("jujuNum") String jujuNum);
 }

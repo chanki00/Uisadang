@@ -1,32 +1,31 @@
 package com.ssafy.uisadang.backend.service;
 
 import com.ssafy.uisadang.backend.domain.Juju;
-import com.ssafy.uisadang.backend.repository.JujuManageRepository;
+import com.ssafy.uisadang.backend.repository.JujuRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
-public class JujuManageServiceImpl implements JujuManageService {
+public class JujuServiceImpl implements JujuService {
 
-    private final JujuManageRepository jujuManageRepository;
+    private final JujuRepository jujuRepository;
 
     @Override
     public List<Juju> saveJujuList(List<Juju> jujuList) {
-        return jujuManageRepository.saveAll(jujuList);
+        return jujuRepository.saveAll(jujuList);
     }
 
     @Override
     public Optional<Juju> findByJujuNum(String jujuNum) {
-        return  jujuManageRepository.findByJujuNum(jujuNum);
+        return  jujuRepository.findByJujuNum(jujuNum);
     }
 
     @Override
     public List<Juju> findAllByMeetingId(Long meetingId) {
-        return jujuManageRepository.findAllByMeetingId(meetingId);
+        return jujuRepository.findAllByMeetingId(meetingId);
     }
 }
