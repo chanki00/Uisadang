@@ -29,7 +29,6 @@ const ShareholderRegister: React.FC = () => {
 
     const [submitting, setSubmitting] = useState(false);
 
-    type UploadResp = { fileName: string; filePath: string };
     type JujuListFileResp = { id: number; meetingId: number; submitterId: number; fileName: string; filePath: string };
 
 // CSV → API 스키마로 매핑
@@ -71,13 +70,19 @@ const ShareholderRegister: React.FC = () => {
         setMeetingMap(map);
     }, [myMeetings]);
 
-    // 1) 파일 업로드
-    const uploadFile = async (file: File): Promise<UploadResp> => {
+    // 1) 파일 업로드 (filePath / filepath 키 불일치 대응)
+    type UploadResp = { fileName: string; filePath?: string; filepath?: string };
+
+    const uploadFile = async (file: File): Promise<{ fileName: string; filePath: string }> => {
         const fd = new FormData();
         fd.append('file', file);
-        const res = await axiosInstance.post<UploadResp>('/v1/file/upload', fd, {
-        });
-        return res.data;
+        const { data } = await axiosInstance.post<UploadResp>('/v1/file/upload', fd);
+        const filePath = data.filePath ?? data.filepath; // ⬅️ 핵심
+        if (!filePath) {
+            console.error('upload resp:', data);
+            throw new Error('Upload response missing filePath/filepath');
+        }
+        return { fileName: data.fileName, filePath };
     };
 
     // 2) 주주명부 파일 정보 생성
@@ -86,21 +91,24 @@ const ShareholderRegister: React.FC = () => {
         submitterId: number;
         fileName: string;
         filePath: string;
-    }): Promise<JujuListFileResp> => {
-        const res = await axiosInstance.post<JujuListFileResp>('/v1/juju-list-file', {
-            meetingId: args.meetingId,
-            submitterId: args.submitterId,
-            fileName: args.fileName,
-            filePath: args.filePath,
+    }) => {
+        // 디버그: 실제 보내는 값 확인
+        console.log('juju-list-file payload:', args);
+        const res = await axiosInstance.post('/v1/juju-list-file', args, {
+            headers: { 'Content-Type': 'application/json; charset=UTF-8' },
         });
-        return res.data;
+        return res.data as { id: number; meetingId: number; submitterId: number; fileName: string; filePath: string };
     };
 
-    // 3) 주주 목록 저장
+// 3) 주주 목록 저장
     const saveShareholders = async (fileId: number, meetingId: number, list: Shareholder[]) => {
         const payload = list.map(toJujuPayload);
-        await axiosInstance.post(`/v1/juju/file/${fileId}/meeting/${meetingId}`, payload);
+        console.log('save shareholders sample:', payload.slice(0, 3));
+        await axiosInstance.post(`/v1/juju/file/${fileId}/meeting/${meetingId}`, payload, {
+            headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+        });
     };
+
 
 
     // 라우터에서 받은 초기값 프리필 (있으면)
