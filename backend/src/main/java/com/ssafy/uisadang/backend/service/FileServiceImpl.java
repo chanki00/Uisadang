@@ -7,6 +7,7 @@ import com.amazonaws.services.s3.model.PutObjectRequest;
 import com.amazonaws.services.s3.model.S3Object;
 import com.amazonaws.services.s3.model.S3ObjectInputStream;
 import com.amazonaws.util.IOUtils;
+import com.ssafy.uisadang.backend.dto.FileUploadResultDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
@@ -30,22 +31,20 @@ public class FileServiceImpl implements FileService {
 
     @Value("${aws.s3.bucket}")
     private String bucket;
-
     @Override
-    public String uploadFile(MultipartFile file) throws IOException {
+    public FileUploadResultDto uploadFile(MultipartFile file) throws IOException {
         String originalFileName = file.getOriginalFilename();
-        String storedFileName = UUID.randomUUID() + "_" + originalFileName; // UUID와 고유 파일 이름 사용
+        String storedFileName = UUID.randomUUID() + "_" + originalFileName;
 
         ObjectMetadata metadata = new ObjectMetadata();
         metadata.setContentLength(file.getSize());
         metadata.setContentType(file.getContentType());
 
         amazonS3Client.putObject(new PutObjectRequest(bucket, storedFileName, file.getInputStream(), metadata));
-                // .withCannedAcl(CannedAccessControlList.PublicRead)); ACL 설정 삭제
 
-        return amazonS3Client.getUrl(bucket, storedFileName).toString();
+        // 요청하신 DTO 정의에 맞게 (원본 파일명, S3 저장 파일명) 순서로 객체를 생성하여 반환합니다.
+        return new FileUploadResultDto(originalFileName, storedFileName);
     }
-
     @Override
     public ResponseEntity<Resource> downloadFile(String storedFileName) throws IOException {
         // 1. S3에서 파일 객체(S3Object)를 가져옵니다.
