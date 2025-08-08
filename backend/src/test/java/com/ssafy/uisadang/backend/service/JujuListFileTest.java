@@ -30,11 +30,11 @@ public class JujuListFileTest {
     @Autowired
     private MeetingService meetingService;
     @Autowired
-    private MemberRepository memberRepository; // 사용자 생성을 위해 MemberRepository 주입
+    private MemberRepository memberRepository;
 
     // 각 테스트에서 공통으로 사용할 데이터
     private MeetingDto testMeeting;
-    private Member testSubmitter; // 테스트용 사용자(제출자)
+    private Member testSubmitter;
 
     @BeforeEach
     void setUp() {
@@ -48,7 +48,7 @@ public class JujuListFileTest {
         // 2. 생성된 사용자를 'host'로 하여 테스트용 총회를 생성합니다.
         MeetingDto meetingDto = MeetingDto.builder()
                 .title("주주명부 파일 테스트용 총회")
-                .hostId(testSubmitter.getId()) // DTO에 hostId를 설정하여 전달
+                .hostId(testSubmitter.getId())
                 .datetime(LocalDateTime.now().plusDays(60))
                 .isOffline(true)
                 .isPublic(true)
@@ -58,7 +58,7 @@ public class JujuListFileTest {
     }
 
     @Test
-    @DisplayName("성공: 주주명부 파일 생성")
+    @DisplayName("성공: 주주명부 파일 정보 생성")
     void createJujuListFileTest() {
         // given: 새로운 주주명부 파일 정보
         JujuListFileDto newDto = JujuListFileDto.builder()
@@ -67,8 +67,8 @@ public class JujuListFileTest {
                 .filePath("/uploads/juju-list/shareholders_2025_q3.csv")
                 .build();
 
-        // when: 주주명부 파일을 생성하면 (submitterId를 전달하고, 파일 부분은 null로 처리)
-        JujuListFileDto createdDto = jujuListFileService.createJujuListFile(newDto, testSubmitter.getId(), null);
+        // when: 주주명부 파일 정보를 생성하면 (MultipartFile 인자 제거)
+        JujuListFileDto createdDto = jujuListFileService.createJujuListFile(newDto, testSubmitter.getId());
 
         // then: ID가 발급되고, 모든 정보가 올바르게 저장되어야 한다.
         assertNotNull(createdDto.getId());
@@ -79,26 +79,26 @@ public class JujuListFileTest {
     @Test
     @DisplayName("성공: 제출자 ID로 주주명부 파일 목록 조회")
     void getJujuListFilesBySubmitterIdTest() {
-        // given: 현재 테스트 사용자로 2개의 파일을 생성
+        // given: 현재 테스트 사용자로 2개의 파일 정보를 생성
         createDummyJujuListFile("file1.csv");
         createDummyJujuListFile("file2.csv");
 
         // when: 제출자 ID로 파일 목록을 조회하면
         List<JujuListFileDto> foundList = jujuListFileService.getJujuListFilesBySubmitterId(testSubmitter.getId());
 
-        // then: 정확히 2개의 파일만 조회되어야 한다.
+        // then: 정확히 2개의 파일 정보만 조회되어야 한다.
         assertThat(foundList).isNotNull();
         assertThat(foundList.size()).isEqualTo(2);
     }
 
     @Test
-    @DisplayName("성공: 주주명부 파일 삭제")
+    @DisplayName("성공: 주주명부 파일 정보 삭제")
     void deleteJujuListFileTest() {
-        // given: 삭제할 파일을 미리 생성
+        // given: 삭제할 파일 정보를 미리 생성
         JujuListFileDto createdDto = createDummyJujuListFile("to_delete.csv");
         Long idToDelete = createdDto.getId();
 
-        // when: 해당 파일을 삭제하면
+        // when: 해당 파일 정보를 삭제하면
         jujuListFileService.deleteJujuListFile(idToDelete);
 
         // then: 다시 조회했을 때 예외가 발생해야 한다.
@@ -108,7 +108,7 @@ public class JujuListFileTest {
     }
 
     @Test
-    @DisplayName("실패: 존재하지 않는 총회 ID로 파일 생성 시 예외 발생")
+    @DisplayName("실패: 존재하지 않는 총회 ID로 파일 정보 생성 시 예외 발생")
     void createJujuListFile_WithNonExistentMeeting_ShouldThrowException() {
         // given: 존재하지 않는 총회 ID를 사용한 파일 정보
         Long nonExistentMeetingId = 9999L;
@@ -118,14 +118,14 @@ public class JujuListFileTest {
                 .filePath("/uploads/fail.csv")
                 .build();
 
-        // when & then: 파일 생성 시 EntityNotFoundException 예외가 발생해야 한다.
+        // when & then: 파일 정보 생성 시 EntityNotFoundException 예외가 발생해야 한다.
         assertThrows(EntityNotFoundException.class, () -> {
             // 서비스 호출 시그니처를 올바르게 수정
-            jujuListFileService.createJujuListFile(dto, testSubmitter.getId(), null);
+            jujuListFileService.createJujuListFile(dto, testSubmitter.getId());
         });
     }
 
-    // --- 테스트 코드 중복을 줄이기 위한 private 헬퍼 메서드 ---
+    // --- 테스트 코드 중복을 줄이기 위한 private 헬퍼 메서드 (수정됨) ---
     private JujuListFileDto createDummyJujuListFile(String fileName) {
         JujuListFileDto dtoToCreate = JujuListFileDto.builder()
                 .meetingId(testMeeting.getId())
@@ -133,7 +133,7 @@ public class JujuListFileTest {
                 .filePath("/uploads/dummy/" + fileName)
                 .build();
 
-        // createJujuListFile 호출 시 반드시 submitterId를 전달하고, 파일은 null로 처리
-        return jujuListFileService.createJujuListFile(dtoToCreate, testSubmitter.getId(), null);
+        // createJujuListFile 호출 시 더 이상 파일 객체를 전달하지 않음
+        return jujuListFileService.createJujuListFile(dtoToCreate, testSubmitter.getId());
     }
 }
