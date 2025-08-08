@@ -5,6 +5,7 @@ import com.ssafy.uisadang.backend.dto.ProxyDto;
 import com.ssafy.uisadang.backend.service.ProxyService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @Tag(name = "전자위임장 API", description = "전자위임장 관련 API")
+@SecurityRequirement(name = "bearer-key")
 @RestController
 @RequestMapping("/v1/proxy-file")
 @RequiredArgsConstructor
