@@ -85,20 +85,38 @@ const ShareholderRegister: React.FC = () => {
         return { fileName: data.fileName, filePath };
     };
 
-    // 2) 주주명부 파일 정보 생성
+    // 2) 주주명부 파일 정보 생성  — filePath / filepath 둘 다 넣기
     const createJujuListFile = async (args: {
         meetingId: number;
         submitterId: number;
         fileName: string;
-        filePath: string;
+        filePath: string; // 업로드에서 받은 값 (대문자 P)
     }) => {
-        // 디버그: 실제 보내는 값 확인
-        console.log('juju-list-file payload:', args);
-        const res = await axiosInstance.post('/v1/juju-list-file', args, {
-            headers: { 'Content-Type': 'application/json; charset=UTF-8' },
-        });
-        return res.data as { id: number; meetingId: number; submitterId: number; fileName: string; filePath: string };
+        const body: any = {
+            meetingId: args.meetingId,
+            submitterId: args.submitterId,
+            fileName: args.fileName,
+            filePath: args.filePath,   // 문서에 나온 필드
+            filepath: args.filePath,   // 혹시 백엔드가 소문자 p를 기대할 수도 있어서 함께 전송
+        };
+
+        try {
+            console.log('juju-list-file payload:', body);
+            const res = await axiosInstance.post('/v1/juju-list-file', body, {
+                // 굳이 charset 지정 안 해도 됩니다. (일부 서버에서 파싱 문제 예방)
+                headers: { 'Content-Type': 'application/json' },
+            });
+            return res.data as { id: number; meetingId: number; submitterId: number; fileName: string; filePath: string };
+        } catch (e: any) {
+            // 서버가 내려준 에러 전문을 최대한 보여주기
+            console.error('❌ /v1/juju-list-file error:',
+                e?.response?.status,
+                e?.response?.data ?? e?.message
+            );
+            throw e;
+        }
     };
+
 
 // 3) 주주 목록 저장
     const saveShareholders = async (fileId: number, meetingId: number, list: Shareholder[]) => {
