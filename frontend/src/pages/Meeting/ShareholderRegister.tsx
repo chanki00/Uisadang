@@ -2,16 +2,13 @@ import React, { useState } from 'react';
 import Papa from 'papaparse';
 import '../../styles/ShareholderRegister.css';
 import { useUpcomingMeetings } from '../../hooks/useUpcomingMeetings';
-import { Meeting } from '../../types/Meeting';
-import { useLocation, useNavigate } from 'react-router-dom';
-
+import { useLocation } from 'react-router-dom';
 
 interface Shareholder {
-    name: string;
-    id: string;
-    shares: number;
-    proxy: number;
-    type: string;
+    name: string;   // 주주명
+    type: string;   // 주식종류
+    shares: number; // 주식수
+    id: string;     // 주주번호
 }
 
 const ShareholderRegister: React.FC = () => {
@@ -19,8 +16,7 @@ const ShareholderRegister: React.FC = () => {
     const [file, setFile] = useState<File | null>(null);
     const [shareholders, setShareholders] = useState<Shareholder[]>([]);
     const location = useLocation();
-    const { meetingId, meetingTitle } = location.state || {};
-    const [selectedMeetingTitle, setSelectedMeetingTitle] = useState(meetingTitle || '');
+    const { meetingTitle } = location.state || {};
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -36,47 +32,46 @@ const ShareholderRegister: React.FC = () => {
         Papa.parse(file, {
             header: true,
             skipEmptyLines: true,
-            complete: function (results) {
-                const raw = results.data as any[];
-
-                const parsed = raw.map(row => ({
-                    name: row.name,
-                    id: row.id,
-                    shares: Number(row.shares),
-                    proxy: Number(row.proxy),
-                    type: row.type,
+            complete: ({ data }) => {
+                const rows = (data as any[]).map((row) => ({
+                    name: String(row['name'] ?? '').trim(),        // 주주명
+                    type: String(row['type'] ?? '').trim(),        // 주식종류
+                    shares: Number(String(row['shares'] ?? '0').replaceAll(',', '').trim()), // 주식수
+                    id: String(row['id'] ?? '').trim(),            // 주주번호
                 }));
 
-                setShareholders(parsed);
+                const cleaned = rows.filter(
+                    (r) => r.name && r.type && r.id && Number.isFinite(r.shares)
+                );
+
+                setShareholders(cleaned);
             },
-            error: function (err) {
+            error: (err) => {
                 console.error('CSV 파싱 오류:', err.message);
-            }
+            },
         });
 
     };
 
-    const totalProxy = shareholders.reduce((sum, s) => sum + s.proxy, 0);
-
     return (
         <div className="shareholder-container">
             <h2>주주명부 등록</h2>
+
             <div className="info-box">
-                <p>주주명부를 업로드하면 자동으로 주주 정보를 파싱하고 의결권을 계산합니다.</p>
-                <p>파일에는 <strong>이름, 주주번호, 보유 주식 수, 위임권 수 항목</strong>이 포함되어야 합니다.</p>
+                <p>주주명부를 업로드하면 자동으로 주주 정보를 파싱합니다.</p>
+                <p>
+                    파일에는 <strong>주주명, 주식종류, 주식수, 주주번호</strong> 헤더가 포함되어야 합니다.
+                </p>
             </div>
 
             <form
                 onSubmit={(e) => {
                     e.preventDefault();
-                    console.log('📌 선택한 총회:', selectedMeetingTitle);
+                    console.log('📌 선택한 총회:', meetingTitle);
                     console.log('🧾 제출된 주주명부:', shareholders);
-                    const totalProxy = shareholders.reduce((sum, s) => sum + s.proxy, 0);
-                    console.log('🧮 총 위임권 수:', totalProxy);
                     alert('제출되었습니다.');
                 }}
             >
-
                 <div className="form-row">
                     <label>총회 제목</label>
                     <input type="text" value={meetingTitle || ''} readOnly />
@@ -91,13 +86,16 @@ const ShareholderRegister: React.FC = () => {
                         onDrop={(e) => {
                             e.preventDefault();
                             if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-                                handleFileChange({ target: { files: e.dataTransfer.files } } as React.ChangeEvent<HTMLInputElement>);
+                                handleFileChange({
+                                    target: { files: e.dataTransfer.files },
+                                } as unknown as React.ChangeEvent<HTMLInputElement>);
                             }
                         }}
                         onClick={() => document.getElementById('file-input')?.click()}
                     >
                         <p className="upload-text">
-                            파일을 드래그하거나 클릭하여 업로드<br />
+                            파일을 드래그하거나 클릭하여 업로드
+                            <br />
                             <small>.csv 파일만 업로드 가능</small>
                         </p>
                         <input
@@ -132,28 +130,26 @@ const ShareholderRegister: React.FC = () => {
                     <table className="shareholder-table">
                         <thead>
                         <tr>
-                            <th>이름</th>
-                            <th>주주번호</th>
-                            <th>보유 주식 수</th>
-                            <th>위임권 수</th>
+                            <th>주주명</th>
                             <th>주식종류</th>
+                            <th>주식수</th>
+                            <th>주주번호</th>
                         </tr>
                         </thead>
                         <tbody>
                         {shareholders.slice(0, 10).map((s, idx) => (
                             <tr key={idx}>
                                 <td>{s.name}</td>
-                                <td>{s.id}</td>
-                                <td>{s.shares.toLocaleString()}</td>
-                                <td>{s.proxy.toLocaleString()}</td>
                                 <td>{s.type}</td>
+                                <td>{s.shares.toLocaleString()}</td>
+                                <td>{s.id}</td>
                             </tr>
                         ))}
                         </tbody>
                     </table>
 
                     <p>
-                        <strong>{shareholders.length}</strong>명 등록됨 / 총 위임권 수: <strong>{totalProxy.toLocaleString()}주</strong>
+                        <strong>{shareholders.length}</strong>명 등록됨
                     </p>
                 </div>
 
@@ -162,7 +158,9 @@ const ShareholderRegister: React.FC = () => {
                 </div>
 
                 <div className="form-row">
-                    <button type="submit" className="submit-button">등록 완료</button>
+                    <button type="submit" className="submit-button">
+                        등록 완료
+                    </button>
                 </div>
             </form>
         </div>
