@@ -20,7 +20,7 @@ const ScheduleItem: React.FC<Meeting> = ({
     const [isOpen, setIsOpen] = useState(false);
 
     const handleDetailClick = () => {
-        navigate(`/Schedule/${meetingId}`); // ✅ 또는 meetingId
+        navigate(`/Schedule/detail/${meetingId}`); // ✅ 또는 meetingId
     };
 
 
