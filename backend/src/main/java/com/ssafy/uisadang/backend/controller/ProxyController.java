@@ -10,28 +10,30 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
+// [수정] MultipartFile 관련 import 제거
+// import org.springframework.web.multipart.MultipartFile;
+// import org.springframework.http.MediaType;
 
-import java.io.IOException;
+// [수정] IOException 제거
+// import java.io.IOException;
 import java.util.List;
 
 @Tag(name = "전자위임장 API", description = "전자위임장 관련 API")
 @RestController
-@RequestMapping("/v1/proxy-file")
+@RequestMapping("/v1/proxies") // [수정] URL을 '-file' 없이 변경
 @RequiredArgsConstructor
 public class ProxyController {
 
     private final ProxyService proxyService;
 
-    @Operation(summary = "위임장 등록", description = "새로운 위임장 정보와 파일을 등록합니다.")
-    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<ProxyDto> createProxy(
-            @Parameter(description = "위임장 정보 (JSON 형식)", required = true) @RequestPart("proxy") ProxyDto dto,
-            @Parameter(description = "업로드할 위임장 파일", required = true) @RequestPart("file") MultipartFile file) throws IOException {
-        ProxyDto createdProxy = proxyService.createProxy(dto, file);
+    @Operation(summary = "위임장 등록", description = "새로운 위임장 정보를 등록합니다.")
+    // [수정] consumes 속성 제거, 파라미터를 @RequestBody로 변경
+    @PostMapping
+    public ResponseEntity<ProxyDto> createProxy(@RequestBody ProxyDto dto) {
+        // [수정] 파일 없이 DTO만 전달
+        ProxyDto createdProxy = proxyService.createProxy(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdProxy);
     }
 
@@ -65,14 +67,15 @@ public class ProxyController {
         return ResponseEntity.ok(updatedProxy);
     }
 
-    @Operation(summary = "위임장 삭제", description = "특정 위임장과 관련 파일을 삭제합니다.")
+    @Operation(summary = "위임장 삭제", description = "특정 위임장을 삭제합니다.")
     @DeleteMapping("/{proxyId}")
-    public ResponseEntity<Void> deleteProxy(@PathVariable Long proxyId) throws IOException {
+    // [수정] throws IOException 제거
+    public ResponseEntity<Void> deleteProxy(@PathVariable Long proxyId) {
         proxyService.deleteProxy(proxyId);
         return ResponseEntity.noContent().build();
     }
 
-    // 상태 변경 요청을 받기 위한 내부 DTO 클래스
+    // 상태 변경 요청을 받기 위한 내부 DTO 클래스 (원본 유지)
     @Getter
     @Setter
     private static class UpdateProxyStatusRequest {
