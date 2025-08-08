@@ -30,11 +30,11 @@ public class ProposalTest {
     @Autowired
     private MeetingService meetingService;
     @Autowired
-    private MemberRepository memberRepository; // 사용자 생성을 위해 MemberRepository 주입
+    private MemberRepository memberRepository;
 
     // 각 테스트에서 공통으로 사용할 데이터
     private MeetingDto testMeeting;
-    private Member testProposer; // 테스트용 사용자(제안자)
+    private Member testProposer;
 
     @BeforeEach
     void setUp() {
@@ -48,7 +48,7 @@ public class ProposalTest {
         // 2. 생성된 사용자를 'host'로 하여 테스트용 총회를 생성합니다.
         MeetingDto meetingDto = MeetingDto.builder()
                 .title("주주 제안 테스트용 총회")
-                .hostId(testProposer.getId()) // DTO에 hostId를 설정하여 전달
+                .hostId(testProposer.getId())
                 .datetime(LocalDateTime.now().plusDays(40))
                 .isOffline(true)
                 .isPublic(true)
@@ -58,49 +58,51 @@ public class ProposalTest {
     }
 
     @Test
-    @DisplayName("성공: 주주 제안 생성")
+    @DisplayName("성공: 주주 제안 정보 생성")
     void createProposalTest() {
-        // given: 새로운 주주 제안 정보
+        // given: 새로운 주주 제안 정보 (파일 경로 포함)
         ProposalDto newDto = ProposalDto.builder()
                 .meetingId(testMeeting.getId())
                 .jujuNum("PROPOSER-001")
                 .proposalTitle("신규 이사 선임 제안")
                 .proposalSummary("전문성을 갖춘 신규 이사 선임이 필요합니다.")
+                .fileName("proposal_doc.pdf")
+                .filePath("/uploads/proposal/proposal_doc.pdf")
                 .build();
 
-        // when: 주주 제안을 생성하면 (proposerId를 전달하고, 파일 부분은 null로 처리)
-        ProposalDto createdDto = proposalService.createProposal(newDto, testProposer.getId(), null);
+        // when: 주주 제안 정보를 생성하면 (MultipartFile 인자 제거)
+        ProposalDto createdDto = proposalService.createProposal(newDto, testProposer.getId());
 
         // then: ID가 발급되고, 모든 정보가 올바르게 저장되어야 한다.
         assertNotNull(createdDto.getId());
         assertThat(createdDto.getProposerId()).isEqualTo(testProposer.getId());
-        assertThat(createdDto.getJujuNum()).isEqualTo("PROPOSER-001");
         assertThat(createdDto.getProposalTitle()).isEqualTo("신규 이사 선임 제안");
+        assertThat(createdDto.getFilePath()).isEqualTo("/uploads/proposal/proposal_doc.pdf");
     }
 
     @Test
-    @DisplayName("성공: 제안자 ID로 주주 제안 목록 조회 (신규 기능)")
+    @DisplayName("성공: 제안자 ID로 주주 제안 목록 조회")
     void getProposalsByProposerIdTest() {
-        // given: 현재 테스트 사용자로 2개의 제안을 생성
+        // given: 현재 테스트 사용자로 2개의 제안 정보를 생성
         createDummyProposal("PROPOSER-002");
         createDummyProposal("PROPOSER-003");
 
         // when: 제안자 ID로 제안 목록을 조회하면
         List<ProposalDto> foundList = proposalService.getProposalsByProposerId(testProposer.getId());
 
-        // then: 정확히 2개의 제안만 조회되어야 한다.
+        // then: 정확히 2개의 제안 정보만 조회되어야 한다.
         assertThat(foundList).isNotNull();
         assertThat(foundList.size()).isEqualTo(2);
     }
 
     @Test
-    @DisplayName("성공: 주주 제안 삭제")
+    @DisplayName("성공: 주주 제안 정보 삭제")
     void deleteProposalTest() {
-        // given: 삭제할 제안을 미리 생성
+        // given: 삭제할 제안 정보를 미리 생성
         ProposalDto createdDto = createDummyProposal("PROPOSER-004");
         Long idToDelete = createdDto.getId();
 
-        // when: 해당 제안을 삭제하면
+        // when: 해당 제안 정보를 삭제하면
         proposalService.deleteProposal(idToDelete);
 
         // then: 다시 조회했을 때 예외가 발생해야 한다.
@@ -110,7 +112,7 @@ public class ProposalTest {
     }
 
     @Test
-    @DisplayName("실패: 존재하지 않는 총회 ID로 제안 생성 시 예외 발생")
+    @DisplayName("실패: 존재하지 않는 총회 ID로 제안 정보 생성 시 예외 발생")
     void createProposal_WithNonExistentMeeting_ShouldThrowException() {
         // given: 존재하지 않는 총회 ID를 사용한 제안 정보
         Long nonExistentMeetingId = 9999L;
@@ -120,10 +122,10 @@ public class ProposalTest {
                 .proposalTitle("실패 테스트 제안")
                 .build();
 
-        // when & then: 제안 생성 시 EntityNotFoundException 예외가 발생해야 한다.
+        // when & then: 제안 정보 생성 시 EntityNotFoundException 예외가 발생해야 한다.
         assertThrows(EntityNotFoundException.class, () -> {
             // 서비스 호출 시그니처를 올바르게 수정
-            proposalService.createProposal(dto, testProposer.getId(), null);
+            proposalService.createProposal(dto, testProposer.getId());
         });
     }
 
@@ -136,7 +138,7 @@ public class ProposalTest {
                 .proposalSummary("Dummy Summary")
                 .build();
 
-        // createProposal 호출 시 반드시 proposerId를 전달하고, 파일은 null로 처리
-        return proposalService.createProposal(dtoToCreate, testProposer.getId(), null);
+        // createProposal 호출 시 더 이상 파일 객체를 전달하지 않음
+        return proposalService.createProposal(dtoToCreate, testProposer.getId());
     }
 }
