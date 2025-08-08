@@ -1,4 +1,4 @@
-// DocumentUploadPage.tsx
+// src/pages/Document/DocumentUploadPage.tsx
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import '../../styles/DocumentUploadPage.css';
@@ -91,11 +91,10 @@ const DocumentUploadPage: React.FC = () => {
     try {
       setSubmitting(true);
 
-      // [1] 파일 업로드 (multipart/form-data) — 헤더 명시 ❌
+      // [1] 파일 업로드 (multipart/form-data) — 헤더 명시 ❌ (브라우저가 boundary 자동 세팅)
       const form = new FormData();
       form.append('file', file as File);
 
-      // ❗ uploadRes 변수를 받아와야 다음 단계에서 fileName/filePath 사용 가능
       const uploadRes = await axiosInstance.post<FileUploadResponse>('/v1/file/upload', form);
       const { fileName, filePath } = uploadRes.data;
 
@@ -142,7 +141,6 @@ const DocumentUploadPage: React.FC = () => {
       }
     } catch (err: any) {
       console.error(err);
-      // 백엔드 메시지 있으면 보여주기
       const m =
         err?.response?.data?.message ||
         err?.response?.data?.error ||
