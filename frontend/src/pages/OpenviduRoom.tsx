@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from "react";
 import { useParams } from 'react-router-dom';
 import {
   LocalVideoTrack,
@@ -39,8 +39,6 @@ function configureUrls() {
         }
     }
 }
-
-
 
 function OpenViduRoom() {
   const [role, setRole] = useState<"관리자" | "참가자">("참가자");

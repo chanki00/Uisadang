@@ -1,5 +1,5 @@
 // components/organisms/AdminDashboard.tsx
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import axios from "axios";
 import {
   createLocalAudioTrack,
@@ -13,6 +13,13 @@ import AudioComponent from "../molecules/AudioComponent";
 import VideoWrapper from "../atoms/VideoWrapper";
 import RecordingList, {Recording} from "../molecules/RecordingList";
 import './AdminDashboard.css';
+
+
+declare function httpRequest(
+  method: string,
+  url: string,
+  body?: any
+): Promise<[any, any]>;
 
 function AdminDashboard({
   room,
@@ -43,6 +50,8 @@ function AdminDashboard({
       setLocalAudioTrack(micTrack);
       setIsStreaming(true);
       console.log("🎥 스트리밍 시작됨");
+
+      ensureRecordingRunning();
     }
   }
 
@@ -66,6 +75,8 @@ function AdminDashboard({
       setLocalAudioTrack(undefined);
       setIsStreaming(false);
       console.log("🎥 스트리밍 종료됨");
+
+      stopRecordingIfAny();
     }
   }
 
@@ -122,32 +133,34 @@ function AdminDashboard({
     }
   };
 
-  const handleRecordingToggle = async () => {
+  const ensureRecordingRunning = useCallback(async () => {
+    if (!room?.name || isRecording) return;
     try {
-      const roomName = room?.name;
-      if (!roomName) {
-        alert("방 정보가 없습니다.");
-        return;
-      }
-
-      if (!isRecording) {
-        const res = await axios.post("http://localhost:6080/recordings/start", {
-          roomName,
-        });
-        console.log("🎥 녹화 시작:", res.data);
-        setIsRecording(true);
-      } else {
-        const res = await axios.post("http://localhost:6080/recordings/stop", {
-          roomName,
-        });
-        console.log("🛑 녹화 종료:", res.data);
-        setIsRecording(false);
-      }
-    } catch (error) {
-      console.error("녹화 제어 중 오류:", error);
-      alert("녹화 중 문제가 발생했습니다.");
+      // 스트리밍 시작 직후 트랙 publish가 settle 되도록 아주 짧게 대기(선택)
+      await new Promise((r) => setTimeout(r, 300));
+      await axios.post("http://localhost:6080/recordings/start", {
+        roomName: room.name,
+      });
+      setIsRecording(true);
+      console.log("🎥 자동 녹화 시작");
+    } catch (e) {
+      console.error("자동 녹화 시작 실패:", e);
     }
-  };
+  }, [room, isRecording, setIsRecording]);
+
+  const stopRecordingIfAny = useCallback(async () => {
+    if (!room?.name || !isRecording) return;
+    try {
+      await axios.post("http://localhost:6080/recordings/stop", {
+        roomName: room.name,
+      });
+      setIsRecording(false);
+      console.log("🛑 자동 녹화 종료");
+    } catch (e) {
+      console.error("자동 녹화 종료 실패:", e);
+    }
+  }, [room, isRecording, setIsRecording]);
+
 
   useEffect(() => {
     const handleData = (payload: Uint8Array) => {
@@ -174,7 +187,43 @@ function AdminDashboard({
     };
   }, [room, speakingRequests, setSpeakingRequests]);
 
+  const listRecordings = useCallback(async () => {
+    try {
+      let url = "http://localhost:6080/recordings";
+      const currentRoomId = room?.name || "";
+      if (currentRoomId) {
+        url += `?roomId=${encodeURIComponent(currentRoomId)}`;
+      }
 
+      const res = await axios.get(url);
+      setRecordings(res.data?.recordings ?? []);
+    } catch (error) {
+      console.error(error);
+      setRecordings([]);
+    }
+  }, [room]);
+
+  useEffect(() => {
+    listRecordings();
+  }, [listRecordings]);
+
+  const handlePlay = (name: string) => {
+    // 기존 재생 로직 연결
+    (window as any).displayRecording
+      ? (window as any).displayRecording(name)
+      : console.log("play:", name);
+  };
+
+  const handleDelete = async (name: string) => {
+    if (!window.confirm(`${name} 녹화를 삭제할까요?`)) return;
+    try {
+      await axios.delete(`http://localhost:6080/recordings/${encodeURIComponent(name)}`);
+      listRecordings();
+    } catch (err) {
+      console.error(err);
+      alert("삭제 중 오류 발생");
+    }
+  };
 
   return (
     <div className="admin-dashboard-container">
@@ -325,7 +374,13 @@ function AdminDashboard({
 
         <aside className="admin-right-panel">
           <div className="admin-section">
-            <h3>스트리밍 제어</h3>
+            <div className="streaming-header">
+              <h3>스트리밍 제어</h3>
+              <span className={`recording-pill ${isRecording ? "on" : "off"}`}>
+                <span className="dot" />
+                {isRecording ? "녹화중" : "녹화 대기"}
+              </span>
+            </div>
             {localTrack && (
               <div className="admin-video-preview">
                 <VideoWrapper>
@@ -357,20 +412,6 @@ function AdminDashboard({
               <li>이투자 (8.7%)</li>
               <li>박기업 (6.3%)</li>
             </ul>
-          </div>
-          <div className="recording-control">
-            <button
-              onClick={handleRecordingToggle}
-              className={isRecording ? "btn btn-danger" : "btn btn-primary"}
-            >
-              {isRecording ? "Stop Recording" : "Start Recording"}
-            </button>
-            <h3>녹화 목록</h3>
-            <RecordingList
-              recordings={recordings}
-              // onPlay={handlePlay}
-              // onDelete={handleDelete}
-            />
           </div>
         </aside>
       </main>
