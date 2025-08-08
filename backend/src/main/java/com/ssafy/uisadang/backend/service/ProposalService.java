@@ -1,7 +1,7 @@
 package com.ssafy.uisadang.backend.service;
 
 import com.ssafy.uisadang.backend.dto.ProposalDto;
-import org.springframework.web.multipart.MultipartFile;
+// import org.springframework.web.multipart.MultipartFile; // 더 이상 필요 없으므로 제거
 
 import java.util.List;
 
@@ -11,15 +11,14 @@ import java.util.List;
 public interface ProposalService {
 
     /**
-     * 새로운 주주 제안을 생성합니다.
-     * 파일이 있는 경우 파일 업로드도 함께 처리합니다.
+     * 새로운 주주 제안 정보를 DB에 저장합니다.
+     * (파일 첨부는 선택 사항이며, 첨부 시 /api/v1/files/upload API를 먼저 사용해야 합니다.)
      *
-     * @param dto 생성할 제안 데이터가 담긴 DTO
-     * @param proposerId 제안한 사용자의 ID (JWT 등에서 추출)
-     * @param file 함께 업로드된 증빙 파일 (선택 사항)
-     * @return 생성된 주주 제안 정보 (ID 및 파일 경로 포함)
+     * @param dto 생성할 제안 정보(파일 경로, 원본명 포함)가 담긴 DTO
+     * @param proposerId 제안한 사용자의 ID
+     * @return 생성된 주주 제안 정보
      */
-    ProposalDto createProposal(ProposalDto dto, Long proposerId, MultipartFile file);
+    ProposalDto createProposal(ProposalDto dto, Long proposerId); // MultipartFile 제거
 
     /**
      * ID로 특정 주주 제안을 조회합니다.
