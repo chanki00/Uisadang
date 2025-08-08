@@ -44,6 +44,18 @@ public class SwaggerConfig {
     }
 
     @Bean
+    public GroupedOpenApi FileApi() {
+        return GroupedOpenApi.builder()
+                .group("0. 파일 API")
+                .pathsToMatch("/v1/file/**")
+                .addOpenApiCustomizer(openApi ->
+                        openApi.addSecurityItem(new SecurityRequirement().addList("bearerAuth"))
+                )
+                .build();
+    }
+        
+
+    @Bean
     public GroupedOpenApi memberApi() {
         return GroupedOpenApi.builder()
                 .group("1. 회원-API")
