@@ -41,22 +41,6 @@ public class FileController {
         return fileService.downloadFile(storedFileName);
     }
 
-    // --- [수정된 부분] ---
-    @Operation(summary = "파일 수정", description = "기존 파일을 삭제하고 새 파일을 업로드하여 수정합니다.")
-    @PostMapping(value = "/update/{oldStoredFileName}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<FileUploadResultDto> updateFile( // 반환 타입을 FileUploadResultDto로 변경
-                                                           @Parameter(description = "수정할 기존 파일의 S3 내 저장 이름", required = true)
-                                                           @PathVariable String oldStoredFileName,
-                                                           @Parameter(description = "새로 업로드할 파일", required = true)
-                                                           @RequestParam("newFile") MultipartFile newFile
-    ) throws IOException {
-        // fileService.updateFile()은 이제 DTO를 반환합니다.
-        FileUploadResultDto resultDto = fileService.updateFile(oldStoredFileName, newFile);
-
-        // 받은 DTO를 그대로 응답합니다.
-        return ResponseEntity.ok(resultDto);
-    }
-
     @Operation(summary = "파일 삭제", description = "S3에 저장된 파일을 삭제합니다.")
     @DeleteMapping("/delete/{storedFileName}")
     public ResponseEntity<Void> deleteFile(

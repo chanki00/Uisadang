@@ -72,17 +72,6 @@ public class FileServiceImpl implements FileService {
     }
 
     @Override
-    public FileUploadResultDto updateFile(String oldStoredFileName, MultipartFile newFile) throws IOException {
-        // 1. 기존 파일이 존재하는 경우 삭제
-        if (oldStoredFileName != null && !oldStoredFileName.isEmpty()) {
-            deleteFile(oldStoredFileName);
-        }
-
-        // 2. 새 파일을 업로드하고 그 결과를 반환 (uploadFile 메소드 재사용)
-        return uploadFile(newFile);
-    }
-
-    @Override
     public void deleteFile(String storedFileName) {
         amazonS3Client.deleteObject(bucket, storedFileName);
     }

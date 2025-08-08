@@ -28,16 +28,6 @@ public interface FileService {
     ResponseEntity<Resource> downloadFile(String storedFileName) throws IOException;
 
     /**
-     * S3에 저장된 파일을 수정(기존 파일 삭제 후 새 파일 업로드)합니다.
-     *
-     * @param oldStoredFileName 삭제할 기존 파일의 S3 내 이름
-     * @param newFile 새로 업로드할 파일
-     * @return 새로 업로드된 파일의 정보가 담긴 DTO
-     * @throws IOException 파일 처리 중 오류 발생 시
-     */
-    FileUploadResultDto updateFile(String oldStoredFileName, MultipartFile newFile) throws IOException;
-
-    /**
      * S3에 저장된 파일을 삭제합니다.
      *
      * @param storedFileName 삭제할 파일의 S3 내 이름
