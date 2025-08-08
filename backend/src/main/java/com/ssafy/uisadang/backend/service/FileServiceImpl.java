@@ -40,8 +40,8 @@ public class FileServiceImpl implements FileService {
         metadata.setContentLength(file.getSize());
         metadata.setContentType(file.getContentType());
 
-        amazonS3Client.putObject(new PutObjectRequest(bucket, storedFileName, file.getInputStream(), metadata)
-                .withCannedAcl(CannedAccessControlList.PublicRead));
+        amazonS3Client.putObject(new PutObjectRequest(bucket, storedFileName, file.getInputStream(), metadata));
+                // .withCannedAcl(CannedAccessControlList.PublicRead)); ACL 설정 삭제
 
         return amazonS3Client.getUrl(bucket, storedFileName).toString();
     }
