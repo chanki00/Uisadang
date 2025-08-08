@@ -30,11 +30,11 @@ public class RelatedTest {
 
     // --- 테스트 데이터 생성을 위한 의존성 주입 ---
     @Autowired
-    private MeetingService meetingService; // MeetingDto 구조를 반영하기 위해 Service 사용
+    private MeetingService meetingService;
     @Autowired
-    private AgendaService agendaService;   // AgendaDto 구조를 반영하기 위해 Service 사용
+    private AgendaService agendaService;
     @Autowired
-    private MemberRepository memberRepository; // 사용자 생성을 위해 Repository 사용
+    private MemberRepository memberRepository;
 
     // 각 테스트에서 공통으로 사용할 데이터
     private MeetingDto testMeeting;
@@ -47,24 +47,22 @@ public class RelatedTest {
         testSubmitter = memberRepository.save(Member.builder()
                 .email("test.submitter@example.com")
                 .name("테스트제출자")
-                // ... 기타 Member 엔티티의 필수 필드들을 여기에 추가 ...
                 .build());
 
-        // 2. 생성된 사용자를 'host'로 하여 테스트용 총회를 생성합니다. (MeetingDto 사용)
+        // 2. 생성된 사용자를 'host'로 하여 테스트용 총회를 생성합니다.
         MeetingDto meetingDto = MeetingDto.builder()
                 .title("테스트용 정기총회")
-                .hostId(testSubmitter.getId()) // DTO에 hostId를 설정하여 전달
+                .hostId(testSubmitter.getId())
                 .datetime(LocalDateTime.now().plusDays(30))
                 .isOffline(true)
                 .isPublic(true)
                 .status(MeetingStatus.예정)
                 .build();
-        // createMeeting 서비스는 내부적으로 hostId를 이용해 Member를 조회하고 관계를 설정해야 합니다.
         testMeeting = meetingService.createMeeting(meetingDto);
 
-        // 3. 생성된 총회를 기반으로 테스트용 안건을 생성합니다. (AgendaDto 사용)
+        // 3. 생성된 총회를 기반으로 테스트용 안건을 생성합니다.
         AgendaDto agendaDto = AgendaDto.builder()
-                .meetingId(testMeeting.getId()) // DTO에 meetingId를 설정
+                .meetingId(testMeeting.getId())
                 .title("테스트 안건: 이사 선임의 건")
                 .type(AgendaType.보통결의)
                 .description("신규 이사 선임에 대한 안건입니다.")
@@ -81,12 +79,14 @@ public class RelatedTest {
                 .agendaId(testAgenda.getId())
                 .jujuNum("SH-DEC-001")
                 .reason("해당 안건의 후보자와 특수관계인임")
+                // DTO에 파일 관련 필드가 있어도 서비스에서 무시되므로 테스트에 영향 없음
                 .fileName("proof.pdf")
                 .filePath("/uploads/proof.pdf")
                 .build();
 
-        // when: 신고를 생성하면 (서비스 호출 시 submitterId와 file(null)을 함께 전달)
-        RelatedDto createdDto = relatedService.createRelated(newDto, testSubmitter.getId(), null);
+        // when: 신고를 생성하면 (서비스 호출 시 파일 파라미터 제거)
+        // [수정] 파일 관련 파라미터(null)를 제거합니다.
+        RelatedDto createdDto = relatedService.createRelated(newDto, testSubmitter.getId());
 
         // then: ID가 발급되고, 모든 정보가 올바르게 저장되어야 한다.
         assertNotNull(createdDto.getId());
@@ -157,8 +157,9 @@ public class RelatedTest {
                 .build();
 
         // when & then: 신고 생성 시 EntityNotFoundException 예외가 발생해야 한다.
+        // [수정] 파일 관련 파라미터(null)를 제거합니다.
         assertThrows(EntityNotFoundException.class, () -> {
-            relatedService.createRelated(dto, testSubmitter.getId(), null);
+            relatedService.createRelated(dto, testSubmitter.getId());
         });
     }
 
@@ -170,7 +171,7 @@ public class RelatedTest {
                 .jujuNum(jujuNum)
                 .reason(reason)
                 .build();
-        // createRelated 호출 시 반드시 submitterId를 전달해야 함
-        return relatedService.createRelated(dto, testSubmitter.getId(), null);
+        // [수정] 파일 관련 파라미터(null)를 제거합니다.
+        return relatedService.createRelated(dto, testSubmitter.getId());
     }
 }

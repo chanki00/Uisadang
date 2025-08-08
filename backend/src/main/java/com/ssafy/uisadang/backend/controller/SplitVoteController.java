@@ -3,7 +3,6 @@ package com.ssafy.uisadang.backend.controller;
 import com.ssafy.uisadang.backend.constants.SplitVoteStatus;
 import com.ssafy.uisadang.backend.dto.SplitVoteDto;
 import com.ssafy.uisadang.backend.service.SplitVoteService;
-// import com.ssafy.uisadang.backend.service.FileService; // 파일 처리 서비스가 있다면 주입
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -12,16 +11,13 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -33,30 +29,8 @@ import java.util.List;
 public class SplitVoteController {
 
     private final SplitVoteService splitVoteService;
-    // private final FileService fileService; // 파일 저장을 위한 서비스 (가정)
 
-    // --- 신규 추가: 파일 업로드 전용 API ---
-    @Operation(summary = "불통일 의결권 증빙 파일 업로드", description = "증빙 파일을 서버에 업로드하고, 저장된 파일명과 경로를 반환받습니다.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "파일 업로드 성공"),
-            @ApiResponse(responseCode = "400", description = "잘못된 파일 형식 또는 크기 초과")
-    })
-    @PostMapping(value = "/uploads", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<FileUploadResponse> uploadFile(
-            @Parameter(description = "업로드할 증빙 파일", required = true) @RequestPart("file") MultipartFile file
-    ) {
-        // 실제로는 FileService를 통해 파일을 저장하고, 저장된 경로와 파일명을 반환받아야 합니다.
-        // FileUploadResponse response = fileService.upload(file, "split-vote-files");
-        // 아래는 로직을 보여주기 위한 예시 코드입니다.
-        FileUploadResponse response = new FileUploadResponse(
-                file.getOriginalFilename(),
-                "/uploads/split-vote/" + System.currentTimeMillis() + "_" + file.getOriginalFilename()
-        );
-        return ResponseEntity.ok(response);
-    }
-
-    // --- 수정된 부분: 불통일 의결권 신청 생성 ---
-    @Operation(summary = "불통일 의결권 신청 생성", description = "새로운 불통일 의결권 행사를 신청합니다. 파일 정보는 DTO에 포함하여 전송합니다.")
+    @Operation(summary = "불통일 의결권 신청 생성", description = "새로운 불통일 의결권 행사를 신청합니다.") // 파일 관련 설명 수정
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "신청 생성 성공",
                     content = @Content(schema = @Schema(implementation = SplitVoteDto.class))),
@@ -64,13 +38,12 @@ public class SplitVoteController {
             @ApiResponse(responseCode = "401", description = "인증되지 않은 사용자"),
             @ApiResponse(responseCode = "404", description = "관련된 총회, 안건 또는 사용자를 찾을 수 없음")
     })
-    @PostMapping // consumes 속성 제거, @RequestBody로 변경
+    @PostMapping
     public ResponseEntity<SplitVoteDto> create(
             @Parameter(hidden = true) @AuthenticationPrincipal Long userId,
-            @RequestBody SplitVoteDto dto // @RequestPart -> @RequestBody
+            @RequestBody SplitVoteDto dto
     ) {
-        // 서비스 호출 시, MultipartFile 파라미터는 이제 사용하지 않으므로 null을 전달합니다.
-        SplitVoteDto createdDto = splitVoteService.createSplitVote(dto, userId, null);
+        SplitVoteDto createdDto = splitVoteService.createSplitVote(dto, userId);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdDto);
     }
 
@@ -110,7 +83,6 @@ public class SplitVoteController {
     public ResponseEntity<SplitVoteDto> updateStatus(
             @Parameter(description = "상태를 변경할 신청의 ID", required = true) @PathVariable Long id,
             @RequestBody StatusUpdateRequest request) {
-        // 서비스의 타입 안정성을 위해 String을 Enum으로 변환하여 전달
         SplitVoteStatus status = SplitVoteStatus.valueOf(request.getStatus());
         SplitVoteDto updatedDto = splitVoteService.updateSplitVoteStatus(id, status, request.getRejectionReason());
         return ResponseEntity.ok(updatedDto);
@@ -127,15 +99,7 @@ public class SplitVoteController {
         return ResponseEntity.noContent().build();
     }
 
-    /**
-     * 파일 업로드 응답을 위한 내부 DTO 클래스
-     */
-    @Getter
-    @AllArgsConstructor
-    static class FileUploadResponse {
-        private String fileName;
-        private String filePath;
-    }
+    // [수정] 파일 업로드 응답 DTO 제거
 
     /**
      * 상태 변경 요청을 받기 위한 내부 DTO 클래스

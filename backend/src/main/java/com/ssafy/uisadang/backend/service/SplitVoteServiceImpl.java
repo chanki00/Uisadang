@@ -14,8 +14,8 @@ import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
-// import com.ssafy.uisadang.backend.util.FileUtil; // 파일 처리 유틸리티가 있다면 주입
+// [수정] MultipartFile import 제거
+// import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -28,12 +28,12 @@ public class SplitVoteServiceImpl implements SplitVoteService {
     private final SplitVoteRepository splitVoteRepository;
     private final MeetingRepository meetingRepository;
     private final AgendaRepository agendaRepository;
-    private final MemberRepository memberRepository; // MemberRepository 의존성 추가
-    // private final FileUtil fileUtil; // 파일 처리를 위한 유틸 클래스 (가정)
+    private final MemberRepository memberRepository;
 
     @Override
     @Transactional
-    public SplitVoteDto createSplitVote(SplitVoteDto dto, Long requesterId, MultipartFile file) {
+
+    public SplitVoteDto createSplitVote(SplitVoteDto dto, Long requesterId) {
         // 1. 연관 엔티티 조회
         Member requester = memberRepository.findById(requesterId)
                 .orElseThrow(() -> new EntityNotFoundException("사용자를 찾을 수 없습니다. ID: " + requesterId));
@@ -46,15 +46,7 @@ public class SplitVoteServiceImpl implements SplitVoteService {
         SplitVote splitVote = convertToEntity(dto, meeting, agenda, requester);
         splitVote.setRequestedAt(LocalDateTime.now()); // 신청 시각은 서버 시간 기준으로 설정
 
-        // 3. 파일 처리 로직 (파일이 존재할 경우)
-        if (file != null && !file.isEmpty()) {
-            // String originalFileName = file.getOriginalFilename();
-            // String storedFilePath = fileUtil.upload(file, "split-vote-files"); // 예시: 파일 저장 및 경로 반환
-            // splitVote.setFileName(originalFileName);
-            // splitVote.setFilePath(storedFilePath);
-            splitVote.setFileName(dto.getFileName());
-            splitVote.setFilePath(dto.getFilePath());
-        }
+        // 3. 파일 처리 로직 전체를 제거합니다.
 
         // 4. 엔티티 저장
         SplitVote savedSplitVote = splitVoteRepository.save(splitVote);
@@ -89,7 +81,6 @@ public class SplitVoteServiceImpl implements SplitVoteService {
                 .collect(Collectors.toList());
     }
 
-    // --- 인터페이스에 추가된 메소드 구현 ---
     @Override
     @Transactional(readOnly = true)
     public List<SplitVoteDto> getSplitVotesByRequesterId(Long requesterId) {
@@ -108,32 +99,32 @@ public class SplitVoteServiceImpl implements SplitVoteService {
         splitVote.setStatus(status);
         if (status == SplitVoteStatus.승인) {
             splitVote.setApprovedAt(LocalDateTime.now());
-            splitVote.setRejectionReason(null); // 반려 사유는 초기화
+            splitVote.setRejectionReason(null);
         } else if (status == SplitVoteStatus.반려) {
             splitVote.setRejectionReason(rejectionReason);
-            splitVote.setApprovedAt(null); // 승인 일시는 초기화
+            splitVote.setApprovedAt(null);
         }
 
-        return convertToDto(splitVote); // 변경 감지에 의해 자동 업데이트됨
+        return convertToDto(splitVote);
     }
 
     @Override
     @Transactional
     public void deleteSplitVote(Long id) {
-        if (!splitVoteRepository.existsById(id)) {
-            throw new EntityNotFoundException("삭제할 신청을 찾을 수 없습니다. ID: " + id);
-        }
-        splitVoteRepository.deleteById(id);
+        SplitVote splitVote = splitVoteRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("삭제할 신청을 찾을 수 없습니다. ID: " + id));
+        // 파일 기능이 제거되었으므로, 관련 파일 삭제 로직은 필요 없습니다.
+        splitVoteRepository.delete(splitVote);
     }
 
-    // --- private 헬퍼 메서드 (수정됨) ---
+    // --- private 헬퍼 메서드 (원본 유지) ---
 
     private SplitVoteDto convertToDto(SplitVote entity) {
         return SplitVoteDto.builder()
                 .id(entity.getId())
                 .agendaId(entity.getAgenda().getId())
                 .meetingId(entity.getMeeting().getId())
-                .requesterId(entity.getRequester().getId()) // requesterId 추가
+                .requesterId(entity.getRequester().getId())
                 .jujuNum(entity.getJujuNum())
                 .stocks(entity.getStocks())
                 .status(entity.getStatus())
@@ -149,12 +140,12 @@ public class SplitVoteServiceImpl implements SplitVoteService {
         return SplitVote.builder()
                 .meeting(meeting)
                 .agenda(agenda)
-                .requester(requester) // requester 추가
+                .requester(requester)
                 .jujuNum(dto.getJujuNum())
                 .stocks(dto.getStocks())
                 .status(dto.getStatus())
-                .fileName(dto.getFileName())
-                .filePath(dto.getFilePath())
+                .fileName(dto.getFileName()) // DTO의 값을 그대로 사용 (클라이언트에서 null로 오면 null로 저장됨)
+                .filePath(dto.getFilePath()) // DTO의 값을 그대로 사용 (클라이언트에서 null로 오면 null로 저장됨)
                 .build();
     }
 }

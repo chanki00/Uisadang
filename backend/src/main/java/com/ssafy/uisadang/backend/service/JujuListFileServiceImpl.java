@@ -11,8 +11,7 @@ import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
-// import com.ssafy.uisadang.backend.util.FileUtil; // 파일 처리 유틸리티가 있다면 주입
+// import org.springframework.web.multipart.MultipartFile; // 더 이상 필요 없으므로 제거
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -23,33 +22,21 @@ public class JujuListFileServiceImpl implements JujuListFileService {
 
     private final JujuListFileRepository jujuListFileRepository;
     private final MeetingRepository meetingRepository;
-    private final MemberRepository memberRepository; // MemberRepository 의존성 추가
-    // private final FileUtil fileUtil; // 파일 처리를 위한 유틸 클래스 (가정)
+    private final MemberRepository memberRepository;
 
     @Override
     @Transactional
-    public JujuListFileDto createJujuListFile(JujuListFileDto dto, Long submitterId, MultipartFile file) {
+    public JujuListFileDto createJujuListFile(JujuListFileDto dto, Long submitterId) {
         // 1. 연관 엔티티 조회
         Member submitter = memberRepository.findById(submitterId)
                 .orElseThrow(() -> new EntityNotFoundException("사용자를 찾을 수 없습니다. ID: " + submitterId));
         Meeting meeting = meetingRepository.findById(dto.getMeetingId())
                 .orElseThrow(() -> new EntityNotFoundException("총회를 찾을 수 없습니다. ID: " + dto.getMeetingId()));
 
-        // 2. DTO를 엔티티로 변환
+        // 2. DTO를 엔티티로 변환 (파일 정보는 DTO에 이미 담겨 있음)
         JujuListFile jujuListFile = convertToEntity(dto, meeting, submitter);
 
-        // 3. 파일 처리 로직 (파일이 존재할 경우)
-        if (file != null && !file.isEmpty()) {
-            // 별도의 파일 처리 유틸리티를 사용하여 파일을 저장하고, 저장된 경로를 반환받는 로직
-            // String originalFileName = file.getOriginalFilename();
-            // String storedFilePath = fileUtil.upload(file, "juju-list-files");
-            // jujuListFile.setFileName(originalFileName);
-            // jujuListFile.setFilePath(storedFilePath);
-
-            // 현재는 DTO에 담긴 파일 정보를 그대로 사용
-            jujuListFile.setFileName(dto.getFileName());
-            jujuListFile.setFilePath(dto.getFilePath());
-        }
+        // 3. 물리적인 파일 처리 로직이 완전히 사라짐.
 
         // 4. 엔티티 저장
         JujuListFile savedFile = jujuListFileRepository.save(jujuListFile);
@@ -69,7 +56,6 @@ public class JujuListFileServiceImpl implements JujuListFileService {
     @Override
     @Transactional(readOnly = true)
     public List<JujuListFileDto> getJujuListFilesByMeetingId(Long meetingId) {
-        // 총회 존재 여부 확인 로직 (선택 사항이지만 안정성을 높임)
         if (!meetingRepository.existsById(meetingId)) {
             throw new EntityNotFoundException("총회를 찾을 수 없습니다. ID: " + meetingId);
         }
@@ -94,15 +80,8 @@ public class JujuListFileServiceImpl implements JujuListFileService {
         JujuListFile entity = jujuListFileRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("삭제할 주주명부 파일을 찾을 수 없습니다. ID: " + id));
 
-        // 실제 파일 삭제 로직은 파일 서비스에 위임하는 것이 좋습니다.
-        // if (entity.getFilePath() != null && !entity.getFilePath().isEmpty()) {
-        //     fileUtil.delete(entity.getFilePath());
-        // }
-
         jujuListFileRepository.deleteById(id);
     }
-
-    // --- private 헬퍼 메서드 ---
 
     private JujuListFileDto convertToDto(JujuListFile entity) {
         Long submitterId = (entity.getSubmitter() != null) ? entity.getSubmitter().getId() : null;

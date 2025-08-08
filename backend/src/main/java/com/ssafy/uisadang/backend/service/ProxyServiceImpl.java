@@ -10,19 +10,12 @@ import com.ssafy.uisadang.backend.repository.MemberRepository;
 import com.ssafy.uisadang.backend.repository.ProxyRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.StringUtils;
-import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
+// 파일 관련 import 제거
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -34,40 +27,28 @@ public class ProxyServiceImpl implements ProxyService {
     private final MeetingRepository meetingRepository;
     private final MemberRepository memberRepository;
 
-    @Value("${file.upload-dir}")
-    private String uploadDir;
-
     @Override
     @Transactional
-    public ProxyDto createProxy(ProxyDto dto, MultipartFile file) throws IOException {
-        // 1. 연관 엔티티 조회
+// [수정] 인터페이스에 맞게 userId 파라미터를 추가합니다.
+    public ProxyDto createProxy(ProxyDto dto, Long userId) {
+        // 1. 연관 엔티티 'Meeting' 조회
         Meeting meeting = meetingRepository.findById(dto.getMeetingId())
                 .orElseThrow(() -> new EntityNotFoundException("해당 총회를 찾을 수 없습니다. ID: " + dto.getMeetingId()));
-        Member member = memberRepository.findById(dto.getMemberId())
-                .orElseThrow(() -> new EntityNotFoundException("해당 회원을 찾을 수 없습니다. ID: " + dto.getMemberId()));
 
-        // 2. 파일 저장 로직
-        String originalFileName = StringUtils.cleanPath(file.getOriginalFilename());
-        String extension = StringUtils.getFilenameExtension(originalFileName);
-        String storedFileName = UUID.randomUUID() + "." + extension;
-        Path targetLocation = Paths.get(uploadDir).resolve(storedFileName);
+        // 2. 위임장을 생성하는 'Member' 조회
+        Member member = memberRepository.findById(userId)
+                .orElseThrow(() -> new EntityNotFoundException("해당 회원을 찾을 수 없습니다. ID: " + userId));
 
-        Files.createDirectories(targetLocation.getParent());
-        Files.copy(file.getInputStream(), targetLocation);
-
-        // 3. DTO -> Entity 변환 (서비스 계층에서 직접 처리)
+        // 3. DTO -> Entity 변환
         Proxy proxy = Proxy.builder()
                 .meeting(meeting)
-                .member(member)
+                .member(member) // 인증된 사용자로 설정
                 .jujuNum(dto.getJujuNum())
                 .nationality(dto.getNationality())
                 .notaryOffice(dto.getNotaryOffice())
                 .delegatedStocks(dto.getDelegatedStocks())
                 .proxyType(dto.getProxyType())
-                .fileName(originalFileName)
-                .filePath(targetLocation.toString())
                 .build();
-        // @PrePersist에 의해 status는 '대기', submittedAt은 현재 시간으로 자동 설정됨
 
         Proxy savedProxy = proxyRepository.save(proxy);
         return entityToDto(savedProxy);
@@ -112,21 +93,19 @@ public class ProxyServiceImpl implements ProxyService {
 
     @Override
     @Transactional
-    public void deleteProxy(Long proxyId) throws IOException {
+    // throws IOException 제거
+    public void deleteProxy(Long proxyId) {
         Proxy proxy = proxyRepository.findById(proxyId)
                 .orElseThrow(() -> new EntityNotFoundException("해당 위임장을 찾을 수 없습니다. ID: " + proxyId));
 
-        // 물리적 파일 삭제
-        if (proxy.getFilePath() != null && !proxy.getFilePath().isEmpty()) {
-            Path fileToDelete = Paths.get(proxy.getFilePath());
-            Files.deleteIfExists(fileToDelete);
-        }
+        // 물리적 파일 삭제 로직 전체 제거
 
         // DB에서 엔티티 삭제
         proxyRepository.delete(proxy);
     }
 
-    // Entity -> DTO 변환을 위한 private 헬퍼 메소드
+    // Entity -> DTO 변환 헬퍼 메소드 (원본 유지)
+    // 만약 Proxy, ProxyDto 객체에서도 fileName, filePath를 제거하셨다면 이 부분도 수정해야 합니다.
     private ProxyDto entityToDto(Proxy entity) {
         return ProxyDto.builder()
                 .proxyId(entity.getId())

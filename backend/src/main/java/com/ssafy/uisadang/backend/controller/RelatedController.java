@@ -12,25 +12,26 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
+// [수정] 파일 관련 import 제거
+// import org.springframework.http.MediaType;
+// import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
 @Tag(name = "이해관계자 신고", description = "이해관계자 신고 및 조회 API")
-@SecurityRequirement(name = "bearer-key") // Swagger에서 인증 토큰을 요구하도록 설정
+@SecurityRequirement(name = "bearer-key")
 @RestController
-@RequestMapping("/v1/related-file") // URL 경로 수정
+@RequestMapping("/v1/related-file") // [수정] URL 경로 변경
 @RequiredArgsConstructor
 public class RelatedController {
 
     private final RelatedService relatedService;
 
-    // 1. 이해관계자 신고 생성 (파일 포함 가능)
-    @Operation(summary = "이해관계자 신고 생성", description = "새로운 이해관계자 신고를 생성합니다. 증빙 파일을 함께 업로드할 수 있습니다.")
+    // 1. 이해관계자 신고 생성
+    @Operation(summary = "이해관계자 신고 생성", description = "새로운 이해관계자 신고를 생성합니다.") // [수정] 파일 관련 설명 제거
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "신고 생성 성공",
                     content = @Content(schema = @Schema(implementation = RelatedDto.class))),
@@ -38,14 +39,12 @@ public class RelatedController {
             @ApiResponse(responseCode = "401", description = "인증되지 않은 사용자"),
             @ApiResponse(responseCode = "404", description = "관련된 총회, 안건 또는 사용자를 찾을 수 없음")
     })
-    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping
     public ResponseEntity<RelatedDto> create(
-            @Parameter(hidden = true) @AuthenticationPrincipal Long userId, // JWT 토큰에서 사용자 ID 추출
-            @Parameter(description = "신고 데이터 (JSON 형식)", required = true) @RequestPart("related") RelatedDto dto,
-            @Parameter(description = "증빙 파일 (선택)") @RequestPart(value = "file", required = false) MultipartFile file
+            @Parameter(hidden = true) @AuthenticationPrincipal Long userId,
+            @Parameter(description = "신고 데이터 (JSON 형식)", required = true) @RequestBody RelatedDto dto
     ) {
-        // 서비스 호출 시, 인증된 사용자 ID와 파일을 함께 전달
-        RelatedDto createdDto = relatedService.createRelated(dto, userId, file);
+        RelatedDto createdDto = relatedService.createRelated(dto, userId);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdDto);
     }
 
@@ -63,7 +62,7 @@ public class RelatedController {
         return ResponseEntity.ok(dto);
     }
 
-    // 3. (신규 추가) 현재 로그인한 사용자의 신고 목록 조회
+    // 3. 현재 로그인한 사용자의 신고 목록 조회
     @Operation(summary = "내 신고 목록 조회", description = "현재 로그인한 사용자가 제출한 모든 이해관계자 신고 목록을 조회합니다.")
     @ApiResponse(responseCode = "200", description = "조회 성공")
     @GetMapping("/me")
@@ -76,9 +75,6 @@ public class RelatedController {
 
     // 4. 특정 총회에 접수된 모든 신고 조회
     @Operation(summary = "총회별 신고 목록 조회", description = "특정 총회(Meeting)에 접수된 모든 이해관계자 신고 목록을 조회합니다.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "조회 성공")
-    })
     @GetMapping("/meeting/{meetingId}")
     public ResponseEntity<List<RelatedDto>> getByMeetingId(
             @Parameter(description = "조회할 총회의 ID", required = true) @PathVariable Long meetingId
@@ -89,9 +85,6 @@ public class RelatedController {
 
     // 5. 특정 안건에 접수된 모든 신고 조회
     @Operation(summary = "안건별 신고 목록 조회", description = "특정 안건(Agenda)에 접수된 모든 이해관계자 신고 목록을 조회합니다.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "조회 성공")
-    })
     @GetMapping("/agenda/{agendaId}")
     public ResponseEntity<List<RelatedDto>> getByAgendaId(
             @Parameter(description = "조회할 안건의 ID", required = true) @PathVariable Long agendaId

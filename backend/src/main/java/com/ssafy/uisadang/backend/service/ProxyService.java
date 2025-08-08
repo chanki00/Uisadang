@@ -8,10 +8,10 @@ import java.io.IOException;
 import java.util.List;
 
 public interface ProxyService {
-    ProxyDto createProxy(ProxyDto dto, MultipartFile file) throws IOException;
+    ProxyDto createProxy(ProxyDto dto, Long userId);
     ProxyDto getProxyById(Long proxyId);
     List<ProxyDto> getProxiesByMeetingId(Long meetingId);
     List<ProxyDto> getProxiesByMemberId(Long memberId);
     ProxyDto updateProxyStatus(Long proxyId, ProxyStatus status, String rejectionReason);
-    void deleteProxy(Long proxyId) throws IOException;
+    void deleteProxy(Long proxyId);
 }

@@ -12,14 +12,13 @@ public interface RelatedService {
 
     /**
      * 새로운 이해관계자 신고를 생성합니다.
-     * 파일이 있는 경우 파일 업로드도 함께 처리합니다.
      *
      * @param dto 생성할 신고 데이터가 담긴 DTO
      * @param submitterId 신고를 제출한 사용자의 ID (JWT 등에서 추출)
-     * @param file 사용자가 첨부한 파일 (선택 사항)
      * @return 생성된 신고의 정보 (ID 포함)
      */
-    RelatedDto createRelated(RelatedDto dto, Long submitterId, MultipartFile file);
+    RelatedDto createRelated(RelatedDto dto, Long submitterId);
+
 
     /**
      * ID로 특정 이해관계자 신고를 조회합니다.
