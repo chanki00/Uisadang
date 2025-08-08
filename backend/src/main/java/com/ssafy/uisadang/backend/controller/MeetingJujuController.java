@@ -7,6 +7,7 @@ import com.ssafy.uisadang.backend.id.MeetingJujuId;
 import com.ssafy.uisadang.backend.oauth2.CustomOAuth2User;
 import com.ssafy.uisadang.backend.service.MeetingJujuService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Optional;
 
+@Tag(name = "총회 주주", description = "총회 주주 API")
 @RestController
 @RequestMapping("/v1/juju")
 @RequiredArgsConstructor
