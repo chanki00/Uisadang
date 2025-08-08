@@ -33,7 +33,7 @@ public class FileServiceImpl implements FileService {
     @Override
     public FileUploadResultDto uploadFile(MultipartFile file) throws IOException {
         String originalFileName = file.getOriginalFilename();
-        String storedFileName = UUID.randomUUID() + "_" + originalFileName;
+        String storedFileName = String.valueOf(UUID.randomUUID());  // + "_" + originalFileName;
 
         ObjectMetadata metadata = new ObjectMetadata();
         metadata.setContentLength(file.getSize());
