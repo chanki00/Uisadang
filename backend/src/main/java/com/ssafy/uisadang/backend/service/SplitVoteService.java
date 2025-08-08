@@ -10,14 +10,12 @@ public interface SplitVoteService {
 
     /**
      * 새로운 불통일 의결권 행사를 신청(생성)합니다.
-     * 파일이 있는 경우 파일 업로드도 함께 처리합니다.
      *
      * @param dto 생성할 데이터가 담긴 DTO
      * @param requesterId 신청한 사용자의 ID (JWT 등에서 추출)
-     * @param file 사용자가 첨부한 파일 (선택 사항)
      * @return 생성된 데이터의 정보 (ID 포함)
      */
-    SplitVoteDto createSplitVote(SplitVoteDto dto, Long requesterId, MultipartFile file);
+    SplitVoteDto createSplitVote(SplitVoteDto dto, Long requesterId);
 
     /**
      * ID로 특정 불통일 의결권 신청을 조회합니다.
