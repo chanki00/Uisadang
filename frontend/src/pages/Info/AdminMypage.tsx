@@ -323,7 +323,14 @@ const AdminMypage: React.FC = () => {
                                         <td>{uploadedAt ? dayjs(uploadedAt).format('YYYY-MM-DD HH:mm') : '-'}</td>
                                         <td>
                                             {f.filePath ? (
-                                                <a href={f.filePath} target="_blank" rel="noopener noreferrer">다운로드</a>
+                                                <a
+                                                    href={`${import.meta.env.VITE_BACKEND_BASE_URL}/v1/file/download/${encodeURIComponent(f.filePath)}`}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                >
+                                                    다운로드
+                                                </a>
+
                                             ) : (
                                                 '-'
                                             )}
