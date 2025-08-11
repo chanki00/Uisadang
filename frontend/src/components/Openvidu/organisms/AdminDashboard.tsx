@@ -10,6 +10,7 @@ import { AdminDashboardProps } from "../../../types/openvidutype";
 import VideoComponent from "../molecules/VideoComponent";
 import AudioComponent from "../molecules/AudioComponent";
 import './AdminDashboard.css'
+import axiosInstance from "../../../hooks/axiosInstance";
 
 function AdminDashboard({
   room,
@@ -66,56 +67,52 @@ function AdminDashboard({
 
   const startVote = async (agendaId: number) => {
     try {
+      agendaId = 1;
+      console.log("안건아이디", agendaId)
+      // 1) 서버에 시작 요청(상태=started 기록 + STOMP 브로드캐스트)
+      await axiosInstance.post('/v1/poll/start', { agendaId });
+
+      // 2) 로컬 UI 즉시 반영
       setAgendaData(prev =>
-        prev.map((agenda) =>
-          agenda.id === agendaId
-            ? { ...agenda, status: "진행중" }
-            : agenda
-        )
+          prev.map((agenda) =>
+              agenda.id === agendaId
+                  ? { ...agenda, status: "진행중" }
+                  : agenda
+          )
       );
 
-      const payload = {
-        type: "vote-control",
-        status: "진행중",
-        agendaId,
-      };
-
-      const encoder = new TextEncoder();
-      const data = encoder.encode(JSON.stringify(payload));
-
-      await room.localParticipant.publishData(data, { reliable: true });
-
-      console.log(`📩 안건 ${agendaId} 투표 시작 signal 전송됨`);
+      // 3) (선택) 기존 LiveKit 신호는 제거하거나 유지하지 않아도 됩니다
+      console.log(`📩 안건 ${agendaId} 투표 시작: 서버 호출 완료`);
     } catch (err) {
-      console.error("❌ signal 전송 실패", err);
+      console.error("❌ 투표 시작 요청 실패", err);
     }
   };
 
-  const endVote = async (agendaId: number) => {
+
+  // endVote: LiveKit signal 대신 백엔드 종료 API 호출로 변경
+// - meetingId를 함께 쓰는 설계라면 body에 meetingId도 포함하세요.
+  const endVote = async (agendaId: number /*, meetingId?: number */) => {
     try {
+      // 1) 서버에 종료 요청(상태=ended 기록 + STOMP 브로드캐스트)
+      // meetingId를 사용하는 경우: await axios.post('/v1/poll/end', { meetingId, agendaId });
+      await axiosInstance.post('/v1/poll/end', { agendaId });
+
+      // 2) 로컬 UI 즉시 반영
       setAgendaData(prev =>
-        prev.map((agenda) =>
-          agenda.id === agendaId
-            ? { ...agenda, status: "완료" }
-            : agenda
-        )
+          prev.map((agenda) =>
+              agenda.id === agendaId
+                  ? { ...agenda, status: "완료" }
+                  : agenda
+          )
       );
-      const payload = {
-        type: "vote-control",
-        status: "완료", // 상태를 '완료'로 명확하게 전달
-        agendaId,
-      };
 
-      const encoder = new TextEncoder();
-      const data = encoder.encode(JSON.stringify(payload));
-
-      await room.localParticipant.publishData(data, { reliable: true });
-
-      console.log(`🚫 안건 ${agendaId} 투표 종료 signal 전송됨`);
+      // 3) (선택) LiveKit 신호는 제거하거나 유지하지 않아도 됩니다
+      console.log(`🚫 안건 ${agendaId} 투표 종료: 서버 호출 완료`);
     } catch (err) {
-      console.error("❌ 투표 종료 signal 전송 실패", err);
+      console.error("❌ 투표 종료 요청 실패", err);
     }
   };
+
 
   useEffect(() => {
     const handleData = (payload: Uint8Array) => {

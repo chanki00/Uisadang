@@ -35,7 +35,7 @@ export interface ConferenceRoomProps {
   speakingRequests: string[];
   setSpeakingRequests: React.Dispatch<React.SetStateAction<string[]>>;
   approvedSpeakers: string[];
-  setApprovedSpeakers: (list: string[]) => void;
+  setApprovedSpeakers: (list: (prev) => any) => void;
   setRoom: (room?: Room) => void;
   agendaData: AgendaItem[];
   setAgendaData: React.Dispatch<React.SetStateAction<AgendaItem[]>>;

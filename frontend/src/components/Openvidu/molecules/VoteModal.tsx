@@ -1,218 +1,171 @@
-import React, { useState } from 'react';
-import Modal from '../../Modal_vote';
-import './VoteModal.css';
+// VoteModal.tsx
+// - 초기 동기화 시 status 보정 강화(idle 오표시 방지)
+// - 제출 시 서버 DTO에 맞게 memberId로 전송
+// - 숫자 입력에 음수 방지(최소 0), NaN 방지
+import React, { useEffect, useState } from 'react';
+import axios from 'axios';
+import { usePollSocket } from '../../../hooks/usePollSocket';
 
-interface VoteFormData {
-  찬성: number;
-  반대: number;
-  기권: number;
-}
-
-interface VoteModalProps {
-  totalShares: number;
-  isUninomial: boolean; // false = 통일, true = 불통일
-  onClose: () => void;
-  onSubmit: (voteData: VoteFormData) => void;
-}
-
-const VoteModal: React.FC<VoteModalProps> = ({
-  totalShares,
-  isUninomial,
-  onClose,
-  onSubmit,
-}) => {
-  type OptionType = '찬성' | '반대' | '기권';
-  const [selectedOption, setSelectedOption] = useState<OptionType | null>(null);
-  const [manualVotes, setManualVotes] = useState<VoteFormData>({ 찬성: 0, 반대: 0, 기권: 0 });
-  const [error, setError] = useState<string | null>(null);
-
-  // 🔹 불통일 투표일 때 실시간 유효성 검사
-  const handleChange = (field: keyof VoteFormData, value: number) => {
-    const updated = { ...manualVotes, [field]: value };
-    const sum = updated.찬성 + updated.반대 + updated.기권;
-
-    if (sum > totalShares) {
-      setError(`총 투표 수가 보유 주식 수(${totalShares}주)를 초과할 수 없습니다.`);
-    } else {
-      setError(null);
-    }
-
-    setManualVotes(updated);
-  };
-
-  const handleSubmit = () => {
-    if (!isUninomial) {
-      if (!selectedOption) {
-        setError('항목을 선택해주세요.');
-        return;
-      }
-
-      const vote: VoteFormData = {
-        찬성: selectedOption === '찬성' ? totalShares : 0,
-        반대: selectedOption === '반대' ? totalShares : 0,
-        기권: selectedOption === '기권' ? totalShares : 0,
-      };
-
-      onSubmit(vote);
-    } else {
-      const total = manualVotes.찬성 + manualVotes.반대 + manualVotes.기권;
-      if (total !== totalShares) {
-        setError(`총 투표 수가 보유 주식 수(${totalShares}주)를 초과할 수 없습니다.`);
-        return;
-      }
-
-      onSubmit(manualVotes);
-    }
-  };
-
-  return (
-    <Modal onClose={onClose} className="modal-small">
-      <div className="vote-modal-container">
-        <div className="vote-modal-header">
-          <div className="vote-modal-title">제1호 안건 투표</div>
-          <div className="vote-modal-badge">{isUninomial ? '불통일 투표' : '통일 투표'}</div>
-        </div>
-
-        <div className="vote-content-box">
-          제34기(2024년 1월 1일부터 2024년 12월 31일까지) 재무제표를 승인하는 안건입니다.
-        </div>
-
-        <div className="vote-shares-box">
-          보유 주식 수 <strong>{totalShares}주</strong>
-        </div>
-
-        {/* 🔽 통일 투표 */}
-        {!isUninomial ? (
-          <>
-            <div className="vote-select-buttons">
-              {(['찬성', '반대', '기권'] as OptionType[]).map((option) => (
-                <button
-                  key={option}
-                  className={`vote-option-btn ${selectedOption === option ? 'selected' : ''}`}
-                  onClick={() => setSelectedOption(option)}
-                  type="button"
-                >
-                  {option}
-                </button>
-              ))}
-            </div>
-
-            {selectedOption && (
-              <div className="vote-row">
-                <label>{selectedOption}</label>
-                <div>
-                  <input type="number" value={totalShares} readOnly />
-                  &nbsp;주
-                </div>
-              </div>
-            )}
-          </>
-        ) : (
-          /* 🔽 불통일 투표 */
-          (['찬성', '반대', '기권'] as (keyof VoteFormData)[]).map((type) => (
-            <div className="vote-row" key={type}>
-              <label>{type}</label>
-              <div>
-                <input
-                  type="number"
-                  value={manualVotes[type]}
-                  onChange={(e) => handleChange(type, Number(e.target.value))}
-                  min={0}
-                />
-                &nbsp;주
-              </div>
-            </div>
-          ))
-        )}
-
-        {/* 에러 메시지 */}
-        {error && (
-          <p style={{ color: 'red', fontSize: '0.85rem', marginTop: '1rem' }}>
-            ⚠️ {error}
-          </p>
-        )}
-
-        <div className="vote-guide">
-          ※ 각 안건당 1회만 투표 가능하며, 제출 후 변경할 수 없습니다.
-        </div>
-
-        <div className="vote-modal-footer">
-          <button type="button" className="cancel" onClick={onClose}>
-            취소
-          </button>
-          <button type="submit" className="submit" onClick={handleSubmit}>
-            투표 제출
-          </button>
-        </div>
-      </div>
-    </Modal>
-  );
+type VoteFormData = { 찬성: number; 반대: number; 기권: number };
+type Props = {
+    agendaId: number;
+    totalShares: number;
+    isUninomial: boolean;
+    userId: number;
+    onClose: () => void;
 };
+type PollState = 'idle' | 'started' | 'ended';
 
-export default VoteModal;
+export default function VoteModal({
+                                      agendaId,
+                                      totalShares,
+                                      isUninomial,
+                                      userId,
+                                      onClose,
+                                  }: Props) {
+    const [selected, setSelected] = useState<keyof VoteFormData | null>(null);
+    const [manualVotes, setManualVotes] = useState<VoteFormData>({ 찬성: 0, 반대: 0, 기권: 0 });
+    const [error, setError] = useState<string | null>(null);
+    const [result, setResult] = useState<Record<string, string>>({});
+    const [status, setStatus] = useState<PollState>('idle');
 
+    useEffect(() => {
+        let mounted = true;
+        (async () => {
+            try {
+                // 상태 + 집계 동기화
+                const { data } = await axios.get(`/v1/poll/state/${agendaId}`);
+                if (!mounted) return;
+                // 상태가 누락되거나 ended/idle로 오는데 집계가 존재하면 started로 보정
+                const hasResult = data?.result && Object.keys(data.result).length > 0;
+                const rawStatus = (data?.status as PollState) ?? 'idle';
+                const fallbackStatus: PollState =
+                    rawStatus === 'idle' && hasResult ? 'started' : rawStatus;
+                setStatus(fallbackStatus);
+                setResult((data?.result ?? {}) as Record<string, string>);
+            } catch {
+                try {
+                    const { data } = await axios.get(`/v1/poll/${agendaId}`);
+                    if (!mounted) return;
+                    setResult(data);
+                    if (data && Object.keys(data).length > 0) setStatus('started');
+                } catch {}
+            }
+        })();
+        return () => {
+            mounted = false;
+        };
+    }, [agendaId]);
 
-// import axios from "axios";
+    usePollSocket(agendaId, {
+        onUpdate: (r) => setResult(r),
+        onStarted: () => {
+            setStatus('started');
+            setResult({ 찬성: '0', 반대: '0', 기권: '0' });
+        },
+        onEnded: () => setStatus('ended'),
+    });
 
+    const handleChange = (k: keyof VoteFormData, v: number) => {
+        const safe = Number.isFinite(v) ? Math.max(0, v) : 0;
+        const updated = { ...manualVotes, [k]: safe };
+        const sum = updated.찬성 + updated.반대 + updated.기권;
+        setError(sum > totalShares ? `총 투표 수가 보유 주식 수(${totalShares}주)를 초과할 수 없습니다.` : null);
+        setManualVotes(updated);
+    };
 
+    const buildVoteData = (): VoteFormData =>
+        !isUninomial
+            ? {
+                찬성: selected === '찬성' ? totalShares : 0,
+                반대: selected === '반대' ? totalShares : 0,
+                기권: selected === '기권' ? totalShares : 0,
+            }
+            : manualVotes;
 
-// const handleSubmit = async () => {
-//   setError(null);
+    const validateBeforeSubmit = (): boolean => {
+        if (!isUninomial) {
+            if (!selected) {
+                setError('항목을 선택해주세요.');
+                return false;
+            }
+            return true;
+        }
+        const total = manualVotes.찬성 + manualVotes.반대 + manualVotes.기권;
+        if (total !== totalShares) {
+            setError(`총 투표 수는 보유 주식 수(${totalShares}주)와 같아야 합니다.`);
+            return false;
+        }
+        return true;
+    };
 
-//   // 통일 투표
-//   if (!isUninomial) {
-//     if (!selectedOption) {
-//       setError("항목을 선택해주세요.");
-//       return;
-//     }
+    const handleSubmit = async () => {
+        setError(null);
+        if (!validateBeforeSubmit()) return;
+        const votes = buildVoteData();
+        try {
+            // 서버가 memberId를 기대하므로 키명 교체
+            await axios.post('/v1/poll/vote', { memberId: userId, agendaId, votes });
+            onClose();
+        } catch (e: any) {
+            if (e.response?.status === 409) setError('이미 해당 안건에 투표하셨습니다.');
+            else if (e.code === 'ERR_NETWORK') setError('서버에 연결할 수 없습니다.');
+            else setError('투표 제출 중 오류가 발생했습니다.');
+        }
+    };
 
-//     const vote: VoteFormData = {
-//       찬성: selectedOption === "찬성" ? totalShares : 0,
-//       반대: selectedOption === "반대" ? totalShares : 0,
-//       기권: selectedOption === "기권" ? totalShares : 0,
-//     };
+    return (
+        <div style={{ padding: 16 }}>
+            <h3>제1호 안건 투표</h3>
+            <div style={{ marginBottom: 8 }}>
+                상태: <b>{status === 'started' ? '투표 진행중' : status === 'ended' ? '투표 종료' : '대기 중'}</b>
+            </div>
+            <div>보유 주식 수: <b>{totalShares}주</b></div>
 
-//     try {
-//       await axios.post("/api/votes", {
-//         userId: 1,        // 실제 사용자 ID로 대체
-//         agendaId: 3,      // 실제 안건 ID로 대체
-//         ...vote
-//       });
+            {!isUninomial ? (
+                <div style={{ marginTop: 12 }}>
+                    {(['찬성', '반대', '기권'] as (keyof VoteFormData)[]).map((opt) => (
+                        <button
+                            key={opt}
+                            onClick={() => setSelected(opt)}
+                            style={{ marginRight: 8, background: selected === opt ? '#e3f2fd' : '#fff' }}
+                        >
+                            {opt}
+                        </button>
+                    ))}
+                </div>
+            ) : (
+                <div style={{ marginTop: 12 }}>
+                    {(['찬성', '반대', '기권'] as (keyof VoteFormData)[]).map((k) => (
+                        <div key={k} style={{ marginBottom: 8 }}>
+                            <label style={{ width: 48, display: 'inline-block' }}>{k}</label>
+                            <input
+                                type="number"
+                                min={0}
+                                value={manualVotes[k]}
+                                onChange={(e) => handleChange(k, Number(e.target.value))}
+                                style={{ width: 120 }}
+                            />
+                            <span> 주</span>
+                        </div>
+                    ))}
+                </div>
+            )}
 
-//       alert("투표가 정상적으로 제출되었습니다.");
-//       onSubmit(vote);  // 상태 업데이트 및 모달 닫기 등
-//     } catch (err: any) {
-//       if (err.response?.status === 409) {
-//         setError("이미 해당 안건에 투표하셨습니다.");
-//       } else {
-//         setError("투표 제출 중 오류가 발생했습니다.");
-//       }
-//     }
+            {error && <div style={{ color: 'red', marginTop: 8 }}>{error}</div>}
 
-//   } else {
-//     // 불통일 투표 유효성 검사
-//     const total = manualVotes.찬성 + manualVotes.반대 + manualVotes.기권;
+            <div style={{ marginTop: 16 }}>
+                <button onClick={onClose} style={{ marginRight: 8 }}>취소</button>
+                <button onClick={handleSubmit}>투표 제출</button>
+            </div>
 
-//     if (total > totalShares) {
-//       setError(`총 투표 수가 보유 주식 수(${totalShares}주)를 초과할 수 없습니다.`);
-//       return;
-//     }
-
-//     try {
-//       await axios.post("/api/votes", {
-//         userId: 1,
-//         agendaId: 3,
-//         ...manualVotes
-//       });
-
-//       alert("투표가 정상적으로 제출되었습니다.");
-//       onSubmit(manualVotes);
-//     } catch (err: any) {
-//       if (err.response?.status === 409) {
-//         setError("이미 해당 안건에 투표하셨습니다.");
-//       } else {
-//         setError("투표 제출 중 오류가 발생했습니다.");
-//       }
-//     }
-//   }
-// };
+            <hr style={{ marginTop: 24, marginBottom: 12 }} />
+            <div>
+                <h4>현재 집계</h4>
+                <div>찬성: {result?.찬성 ?? 0}</div>
+                <div>반대: {result?.반대 ?? 0}</div>
+                <div>기권: {result?.기권 ?? 0}</div>
+            </div>
+        </div>
+    );
+}

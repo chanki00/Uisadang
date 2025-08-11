@@ -15,8 +15,11 @@ spring:
     driver-class-name: org.postgresql.Driver
   data:
     redis:
+#      url: redis://:${REDIS_PASSWORD}@${REDIS_HOST}:${REDIS_PORT}/0
+#      url: redis://${REDIS_USERNAME}:${REDIS_PASSWORD}@${REDIS_HOST}:${REDIS_PORT}/0
       host: ${REDIS_HOST}
       port: ${REDIS_PORT}
+      username: ${REDIS_USERNAME}
       password: ${REDIS_PASSWORD}
       database: 0
   security:
