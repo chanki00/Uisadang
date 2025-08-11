@@ -76,39 +76,40 @@ const ShareholderRegister: React.FC = () => {
     const uploadFile = async (file: File): Promise<{ fileName: string; filePath: string }> => {
         const fd = new FormData();
         fd.append('file', file);
-        const { data } = await axiosInstance.post<UploadResp>('/v1/file/upload', fd);
+        const {data} = await axiosInstance.post<UploadResp>('/v1/file/upload', fd);
         const filePath = data.filePath ?? data.filepath; // ⬅️ 핵심
         if (!filePath) {
             console.error('upload resp:', data);
             throw new Error('Upload response missing filePath/filepath');
         }
-        return { fileName: data.fileName, filePath };
+        return {fileName: data.fileName, filePath};
     };
 
     // 2) 주주명부 파일 정보 생성  — filePath / filepath 둘 다 넣기
+    // === createJujuListFile 수정 ===
     const createJujuListFile = async (args: {
         meetingId: number;
-        submitterId: number;
         fileName: string;
-        filePath: string; // 업로드에서 받은 값 (대문자 P)
+        filePath: string;
     }) => {
-        const body: any = {
+        const body = {
             meetingId: args.meetingId,
-            submitterId: args.submitterId,
             fileName: args.fileName,
-            filePath: args.filePath,   // 문서에 나온 필드
-            filepath: args.filePath,   // 혹시 백엔드가 소문자 p를 기대할 수도 있어서 함께 전송
+            filePath: args.filePath
         };
 
         try {
             console.log('juju-list-file payload:', body);
-            const res = await axiosInstance.post('/v1/juju-list-file', body, {
-                // 굳이 charset 지정 안 해도 됩니다. (일부 서버에서 파싱 문제 예방)
-                headers: { 'Content-Type': 'application/json' },
+            const res = await axiosInstance.post<{
+                id: number;
+                meetingId: number;
+                fileName: string;
+                filePath: string;
+            }>('/v1/juju-list-file', body, {
+                headers: {'Content-Type': 'application/json'},
             });
-            return res.data as { id: number; meetingId: number; submitterId: number; fileName: string; filePath: string };
+            return res.data;
         } catch (e: any) {
-            // 서버가 내려준 에러 전문을 최대한 보여주기
             console.error('❌ /v1/juju-list-file error:',
                 e?.response?.status,
                 e?.response?.data ?? e?.message
@@ -123,10 +124,9 @@ const ShareholderRegister: React.FC = () => {
         const payload = list.map(toJujuPayload);
         console.log('save shareholders sample:', payload.slice(0, 3));
         await axiosInstance.post(`/v1/juju/file/${fileId}/meeting/${meetingId}`, payload, {
-            headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+            headers: {'Content-Type': 'application/json; charset=UTF-8'},
         });
     };
-
 
 
     // 라우터에서 받은 초기값 프리필 (있으면)
@@ -190,11 +190,11 @@ const ShareholderRegister: React.FC = () => {
             </div>
 
             <form
+                // === onSubmit 수정 ===
                 onSubmit={async (e) => {
                     e.preventDefault();
                     if (submitting) return;
 
-                    // ✅ 검증
                     if (!selectedMeetingId) {
                         alert('총회를 먼저 선택해주세요.');
                         return;
@@ -207,10 +207,6 @@ const ShareholderRegister: React.FC = () => {
                         alert('파싱된 주주 데이터가 없습니다.');
                         return;
                     }
-                    if (!user?.id) {
-                        alert('로그인이 필요합니다.');
-                        return;
-                    }
 
                     setSubmitting(true);
                     try {
@@ -220,7 +216,6 @@ const ShareholderRegister: React.FC = () => {
                         // 2) 주주명부 파일 정보 생성
                         const meta = await createJujuListFile({
                             meetingId: selectedMeetingId,
-                            submitterId: user.id,
                             fileName,
                             filePath,
                         });
@@ -229,8 +224,6 @@ const ShareholderRegister: React.FC = () => {
                         await saveShareholders(meta.id, selectedMeetingId, shareholders);
 
                         alert('주주명부가 저장되었습니다.');
-                        // 필요 시 초기화
-                        // setFile(null); setShareholders([]); setSearchTerm(''); setSelectedMeetingId(null);
                     } catch (err: any) {
                         console.error(err);
                         alert(`저장 중 오류가 발생했습니다.\n${err?.response?.data?.message ?? err.message}`);
