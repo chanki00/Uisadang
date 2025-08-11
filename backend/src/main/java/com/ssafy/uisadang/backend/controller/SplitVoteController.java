@@ -2,6 +2,7 @@ package com.ssafy.uisadang.backend.controller;
 
 import com.ssafy.uisadang.backend.constants.SplitVoteStatus;
 import com.ssafy.uisadang.backend.dto.SplitVoteDto;
+import com.ssafy.uisadang.backend.oauth2.CustomOAuth2User;
 import com.ssafy.uisadang.backend.service.SplitVoteService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -40,10 +41,10 @@ public class SplitVoteController {
     })
     @PostMapping
     public ResponseEntity<SplitVoteDto> create(
-            @Parameter(hidden = true) @AuthenticationPrincipal Long userId,
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser,
             @RequestBody SplitVoteDto dto
     ) {
-        SplitVoteDto createdDto = splitVoteService.createSplitVote(dto, userId);
+        SplitVoteDto createdDto = splitVoteService.createSplitVote(dto, customUser.getId());
         return ResponseEntity.status(HttpStatus.CREATED).body(createdDto);
     }
 
@@ -61,9 +62,9 @@ public class SplitVoteController {
     @ApiResponse(responseCode = "200", description = "조회 성공")
     @GetMapping("/me")
     public ResponseEntity<List<SplitVoteDto>> getByCurrentUser(
-            @Parameter(hidden = true) @AuthenticationPrincipal Long userId
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser
     ) {
-        return ResponseEntity.ok(splitVoteService.getSplitVotesByRequesterId(userId));
+        return ResponseEntity.ok(splitVoteService.getSplitVotesByRequesterId(customUser.getId()));
     }
 
     @Operation(summary = "총회별 신청 목록 조회", description = "특정 총회(Meeting) ID에 해당하는 모든 신청 목록을 조회합니다.")
@@ -82,9 +83,10 @@ public class SplitVoteController {
     @PatchMapping("/{id}/status")
     public ResponseEntity<SplitVoteDto> updateStatus(
             @Parameter(description = "상태를 변경할 신청의 ID", required = true) @PathVariable Long id,
-            @RequestBody StatusUpdateRequest request) {
+            @RequestBody StatusUpdateRequest request,
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser) { // [추가]
         SplitVoteStatus status = SplitVoteStatus.valueOf(request.getStatus());
-        SplitVoteDto updatedDto = splitVoteService.updateSplitVoteStatus(id, status, request.getRejectionReason());
+        SplitVoteDto updatedDto = splitVoteService.updateSplitVoteStatus(id, status, request.getRejectionReason(), customUser.getId()); // [수정]
         return ResponseEntity.ok(updatedDto);
     }
 
@@ -94,12 +96,12 @@ public class SplitVoteController {
             @ApiResponse(responseCode = "404", description = "삭제할 신청을 찾을 수 없음")
     })
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        splitVoteService.deleteSplitVote(id);
+    public ResponseEntity<Void> delete(
+            @PathVariable Long id,
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser) {
+        splitVoteService.deleteSplitVote(id, customUser.getId());
         return ResponseEntity.noContent().build();
     }
-
-    // [수정] 파일 업로드 응답 DTO 제거
 
     /**
      * 상태 변경 요청을 받기 위한 내부 DTO 클래스

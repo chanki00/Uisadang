@@ -12,6 +12,7 @@ import com.ssafy.uisadang.backend.repository.MemberRepository;
 import com.ssafy.uisadang.backend.repository.SplitVoteRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 // [수정] MultipartFile import 제거
@@ -92,9 +93,14 @@ public class SplitVoteServiceImpl implements SplitVoteService {
 
     @Override
     @Transactional
-    public SplitVoteDto updateSplitVoteStatus(Long id, SplitVoteStatus status, String rejectionReason) {
+    public SplitVoteDto updateSplitVoteStatus(Long id, SplitVoteStatus status, String rejectionReason, Long currentUserId) {
         SplitVote splitVote = splitVoteRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("신청을 찾을 수 없습니다. ID: " + id));
+
+        // [핵심] 현재 로그인한 사용자가 신청의 작성자인지 권한 확인
+        if (!splitVote.getRequester().getId().equals(currentUserId)) {
+            throw new AccessDeniedException("이 신청의 상태를 변경할 권한이 없습니다.");
+        }
 
         splitVote.setStatus(status);
         if (status == SplitVoteStatus.승인) {
@@ -110,13 +116,17 @@ public class SplitVoteServiceImpl implements SplitVoteService {
 
     @Override
     @Transactional
-    public void deleteSplitVote(Long id) {
+    public void deleteSplitVote(Long id, Long currentUserId) {
         SplitVote splitVote = splitVoteRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("삭제할 신청을 찾을 수 없습니다. ID: " + id));
-        // 파일 기능이 제거되었으므로, 관련 파일 삭제 로직은 필요 없습니다.
+
+        // [핵심] 현재 로그인한 사용자가 신청의 작성자인지 권한 확인
+        if (!splitVote.getRequester().getId().equals(currentUserId)) {
+            throw new AccessDeniedException("이 신청을 삭제할 권한이 없습니다.");
+        }
+
         splitVoteRepository.delete(splitVote);
     }
-
     // --- private 헬퍼 메서드 (원본 유지) ---
 
     private SplitVoteDto convertToDto(SplitVote entity) {
