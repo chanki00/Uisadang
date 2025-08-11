@@ -2,10 +2,10 @@ import React, {useState} from 'react';
 import '../../styles/CreateMeeting.css';
 import {useCreateMeeting} from '../../hooks/useCreateMeeting';
 import axios from "axios";
-import { useAuth } from '../../contexts/AuthContext';
+import {useAuth} from '../../contexts/AuthContext';
 import {useCreateAgenda} from '../../hooks/useCreateAgenda';
-import { useNavigate } from 'react-router-dom';
-
+import {useNavigate} from 'react-router-dom';
+import {useUploadFile, UploadResponse} from '../../hooks/useUploadFile';
 
 const CreateMeeting: React.FC = () => {
     const [meeting, setMeeting] = useState({
@@ -23,13 +23,15 @@ const CreateMeeting: React.FC = () => {
 
     const {createMeeting, loading, error} = useCreateMeeting();
 
-    const { user, isLoggedIn } = useAuth();
+    const {user, isLoggedIn} = useAuth();
 
     const {createAgenda} = useCreateAgenda();
 
     const [agendas, setAgendas] = useState([{title: '', description: '', type: ''}]);
 
-    const [file, setFile] = useState<File | null>(null)
+    const [attachment, setAttachment] = useState<File | null>(null);
+    const [uploadedMeta, setUploadedMeta] = useState<UploadResponse | null>(null);
+    const {mutateAsync: uploadFile, isLoading: isUploading} = useUploadFile();
 
     const [csvFile, setCsvFile] = useState<File | null>(null);
 
@@ -52,9 +54,14 @@ const CreateMeeting: React.FC = () => {
     };
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        if (e.target.files) {
-            setMeeting(prev => ({...prev, file: e.target.files![0]}));
+        const f = e.target.files?.[0] ?? null;
+        if (!f) return;
+        if (f.size > 10 * 1024 * 1024) {
+            alert('파일 최대 크기는 10MB 입니다.');
+            e.currentTarget.value = '';
+            return;
         }
+        setAttachment(f);
     };
 
     const handleAgendaChange = (idx: number, field: 'title' | 'description' | 'type', value: string) => {
@@ -92,6 +99,13 @@ const CreateMeeting: React.FC = () => {
         };
 
         try {
+            // 1) 파일 있으면 선 업로드
+            let uploaded: UploadResponse | null = null;
+            if (attachment) {
+                uploaded = await uploadFile(attachment);
+                setUploadedMeta(uploaded);
+            }
+            // 2) 총회 생성
             const created = await createMeeting(payload);
             const meetingId = created.id;
 
@@ -107,27 +121,21 @@ const CreateMeeting: React.FC = () => {
 
             alert('총회가 성공적으로 생성되었습니다!');
             navigate('/scheduleListregister', {
-                state: {
-                    meetingId,
-                    meetingTitle: payload.title,
-                },
+                state: {meetingId, meetingTitle: payload.title},
             });
-
         } catch (err) {
             alert('총회 생성 중 오류가 발생했습니다.');
         }
     };
 
-
-
     return (
         <div className="meeting-container">
             <h2>총회 생성</h2>
 
-            {/*<div className="info-box">*/}
-            {/*    총회의 주요 정보를 입력하고, 필요한 서류를 첨부해 주세요.<br />*/}
-            {/*    <strong>총회 식순, 재무제표 등</strong>을 업로드하세요.*/}
-            {/*</div>*/}
+            <div className="info-box">
+                총회의 주요 정보를 입력하고, 필요한 서류를 첨부해 주세요.<br/>
+                <strong>총회 식순, 재무제표 등</strong>을 업로드하세요.
+            </div>
 
             <form onSubmit={handleSubmit}>
                 <div className="form-row">
@@ -176,45 +184,45 @@ const CreateMeeting: React.FC = () => {
                     />
                 </div>
 
-                {/*<div className="form-row">*/}
-                {/*    <label>서류 업로드</label>*/}
-                {/*    <div*/}
-                {/*        className={`upload-drop-zone ${file ? 'uploaded' : ''}`}*/}
-                {/*        onDragOver={(e) => e.preventDefault()}*/}
-                {/*        onDrop={(e) => {*/}
-                {/*            e.preventDefault();*/}
-                {/*            if (e.dataTransfer.files && e.dataTransfer.files[0]) {*/}
-                {/*                setFile(e.dataTransfer.files[0]);*/}
-                {/*            }*/}
-                {/*        }}*/}
-                {/*        onClick={() => document.getElementById('file-input')?.click()}*/}
-                {/*    >*/}
-                {/*        <p className="upload-text">*/}
-                {/*            파일을 드래그하거나 클릭하여 업로드<br/>*/}
-                {/*            <small>.pdf, .docx, .jpg 파일만 업로드 가능 (최대 10MB)</small>*/}
-                {/*        </p>*/}
-                {/*        <input*/}
-                {/*            id="file-input"*/}
-                {/*            type="file"*/}
-                {/*            accept=".pdf,.docx,.jpg"*/}
-                {/*            style={{display: 'none'}}*/}
-                {/*            onChange={handleFileChange}*/}
-                {/*        />*/}
-                {/*    </div>*/}
-                {/*    {file && (*/}
-                {/*        <div className="uploaded-file-row">*/}
-                {/*            <p className="uploaded-filename">업로드된 파일: {file.name}</p>*/}
-                {/*            <button*/}
-                {/*                type="button"*/}
-                {/*                className="remove-file-button"*/}
-                {/*                onClick={() => setFile(null)}*/}
-                {/*            >*/}
-                {/*                파일 삭제*/}
-                {/*            </button>*/}
-                {/*        </div>*/}
-                {/*    )}*/}
+                <div className="form-row">
+                    <label>서류 업로드</label>
+                    <div
+                        className={`upload-drop-zone ${file ? 'uploaded' : ''}`}
+                        onDragOver={(e) => e.preventDefault()}
+                        onDrop={(e) => {
+                            e.preventDefault();
+                            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                                setFile(e.dataTransfer.files[0]);
+                            }
+                        }}
+                        onClick={() => document.getElementById('file-input')?.click()}
+                    >
+                        <p className="upload-text">
+                            파일을 드래그하거나 클릭하여 업로드<br/>
+                            <small>.pdf, .docx, .jpg 파일만 업로드 가능 (최대 10MB)</small>
+                        </p>
+                        <input
+                            id="file-input"
+                            type="file"
+                            accept=".pdf,.docx,.jpg"
+                            style={{display: 'none'}}
+                            onChange={handleFileChange}
+                        />
+                    </div>
+                    {file && (
+                        <div className="uploaded-file-row">
+                            <p className="uploaded-filename">업로드된 파일: {file.name}</p>
+                            <button
+                                type="button"
+                                className="remove-file-button"
+                                onClick={() => setFile(null)}
+                            >
+                                파일 삭제
+                            </button>
+                        </div>
+                    )}
 
-                {/*</div>*/}
+                </div>
 
                 <div className="form-row">
                     <label className="checkbox">
@@ -276,52 +284,6 @@ const CreateMeeting: React.FC = () => {
                                     style={{resize: 'none'}}
                                 />
                             </div>
-                            {/*<div className="form-row">*/}
-                            {/*    <label>이해관계자 명단 제출</label>*/}
-                            {/*    <div*/}
-                            {/*        className={`upload-drop-zone ${csvFile ? 'uploaded' : ''}`}*/}
-                            {/*        onDragOver={(e) => e.preventDefault()}*/}
-                            {/*        onDrop={(e) => {*/}
-                            {/*            e.preventDefault();*/}
-                            {/*            if (e.dataTransfer.files && e.dataTransfer.files[0]) {*/}
-                            {/*                setCsvFile(e.dataTransfer.files[0]);*/}
-                            {/*            }*/}
-                            {/*        }}*/}
-                            {/*        onClick={() => document.getElementById('csv-file-input')?.click()}*/}
-                            {/*    >*/}
-                            {/*        <p className="upload-text">*/}
-                            {/*            csv 파일을 드래그하거나 클릭하여 업로드<br/>*/}
-                            {/*            <small>성명, 주주번호, 제탁사유(선택) 순서로 작성된 .csv 파일만 업로드해주세요</small>*/}
-                            {/*        </p>*/}
-                            {/*        <input*/}
-                            {/*            id="csv-file-input"*/}
-                            {/*            type="file"*/}
-                            {/*            accept=".csv"*/}
-                            {/*            style={{display: 'none'}}*/}
-                            {/*            onChange={(e) => {*/}
-                            {/*                if (e.target.files) {*/}
-                            {/*                    setCsvFile(e.target.files[0]);*/}
-                            {/*                }*/}
-                            {/*            }}*/}
-                            {/*        />*/}
-                            {/*    </div>*/}
-                            {/*    {csvFile && (*/}
-                            {/*        <div className="uploaded-file-row">*/}
-                            {/*            <p className="uploaded-filename">업로드된 파일: {csvFile.name}</p>*/}
-                            {/*            <button*/}
-                            {/*                type="button"*/}
-                            {/*                className="remove-file-button"*/}
-                            {/*                onClick={() => setCsvFile(null)}*/}
-                            {/*            >*/}
-                            {/*                파일 삭제*/}
-                            {/*            </button>*/}
-                            {/*        </div>*/}
-                            {/*    )}*/}
-
-                            {/*    <div className="template-download">*/}
-                            {/*        ⬇ <u>예시 템플릿 다운로드</u>*/}
-                            {/*    </div>*/}
-                            {/*</div>*/}
                         </div>
                     ))}
 
