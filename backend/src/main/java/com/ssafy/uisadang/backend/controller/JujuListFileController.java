@@ -1,6 +1,7 @@
 package com.ssafy.uisadang.backend.controller;
 
 import com.ssafy.uisadang.backend.dto.JujuListFileDto;
+import com.ssafy.uisadang.backend.oauth2.CustomOAuth2User;
 import com.ssafy.uisadang.backend.service.JujuListFileService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -37,10 +38,10 @@ public class JujuListFileController {
     })
     @PostMapping
     public ResponseEntity<JujuListFileDto> create(
-            @Parameter(hidden = true) @AuthenticationPrincipal Long userId,
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser,
             @RequestBody JujuListFileDto dto
     ) {
-        JujuListFileDto createdDto = jujuListFileService.createJujuListFile(dto, userId);
+        JujuListFileDto createdDto = jujuListFileService.createJujuListFile(dto, customUser.getId());
         return ResponseEntity.status(HttpStatus.CREATED).body(createdDto);
     }
 
