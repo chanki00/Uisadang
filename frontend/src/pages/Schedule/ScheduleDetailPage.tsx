@@ -38,7 +38,7 @@ export default function ScheduleDetailPage() {
             </p>
                 </div>
                 <div className="meeting-actions">
-                    <JoinButton meetingId={meetingId} />
+                    <JoinButton meetingIdNum={meetingIdNum} />
                 </div>
                 <div className="meeting-description">
             <p>{meeting?.description}</p>

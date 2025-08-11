@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useParams } from 'react-router-dom';
+import { useState,useEffect,useMemo } from "react";
+import { useParams,useLocation,Navigate } from 'react-router-dom';
 import {
   LocalVideoTrack,
   RemoteParticipant,
@@ -40,7 +40,29 @@ function configureUrls() {
     }
 }
 
+type JoinPayload = {
+  meetingId: number;
+  roomName: string;
+  userId: number;
+  displayName: string;
+  userType: "ADMIN" | "SHAREHOLDER";
+  token: string;
+  participantIdentity: string; // "admin" or "user-42"
+};
+
 function OpenViduRoom() {
+  const { meetingId } = useParams();
+  const location = useLocation() as { state?: { join?: JoinPayload}};
+
+  const saved = useMemo(() => {
+    if (location.state?.join) return location.state.join;
+    const raw = sessionStorage.getItem("meeting.join");
+    return raw ? (JSON.parse(raw) as JoinPayload) : undefined;
+  }, [location.state]);
+
+  if (!saved || String(saved.meetingId) !== String(meetingId)) {
+    return <Navigate to={`/meetings/${meetingId}`} replace />;
+  }
   const [role, setRole] = useState<"관리자" | "참가자">("참가자");
   const [participantName, setParticipantName] = useState("참가자" + Math.floor(Math.random() * 100));
   const [roomName, setRoomName] = useState("TestRoom");
@@ -78,7 +100,6 @@ function OpenViduRoom() {
       voteType: "특별결의" as "보통결의" | "특별결의",
     },
   ]);
-  const { meetingId } = useParams<{ meetingId: string }>();
   const userId = Number(localStorage.getItem("userId"));
 
   async function updateRecordingInfo(isRecording: boolean) {
@@ -144,6 +165,24 @@ function OpenViduRoom() {
     setRemoteAdminTrack(undefined);
     setLocalTrack(undefined);
   }
+
+  // 접속: join 정보(saved.token)로 자동 연결하고 녹화 상태 리스너 등록
+  useEffect(() => {
+    const connect = async () => {
+      const r = new Room();
+      setRoom(r);
+      try {
+        const url = (import.meta as any).env?.VITE_LIVEKIT_URL || LIVEKIT_URL;
+        await r.connect(url, saved.token);
+        r.on(RoomEvent.RecordingStatusChanged, setIsRecording);
+      } catch (e) {
+        console.error(e);
+      }
+    };
+    connect();
+    return () => { room?.disconnect(); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   if (!room) {
     return (
