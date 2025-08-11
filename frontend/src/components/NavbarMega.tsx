@@ -71,7 +71,7 @@ const NavbarMega: React.FC = () => {
         <div className="nav-actions">
           {isLoggedIn ? (
               <>
-                <span className="user-info">{user?.name ?? '회원'} 님 환영합니다</span>
+                <span className="user-info">{user?.name ?? '회원'} 님 환영합니다!</span>
                 <button onClick={handleLogout} className="logout-btn">로그아웃</button>
               </>
           ) : (
