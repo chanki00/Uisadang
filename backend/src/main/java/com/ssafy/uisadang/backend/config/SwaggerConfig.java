@@ -123,6 +123,14 @@ public class SwaggerConfig {
     }
 
     @Bean
+    public GroupedOpenApi RoomApi() {
+        return GroupedOpenApi.builder()
+                .group("9. 주주총회-API")
+                .pathsToMatch("/v1/room/**")
+                .build();
+    }
+
+    @Bean
     public GroupedOpenApi JujuListFileApi() {
         return GroupedOpenApi.builder()
                 .group("문서 - 주주명부")
