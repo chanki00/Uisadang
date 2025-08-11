@@ -2,6 +2,7 @@ package com.ssafy.uisadang.backend.controller;
 
 import com.ssafy.uisadang.backend.constants.ProxyStatus;
 import com.ssafy.uisadang.backend.dto.ProxyDto;
+import com.ssafy.uisadang.backend.oauth2.CustomOAuth2User;
 import com.ssafy.uisadang.backend.service.ProxyService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -30,11 +31,13 @@ public class ProxyController {
     @Operation(summary = "위임장 등록", description = "새로운 위임장 정보를 등록합니다.")
     @PostMapping
     public ResponseEntity<ProxyDto> createProxy(
-            @Parameter(hidden = true) @AuthenticationPrincipal Long userId,
+            // [수정] Long -> CustomOAuth2User 타입으로 변경하고 ID를 직접 추출
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser,
             @RequestBody ProxyDto dto) {
-        ProxyDto createdProxy = proxyService.createProxy(dto, userId);
+        ProxyDto createdProxy = proxyService.createProxy(dto, customUser.getId());
         return ResponseEntity.status(HttpStatus.CREATED).body(createdProxy);
     }
+
 
     @Operation(summary = "위임장 단건 조회", description = "ID로 특정 위임장을 조회합니다.")
     @GetMapping("/{proxyId}")
@@ -61,18 +64,25 @@ public class ProxyController {
     @PatchMapping("/{proxyId}/status")
     public ResponseEntity<ProxyDto> updateProxyStatus(
             @PathVariable Long proxyId,
-            @RequestBody UpdateProxyStatusRequest request) {
-        ProxyDto updatedProxy = proxyService.updateProxyStatus(proxyId, request.getStatus(), request.getRejectionReason());
+            @RequestBody UpdateProxyStatusRequest request,
+            // [수정] 현재 사용자 정보를 받아 권한 확인에 사용
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser) {
+        // [수정] 서비스 호출 시 현재 사용자 ID를 함께 전달
+        ProxyDto updatedProxy = proxyService.updateProxyStatus(proxyId, request.getStatus(), request.getRejectionReason(), customUser.getId());
         return ResponseEntity.ok(updatedProxy);
     }
 
     @Operation(summary = "위임장 삭제", description = "특정 위임장을 삭제합니다.")
     @DeleteMapping("/{proxyId}")
-    // [수정] throws IOException 제거
-    public ResponseEntity<Void> deleteProxy(@PathVariable Long proxyId) {
-        proxyService.deleteProxy(proxyId);
+    public ResponseEntity<Void> deleteProxy(
+            @PathVariable Long proxyId,
+            // [수정] 현재 사용자 정보를 받아 권한 확인에 사용
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser) {
+        // [수정] 서비스 호출 시 현재 사용자 ID를 함께 전달
+        proxyService.deleteProxy(proxyId, customUser.getId());
         return ResponseEntity.noContent().build();
     }
+
 
     // 상태 변경 요청을 받기 위한 내부 DTO 클래스 (원본 유지)
     @Getter

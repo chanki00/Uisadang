@@ -96,20 +96,23 @@ public class PrequestionTest {
     }
 
     @Test
-    @DisplayName("성공: 사전 질문 정보 삭제")
-    void deletePrequestionTest() {
+    @DisplayName("성공: 질문의 작성자가 삭제를 요청하면 질문이 정상적으로 삭제된다")
+    void deletePrequestionTest_Success_When_Owner_Deletes() { // 1. 테스트 이름 명확화
         // given: 삭제할 질문 정보를 미리 생성
         PrequestionDto createdDto = createDummyPrequestion("QUESTIONER-004");
         Long idToDelete = createdDto.getId();
+        Long ownerId = createdDto.getSubmitterId(); // 2. 이 질문의 작성자 ID를 가져옵니다.
 
-        // when: 해당 질문 정보를 삭제하면
-        prequestionService.deletePrequestion(idToDelete);
+        // when: 질문의 작성자가 해당 정보 삭제를 요청하면
+        prequestionService.deletePrequestion(idToDelete, ownerId); // 3. 작성자 ID를 함께 전달합니다.
 
-        // then: 다시 조회했을 때 예외가 발생해야 한다.
+        // then: 다시 조회했을 때 질문을 찾을 수 없다는 예외가 발생해야 한다.
+        // getPrequestionById도 권한 확인 로직이 추가되었으므로, ownerId를 함께 넘겨줍니다.
         assertThrows(EntityNotFoundException.class, () -> {
             prequestionService.getPrequestionById(idToDelete);
         });
     }
+
 
     @Test
     @DisplayName("실패: 존재하지 않는 총회 ID로 질문 정보 생성 시 예외 발생")

@@ -9,6 +9,7 @@ import com.ssafy.uisadang.backend.repository.MemberRepository;
 import com.ssafy.uisadang.backend.repository.ProposalRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 // import org.springframework.web.multipart.MultipartFile; // 더 이상 필요 없으므로 제거
@@ -76,11 +77,19 @@ public class ProposalServiceImpl implements ProposalService {
 
     @Override
     @Transactional
-    public void deleteProposal(Long id) {
+    public void deleteProposal(Long id, Long currentUserId) { // 1. 메소드 시그니처 변경
+        // 2. 삭제할 제안을 DB에서 조회
         Proposal proposal = proposalRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("삭제할 제안을 찾을 수 없습니다. ID: " + id));
 
-        proposalRepository.deleteById(id);
+        // 3. (핵심) 현재 로그인한 사용자가 제안의 작성자인지 권한 확인
+        if (!proposal.getProposer().getId().equals(currentUserId)) {
+            // 작성자가 아니면 AccessDeniedException을 발생시켜 작업 중단
+            throw new AccessDeniedException("이 제안을 삭제할 권한이 없습니다.");
+        }
+
+        // 4. 권한이 확인된 경우에만 삭제 로직 수행
+        proposalRepository.delete(proposal);
     }
 
     // --- private 헬퍼 메서드 (변경 없음) ---

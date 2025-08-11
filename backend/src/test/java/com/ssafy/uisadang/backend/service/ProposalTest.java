@@ -96,20 +96,22 @@ public class ProposalTest {
     }
 
     @Test
-    @DisplayName("성공: 주주 제안 정보 삭제")
-    void deleteProposalTest() {
+    @DisplayName("성공: 제안의 작성자가 삭제를 요청하면 제안이 정상적으로 삭제된다")
+    void deleteProposalTest_Success_When_Owner_Deletes() { // 테스트 이름 명확화
         // given: 삭제할 제안 정보를 미리 생성
         ProposalDto createdDto = createDummyProposal("PROPOSER-004");
         Long idToDelete = createdDto.getId();
+        Long ownerId = createdDto.getProposerId(); // 1. 이 제안의 작성자 ID를 가져옵니다.
 
-        // when: 해당 제안 정보를 삭제하면
-        proposalService.deleteProposal(idToDelete);
+        // when: 제안의 작성자가 해당 정보 삭제를 요청하면
+        proposalService.deleteProposal(idToDelete, ownerId); // 2. 작성자 ID를 함께 전달합니다.
 
-        // then: 다시 조회했을 때 예외가 발생해야 한다.
+        // then: 다시 조회했을 때 제안을 찾을 수 없다는 예외가 발생해야 한다.
         assertThrows(EntityNotFoundException.class, () -> {
             proposalService.getProposalById(idToDelete);
         });
     }
+
 
     @Test
     @DisplayName("실패: 존재하지 않는 총회 ID로 제안 정보 생성 시 예외 발생")

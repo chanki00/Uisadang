@@ -9,6 +9,7 @@ import com.ssafy.uisadang.backend.repository.MeetingRepository;
 import com.ssafy.uisadang.backend.repository.MemberRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 // import org.springframework.web.multipart.MultipartFile; // 더 이상 필요 없으므로 제거
@@ -76,11 +77,19 @@ public class JujuListFileServiceImpl implements JujuListFileService {
 
     @Override
     @Transactional
-    public void deleteJujuListFile(Long id) {
+    public void deleteJujuListFile(Long id, Long currentUserId) { // 1. currentUserId 파라미터 추가
+        // 2. 삭제할 파일을 DB에서 조회
         JujuListFile entity = jujuListFileRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("삭제할 주주명부 파일을 찾을 수 없습니다. ID: " + id));
 
-        jujuListFileRepository.deleteById(id);
+        // 3. (핵심) 현재 로그인한 사용자가 파일 소유자인지 권한 확인
+        if (!entity.getSubmitter().getId().equals(currentUserId)) {
+            // 소유자가 아니면 AccessDeniedException을 발생시켜 작업 중단
+            throw new AccessDeniedException("이 파일을 삭제할 권한이 없습니다.");
+        }
+
+        // 4. 권한이 확인된 경우에만 삭제 로직 수행
+        jujuListFileRepository.delete(entity); // deleteById(id) 대신 조회한 엔티티를 바로 삭제하는 것이 더 효율적입니다.
     }
 
     private JujuListFileDto convertToDto(JujuListFile entity) {

@@ -9,6 +9,7 @@ import com.ssafy.uisadang.backend.repository.MemberRepository;
 import com.ssafy.uisadang.backend.repository.PrequestionRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 // import org.springframework.web.multipart.MultipartFile; // 더 이상 필요 없으므로 제거
@@ -76,11 +77,19 @@ public class PrequestionServiceImpl implements PrequestionService {
 
     @Override
     @Transactional
-    public void deletePrequestion(Long id) {
+    public void deletePrequestion(Long id, Long currentUserId) { // 1. currentUserId 파라미터 추가
+        // 2. 삭제할 사전 질문을 DB에서 조회
         Prequestion prequestion = prequestionRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("삭제할 사전 질문을 찾을 수 없습니다. ID: " + id));
 
-        prequestionRepository.deleteById(id);
+        // 3. (핵심) 현재 로그인한 사용자가 질문의 작성자인지 권한 확인
+        if (!prequestion.getSubmitter().getId().equals(currentUserId)) {
+            // 작성자가 아니면 AccessDeniedException을 발생시켜 작업 중단
+            throw new AccessDeniedException("이 질문을 삭제할 권한이 없습니다.");
+        }
+
+        // 4. 권한이 확인된 경우에만 삭제 로직 수행
+        prequestionRepository.delete(prequestion);
     }
 
     // --- private 헬퍼 메서드 (변경 없음) ---

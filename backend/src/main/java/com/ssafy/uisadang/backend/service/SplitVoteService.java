@@ -52,18 +52,22 @@ public interface SplitVoteService {
 
     /**
      * 신청의 상태(승인, 반려)를 변경합니다.
+     * 이 작업을 수행하기 전에, 현재 요청을 보낸 사용자가 상태를 변경할 권한이 있는지 확인해야 합니다.
      *
-     * @param id 상태를 변경할 신청의 ID
-     * @param status 새로운 상태 ('승인' 또는 '반려'). Enum 타입을 직접 사용하여 타입 안정성을 높입니다.
+     * @param id              상태를 변경할 신청의 ID
+     * @param status          새로운 상태 ('승인' 또는 '반려').
      * @param rejectionReason 반려 시에만 필요한 반려 사유
+     * @param currentUserId   상태 변경을 요청한 사용자의 ID (권한 확인용)
      * @return 상태가 변경된 데이터 DTO
      */
-    SplitVoteDto updateSplitVoteStatus(Long id, SplitVoteStatus status, String rejectionReason);
+    SplitVoteDto updateSplitVoteStatus(Long id, SplitVoteStatus status, String rejectionReason, Long currentUserId);
 
     /**
      * ID로 특정 불통일 의결권 신청을 삭제합니다.
+     * 이 작업을 수행하기 전에, 현재 요청을 보낸 사용자가 신청의 소유자인지 확인해야 합니다.
      *
-     * @param id 삭제할 신청의 ID
+     * @param id            삭제할 신청의 ID
+     * @param currentUserId 삭제를 요청한 사용자의 ID (권한 확인용)
      */
-    void deleteSplitVote(Long id);
+    void deleteSplitVote(Long id, Long currentUserId);
 }
