@@ -92,20 +92,22 @@ public class JujuListFileTest {
     }
 
     @Test
-    @DisplayName("성공: 주주명부 파일 정보 삭제")
-    void deleteJujuListFileTest() {
+    @DisplayName("성공: 파일의 소유자가 삭제를 요청하면 파일이 정상적으로 삭제된다")
+    void deleteJujuListFileTest_Success_When_Owner_Deletes() { // 테스트 이름 명확화
         // given: 삭제할 파일 정보를 미리 생성
         JujuListFileDto createdDto = createDummyJujuListFile("to_delete.csv");
         Long idToDelete = createdDto.getId();
+        Long ownerId = createdDto.getSubmitterId(); // 1. 이 파일의 소유자(제출자) ID를 가져옵니다.
 
-        // when: 해당 파일 정보를 삭제하면
-        jujuListFileService.deleteJujuListFile(idToDelete);
+        // when: 파일의 소유자가 해당 파일 정보 삭제를 요청하면
+        jujuListFileService.deleteJujuListFile(idToDelete, ownerId); // 2. 소유자 ID를 함께 전달합니다.
 
-        // then: 다시 조회했을 때 예외가 발생해야 한다.
+        // then: 다시 조회했을 때 파일을 찾을 수 없다는 예외가 발생해야 한다.
         assertThrows(EntityNotFoundException.class, () -> {
             jujuListFileService.getJujuListFileById(idToDelete);
         });
     }
+
 
     @Test
     @DisplayName("실패: 존재하지 않는 총회 ID로 파일 정보 생성 시 예외 발생")

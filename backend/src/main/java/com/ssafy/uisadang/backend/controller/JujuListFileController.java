@@ -60,9 +60,9 @@ public class JujuListFileController {
     @ApiResponse(responseCode = "200", description = "조회 성공")
     @GetMapping("/me")
     public ResponseEntity<List<JujuListFileDto>> getByCurrentSubmitter(
-            @Parameter(hidden = true) @AuthenticationPrincipal Long userId
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser
     ) {
-        List<JujuListFileDto> dtoList = jujuListFileService.getJujuListFilesBySubmitterId(userId);
+        List<JujuListFileDto> dtoList = jujuListFileService.getJujuListFilesBySubmitterId(customUser.getId());
         return ResponseEntity.ok(dtoList);
     }
 
@@ -82,8 +82,11 @@ public class JujuListFileController {
             @ApiResponse(responseCode = "404", description = "삭제할 파일을 찾을 수 없음")
     })
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        jujuListFileService.deleteJujuListFile(id);
+    public ResponseEntity<Void> delete(
+            @PathVariable Long id,
+            @AuthenticationPrincipal CustomOAuth2User customUser
+    ) {
+        jujuListFileService.deleteJujuListFile(id, customUser.getId()); // 사용자 ID 함께 전달
         return ResponseEntity.noContent().build();
     }
 }
