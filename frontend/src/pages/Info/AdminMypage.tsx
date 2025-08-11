@@ -93,11 +93,11 @@ const AdminMypage: React.FC = () => {
 
     // 주주명부 파일 삭제
     const deleteJujuFile = async (file: any) => {
-        const stored = file.filePath; // 백엔드의 storedFileName = filePath
+        const stored = file.filePath; // 백엔드의 storedFileName
         if (!stored) return;
         if (!window.confirm('이 파일을 정말 삭제하시겠습니까?')) return;
 
-        const key = file.id ?? stored; // 로딩표시/필터링용 키
+        const key = file.id ?? stored; // 로딩표시 구분용 키
         try {
             setDeletingId(key);
             await axiosInstance.delete(`/v1/file/delete/${encodeURIComponent(stored)}`);
@@ -110,6 +110,8 @@ const AdminMypage: React.FC = () => {
             setDeletingId(null);
         }
     };
+
+
 
     // 데이터 로딩
     useEffect(() => {
@@ -327,7 +329,6 @@ const AdminMypage: React.FC = () => {
                                 <th>파일명</th>
                                 <th>다운로드</th>
                                 <th>삭제</th>
-                                {/* ← 추가 */}
                             </tr>
                             </thead>
                             <tbody>
