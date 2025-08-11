@@ -18,7 +18,6 @@ const CreateMeeting: React.FC = () => {
         description: '',
         isPublic: false,
         mode: '',
-        file: null as File | null,
     });
 
     const {createMeeting, loading, error} = useCreateMeeting();
@@ -29,9 +28,9 @@ const CreateMeeting: React.FC = () => {
 
     const [agendas, setAgendas] = useState([{title: '', description: '', type: ''}]);
 
-    const [attachment, setAttachment] = useState<File | null>(null);
+    const [file, setFile] = useState<File | null>(null);
     const [uploadedMeta, setUploadedMeta] = useState<UploadResponse | null>(null);
-    const {mutateAsync: uploadFile, isLoading: isUploading} = useUploadFile();
+    const { mutateAsync: uploadFile, isLoading: isUploading } = useUploadFile();
 
     const [csvFile, setCsvFile] = useState<File | null>(null);
 
@@ -61,8 +60,20 @@ const CreateMeeting: React.FC = () => {
             e.currentTarget.value = '';
             return;
         }
-        setAttachment(f);
+        setFile(f);
     };
+
+    const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+        e.preventDefault();
+        const f = e.dataTransfer.files?.[0] ?? null;
+        if (!f) return;
+        if (f.size > 10 * 1024 * 1024) {
+            alert('파일 최대 크기는 10MB 입니다.');
+            return;
+        }
+        setFile(f);
+    };
+
 
     const handleAgendaChange = (idx: number, field: 'title' | 'description' | 'type', value: string) => {
         const newAgendas = [...agendas];
@@ -76,11 +87,7 @@ const CreateMeeting: React.FC = () => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-
-        if (!user) {
-            alert('로그인이 필요합니다.');
-            return;
-        }
+        if (!user) { alert('로그인이 필요합니다.'); return; }
 
         const datetime = new Date(`${meeting.date}T${meeting.time}`);
 
@@ -99,16 +106,20 @@ const CreateMeeting: React.FC = () => {
         };
 
         try {
-            // 1) 파일 있으면 선 업로드
+            // 1) 파일 있으면 먼저 업로드
             let uploaded: UploadResponse | null = null;
-            if (attachment) {
-                uploaded = await uploadFile(attachment);
+            if (file) {
+                uploaded = await uploadFile(file);
                 setUploadedMeta(uploaded);
+                // 필요 시 payload에 업로드 경로 포함(백엔드 필드명과 합의 필요)
+                // payload.attachmentPath = uploaded.filePath;
             }
+
             // 2) 총회 생성
             const created = await createMeeting(payload);
             const meetingId = created.id;
 
+            // 3) 안건 생성
             for (const agenda of agendas) {
                 await createAgenda({
                     meetingId,
@@ -121,12 +132,14 @@ const CreateMeeting: React.FC = () => {
 
             alert('총회가 성공적으로 생성되었습니다!');
             navigate('/scheduleListregister', {
-                state: {meetingId, meetingTitle: payload.title},
+                state: { meetingId, meetingTitle: payload.title },
             });
         } catch (err) {
+            console.error(err);
             alert('총회 생성 중 오류가 발생했습니다.');
         }
     };
+
 
     return (
         <div className="meeting-container">
@@ -189,12 +202,7 @@ const CreateMeeting: React.FC = () => {
                     <div
                         className={`upload-drop-zone ${file ? 'uploaded' : ''}`}
                         onDragOver={(e) => e.preventDefault()}
-                        onDrop={(e) => {
-                            e.preventDefault();
-                            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-                                setFile(e.dataTransfer.files[0]);
-                            }
-                        }}
+                        onDrop={handleDrop}
                         onClick={() => document.getElementById('file-input')?.click()}
                     >
                         <p className="upload-text">
@@ -205,10 +213,11 @@ const CreateMeeting: React.FC = () => {
                             id="file-input"
                             type="file"
                             accept=".pdf,.docx,.jpg"
-                            style={{display: 'none'}}
+                            style={{ display: 'none' }}
                             onChange={handleFileChange}
                         />
                     </div>
+
                     {file && (
                         <div className="uploaded-file-row">
                             <p className="uploaded-filename">업로드된 파일: {file.name}</p>
@@ -291,7 +300,7 @@ const CreateMeeting: React.FC = () => {
                 </div>
 
                 <div className="form-row2">
-                    <button className="back-button" onClick={handleGoBack}>뒤로 가기</button>
+                    <button type="button" className="back-button" onClick={handleGoBack}>뒤로 가기</button>
                     <button type="submit" className="submit-button">총회 생성</button>
                 </div>
             </form>
