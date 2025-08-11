@@ -64,16 +64,14 @@ const ProxyForm: React.FC<ProxyFormProps> = ({
                 <input
                     className="form-input"
                     name="delegatedStocks"
+                    type="text"
                     inputMode="numeric"
                     placeholder="예: 100"
                     value={delegatedStocks}
-                    onChange={(e) => handleStocksChange(e.target.value)}
+                    onChange={(e) => onChangeDelegatedStocks(e.target.value.replace(/\D/g, ''))} // ← 숫자만
                     autoComplete="off"
-                    pattern="\\d+"
                     required
                     disabled={disabled}
-                    onWheel={(e) => (e.currentTarget as HTMLInputElement).blur()}
-                    aria-invalid={!!errors?.delegatedStocks}
                 />
 
                 {errors?.delegatedStocks && (
