@@ -32,6 +32,13 @@ const AdminMypage: React.FC = () => {
     const [modalOpen, setModalOpen] = useState(false);
     const [modalTitle, setModalTitle] = useState('');
 
+    const [meetingDetailOpen, setMeetingDetailOpen] = useState(false);
+    const [selectedMeeting, setSelectedMeeting] = useState<any | null>(null);
+    const [jujuFiles, setJujuFiles] = useState<any[]>([]);
+    const [jujuLoading, setJujuLoading] = useState(false);
+    const [jujuError, setJujuError] = useState<string | null>(null);
+
+
     const notarizedProxies = proxyData.filter((doc) => doc.proxyType === '공증');
     const generalProxies = proxyData.filter((doc) => doc.proxyType === '일반');
 
@@ -65,6 +72,25 @@ const AdminMypage: React.FC = () => {
             alert('총회 삭제 중 오류가 발생했습니다.');
         }
     };
+
+    const openMeetingDetail = async (meeting: any) => {
+        setSelectedMeeting(meeting);
+        setMeetingDetailOpen(true);
+        setJujuLoading(true);
+        setJujuError(null);
+        try {
+            // ✅ 총회별 주주명부 파일 목록 API
+            const { data } = await axiosInstance.get(`/v1/juju-list-file/meeting/${meeting.id}`);
+            setJujuFiles(Array.isArray(data) ? data : []);
+        } catch (e: any) {
+            console.error(e);
+            setJujuError('주주명부 파일을 불러오지 못했습니다.');
+            setJujuFiles([]);
+        } finally {
+            setJujuLoading(false);
+        }
+    };
+
 
     // 데이터 로딩
     useEffect(() => {
@@ -251,6 +277,67 @@ const AdminMypage: React.FC = () => {
                 </Modal>
             )}
 
+            {meetingDetailOpen && selectedMeeting && (
+                <Modal
+                    title={`총회 상세 · ${selectedMeeting.title}`}
+                    onClose={() => setMeetingDetailOpen(false)}
+                >
+                    {/* 총회 기본 정보 */}
+                    <div style={{ marginBottom: 16 }}>
+                        <p><strong>회사명:</strong> {selectedMeeting.companyName}</p>
+                        <p><strong>일시:</strong> {dayjs(selectedMeeting.datetime).format('YYYY-MM-DD HH:mm')}</p>
+                        <p><strong>상태:</strong> {selectedMeeting.status ?? '-'}</p>
+                        <p><strong>설명:</strong> {selectedMeeting.description ?? '-'}</p>
+                        <p><strong>공개여부:</strong> {selectedMeeting.isPublic ? '공개' : '비공개'}</p>
+                        <p><strong>오프라인 여부:</strong> {selectedMeeting.isOffline ? '오프라인' : '온라인'}</p>
+                        <p><strong>장소:</strong> {selectedMeeting.location ?? '-'}</p>
+                    </div>
+
+                    {/* 주주명부 파일 목록 */}
+                    <h4 style={{ marginTop: 8 }}>제출된 주주명부 파일</h4>
+                    {jujuLoading ? (
+                        <p>불러오는 중...</p>
+                    ) : jujuError ? (
+                        <p style={{ color: 'crimson' }}>{jujuError}</p>
+                    ) : jujuFiles.length === 0 ? (
+                        <p>제출된 주주명부 파일이 없습니다.</p>
+                    ) : (
+                        <table className="application-table">
+                            <thead>
+                            <tr>
+                                <th>파일명</th>
+                                <th>업로더</th>
+                                <th>업로드일</th>
+                                <th>다운로드</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {jujuFiles.map((f: any) => {
+                                const fileName =
+                                    f.originalFilename || f.fileName || (f.filePath ? String(f.filePath).split('/').pop() : '-');
+                                const uploadedAt = f.uploadedAt || f.createdAt || f.submittedAt;
+                                return (
+                                    <tr key={f.id ?? fileName}>
+                                        <td>{fileName}</td>
+                                        <td>{f.uploaderName || f.memberName || f.uploaderId || '-'}</td>
+                                        <td>{uploadedAt ? dayjs(uploadedAt).format('YYYY-MM-DD HH:mm') : '-'}</td>
+                                        <td>
+                                            {f.filePath ? (
+                                                <a href={f.filePath} target="_blank" rel="noopener noreferrer">다운로드</a>
+                                            ) : (
+                                                '-'
+                                            )}
+                                        </td>
+                                    </tr>
+                                );
+                            })}
+                            </tbody>
+                        </table>
+                    )}
+                </Modal>
+            )}
+
+
             <div>
                 <h2>관리자 마이페이지</h2>
                 <p>전체 주주 서류를 관리할 수 있습니다</p>
@@ -313,13 +400,20 @@ const AdminMypage: React.FC = () => {
                             {myMeetings
                                 .slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE)
                                 .map((meeting) => (
-                                    <tr key={meeting.id}>
+                                    <tr
+                                        key={meeting.id}
+                                        onClick={() => openMeetingDetail(meeting)}  // ← 행 클릭 시 모달
+                                        style={{ cursor: 'pointer' }}
+                                    >
                                         <td>{meeting.title}</td>
                                         <td>{dayjs(meeting.datetime).format('YYYY-MM-DD')}</td>
                                         <td>
-                                            <div className="buttonedit">
-                                                <button className="button edit-button"
-                                                        onClick={() => navigate(`/modifymeeting/${meeting.id}`)}>수정
+                                            <div className="buttonedit" onClick={(e) => e.stopPropagation()}>
+                                                <button
+                                                    className="button edit-button"
+                                                    onClick={() => navigate(`/modifymeeting/${meeting.id}`)}
+                                                >
+                                                    수정
                                                 </button>
                                                 <button
                                                     className="button delete-button"
