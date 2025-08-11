@@ -43,6 +43,7 @@ public class SecurityConfig {
             "/v3/api-docs/**",
             "/v1/meeting/status/**",
             "/v1/meeting/id/**",
+            "/v1/agenda/meeting/**"
             // "/api/**",
     };
 
