@@ -1,4 +1,3 @@
-// src/hooks/useCreateProxyFile.ts
 import { useState } from 'react';
 import axiosInstance from './axiosInstance';
 
@@ -9,6 +8,8 @@ export type ProxyCreateBody = {
     proxyType: '일반' | '공증';
     fileName: string;
     filePath: string;
+    status?: '대기' | '승인' | '반려';
+    submittedAt?: string;
 };
 
 export const useCreateProxyFile = () => {
@@ -19,10 +20,23 @@ export const useCreateProxyFile = () => {
         setLoading(true);
         setError(null);
         try {
-            const res = await axiosInstance.post('/v1/proxy-file', body, {
+            // 일반 위임장은 항상 '대기'로 고정 (안전망)
+            const payload =
+                body.proxyType === '일반'
+                    ? {
+                        ...body,
+                        status: '대기',
+                        submittedAt: body.submittedAt ?? new Date().toISOString(),
+                    }
+                    : body;
+
+            const { data } = await axiosInstance.post('/v1/proxy-file', payload, {
                 withCredentials: true,
             });
-            return res.data;
+            return data;
+        } catch (e) {
+            setError(e);
+            throw e;
         } finally {
             setLoading(false);
         }
