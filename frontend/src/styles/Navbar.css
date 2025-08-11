@@ -61,6 +61,23 @@
     color: #007bff;
 }
 
+.logout-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 12px; /* 좌우 패딩 추가 */
+    border: 1px solid #2F4C80;
+    border-radius: 8px;
+    background: #fff;
+    color: #2F4C80;
+    font-weight: 600;
+}
+
+.logout-btn:hover {
+    background: #2F4C80;
+    color: #fff;
+}
+
 .sidebar {
     position: fixed;
     top: 0;
