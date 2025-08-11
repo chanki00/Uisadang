@@ -115,13 +115,14 @@ public class ProxyTest {
     }
 
     @Test
-    @DisplayName("위임장 상태 '승인' 변경 테스트")
+    @DisplayName("성공: 위임받은 사용자가 상태를 '승인'으로 변경")
     void updateProxyStatusToApprovedTest() {
         // given
         Proxy savedProxy = proxyRepository.save(Proxy.builder().meeting(meeting).member(member).proxyType(ProxyType.일반).status(ProxyStatus.대기).submittedAt(LocalDateTime.now()).build());
+        Long approverId = member.getId(); // 이 위임장을 받은 사용자(대리인)의 ID
 
         // when
-        ProxyDto updatedDto = proxyService.updateProxyStatus(savedProxy.getId(), ProxyStatus.승인, null);
+        ProxyDto updatedDto = proxyService.updateProxyStatus(savedProxy.getId(), ProxyStatus.승인, null, approverId); // 사용자 ID 전달
 
         // then
         assertThat(updatedDto.getStatus()).isEqualTo(ProxyStatus.승인);
@@ -130,14 +131,15 @@ public class ProxyTest {
     }
 
     @Test
-    @DisplayName("위임장 상태 '반려' 변경 테스트")
+    @DisplayName("성공: 위임받은 사용자가 상태를 '반려'로 변경")
     void updateProxyStatusToRejectedTest() {
         // given
         Proxy savedProxy = proxyRepository.save(Proxy.builder().meeting(meeting).member(member).proxyType(ProxyType.일반).status(ProxyStatus.대기).submittedAt(LocalDateTime.now()).build());
         String reason = "서명 누락";
+        Long approverId = member.getId(); // 이 위임장을 받은 사용자(대리인)의 ID
 
         // when
-        ProxyDto updatedDto = proxyService.updateProxyStatus(savedProxy.getId(), ProxyStatus.반려, reason);
+        ProxyDto updatedDto = proxyService.updateProxyStatus(savedProxy.getId(), ProxyStatus.반려, reason, approverId); // 사용자 ID 전달
 
         // then
         assertThat(updatedDto.getStatus()).isEqualTo(ProxyStatus.반려);
@@ -145,20 +147,22 @@ public class ProxyTest {
         assertThat(updatedDto.getApprovedAt()).isNull();
     }
 
+
     @Test
-    @DisplayName("위임장 삭제 테스트")
-    void deleteProxyTest() {
+    @DisplayName("성공: 위임장을 생성한 사용자가 삭제를 요청하면 정상 삭제된다")
+    void deleteProxyTest_Success_When_Owner_Deletes() {
         // given
         Proxy savedProxy = proxyRepository.save(Proxy.builder().meeting(meeting).member(member).proxyType(ProxyType.일반).status(ProxyStatus.대기).submittedAt(LocalDateTime.now()).build());
+        Long ownerId = member.getId(); // 위임장을 생성한 사용자(위임자)의 ID
         em.flush();
 
         // when
-        proxyService.deleteProxy(savedProxy.getId());
+        proxyService.deleteProxy(savedProxy.getId(), ownerId); // 사용자 ID 전달
         em.flush();
 
         // then
-        // DB에서 삭제되었는지 확인
         Optional<Proxy> result = proxyRepository.findById(savedProxy.getId());
         assertTrue(result.isEmpty());
     }
+
 }
