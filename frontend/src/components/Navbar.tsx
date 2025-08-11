@@ -71,7 +71,7 @@ const Navbar: React.FC<NavbarProps> = ({isOpen, setIsOpen}) => {
                                     관리자 마이페이지
                                 </Link>
                             </div>
-                            <div className="menu-item" onClick={() => {
+                            <div className="logout-btn" onClick={() => {
                                 logout();
                                 navigate('/');
                                 toggleSidebar();
