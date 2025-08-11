@@ -196,7 +196,7 @@ const AdminMypage: React.FC = () => {
         if (!selectedMeetingId) return;
         const fetchShareholders = async () => {
             try {
-                const res = await axiosInstance.get(`/v1/juju/all/${selectedMeetingId}`);
+                const res = await axiosInstance.get(`/v1/meeting/juju/all/${selectedMeetingId}`);
                 const idMap: Record<number, string> = {};
                 (res.data || []).forEach((it: any) => {
                     if (typeof it.memberId === 'number') idMap[it.memberId] = it.name || '';
