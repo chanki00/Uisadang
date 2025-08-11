@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.core.io.Resource;
+import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
@@ -33,13 +35,16 @@ public class FileServiceImpl implements FileService {
     @Override
     public FileUploadResultDto uploadFile(MultipartFile file) throws IOException {
         String originalFileName = file.getOriginalFilename();
-        String storedFileName = String.valueOf(UUID.randomUUID());  // + "_" + originalFileName;
+        // [참고] 사용자님의 로직에 따라 저장 파일명에 원본 파일명을 포함합니다.
+        String storedFileName = String.valueOf(UUID.randomUUID()) + "_" + originalFileName;
 
         ObjectMetadata metadata = new ObjectMetadata();
         metadata.setContentLength(file.getSize());
         metadata.setContentType(file.getContentType());
-        // [개선] 다운로드 시 원본 파일명을 알 수 있도록 메타데이터에 저장
-        metadata.addUserMetadata("originalFileName", originalFileName);
+
+        // [수정] 한글 파일명 깨짐 방지를 위해 원본 파일명을 URL 인코딩하여 메타데이터에 저장합니다.
+        String encodedFileName = URLEncoder.encode(originalFileName, StandardCharsets.UTF_8);
+        metadata.addUserMetadata("originalFileName", encodedFileName);
 
         amazonS3Client.putObject(new PutObjectRequest(bucket, storedFileName, file.getInputStream(), metadata));
 
@@ -51,23 +56,28 @@ public class FileServiceImpl implements FileService {
         S3Object s3Object = amazonS3Client.getObject(bucket, storedFileName);
         S3ObjectInputStream inputStream = s3Object.getObjectContent();
 
-        // 메타데이터에서 원본 파일명을 가져오는 것이 가장 확실한 방법입니다.
-        String originalFileName = s3Object.getObjectMetadata().getUserMetaDataOf("originalFileName");
+        // 1. 메타데이터에서 '인코딩된' 파일명을 가져옵니다.
+        String encodedFileName = s3Object.getObjectMetadata().getUserMetaDataOf("originalFileName");
 
-        // 메타데이터에 원본 파일명이 없는 경우를 대비한 대체 로직
-        if (originalFileName == null) {
+        String originalFileName;
+        // 2. [수정] 인코딩된 파일명이 있으면 '디코딩'하여 원래의 한글 파일명으로 복원합니다.
+        if (encodedFileName != null) {
+            originalFileName = URLDecoder.decode(encodedFileName, StandardCharsets.UTF_8);
+        } else {
+            // 메타데이터가 없는 예전 파일을 위한 대체 로직
             originalFileName = storedFileName.substring(storedFileName.indexOf("_") + 1);
         }
 
         HttpHeaders headers = new HttpHeaders();
-        // 파일의 실제 Content-Type을 헤더에 설정
         headers.setContentType(MediaType.parseMediaType(s3Object.getObjectMetadata().getContentType()));
-        // 파일 다운로드를 위한 Content-Disposition 헤더 설정
-        headers.setContentDispositionFormData("attachment", URLEncoder.encode(originalFileName, StandardCharsets.UTF_8));
 
-        // 메모리 효율을 위해 byte[] 배열 대신 InputStream을 직접 리소스로 사용
+        // 3. [개선] 디코딩된 원본 파일명을 ContentDisposition 빌더에 전달하여 안전하게 헤더를 생성합니다.
+        ContentDisposition contentDisposition = ContentDisposition.builder("attachment")
+                .filename(originalFileName, StandardCharsets.UTF_8)
+                .build();
+        headers.setContentDisposition(contentDisposition);
+
         Resource resource = new InputStreamResource(inputStream);
-
         return ResponseEntity.ok().headers(headers).body(resource);
     }
 
