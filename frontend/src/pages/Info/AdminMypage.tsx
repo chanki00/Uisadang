@@ -37,7 +37,7 @@ const AdminMypage: React.FC = () => {
     const [jujuFiles, setJujuFiles] = useState<any[]>([]);
     const [jujuLoading, setJujuLoading] = useState(false);
     const [jujuError, setJujuError] = useState<string | null>(null);
-
+    const [deletingId, setDeletingId] = useState<string | number | null>(null);
 
     const notarizedProxies = proxyData.filter((doc) => doc.proxyType === '공증');
     const generalProxies = proxyData.filter((doc) => doc.proxyType === '일반');
@@ -80,7 +80,7 @@ const AdminMypage: React.FC = () => {
         setJujuError(null);
         try {
             // ✅ 총회별 주주명부 파일 목록 API
-            const { data } = await axiosInstance.get(`/v1/juju-list-file/meeting/${meeting.id}`);
+            const {data} = await axiosInstance.get(`/v1/juju-list-file/meeting/${meeting.id}`);
             setJujuFiles(Array.isArray(data) ? data : []);
         } catch (e: any) {
             console.error(e);
@@ -91,6 +91,25 @@ const AdminMypage: React.FC = () => {
         }
     };
 
+    // 주주명부 파일 삭제
+    const deleteJujuFile = async (file: any) => {
+        const stored = file.filePath; // 백엔드의 storedFileName = filePath
+        if (!stored) return;
+        if (!window.confirm('이 파일을 정말 삭제하시겠습니까?')) return;
+
+        const key = file.id ?? stored; // 로딩표시/필터링용 키
+        try {
+            setDeletingId(key);
+            await axiosInstance.delete(`/v1/file/delete/${encodeURIComponent(stored)}`);
+            // 성공 시 목록에서 제거
+            setJujuFiles(prev => prev.filter(x => (x.id ?? x.filePath) !== key));
+        } catch (e) {
+            console.error(e);
+            alert('파일 삭제에 실패했습니다.');
+        } finally {
+            setDeletingId(null);
+        }
+    };
 
     // 데이터 로딩
     useEffect(() => {
@@ -283,7 +302,7 @@ const AdminMypage: React.FC = () => {
                     onClose={() => setMeetingDetailOpen(false)}
                 >
                     {/* 총회 기본 정보 */}
-                    <div style={{ marginBottom: 16 }}>
+                    <div style={{marginBottom: 16}}>
                         <p><strong>회사명:</strong> {selectedMeeting.companyName}</p>
                         <p><strong>일시:</strong> {dayjs(selectedMeeting.datetime).format('YYYY-MM-DD HH:mm')}</p>
                         <p><strong>상태:</strong> {selectedMeeting.status ?? '-'}</p>
@@ -294,11 +313,11 @@ const AdminMypage: React.FC = () => {
                     </div>
 
                     {/* 주주명부 파일 목록 */}
-                    <h4 style={{ marginTop: 8 }}>제출된 주주명부 파일</h4>
+                    <h4 style={{marginTop: 8}}>제출된 주주명부 파일</h4>
                     {jujuLoading ? (
                         <p>불러오는 중...</p>
                     ) : jujuError ? (
-                        <p style={{ color: 'crimson' }}>{jujuError}</p>
+                        <p style={{color: 'crimson'}}>{jujuError}</p>
                     ) : jujuFiles.length === 0 ? (
                         <p>제출된 주주명부 파일이 없습니다.</p>
                     ) : (
@@ -306,21 +325,19 @@ const AdminMypage: React.FC = () => {
                             <thead>
                             <tr>
                                 <th>파일명</th>
-                                <th>업로더</th>
-                                <th>업로드일</th>
                                 <th>다운로드</th>
+                                <th>삭제</th>
+                                {/* ← 추가 */}
                             </tr>
                             </thead>
                             <tbody>
                             {jujuFiles.map((f: any) => {
                                 const fileName =
                                     f.originalFilename || f.fileName || (f.filePath ? String(f.filePath).split('/').pop() : '-');
-                                const uploadedAt = f.uploadedAt || f.createdAt || f.submittedAt;
+                                const rowKey = f.id ?? fileName;
                                 return (
-                                    <tr key={f.id ?? fileName}>
+                                    <tr key={rowKey}>
                                         <td>{fileName}</td>
-                                        <td>{f.uploaderName || f.memberName || f.uploaderId || '-'}</td>
-                                        <td>{uploadedAt ? dayjs(uploadedAt).format('YYYY-MM-DD HH:mm') : '-'}</td>
                                         <td>
                                             {f.filePath ? (
                                                 <a
@@ -330,10 +347,21 @@ const AdminMypage: React.FC = () => {
                                                 >
                                                     다운로드
                                                 </a>
-
                                             ) : (
                                                 '-'
                                             )}
+                                        </td>
+                                        <td>
+                                            <button
+                                                className="button delete-button"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    deleteJujuFile(f);
+                                                }}
+                                                disabled={deletingId === (f.id ?? f.filePath)}
+                                            >
+                                                {deletingId === (f.id ?? f.filePath) ? '삭제중...' : '삭제'}
+                                            </button>
                                         </td>
                                     </tr>
                                 );
@@ -410,7 +438,7 @@ const AdminMypage: React.FC = () => {
                                     <tr
                                         key={meeting.id}
                                         onClick={() => openMeetingDetail(meeting)}  // ← 행 클릭 시 모달
-                                        style={{ cursor: 'pointer' }}
+                                        style={{cursor: 'pointer'}}
                                     >
                                         <td>{meeting.title}</td>
                                         <td>{dayjs(meeting.datetime).format('YYYY-MM-DD')}</td>
