@@ -1,9 +1,12 @@
 package com.ssafy.uisadang.backend.service;
 
+import com.ssafy.uisadang.backend.domain.MeetingJuju;
 import com.ssafy.uisadang.backend.domain.Member;
+import com.ssafy.uisadang.backend.dto.MeetingResponse;
 import com.ssafy.uisadang.backend.dto.MemberDto;
 import com.ssafy.uisadang.backend.dto.MemberResponse;
 import com.ssafy.uisadang.backend.dto.MemberUpdateRequest;
+import com.ssafy.uisadang.backend.repository.MeetingJujuRepository;
 import com.ssafy.uisadang.backend.repository.MemberRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
@@ -19,6 +22,7 @@ import java.util.Optional;
 public class MemberServiceImpl implements MemberService {
 
     private final MemberRepository mRepo;
+    private final MeetingJujuRepository jujuRepo;
 
     @Override
     public MemberResponse saveMember(MemberDto memberDto) {
@@ -59,6 +63,18 @@ public class MemberServiceImpl implements MemberService {
     }
 
     @Override
+    public List<MeetingResponse> findMeetingByMemberId(Long memberId) {
+
+        List<MeetingJuju> jujuList = jujuRepo.findAllByMember_Id(memberId);
+        List<MeetingResponse> ret = new ArrayList<>();
+        for (MeetingJuju juju : jujuList) {
+            ret.add(new MeetingResponse(juju.getMeeting()));
+        }
+
+        return ret;
+    }
+
+    @Override
     @Transactional
     public MemberResponse updateMember(Long id, MemberUpdateRequest request) {
         Member member = mRepo.findById(id).orElseThrow(() -> new EntityNotFoundException("멤버 없음"));
@@ -66,8 +82,8 @@ public class MemberServiceImpl implements MemberService {
             member.setName(request.getName());
         }
 
-        if (request.getEmail() != null) {
-            member.setEmail(request.getEmail());
+        if (request.getRole() != null) {
+            member.setRole(request.getRole());
         }
 
         return new MemberResponse(member);

@@ -29,8 +29,11 @@ public class Juju {
     private Meeting meeting;
 
     @Column
+    private String jujuName;
+
+    @Column
     private Long stocks;
 
     @Column
-    private String jujuName;
+    private String stockType;
 }

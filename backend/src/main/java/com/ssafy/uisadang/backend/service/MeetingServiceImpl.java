@@ -1,5 +1,6 @@
 package com.ssafy.uisadang.backend.service;
 
+import com.ssafy.uisadang.backend.constants.MeetingStatus;
 import com.ssafy.uisadang.backend.dto.MeetingDto;
 import com.ssafy.uisadang.backend.domain.Meeting;
 import com.ssafy.uisadang.backend.repository.MeetingRepository;
@@ -18,6 +19,8 @@ import java.util.stream.Collectors;
 public class MeetingServiceImpl implements MeetingService {
 
     private final MeetingRepository meetingRepository;
+
+
 
     @Override
     public MeetingDto createMeeting(MeetingDto dto) {
@@ -56,12 +59,13 @@ public class MeetingServiceImpl implements MeetingService {
     }
 
     @Override
-    public List<MeetingDto> getUpcomingMeetings(int count) {
-        LocalDateTime now = LocalDateTime.now();
-        List<Meeting> meetings = meetingRepository
-                .findByDatetimeAfterOrderByDatetimeAsc(now, org.springframework.data.domain.PageRequest.of(0, count));
+    public List<MeetingDto> getMeetingsByStatus(MeetingStatus status) {
+        // 1. 파라미터로 받은 MeetingStatus enum을 Repository에 그대로 전달합니다.
+        List<Meeting> meetings = meetingRepository.findByStatus(status);
+
+        // 2. 조회된 엔티티 목록을 DTO 목록으로 변환하여 반환합니다.
         return meetings.stream()
-                .map(this::toDto)
+                .map(this::toDto) // 엔티티를 DTO로 변환하는 헬퍼 메소드 사용
                 .collect(Collectors.toList());
     }
 

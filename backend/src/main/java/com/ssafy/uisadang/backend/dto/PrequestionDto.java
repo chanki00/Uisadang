@@ -1,4 +1,6 @@
 package com.ssafy.uisadang.backend.dto;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.*;
 
 @Getter
@@ -7,9 +9,14 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 public class PrequestionDto {
-
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private Long id;
-    private Long meetingId; // Meeting 엔티티 객체 대신 ID를 사용
+
+    private Long meetingId;
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private Long submitterId;
+
     private String jujuNum;
     private String questionTitle;
     private String questionContent;

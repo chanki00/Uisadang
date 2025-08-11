@@ -1,10 +1,10 @@
 package com.ssafy.uisadang.backend.controller;
 
+import com.ssafy.uisadang.backend.dto.MeetingResponse;
 import com.ssafy.uisadang.backend.dto.MemberDto;
 import com.ssafy.uisadang.backend.dto.MemberResponse;
 import com.ssafy.uisadang.backend.dto.MemberUpdateRequest;
 import com.ssafy.uisadang.backend.oauth2.CustomOAuth2User;
-import com.ssafy.uisadang.backend.oauth2.CustomUserDetails;
 import com.ssafy.uisadang.backend.service.MemberService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
@@ -21,6 +21,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Optional;
 
 @Tag(name = "회원", description = "회원 관련 API")
@@ -42,7 +43,7 @@ public class MemberController {
                     content = @Content(schema = @Schema(implementation = MemberDto.class))),
             @ApiResponse(responseCode = "404", description = "회원 정보를 찾을 수 없음")
     })
-    @GetMapping
+    @GetMapping("/me")
     public ResponseEntity<MemberResponse> findMemberById(
             @Parameter(description = "인증된 회원의 ID", required = true, hidden = true)
             @AuthenticationPrincipal CustomOAuth2User userDetails) {
@@ -54,6 +55,18 @@ public class MemberController {
 
 
         return ResponseEntity.of(member);
+    }
+
+    @Operation(summary = "참여한 총회 목록 정보 조회", description = """
+            현재 로그인한 회원이 참여한 총회 목록을 조회<br>
+            오른쪽 위 Authorize 누르고 로그인 후 발급 받은 AccessToken 입력 후 사용
+            """)
+    @GetMapping("/meetings")
+    public ResponseEntity<List<MeetingResponse>> findMeetingByMemberId(@AuthenticationPrincipal CustomOAuth2User userDetails) {
+
+        List<MeetingResponse> ret = mService.findMeetingByMemberId(userDetails.getId());
+
+        return ResponseEntity.ok(ret);
     }
 
     /**
@@ -71,7 +84,7 @@ public class MemberController {
     @PatchMapping
     public ResponseEntity<MemberResponse> updateMember(
             @Parameter(description = "인증된 회원의 ID", required = true, hidden = true)
-            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @AuthenticationPrincipal CustomOAuth2User userDetails,
             @io.swagger.v3.oas.annotations.parameters.RequestBody(
                     description = "수정할 회원 정보 요청 데이터",
                     required = true,

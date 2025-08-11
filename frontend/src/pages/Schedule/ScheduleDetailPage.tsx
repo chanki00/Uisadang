@@ -14,11 +14,11 @@ dayjs.locale('ko');
 // const formattedDate = dayjs(meeting?.datetime).format('YYYY년 M월 D일 dddd A h:mm');
 
 export default function ScheduleDetailPage() {
-    const { generalMeetingId } = useParams<{ generalMeetingId: string }>();
-    const meetingId = Number(generalMeetingId);
+    const { meetingId } = useParams<{ meetingId: string }>();
+    const meetingIdNum = Number(meetingId);
 
-    const { data: meeting, loading: meetingLoading } = useMeetingDetail(meetingId);
-    const { agendas, loading: agendaLoading } = useAgendaList(meetingId);
+    const { data: meeting, loading: meetingLoading } = useMeetingDetail(meetingIdNum);
+    const { agendas, loading: agendaLoading } = useAgendaList(meetingIdNum);
 
     if (meetingLoading || agendaLoading) return <div>로딩 중...</div>;
     const formattedDate = meeting?.datetime

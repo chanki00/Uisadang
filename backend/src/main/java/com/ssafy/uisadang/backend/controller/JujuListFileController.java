@@ -1,115 +1,92 @@
 package com.ssafy.uisadang.backend.controller;
 
 import com.ssafy.uisadang.backend.dto.JujuListFileDto;
-import com.ssafy.uisadang.backend.service.JujuFileListService;
-import io.swagger.v3.oas.annotations.tags.Tag;
+import com.ssafy.uisadang.backend.oauth2.CustomOAuth2User;
+import com.ssafy.uisadang.backend.service.JujuListFileService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@Tag(name = "주주명단 파일", description = "주주명단 파일 관련 API")
+@Tag(name = "주주명부 파일", description = "주주명부 파일 관리 API")
+@SecurityRequirement(name = "bearer-key")
 @RestController
-@RequestMapping("/v1/juju-list-file")  // API 기본 경로 설정 (버전 v1)
+@RequestMapping("/v1/juju-list-file")
 @RequiredArgsConstructor
 public class JujuListFileController {
 
-    private final JujuFileListService jujuFileListService;
+    private final JujuListFileService jujuListFileService;
 
-    /**
-     * 전체 jujuListFile 목록 조회 (DTO 리스트 반환)
-     * GET /v1/juju-list-files
-     */
-    @Operation(summary = "전체 주주명단 파일 목록 조회", description = "모든 주주명단 파일의 목록을 조회합니다.")
+    @Operation(summary = "주주명부 파일 정보 생성", description = "업로드된 주주명부 파일의 정보를 DB에 저장합니다. (파일 업로드는 /api/v1/files/upload API를 먼저 사용해야 합니다.)")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "조회 성공",
-                    content = @Content(schema = @Schema(implementation = JujuListFileDto.class)))
-    })
-    @GetMapping
-    public ResponseEntity<List<JujuListFileDto>> getAll() {
-        List<JujuListFileDto> list = jujuFileListService.findAll();
-        return ResponseEntity.ok(list);
-    }
-
-    /**
-     * 특정 JujuListFile 단건 조회 (DTO 반환)
-     * GET /v1/juju-list-files/{id}
-     */
-    @Operation(summary = "주주명단 파일 단건 조회", description = "ID로 특정 주주명단 파일을 조회합니다.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "조회 성공",
+            @ApiResponse(responseCode = "201", description = "파일 정보 생성 성공",
                     content = @Content(schema = @Schema(implementation = JujuListFileDto.class))),
-            @ApiResponse(responseCode = "404", description = "해당 ID의 주주명단 파일을 찾을 수 없음")
-    })
-    @GetMapping("/{id}")
-    public ResponseEntity<JujuListFileDto> getById(
-            @Parameter(description = "조회할 주주명단 파일의 ID", required = true, example = "1")
-            @PathVariable Long id) {
-        return jujuFileListService.findById(id)
-                .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
-    }
-
-    /**
-     * 특정 meetingId로 연관된 JujuListFile 리스트 조회 (DTO 리스트 반환)
-     * GET /v1/juju-list-files/meeting/{meetingId}
-     */
-    @Operation(summary = "총회 별 주주명단 파일 목록 조회", description = "총회 ID를 통해 연관된 주주명단 파일 목록을 조회합니다.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "조회 성공",
-                    content = @Content(schema = @Schema(implementation = JujuListFileDto.class)))
-    })
-    @GetMapping("/meeting/{meetingId}")
-    public ResponseEntity<List<JujuListFileDto>> getByMeetingId(
-            @Parameter(description = "총회 ID", required = true, example = "10")
-            @PathVariable Long meetingId) {
-        List<JujuListFileDto> list = jujuFileListService.findByMeetingId(meetingId);
-        return ResponseEntity.ok(list);
-    }
-
-    /**
-     * JujuListFile 생성 또는 업데이트 (DTO 사용)
-     * POST /v1/juju-list-files
-     */
-    @Operation(summary = "주주명단 파일 생성 또는 업데이트", description = "새로운 주주명단 파일을 생성하거나 기존 파일을 업데이트합니다.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "생성 또는 업데이트 성공",
-                    content = @Content(schema = @Schema(implementation = JujuListFileDto.class))),
-            @ApiResponse(responseCode = "400", description = "잘못된 요청")
+            @ApiResponse(responseCode = "400", description = "잘못된 요청 데이터"),
+            @ApiResponse(responseCode = "401", description = "인증되지 않은 사용자"),
+            @ApiResponse(responseCode = "404", description = "관련된 총회 또는 사용자를 찾을 수 없음")
     })
     @PostMapping
     public ResponseEntity<JujuListFileDto> create(
-            @io.swagger.v3.oas.annotations.parameters.RequestBody(
-                    description = "생성 또는 업데이트할 주주명단 파일 데이터",
-                    required = true,
-                    content = @Content(schema = @Schema(implementation = JujuListFileDto.class))
-            )
-            @RequestBody JujuListFileDto dto) {
-        JujuListFileDto saved = jujuFileListService.save(dto);
-        return ResponseEntity.ok(saved);
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser,
+            @RequestBody JujuListFileDto dto
+    ) {
+        JujuListFileDto createdDto = jujuListFileService.createJujuListFile(dto, customUser.getId());
+        return ResponseEntity.status(HttpStatus.CREATED).body(createdDto);
     }
 
-    /**
-     * JujuListFile 단건 삭제
-     * DELETE /v1/juju-list-files/{id}
-     */
-    @Operation(summary = "주주명단 파일 삭제", description = "ID에 해당하는 주주명단 파일을 삭제합니다.")
+    @Operation(summary = "ID로 주주명부 파일 조회", description = "ID로 특정 주주명부 파일 정보를 조회합니다.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "조회 성공"),
+            @ApiResponse(responseCode = "404", description = "파일을 찾을 수 없음")
+    })
+    @GetMapping("/{id}")
+    public ResponseEntity<JujuListFileDto> getById(@PathVariable Long id) {
+        JujuListFileDto dto = jujuListFileService.getJujuListFileById(id);
+        return ResponseEntity.ok(dto);
+    }
+
+    @Operation(summary = "내 주주명부 파일 목록 조회", description = "현재 로그인한 사용자가 제출한 모든 주주명부 파일 목록을 조회합니다.")
+    @ApiResponse(responseCode = "200", description = "조회 성공")
+    @GetMapping("/me")
+    public ResponseEntity<List<JujuListFileDto>> getByCurrentSubmitter(
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser
+    ) {
+        List<JujuListFileDto> dtoList = jujuListFileService.getJujuListFilesBySubmitterId(customUser.getId());
+        return ResponseEntity.ok(dtoList);
+    }
+
+    @Operation(summary = "총회별 주주명부 파일 목록 조회", description = "특정 총회(Meeting)에 제출된 모든 주주명부 파일 목록을 조회합니다.")
+    @ApiResponse(responseCode = "200", description = "조회 성공")
+    @GetMapping("/meeting/{meetingId}")
+    public ResponseEntity<List<JujuListFileDto>> getByMeetingId(
+            @Parameter(description = "조회할 총회의 ID", required = true) @PathVariable Long meetingId
+    ) {
+        List<JujuListFileDto> dtoList = jujuListFileService.getJujuListFilesByMeetingId(meetingId);
+        return ResponseEntity.ok(dtoList);
+    }
+
+    @Operation(summary = "주주명부 파일 삭제", description = "ID로 특정 주주명부 파일 및 실제 파일을 삭제합니다.")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "삭제 성공"),
-            @ApiResponse(responseCode = "404", description = "삭제할 주주명단 파일을 찾을 수 없음")
+            @ApiResponse(responseCode = "404", description = "삭제할 파일을 찾을 수 없음")
     })
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(
-            @Parameter(description = "삭제할 주주명단 파일의 ID", required = true, example = "1")
-            @PathVariable Long id) {
-        jujuFileListService.deleteById(id);
+            @PathVariable Long id,
+            @AuthenticationPrincipal CustomOAuth2User customUser
+    ) {
+        jujuListFileService.deleteJujuListFile(id, customUser.getId()); // 사용자 ID 함께 전달
         return ResponseEntity.noContent().build();
     }
 }
