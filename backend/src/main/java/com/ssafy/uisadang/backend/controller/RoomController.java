@@ -36,11 +36,12 @@ public class RoomController {
     })
     @PostMapping("/{roomId}/join")
     public ResponseEntity<JoinInfoResponseDto> joinRoom(
-            @Parameter(description = "총회 ID", required = true) @PathVariable Long roomId,
-            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser
+            @Parameter(description = "총회 ID", required = true) @PathVariable Long roomId
+           //  @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser // 임시로 인증은 제외
     ) {
         // 서비스 계층에 '방 ID'와 '현재 사용자 ID'를 전달하여 참여 정보를 요청합니다.
-        JoinInfoResponseDto joinInfo = roomService.getJoinInfo(roomId, customUser.getId());
+        // JoinInfoResponseDto joinInfo = roomService.getJoinInfo(roomId, customUser.getId());
+        JoinInfoResponseDto joinInfo = roomService.getJoinInfo(roomId, 1); // 임시로 하드코딩
 
         // 서비스로부터 받은 참여 정보를 클라이언트에게 200 OK 응답으로 전달합니다.
         return ResponseEntity.ok(joinInfo);
