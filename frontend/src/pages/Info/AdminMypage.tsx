@@ -91,27 +91,49 @@ const AdminMypage: React.FC = () => {
         }
     };
 
-    // 주주명부 파일 삭제
+    // 선택된 1개 행을 삭제하면서 S3의 실제 파일도 삭제
+// 순서: 1) DB 레코드 삭제 -> 2) S3 파일 삭제
     const deleteJujuFile = async (file: any) => {
-        const stored = file.filePath; // 백엔드의 storedFileName
-        if (!stored) return;
-        if (!window.confirm('이 파일을 정말 삭제하시겠습니까?')) return;
+        const id = file?.id;
+        const stored = file?.filePath; // S3 storedFileName
+        if (!id || !stored) return;
 
-        const key = file.id ?? stored; // 로딩표시 구분용 키
+        if (!window.confirm('이 항목을 삭제합니다. DB와 S3에서 모두 제거됩니다. 진행할까요?')) return;
+
         try {
-            setDeletingId(key);
-            await axiosInstance.delete(`/v1/file/delete/${encodeURIComponent(stored)}`);
-            // 성공 시 목록에서 제거
-            setJujuFiles(prev => prev.filter(x => (x.id ?? x.filePath) !== key));
+            setDeletingId(id);
+
+            // 1) DB 레코드(해당 id) 삭제
+            await axiosInstance
+                .delete(`/v1/juju-list-file/${id}`)
+                .catch(err => {
+                    // 이미 지워져 404면 통과(멱등)
+                    if (err?.response?.status !== 404) throw err;
+                });
+
+            // 우선 로컬에서 행 제거(낙관적 업데이트)
+            setJujuFiles(prev => prev.filter((x: any) => x.id !== id));
+
+            // 2) S3 파일 삭제 (storedFileName = filePath)
+            await axiosInstance
+                .delete(`/v1/file/delete/${encodeURIComponent(stored)}`)
+                .catch(err => {
+                    // S3에 이미 없으면 404 → 무시
+                    if (err?.response?.status !== 404) throw err;
+                });
+
+            // (선택) 서버와 동기화 재조회
+            if (selectedMeeting?.id) {
+                const { data } = await axiosInstance.get(`/v1/juju-list-file/meeting/${selectedMeeting.id}`);
+                setJujuFiles(Array.isArray(data) ? data : []);
+            }
         } catch (e) {
             console.error(e);
-            alert('파일 삭제에 실패했습니다.');
+            alert('삭제 중 오류가 발생했습니다.');
         } finally {
             setDeletingId(null);
         }
     };
-
-
 
     // 데이터 로딩
     useEffect(() => {
@@ -453,13 +475,10 @@ const AdminMypage: React.FC = () => {
                                                 </button>
                                                 <button
                                                     className="button delete-button"
-                                                    onClick={() => {
-                                                        if (window.confirm('정말 이 총회와 안건들을 모두 삭제하시겠습니까?')) {
-                                                            deleteMeetingWithAgendas(meeting.id);
-                                                        }
-                                                    }}
+                                                    onClick={(e) => { e.stopPropagation(); deleteJujuFile(f); }}
+                                                    disabled={deletingId === f.id}
                                                 >
-                                                    삭제
+                                                    {deletingId === f.id ? '삭제중...' : '삭제'}
                                                 </button>
                                             </div>
                                         </td>
