@@ -1,6 +1,7 @@
 import { useParams } from 'react-router-dom';
 import { useMeetingDetail } from '../../hooks/useMeetingDetail';
 import { useAgendaList } from '../../hooks/useAgendaList';
+import JoinButton from "./JoinButton";
 import '../../styles/ScheduleDetailPage.css';
 
 import dayjs from 'dayjs';
@@ -24,7 +25,6 @@ export default function ScheduleDetailPage() {
         ? dayjs(meeting.datetime).format('YYYY년 M월 D일 dddd A h시')
         : '';
 
-
     return (
         <>
             <div className="meeting-container">
@@ -36,6 +36,9 @@ export default function ScheduleDetailPage() {
                  <p className="schedule-time"><strong> 개최일: </strong>{formattedDate}</p>
                 <p><strong>개최 장소:</strong> {meeting?.location} </p>
             </p>
+                </div>
+                <div className="meeting-actions">
+                    <JoinButton meetingId={meetingId} />
                 </div>
                 <div className="meeting-description">
             <p>{meeting?.description}</p>

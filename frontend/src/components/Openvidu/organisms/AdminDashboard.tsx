@@ -287,6 +287,8 @@ function AdminDashboard({
                   onClick={async () => {
                     setApprovedSpeakers([...approvedSpeakers, name]);
 
+                     setSpeakingRequests(speakingRequests.filter(n => n !== name));
+
                     // ✅ 승인된 참가자에게 마이크 ON 신호 보내기
                     const payload = {
                       type: "speech-approved",
@@ -310,19 +312,11 @@ function AdminDashboard({
                 </button>
                 <button
                   onClick={async () => {
-                    const updated = approvedSpeakers.filter(n => n !== name);
-                    setApprovedSpeakers(updated);
+                    setSpeakingRequests(speakingRequests.filter(n => n !== name));
 
-                    // ✅ 발언 종료 signal 전송
-                    const payload = {
-                      type: "speech-ended",
-                      participant: name,
-                    };
-                    const encoder = new TextEncoder();
-                    const data = encoder.encode(JSON.stringify(payload));
+                    const payload = { type: "speaking-rejected", participant: name };
+                    const data = new TextEncoder().encode(JSON.stringify(payload));
                     await room.localParticipant.publishData(data, { reliable: true });
-
-                    console.log(`🔇 ${name} 발언 종료됨 (시그널 전송)`);
 
                     // ✅ 실제 구현에서는 아래 API 요청 필요
                     /*
