@@ -50,7 +50,7 @@ public class MeetingController {
                     content = @Content(schema = @Schema(implementation = MeetingDto.class))),
             @ApiResponse(responseCode = "404", description = "총회를 찾을 수 없음")
     })
-    @GetMapping("/{id}")
+    @GetMapping("/id/{id}")
     public ResponseEntity<MeetingDto> get(
             @Parameter(description = "조회할 총회의 ID", required = true, example = "1")
             @PathVariable("id") Long id) {
