@@ -39,7 +39,8 @@ public class PollServiceImpl implements PollService {
     @Override
     public boolean hasVoted(Long agendaId, Long userId) {
         if (redis.opsForSet().isMember(votersKey(agendaId), userId.toString())) {
-            return true; // 이미 투표함
+//            return true; // 이미 투표함
+            return false; // 일단 계속 false
         }
 
         return false; // 아직 안 함

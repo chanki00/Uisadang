@@ -5,6 +5,7 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { usePollSocket } from '../../../hooks/usePollSocket';
+import axiosInstance from "../../../hooks/axiosInstance";
 
 type VoteFormData = { 찬성: number; 반대: number; 기권: number };
 type Props = {
@@ -34,7 +35,7 @@ export default function VoteModal({
         (async () => {
             try {
                 // 상태 + 집계 동기화
-                const { data } = await axios.get(`/v1/poll/state/${agendaId}`);
+                const { data } = await axiosInstance.get(`/v1/poll/state/${agendaId}`);
                 if (!mounted) return;
                 // 상태가 누락되거나 ended/idle로 오는데 집계가 존재하면 started로 보정
                 const hasResult = data?.result && Object.keys(data.result).length > 0;
@@ -45,7 +46,7 @@ export default function VoteModal({
                 setResult((data?.result ?? {}) as Record<string, string>);
             } catch {
                 try {
-                    const { data } = await axios.get(`/v1/poll/${agendaId}`);
+                    const { data } = await axiosInstance.get(`/v1/poll/${agendaId}`);
                     if (!mounted) return;
                     setResult(data);
                     if (data && Object.keys(data).length > 0) setStatus('started');
@@ -105,7 +106,7 @@ export default function VoteModal({
         const votes = buildVoteData();
         try {
             // 서버가 memberId를 기대하므로 키명 교체
-            await axios.post('/v1/poll/vote', { memberId: userId, agendaId, votes });
+            await axiosInstance.post('/v1/poll/vote', { memberId: userId, agendaId, votes });
             onClose();
         } catch (e: any) {
             if (e.response?.status === 409) setError('이미 해당 안건에 투표하셨습니다.');
@@ -169,3 +170,66 @@ export default function VoteModal({
         </div>
     );
 }
+
+
+
+// const handleSubmit = async () => {
+//   setError(null);
+
+//   // 통일 투표
+//   if (!isUninomial) {
+//     if (!selectedOption) {
+//       setError("항목을 선택해주세요.");
+//       return;
+//     }
+
+//     const vote: VoteFormData = {
+//       찬성: selectedOption === "찬성" ? totalShares : 0,
+//       반대: selectedOption === "반대" ? totalShares : 0,
+//       기권: selectedOption === "기권" ? totalShares : 0,
+//     };
+
+//     try {
+//       await axios.post("/api/votes", {
+//         userId: 1,        // 실제 사용자 ID로 대체
+//         agendaId: 3,      // 실제 안건 ID로 대체
+//         ...vote
+//       });
+
+//       alert("투표가 정상적으로 제출되었습니다.");
+//       onSubmit(vote);  // 상태 업데이트 및 모달 닫기 등
+//     } catch (err: any) {
+//       if (err.response?.status === 409) {
+//         setError("이미 해당 안건에 투표하셨습니다.");
+//       } else {
+//         setError("투표 제출 중 오류가 발생했습니다.");
+//       }
+//     }
+
+//   } else {
+//     // 불통일 투표 유효성 검사
+//     const total = manualVotes.찬성 + manualVotes.반대 + manualVotes.기권;
+
+//     if (total > totalShares) {
+//       setError(`총 투표 수가 보유 주식 수(${totalShares}주)를 초과할 수 없습니다.`);
+//       return;
+//     }
+
+//     try {
+//       await axios.post("/api/votes", {
+//         userId: 1,
+//         agendaId: 3,
+//         ...manualVotes
+//       });
+
+//       alert("투표가 정상적으로 제출되었습니다.");
+//       onSubmit(manualVotes);
+//     } catch (err: any) {
+//       if (err.response?.status === 409) {
+//         setError("이미 해당 안건에 투표하셨습니다.");
+//       } else {
+//         setError("투표 제출 중 오류가 발생했습니다.");
+//       }
+//     }
+//   }
+// };

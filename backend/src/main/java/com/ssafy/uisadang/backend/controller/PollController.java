@@ -41,6 +41,7 @@ public class PollController {
         Long memberId = request.getMemberId();
 
         if (pollService.hasVoted(agendaId, memberId)) {
+            System.out.println("참입니다");
             return ResponseEntity.status(409).body(Map.of("error", "이미 투표했습니다."));
         }
 
@@ -75,7 +76,6 @@ public class PollController {
 
     @GetMapping("/state/{agendaId}")
     public ResponseEntity<?> getState(@PathVariable Long agendaId) {
-        System.out.println("state 호출");
         if (agendaId == null) {
             return ResponseEntity.badRequest().body(Map.of("error", "agendaId가 필요합니다."));
         }
@@ -83,7 +83,6 @@ public class PollController {
         if (status == null) status = "idle";
         Map<Object, Object> result = pollService.getResult(agendaId); // 없으면 빈 맵
 
-        System.out.println(status + " 입니다");
 
         return ResponseEntity.ok(Map.of(
                 "agendaId", agendaId,

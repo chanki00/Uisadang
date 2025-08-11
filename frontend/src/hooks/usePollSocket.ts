@@ -15,7 +15,7 @@ export function usePollSocket(
     const subsRef = useRef<StompSubscription[]>([]);
 
     useEffect(() => {
-        const sock = new SockJS('/ws');
+        const sock = new SockJS('http://localhost:8080/ws');
         const client = new Client({
             webSocketFactory: () => sock as any,
             reconnectDelay: 3000,
@@ -50,6 +50,9 @@ export function usePollSocket(
         client.activate();
 
         return () => {
+            if (sock.readyState === 1) { // <-- This is important
+                sock.close();
+            }
             subsRef.current.forEach((s) => {
                 try { s.unsubscribe(); } catch {}
             });
