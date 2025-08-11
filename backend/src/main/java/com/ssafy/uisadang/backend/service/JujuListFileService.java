@@ -45,8 +45,11 @@ public interface JujuListFileService {
 
     /**
      * ID로 특정 주주명부 파일 정보와 실제 파일을 삭제합니다.
+     * 이 작업을 수행하기 전에, 현재 요청을 보낸 사용자가 파일의 소유자인지 확인해야 합니다.
      *
-     * @param id 삭제할 파일 정보의 ID
+     * @param id            삭제할 파일 정보의 ID
+     * @param currentUserId 삭제를 요청한 사용자의 ID (권한 확인용)
      */
-    void deleteJujuListFile(Long id);
+    void deleteJujuListFile(Long id, Long currentUserId);
+
 }

@@ -11,6 +11,7 @@ import com.ssafy.uisadang.backend.repository.MemberRepository;
 import com.ssafy.uisadang.backend.repository.RelatedRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -98,12 +99,21 @@ public class RelatedServiceImpl implements RelatedService {
 
     @Override
     @Transactional
-    public void deleteRelated(Long id) {
-        if (!relatedRepository.existsById(id)) {
-            throw new EntityNotFoundException("삭제할 신고를 찾을 수 없습니다. ID: " + id);
+    public void deleteRelated(Long id, Long currentUserId) { // 1. 메소드 시그니처 변경
+        // 2. 삭제할 신고를 DB에서 조회
+        Related related = relatedRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("삭제할 신고를 찾을 수 없습니다. ID: " + id));
+
+        // 3. (핵심) 현재 로그인한 사용자가 신고의 작성자인지 권한 확인
+        if (!related.getSubmitter().getId().equals(currentUserId)) {
+            // 작성자가 아니면 AccessDeniedException을 발생시켜 작업 중단
+            throw new AccessDeniedException("이 신고를 삭제할 권한이 없습니다.");
         }
-        relatedRepository.deleteById(id);
+
+        // 4. 권한이 확인된 경우에만 삭제 로직 수행
+        relatedRepository.delete(related);
     }
+
 
     // --- Private Helper Methods (수정됨) ---
 

@@ -10,6 +10,7 @@ import com.ssafy.uisadang.backend.repository.MemberRepository;
 import com.ssafy.uisadang.backend.repository.ProxyRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -75,9 +76,15 @@ public class ProxyServiceImpl implements ProxyService {
 
     @Override
     @Transactional
-    public ProxyDto updateProxyStatus(Long proxyId, ProxyStatus status, String rejectionReason) {
+    public ProxyDto updateProxyStatus(Long proxyId, ProxyStatus status, String rejectionReason, Long currentUserId) {
         Proxy proxy = proxyRepository.findById(proxyId)
                 .orElseThrow(() -> new EntityNotFoundException("해당 위임장을 찾을 수 없습니다. ID: " + proxyId));
+
+        // [핵심] 현재 로그인한 사용자가 위임받은 당사자인지(대리인인지) 확인
+        // 위임 상태는 위임을 '받은' 사람만 변경할 수 있다고 가정합니다.
+        if (!proxy.getMember().getId().equals(currentUserId)) {
+            throw new AccessDeniedException("이 위임장의 상태를 변경할 권한이 없습니다.");
+        }
 
         proxy.setStatus(status);
         if (status == ProxyStatus.승인) {
@@ -93,16 +100,18 @@ public class ProxyServiceImpl implements ProxyService {
 
     @Override
     @Transactional
-    // throws IOException 제거
-    public void deleteProxy(Long proxyId) {
+    public void deleteProxy(Long proxyId, Long currentUserId) {
         Proxy proxy = proxyRepository.findById(proxyId)
                 .orElseThrow(() -> new EntityNotFoundException("해당 위임장을 찾을 수 없습니다. ID: " + proxyId));
 
-        // 물리적 파일 삭제 로직 전체 제거
+        // [핵심] 현재 로그인한 사용자가 위임장을 생성한 본인(위임자)인지 확인
+        if (!proxy.getMember().getId().equals(currentUserId)) {
+            throw new AccessDeniedException("이 위임장을 삭제할 권한이 없습니다.");
+        }
 
-        // DB에서 엔티티 삭제
         proxyRepository.delete(proxy);
     }
+
 
     // Entity -> DTO 변환 헬퍼 메소드 (원본 유지)
     // 만약 Proxy, ProxyDto 객체에서도 fileName, filePath를 제거하셨다면 이 부분도 수정해야 합니다.

@@ -6,6 +6,7 @@ import {useLocation} from 'react-router-dom';
 import {useAuth} from '../../contexts/AuthContext';
 import axiosInstance from '../../hooks/axiosInstance';
 
+// CSV 파일 한 줄에 해당하는 주주 데이터 타입 정의
 interface Shareholder {
     name: string;   // 주주명
     type: string;   // 주식종류
@@ -14,39 +15,41 @@ interface Shareholder {
 }
 
 const ShareholderRegister: React.FC = () => {
-    // 다가오는 총회 (원하면 합쳐서 검색대상으로도 사용 가능)
     const {meetings} = useUpcomingMeetings();
 
+    // 업로드할 CSV 파일 상태
     const [file, setFile] = useState<File | null>(null);
+    // CSV 파싱 후 주주 목록 저장
     const [shareholders, setShareholders] = useState<Shareholder[]>([]);
+    // 이전 페이지에서 총회 ID/제목 전달받기 (라우터 state)
     const location = useLocation();
     const {meetingTitle, meetingId} = (location.state || {}) as {
         meetingTitle?: string;
         meetingId?: number;
     };
-
+    // 현재 로그인 사용자 정보
     const {user} = useAuth();
-
+    // 업로드 중 상태 관리 (중복 클릭 방지)
     const [submitting, setSubmitting] = useState(false);
-
+    // (백엔드 응답 형태 참고용) — 현재 코드에선 사용하지 않음
     type JujuListFileResp = { id: number; meetingId: number; submitterId: number; fileName: string; filePath: string };
 
-// CSV → API 스키마로 매핑
+    // CSV 한 줄 → 백엔드 API 스키마로 변환하는 함수
     const toJujuPayload = (s: Shareholder) => ({
         jujuNum: s.id,         // 주주번호
         jujuName: s.name,      // 주주명
         stocks: s.shares,      // 주식수
-        stockType: s.type,     // 주식종류 (백엔드가 enum이면 여기서 변환)
+        stockType: s.type,     // 주식종류
     });
 
-    // ===== 총회 검색/선택 상태 =====
+    // ===== 총회 검색/선택 관련 상태 =====
     const [myMeetings, setMyMeetings] = useState<any[]>([]);
     const [meetingMap, setMeetingMap] = useState<Record<number, string>>({});
     const [searchTerm, setSearchTerm] = useState('');
     const [filteredMeetings, setFilteredMeetings] = useState<Array<{ id: number; title: string }>>([]);
     const [selectedMeetingId, setSelectedMeetingId] = useState<number | null>(null);
 
-    // 내가 만든 총회만 불러오기
+    // 현재 로그인 사용자가 생성한 총회 목록만 불러오기
     useEffect(() => {
         const fetchMyMeetings = async () => {
             try {
@@ -54,14 +57,13 @@ const ShareholderRegister: React.FC = () => {
                 const mine = (res.data || []).filter((m: any) => m.hostId === user?.id);
                 setMyMeetings(mine);
             } catch (e) {
-                console.error('meetings load error:', e);
                 setMyMeetings([]);
             }
         };
         if (user?.id) fetchMyMeetings();
     }, [user?.id]);
 
-    // meetingMap 구성
+    // 총회 ID → 제목 매핑 생성
     useEffect(() => {
         const map = (myMeetings || []).reduce<Record<number, string>>((acc, m: any) => {
             acc[m.id] = m.title;
@@ -70,66 +72,60 @@ const ShareholderRegister: React.FC = () => {
         setMeetingMap(map);
     }, [myMeetings]);
 
-    // 1) 파일 업로드 (filePath / filepath 키 불일치 대응)
+    // ===== 1) 파일 업로드 (백엔드 저장) =====
     type UploadResp = { fileName: string; filePath?: string; filepath?: string };
 
     const uploadFile = async (file: File): Promise<{ fileName: string; filePath: string }> => {
         const fd = new FormData();
         fd.append('file', file);
-        const { data } = await axiosInstance.post<UploadResp>('/v1/file/upload', fd);
+        const {data} = await axiosInstance.post<UploadResp>('/v1/file/upload', fd);
+        // filePath / filepath 둘 다 대응
         const filePath = data.filePath ?? data.filepath; // ⬅️ 핵심
         if (!filePath) {
-            console.error('upload resp:', data);
             throw new Error('Upload response missing filePath/filepath');
         }
-        return { fileName: data.fileName, filePath };
+        return {fileName: data.fileName, filePath};
     };
 
-    // 2) 주주명부 파일 정보 생성  — filePath / filepath 둘 다 넣기
+    // ===== 2) 주주명부 파일 메타데이터 등록 =====
     const createJujuListFile = async (args: {
         meetingId: number;
-        submitterId: number;
         fileName: string;
-        filePath: string; // 업로드에서 받은 값 (대문자 P)
+        filePath: string;
     }) => {
-        const body: any = {
+        const body = {
             meetingId: args.meetingId,
-            submitterId: args.submitterId,
             fileName: args.fileName,
-            filePath: args.filePath,   // 문서에 나온 필드
-            filepath: args.filePath,   // 혹시 백엔드가 소문자 p를 기대할 수도 있어서 함께 전송
+            filePath: args.filePath
         };
 
         try {
-            console.log('juju-list-file payload:', body);
-            const res = await axiosInstance.post('/v1/juju-list-file', body, {
-                // 굳이 charset 지정 안 해도 됩니다. (일부 서버에서 파싱 문제 예방)
-                headers: { 'Content-Type': 'application/json' },
+            const res = await axiosInstance.post<{
+                id: number;
+                meetingId: number;
+                fileName: string;
+                filePath: string;
+            }>('/v1/juju-list-file', body, {
+                headers: {'Content-Type': 'application/json'},
             });
-            return res.data as { id: number; meetingId: number; submitterId: number; fileName: string; filePath: string };
+            return res.data;
         } catch (e: any) {
-            // 서버가 내려준 에러 전문을 최대한 보여주기
-            console.error('❌ /v1/juju-list-file error:',
-                e?.response?.status,
-                e?.response?.data ?? e?.message
-            );
+            alert('주주명부 파일 정보 등록에 실패했습니다.');
             throw e;
         }
     };
 
 
-// 3) 주주 목록 저장
+    // ===== 3) 주주 목록 데이터 저장 =====
     const saveShareholders = async (fileId: number, meetingId: number, list: Shareholder[]) => {
         const payload = list.map(toJujuPayload);
-        console.log('save shareholders sample:', payload.slice(0, 3));
         await axiosInstance.post(`/v1/juju/file/${fileId}/meeting/${meetingId}`, payload, {
-            headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+            headers: {'Content-Type': 'application/json; charset=UTF-8'},
         });
     };
 
 
-
-    // 라우터에서 받은 초기값 프리필 (있으면)
+    // 페이지 진입 시 전달받은 meetingId/meetingTitle 프리필
     useEffect(() => {
         if (typeof meetingId === 'number') {
             setSelectedMeetingId(meetingId);
@@ -140,10 +136,10 @@ const ShareholderRegister: React.FC = () => {
         }
     }, [meetingId, meetingTitle]);
 
-    // 선택된 총회 제목
+    // 선택된 총회 제목 (UI 표시용)
     const selectedMeetingTitle = selectedMeetingId ? meetingMap[selectedMeetingId] : '';
 
-    // ===== CSV 업로드/파싱 =====
+    // ===== CSV 파일 선택/드래그 시 파싱 =====
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -155,6 +151,7 @@ const ShareholderRegister: React.FC = () => {
 
         setFile(file);
 
+        // CSV → Shareholder[] 변환
         Papa.parse(file, {
             header: true,
             skipEmptyLines: true,
@@ -166,6 +163,7 @@ const ShareholderRegister: React.FC = () => {
                     id: String(row['id'] ?? '').trim(), // 주주번호
                 }));
 
+                // 필수값이 모두 있는 행만 필터링
                 const cleaned = rows.filter(
                     (r) => r.name && r.type && r.id && Number.isFinite(r.shares)
                 );
@@ -173,7 +171,7 @@ const ShareholderRegister: React.FC = () => {
                 setShareholders(cleaned);
             },
             error: (err) => {
-                console.error('CSV 파싱 오류:', err.message);
+                alert('csv 파싱 중 오류가 발생했습니다.')
             },
         });
     };
@@ -190,11 +188,11 @@ const ShareholderRegister: React.FC = () => {
             </div>
 
             <form
+                // === onSubmit 수정 ===
                 onSubmit={async (e) => {
                     e.preventDefault();
                     if (submitting) return;
 
-                    // ✅ 검증
                     if (!selectedMeetingId) {
                         alert('총회를 먼저 선택해주세요.');
                         return;
@@ -207,10 +205,6 @@ const ShareholderRegister: React.FC = () => {
                         alert('파싱된 주주 데이터가 없습니다.');
                         return;
                     }
-                    if (!user?.id) {
-                        alert('로그인이 필요합니다.');
-                        return;
-                    }
 
                     setSubmitting(true);
                     try {
@@ -220,7 +214,6 @@ const ShareholderRegister: React.FC = () => {
                         // 2) 주주명부 파일 정보 생성
                         const meta = await createJujuListFile({
                             meetingId: selectedMeetingId,
-                            submitterId: user.id,
                             fileName,
                             filePath,
                         });
@@ -229,10 +222,7 @@ const ShareholderRegister: React.FC = () => {
                         await saveShareholders(meta.id, selectedMeetingId, shareholders);
 
                         alert('주주명부가 저장되었습니다.');
-                        // 필요 시 초기화
-                        // setFile(null); setShareholders([]); setSearchTerm(''); setSelectedMeetingId(null);
                     } catch (err: any) {
-                        console.error(err);
                         alert(`저장 중 오류가 발생했습니다.\n${err?.response?.data?.message ?? err.message}`);
                     } finally {
                         setSubmitting(false);

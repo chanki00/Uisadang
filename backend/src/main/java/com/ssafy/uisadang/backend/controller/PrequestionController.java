@@ -1,6 +1,7 @@
 package com.ssafy.uisadang.backend.controller;
 
 import com.ssafy.uisadang.backend.dto.PrequestionDto;
+import com.ssafy.uisadang.backend.oauth2.CustomOAuth2User;
 import com.ssafy.uisadang.backend.service.PrequestionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -37,10 +38,10 @@ public class PrequestionController {
     })
     @PostMapping
     public ResponseEntity<PrequestionDto> create(
-            @Parameter(hidden = true) @AuthenticationPrincipal Long userId,
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser,
             @RequestBody PrequestionDto dto
     ) {
-        PrequestionDto createdDto = prequestionService.createPrequestion(dto, userId);
+        PrequestionDto createdDto = prequestionService.createPrequestion(dto, customUser.getId());
         return ResponseEntity.status(HttpStatus.CREATED).body(createdDto);
     }
 
@@ -50,7 +51,9 @@ public class PrequestionController {
             @ApiResponse(responseCode = "404", description = "질문을 찾을 수 없음")
     })
     @GetMapping("/{id}")
-    public ResponseEntity<PrequestionDto> getById(@PathVariable Long id) {
+    public ResponseEntity<PrequestionDto> getById(
+            @PathVariable Long id
+    ) {
         PrequestionDto dto = prequestionService.getPrequestionById(id);
         return ResponseEntity.ok(dto);
     }
@@ -59,9 +62,9 @@ public class PrequestionController {
     @ApiResponse(responseCode = "200", description = "조회 성공")
     @GetMapping("/me")
     public ResponseEntity<List<PrequestionDto>> getByCurrentSubmitter(
-            @Parameter(hidden = true) @AuthenticationPrincipal Long userId
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser
     ) {
-        List<PrequestionDto> dtoList = prequestionService.getPquestionsBySubmitterId(userId);
+        List<PrequestionDto> dtoList = prequestionService.getPquestionsBySubmitterId(customUser.getId());
         return ResponseEntity.ok(dtoList);
     }
 
@@ -69,7 +72,7 @@ public class PrequestionController {
     @ApiResponse(responseCode = "200", description = "조회 성공")
     @GetMapping("/meeting/{meetingId}")
     public ResponseEntity<List<PrequestionDto>> getByMeetingId(
-            @Parameter(description = "조회할 총회의 ID", required = true) @PathVariable Long meetingId
+            @PathVariable Long meetingId
     ) {
         List<PrequestionDto> dtoList = prequestionService.getPquestionsByMeetingId(meetingId);
         return ResponseEntity.ok(dtoList);
@@ -81,8 +84,11 @@ public class PrequestionController {
             @ApiResponse(responseCode = "404", description = "삭제할 질문을 찾을 수 없음")
     })
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        prequestionService.deletePrequestion(id);
+    public ResponseEntity<Void> delete(
+            @PathVariable Long id,
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser
+    ) {
+        prequestionService.deletePrequestion(id, customUser.getId());
         return ResponseEntity.noContent().build();
     }
 }

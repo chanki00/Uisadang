@@ -113,13 +113,14 @@ public class SplitVoteTest {
     }
 
     @Test
-    @DisplayName("성공: 신청 상태를 '승인'으로 변경")
+    @DisplayName("성공: 신청자가 상태를 '승인'으로 변경")
     void updateStatusToApprovedTest() {
         // given: 상태를 변경할 신청을 미리 생성
         SplitVoteDto createdDto = createDummySplitVote("SH-003", 200L);
+        Long ownerId = testRequester.getId(); // 신청자 ID
 
-        // when: 상태를 '승인'으로 변경하면
-        SplitVoteDto updatedDto = splitVoteService.updateSplitVoteStatus(createdDto.getId(), SplitVoteStatus.승인, null);
+        // when: 신청자 본인이 상태를 '승인'으로 변경하면
+        SplitVoteDto updatedDto = splitVoteService.updateSplitVoteStatus(createdDto.getId(), SplitVoteStatus.승인, null, ownerId);
 
         // then: 상태가 '승인'으로 바뀌고, 승인 일시가 기록되어야 한다.
         assertThat(updatedDto.getStatus()).isEqualTo(SplitVoteStatus.승인);
@@ -128,20 +129,22 @@ public class SplitVoteTest {
     }
 
     @Test
-    @DisplayName("성공: 신청 삭제")
+    @DisplayName("성공: 신청자가 삭제를 요청하면 정상적으로 삭제된다")
     void deleteSplitVoteTest() {
         // given: 삭제할 신청을 미리 생성
         SplitVoteDto createdDto = createDummySplitVote("SH-005", 100L);
         Long idToDelete = createdDto.getId();
+        Long ownerId = testRequester.getId(); // 신청자 ID
 
-        // when: 해당 신청을 삭제하면
-        splitVoteService.deleteSplitVote(idToDelete);
+        // when: 신청자 본인이 해당 신청을 삭제하면
+        splitVoteService.deleteSplitVote(idToDelete, ownerId);
 
         // then: 다시 조회했을 때 예외가 발생해야 한다.
         assertThrows(EntityNotFoundException.class, () -> {
             splitVoteService.getSplitVoteById(idToDelete);
         });
     }
+
 
     @Test
     @DisplayName("실패: 존재하지 않는 총회 ID로 신청 생성 시 예외 발생")

@@ -1,6 +1,7 @@
 package com.ssafy.uisadang.backend.controller;
 
 import com.ssafy.uisadang.backend.dto.ProposalDto;
+import com.ssafy.uisadang.backend.oauth2.CustomOAuth2User; // import 추가
 import com.ssafy.uisadang.backend.service.ProposalService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -35,12 +36,12 @@ public class ProposalController {
             @ApiResponse(responseCode = "401", description = "인증되지 않은 사용자"),
             @ApiResponse(responseCode = "404", description = "관련된 총회 또는 사용자를 찾을 수 없음")
     })
-    @PostMapping // consumes 속성 제거
+    @PostMapping
     public ResponseEntity<ProposalDto> create(
-            @Parameter(hidden = true) @AuthenticationPrincipal Long userId,
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser,
             @RequestBody ProposalDto dto
     ) {
-        ProposalDto createdDto = proposalService.createProposal(dto, userId);
+        ProposalDto createdDto = proposalService.createProposal(dto, customUser.getId());
         return ResponseEntity.status(HttpStatus.CREATED).body(createdDto);
     }
 
@@ -50,7 +51,9 @@ public class ProposalController {
             @ApiResponse(responseCode = "404", description = "제안을 찾을 수 없음")
     })
     @GetMapping("/{id}")
-    public ResponseEntity<ProposalDto> getById(@PathVariable Long id) {
+    public ResponseEntity<ProposalDto> getById(
+            @PathVariable Long id
+    ) {
         ProposalDto dto = proposalService.getProposalById(id);
         return ResponseEntity.ok(dto);
     }
@@ -59,9 +62,9 @@ public class ProposalController {
     @ApiResponse(responseCode = "200", description = "조회 성공")
     @GetMapping("/me")
     public ResponseEntity<List<ProposalDto>> getByCurrentProposer(
-            @Parameter(hidden = true) @AuthenticationPrincipal Long userId
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser
     ) {
-        List<ProposalDto> dtoList = proposalService.getProposalsByProposerId(userId);
+        List<ProposalDto> dtoList = proposalService.getProposalsByProposerId(customUser.getId());
         return ResponseEntity.ok(dtoList);
     }
 
@@ -69,8 +72,9 @@ public class ProposalController {
     @ApiResponse(responseCode = "200", description = "조회 성공")
     @GetMapping("/meeting/{meetingId}")
     public ResponseEntity<List<ProposalDto>> getByMeetingId(
-            @Parameter(description = "조회할 총회의 ID", required = true) @PathVariable Long meetingId
+            @PathVariable Long meetingId
     ) {
+        // [수정] 서비스 호출 시 사용자 ID 전달 (서비스 로직 수정 필요)
         List<ProposalDto> dtoList = proposalService.getProposalsByMeetingId(meetingId);
         return ResponseEntity.ok(dtoList);
     }
@@ -81,8 +85,13 @@ public class ProposalController {
             @ApiResponse(responseCode = "404", description = "삭제할 제안을 찾을 수 없음")
     })
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        proposalService.deleteProposal(id);
+    public ResponseEntity<Void> delete(
+            @PathVariable Long id,
+            // [수정 1] 현재 사용자 정보를 받아 권한 확인에 사용
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser
+    ) {
+        // [수정 2] 서비스 호출 시 현재 사용자 ID를 함께 전달
+        proposalService.deleteProposal(id, customUser.getId());
         return ResponseEntity.noContent().build();
     }
 }
