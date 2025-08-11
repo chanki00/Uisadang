@@ -1,0 +1,53 @@
+:root{
+    --container: 1120px;   /* 페이지 최대폭 */
+    --gap: 16px;           /* 기본 간격 */
+}
+
+.schedule-page{
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: 24px 20px 40px;
+}
+
+ /*searchbar*/
+/* 상단 검색+필터 바 */
+.search-bar{
+    display: grid;
+    grid-template-columns: 1fr auto; /* 좌: 검색 넓게, 우: 필터 */
+    align-items: center;
+    gap: var(--gap);
+    margin-bottom: 20px;
+}
+
+/* 검색창이 너무 넓지 않게 */
+.search-bar-left{
+    min-width: 260px;
+    max-width: 560px;
+}
+
+/* 목록 래퍼: 카드 간 간격만 책임 */
+.list{
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* 빈 상태 여백 등 (옵션) */
+.list:empty::before{
+    content: "데이터가 없습니다.";
+    color: #6b7280;
+    padding: 40px 0;
+    display: block;
+    text-align: center;
+}
+
+/* 반응형: 모바일에선 스택 */
+@media (max-width: 768px){
+    .search-bar{
+        grid-template-columns: 1fr;
+    }
+    .search-bar-left,
+    .search-bar-right{
+        max-width: 100%;
+    }
+}

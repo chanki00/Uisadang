@@ -1,4 +1,14 @@
+.schedule-container{
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 24px 20px 40px;
+}
+
 .schedule-card {
+    display: flex;              /* 가로 배치 */
+    flex-direction: column;     /* 기본은 세로, 필요시 row로 */
+    align-items: flex-start;
+
     background-color: #fff;
     border: 1px solid #e0e0e0;
     border-radius: 12px;
@@ -10,9 +20,12 @@
     padding-bottom: 24px;
     padding-left: 100px;
     padding-right:100px;
-
-;
     margin: 30px 200px;
+
+    max-width: 960px;            /* 폭 제한 */
+    word-break: keep-all;        /* 단어 단위 줄바꿈 */
+    white-space: normal;         /* 자동 줄바꿈 허용 */
+
 }
 
 .schedule-card:hover {

@@ -12,7 +12,7 @@ const SchedulePage: React.FC<SchedulePageProps> = ({ status }) => {
     const [filterType, setFilterType] = useState<'company' | 'date'>('company');
 
     return (
-        <div>
+        <div className='schedule-card'>
             {/* 검색 및 필터 */}
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem' }}>
                 <SearchBar onSearch={setSearchKeyword} />
