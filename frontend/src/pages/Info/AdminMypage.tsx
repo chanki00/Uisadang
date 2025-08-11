@@ -92,7 +92,7 @@ const AdminMypage: React.FC = () => {
     };
 
     // 선택된 1개 행을 삭제하면서 S3의 실제 파일도 삭제
-// 순서: 1) DB 레코드 삭제 -> 2) S3 파일 삭제
+    // 순서: 1) DB 레코드 삭제 -> 2) S3 파일 삭제
     const deleteJujuFile = async (file: any) => {
         const id = file?.id;
         const stored = file?.filePath; // S3 storedFileName
@@ -124,7 +124,7 @@ const AdminMypage: React.FC = () => {
 
             // (선택) 서버와 동기화 재조회
             if (selectedMeeting?.id) {
-                const { data } = await axiosInstance.get(`/v1/juju-list-file/meeting/${selectedMeeting.id}`);
+                const {data} = await axiosInstance.get(`/v1/juju-list-file/meeting/${selectedMeeting.id}`);
                 setJujuFiles(Array.isArray(data) ? data : []);
             }
         } catch (e) {
@@ -379,12 +379,13 @@ const AdminMypage: React.FC = () => {
                                                 className="button delete-button"
                                                 onClick={(e) => {
                                                     e.stopPropagation();
-                                                    deleteJujuFile(f);
+                                                    deleteJujuFile(f); // ← 선택된 파일만 삭제(DB→S3)
                                                 }}
-                                                disabled={deletingId === (f.id ?? f.filePath)}
+                                                disabled={deletingId === f.id}
                                             >
-                                                {deletingId === (f.id ?? f.filePath) ? '삭제중...' : '삭제'}
+                                                {deletingId === f.id ? '삭제중...' : '삭제'}
                                             </button>
+
                                         </td>
                                     </tr>
                                 );
@@ -475,10 +476,14 @@ const AdminMypage: React.FC = () => {
                                                 </button>
                                                 <button
                                                     className="button delete-button"
-                                                    onClick={(e) => { e.stopPropagation(); deleteJujuFile(f); }}
-                                                    disabled={deletingId === f.id}
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        if (window.confirm('정말 이 총회와 안건들을 모두 삭제하시겠습니까?')) {
+                                                            deleteMeetingWithAgendas(meeting.id);
+                                                        }
+                                                    }}
                                                 >
-                                                    {deletingId === f.id ? '삭제중...' : '삭제'}
+                                                    삭제
                                                 </button>
                                             </div>
                                         </td>
