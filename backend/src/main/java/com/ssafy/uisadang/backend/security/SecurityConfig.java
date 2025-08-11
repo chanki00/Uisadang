@@ -38,10 +38,13 @@ public class SecurityConfig {
             "/error",
             "/auth/login/kakao",
             "/auth/kakao/callback",
-            "/**",
+            // "/**",
             "/swagger-ui/**",
             "/v3/api-docs/**",
-            "/api/**",
+            "/v1/meeting/status/**",
+            "/v1/meeting/id/**",
+            "/v1/agenda/meeting/**"
+            // "/api/**",
     };
 
     @Bean
@@ -75,6 +78,7 @@ public class SecurityConfig {
         위에는 http의 특정 보안 구성을 비활성화하고, 인증 인가에 대한 예외를 처리하고 있다.
          */
         http.authorizeHttpRequests(auth -> {
+                    auth.requestMatchers("/v1/member/me").authenticated(); // 오직 이 경로만 인증 필요
                     auth.requestMatchers(AUTH_WHITELIST).permitAll();
                     auth.anyRequest().authenticated();
                 })

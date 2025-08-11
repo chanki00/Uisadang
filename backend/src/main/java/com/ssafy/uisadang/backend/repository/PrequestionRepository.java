@@ -23,4 +23,14 @@ public interface PrequestionRepository extends JpaRepository<Prequestion, Long> 
      */
     List<Prequestion> findByJujuNum(String jujuNum);
 
+    /**
+     * (추가된 메서드)
+     * 특정 제출자(Submitter)가 제출한 모든 사전 질문을 조회합니다.
+     * Spring Data JPA가 메서드 이름을 분석하여 "submitter.id"를 기준으로 쿼리를 생성합니다.
+     *
+     * @param submitterId 조회할 제출자의 ID
+     * @return Prequestion 엔티티 리스트
+     */
+    List<Prequestion> findBySubmitterId(Long submitterId);
+
 }

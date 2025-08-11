@@ -1,22 +1,20 @@
 package com.ssafy.uisadang.backend.service;
 
 import com.ssafy.uisadang.backend.domain.Meeting;
+import com.ssafy.uisadang.backend.domain.Member;
 import com.ssafy.uisadang.backend.domain.Prequestion;
 import com.ssafy.uisadang.backend.dto.PrequestionDto;
 import com.ssafy.uisadang.backend.repository.MeetingRepository;
+import com.ssafy.uisadang.backend.repository.MemberRepository;
 import com.ssafy.uisadang.backend.repository.PrequestionRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
+// import org.springframework.web.multipart.MultipartFile; // 더 이상 필요 없으므로 제거
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.List;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -25,44 +23,26 @@ public class PrequestionServiceImpl implements PrequestionService {
 
     private final PrequestionRepository prequestionRepository;
     private final MeetingRepository meetingRepository;
-
-    // 파일을 업로드할 디렉토리 경로 (application.properties 등에서 관리하는 것이 좋음)
-    private final String uploadDir = "uploads/prequestions/";
+    private final MemberRepository memberRepository;
 
     @Override
     @Transactional
-    public PrequestionDto createPrequestion(PrequestionDto dto, MultipartFile file) throws IOException {
-        // 1. 파일 처리 로직
-        String fileName = null;
-        String filePath = null;
-
-        if (file != null && !file.isEmpty()) {
-            // 중복을 피하기 위해 고유한 파일명 생성
-            fileName = UUID.randomUUID().toString() + "_" + file.getOriginalFilename();
-            Path uploadPath = Paths.get(uploadDir);
-
-            // 디렉토리가 없으면 생성
-            if (!Files.exists(uploadPath)) {
-                Files.createDirectories(uploadPath);
-            }
-
-            filePath = uploadPath.resolve(fileName).toString();
-            file.transferTo(Path.of(filePath)); // 파일 저장
-
-            dto.setFileName(file.getOriginalFilename()); // 원본 파일명 저장
-            dto.setFilePath(filePath);                   // 저장된 전체 경로 저장
-        } else {
-            throw new IllegalArgumentException("질문 첨부 파일은 필수입니다.");
-        }
-
-        // 2. DTO를 엔티티로 변환
+    public PrequestionDto createPrequestion(PrequestionDto dto, Long submitterId) {
+        // 1. 연관 엔티티 조회
+        Member submitter = memberRepository.findById(submitterId)
+                .orElseThrow(() -> new EntityNotFoundException("사용자를 찾을 수 없습니다. ID: " + submitterId));
         Meeting meeting = meetingRepository.findById(dto.getMeetingId())
                 .orElseThrow(() -> new EntityNotFoundException("총회를 찾을 수 없습니다. ID: " + dto.getMeetingId()));
 
-        Prequestion prequestion = convertToEntity(dto, meeting);
+        // 2. DTO를 엔티티로 변환 (파일 정보는 DTO에 이미 담겨 있음)
+        Prequestion prequestion = convertToEntity(dto, meeting, submitter);
+
+        // 3. 물리적인 파일 처리 로직이 완전히 사라짐.
+
+        // 4. 엔티티 저장
         Prequestion savedPrequestion = prequestionRepository.save(prequestion);
 
-        // 3. 저장된 엔티티를 다시 DTO로 변환하여 반환
+        // 5. 저장된 엔티티를 DTO로 변환하여 반환
         return convertToDto(savedPrequestion);
     }
 
@@ -77,6 +57,9 @@ public class PrequestionServiceImpl implements PrequestionService {
     @Override
     @Transactional(readOnly = true)
     public List<PrequestionDto> getPquestionsByMeetingId(Long meetingId) {
+        if (!meetingRepository.existsById(meetingId)) {
+            throw new EntityNotFoundException("총회를 찾을 수 없습니다. ID: " + meetingId);
+        }
         List<Prequestion> prequestions = prequestionRepository.findByMeetingId(meetingId);
         return prequestions.stream()
                 .map(this::convertToDto)
@@ -84,30 +67,41 @@ public class PrequestionServiceImpl implements PrequestionService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<PrequestionDto> getPquestionsBySubmitterId(Long submitterId) {
+        List<Prequestion> prequestions = prequestionRepository.findBySubmitterId(submitterId);
+        return prequestions.stream()
+                .map(this::convertToDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
     @Transactional
-    public void deletePrequestion(Long id) {
+    public void deletePrequestion(Long id, Long currentUserId) { // 1. currentUserId 파라미터 추가
+        // 2. 삭제할 사전 질문을 DB에서 조회
         Prequestion prequestion = prequestionRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("삭제할 사전 질문을 찾을 수 없습니다. ID: " + id));
 
-        // (선택) 파일 시스템에 저장된 실제 파일도 삭제하는 로직
-        try {
-            if (prequestion.getFilePath() != null) {
-                Files.deleteIfExists(Paths.get(prequestion.getFilePath()));
-            }
-        } catch (IOException e) {
-            // 로그를 남기고 DB 삭제는 계속 진행하거나, 예외를 다시 던질 수 있음
-            System.err.println("파일 삭제 실패: " + prequestion.getFilePath());
+        // 3. (핵심) 현재 로그인한 사용자가 질문의 작성자인지 권한 확인
+        if (!prequestion.getSubmitter().getId().equals(currentUserId)) {
+            // 작성자가 아니면 AccessDeniedException을 발생시켜 작업 중단
+            throw new AccessDeniedException("이 질문을 삭제할 권한이 없습니다.");
         }
 
-        prequestionRepository.deleteById(id);
+        // 4. 권한이 확인된 경우에만 삭제 로직 수행
+        prequestionRepository.delete(prequestion);
     }
 
-    // --- Private Helper Methods for Conversion ---
+    // --- private 헬퍼 메서드 (변경 없음) ---
 
     private PrequestionDto convertToDto(Prequestion entity) {
+        // submitter가 null일 수 있는 경우를 대비 (ON DELETE SET NULL 정책 등)
+        Long submitterId = (entity.getSubmitter() != null) ? entity.getSubmitter().getId() : null;
+
         return PrequestionDto.builder()
                 .id(entity.getId())
                 .meetingId(entity.getMeeting().getId())
+                .submitterId(submitterId)
                 .jujuNum(entity.getJujuNum())
                 .questionTitle(entity.getQuestionTitle())
                 .questionContent(entity.getQuestionContent())
@@ -116,9 +110,10 @@ public class PrequestionServiceImpl implements PrequestionService {
                 .build();
     }
 
-    private Prequestion convertToEntity(PrequestionDto dto, Meeting meeting) {
+    private Prequestion convertToEntity(PrequestionDto dto, Meeting meeting, Member submitter) {
         return Prequestion.builder()
                 .meeting(meeting)
+                .submitter(submitter)
                 .jujuNum(dto.getJujuNum())
                 .questionTitle(dto.getQuestionTitle())
                 .questionContent(dto.getQuestionContent())

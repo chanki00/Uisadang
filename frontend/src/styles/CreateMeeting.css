@@ -53,7 +53,6 @@ textarea {
 
 button.submit-button {
     width: 100%;
-    padding: 14px;
     background-color: #1A2A80;
     color: white;
     border: none;
@@ -238,4 +237,14 @@ button.submit-button:hover {
 .form-date .form-row {
     flex: 1;
     min-width: 200px;
+}
+
+button.back-button {
+    width: 100%;
+    padding: 14px;
+    border: 3px solid #1A2A80;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 6px;
 }

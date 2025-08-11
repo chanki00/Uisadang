@@ -13,7 +13,6 @@ const VerifyIdentity: React.FC = () => {
                     <div className="icon">✅</div>
                     <h2>본인 인증</h2>
                     <p>총회에 참여하려면 본인 인증이 필요합니다.</p>
-                    <p className="subnote">※ 입력하신 정보는 암호화되어 처리되며, 인증 후 서버에 저장되지 않습니다.</p>
                 </div>
 
                 <form className="verify-form">
@@ -44,7 +43,6 @@ const VerifyIdentity: React.FC = () => {
                     <div className="form-section">
                         <label>성명</label>
                         <input type="text" value={userName} readOnly className="readonly"/>
-                        <small>소셜 로그인으로 자동입력, 수정 불가</small>
                     </div>
 
                     <div className="form-section">
@@ -64,7 +62,6 @@ const VerifyIdentity: React.FC = () => {
                         >
                             인증하기
                         </button>
-                        <p className="content">※ 주주번호를 입력하면 인증버튼이 활성화됩니다.</p>
                     </div>
                     
                 </form>

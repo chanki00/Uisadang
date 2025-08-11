@@ -1,12 +1,10 @@
 import React from 'react';
 
 interface NotarizationFormProps {
-    principalName: string;
     nationality: string;
     proxyName: string;
     jujuNum: string;
     delegatedStocks: string;
-    onChangePrincipal: (v: string) => void;
     onChangeNation: (v: string) => void;
     onChangeProxy: (v: string) => void;
     onChangeJujuNum: (v: string) => void;
@@ -14,12 +12,10 @@ interface NotarizationFormProps {
 }
 
 const NotarizationForm: React.FC<NotarizationFormProps> = ({
-    principalName,
     nationality,
     proxyName,
     jujuNum,
     delegatedStocks,
-    onChangePrincipal,
     onChangeNation,
     onChangeProxy,
     onChangeJujuNum,
@@ -28,11 +24,7 @@ const NotarizationForm: React.FC<NotarizationFormProps> = ({
     return (
         <>
             <div className="form-section">
-                <label className="form-label">위임자 성명</label>
-                <input className="form-input" value={principalName} onChange={(e) => onChangePrincipal(e.target.value)} />
-            </div>
-            <div className="form-section">
-                <label className="form-label">국적</label>
+                <label className="form-label">위임자 국적</label>
                 <input className="form-input" value={nationality} onChange={(e) => onChangeNation(e.target.value)} />
             </div>
             <div className="form-section">

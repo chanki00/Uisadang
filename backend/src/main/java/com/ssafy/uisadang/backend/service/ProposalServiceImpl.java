@@ -1,22 +1,20 @@
 package com.ssafy.uisadang.backend.service;
 
 import com.ssafy.uisadang.backend.domain.Meeting;
+import com.ssafy.uisadang.backend.domain.Member;
 import com.ssafy.uisadang.backend.domain.Proposal;
 import com.ssafy.uisadang.backend.dto.ProposalDto;
 import com.ssafy.uisadang.backend.repository.MeetingRepository;
+import com.ssafy.uisadang.backend.repository.MemberRepository;
 import com.ssafy.uisadang.backend.repository.ProposalRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
+// import org.springframework.web.multipart.MultipartFile; // 더 이상 필요 없으므로 제거
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.List;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -25,44 +23,26 @@ public class ProposalServiceImpl implements ProposalService {
 
     private final ProposalRepository proposalRepository;
     private final MeetingRepository meetingRepository;
-
-    // 파일을 업로드할 디렉토리 경로 (application.properties 등에서 관리하는 것이 좋음)
-    private final String uploadDir = "uploads/proposals/";
+    private final MemberRepository memberRepository;
 
     @Override
     @Transactional
-    public ProposalDto createProposal(ProposalDto dto, MultipartFile file) throws IOException {
-        // 1. 파일 처리 로직
-        String fileName = null;
-        String filePath = null;
-
-        if (file != null && !file.isEmpty()) {
-            // 중복을 피하기 위해 고유한 파일명 생성
-            fileName = UUID.randomUUID().toString() + "_" + file.getOriginalFilename();
-            Path uploadPath = Paths.get(uploadDir);
-
-            // 디렉토리가 없으면 생성
-            if (!Files.exists(uploadPath)) {
-                Files.createDirectories(uploadPath);
-            }
-
-            filePath = uploadPath.resolve(fileName).toString();
-            file.transferTo(Path.of(filePath)); // 파일 저장
-
-            dto.setFileName(file.getOriginalFilename()); // 원본 파일명 저장
-            dto.setFilePath(filePath);                   // 저장된 전체 경로 저장
-        } else {
-            throw new IllegalArgumentException("제안서 파일은 필수입니다.");
-        }
-
-        // 2. DTO를 엔티티로 변환
+    public ProposalDto createProposal(ProposalDto dto, Long proposerId) {
+        // 1. 연관 엔티티 조회
+        Member proposer = memberRepository.findById(proposerId)
+                .orElseThrow(() -> new EntityNotFoundException("사용자를 찾을 수 없습니다. ID: " + proposerId));
         Meeting meeting = meetingRepository.findById(dto.getMeetingId())
                 .orElseThrow(() -> new EntityNotFoundException("총회를 찾을 수 없습니다. ID: " + dto.getMeetingId()));
 
-        Proposal proposal = convertToEntity(dto, meeting);
+        // 2. DTO를 엔티티로 변환 (파일 정보는 DTO에 이미 담겨 있음)
+        Proposal proposal = convertToEntity(dto, meeting, proposer);
+
+        // 3. 물리적인 파일 처리 로직이 완전히 사라짐.
+
+        // 4. 엔티티 저장
         Proposal savedProposal = proposalRepository.save(proposal);
 
-        // 3. 저장된 엔티티를 다시 DTO로 변환하여 반환
+        // 5. 저장된 엔티티를 DTO로 변환하여 반환
         return convertToDto(savedProposal);
     }
 
@@ -77,6 +57,9 @@ public class ProposalServiceImpl implements ProposalService {
     @Override
     @Transactional(readOnly = true)
     public List<ProposalDto> getProposalsByMeetingId(Long meetingId) {
+        if (!meetingRepository.existsById(meetingId)) {
+            throw new EntityNotFoundException("총회를 찾을 수 없습니다. ID: " + meetingId);
+        }
         List<Proposal> proposals = proposalRepository.findByMeetingId(meetingId);
         return proposals.stream()
                 .map(this::convertToDto)
@@ -84,30 +67,41 @@ public class ProposalServiceImpl implements ProposalService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<ProposalDto> getProposalsByProposerId(Long proposerId) {
+        List<Proposal> proposals = proposalRepository.findByProposerId(proposerId);
+        return proposals.stream()
+                .map(this::convertToDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
     @Transactional
-    public void deleteProposal(Long id) {
+    public void deleteProposal(Long id, Long currentUserId) { // 1. 메소드 시그니처 변경
+        // 2. 삭제할 제안을 DB에서 조회
         Proposal proposal = proposalRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("삭제할 제안을 찾을 수 없습니다. ID: " + id));
 
-        // (선택) 파일 시스템에 저장된 실제 파일도 삭제하는 로직
-        try {
-            if (proposal.getFilePath() != null) {
-                Files.deleteIfExists(Paths.get(proposal.getFilePath()));
-            }
-        } catch (IOException e) {
-            // 로그를 남기고 계속 진행하거나, 예외를 다시 던질 수 있음
-            System.err.println("파일 삭제 실패: " + proposal.getFilePath());
+        // 3. (핵심) 현재 로그인한 사용자가 제안의 작성자인지 권한 확인
+        if (!proposal.getProposer().getId().equals(currentUserId)) {
+            // 작성자가 아니면 AccessDeniedException을 발생시켜 작업 중단
+            throw new AccessDeniedException("이 제안을 삭제할 권한이 없습니다.");
         }
 
-        proposalRepository.deleteById(id);
+        // 4. 권한이 확인된 경우에만 삭제 로직 수행
+        proposalRepository.delete(proposal);
     }
 
-    // --- Private Helper Methods for Conversion ---
+    // --- private 헬퍼 메서드 (변경 없음) ---
 
     private ProposalDto convertToDto(Proposal entity) {
+        // proposer가 null일 수 있는 경우를 대비 (ON DELETE SET NULL 정책 등)
+        Long proposerId = (entity.getProposer() != null) ? entity.getProposer().getId() : null;
+
         return ProposalDto.builder()
                 .id(entity.getId())
                 .meetingId(entity.getMeeting().getId())
+                .proposerId(proposerId)
                 .jujuNum(entity.getJujuNum())
                 .proposalTitle(entity.getProposalTitle())
                 .proposalSummary(entity.getProposalSummary())
@@ -116,9 +110,10 @@ public class ProposalServiceImpl implements ProposalService {
                 .build();
     }
 
-    private Proposal convertToEntity(ProposalDto dto, Meeting meeting) {
+    private Proposal convertToEntity(ProposalDto dto, Meeting meeting, Member proposer) {
         return Proposal.builder()
                 .meeting(meeting)
+                .proposer(proposer)
                 .jujuNum(dto.getJujuNum())
                 .proposalTitle(dto.getProposalTitle())
                 .proposalSummary(dto.getProposalSummary())

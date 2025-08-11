@@ -44,6 +44,18 @@ public class SwaggerConfig {
     }
 
     @Bean
+    public GroupedOpenApi FileApi() {
+        return GroupedOpenApi.builder()
+                .group("0. 파일 API")
+                .pathsToMatch("/v1/file/**")
+                .addOpenApiCustomizer(openApi ->
+                        openApi.addSecurityItem(new SecurityRequirement().addList("bearerAuth"))
+                )
+                .build();
+    }
+        
+
+    @Bean
     public GroupedOpenApi memberApi() {
         return GroupedOpenApi.builder()
                 .group("1. 회원-API")
@@ -85,7 +97,38 @@ public class SwaggerConfig {
                 .pathsToMatch("/v1/proxy/**")
                 .build();
     }
+    
+    @Bean
+    public GroupedOpenApi SplitVoteRelationshipApi() {
+        return GroupedOpenApi.builder()
+                .group("6. 불통일 행사 관계-API")
+                .pathsToMatch("/v1/split-vote/**")
+                .build();
+    }
 
+    @Bean
+    public GroupedOpenApi AgendaJujuApi() {
+        return GroupedOpenApi.builder()
+                .group("7. 안건 주주-API")
+                .pathsToMatch("/v1/agenda/juju/**")
+                .build();
+    }
+
+    @Bean
+    public GroupedOpenApi JujuApi() {
+        return GroupedOpenApi.builder()
+                .group("8. 주주 목록-API")
+                .pathsToMatch("/v1/juju/**")
+                .build();
+    }
+
+    @Bean
+    public GroupedOpenApi RoomApi() {
+        return GroupedOpenApi.builder()
+                .group("9. 주주총회-API")
+                .pathsToMatch("/v1/room/**")
+                .build();
+    }
 
     @Bean
     public GroupedOpenApi JujuListFileApi() {
@@ -98,22 +141,15 @@ public class SwaggerConfig {
     @Bean
     public GroupedOpenApi ElectronicProxyApi() {
         return GroupedOpenApi.builder()
-                .group("문서 - 전자위임장")
+                .group("문서 - 위임장")
                 .pathsToMatch("/v1/proxy-file/**")
-                .build();
-    }
-
-    public GroupedOpenApi NotarizationApi() {
-        return GroupedOpenApi.builder()
-                .group("문서 - 공증위임장")
-                .pathsToMatch("/v1/notarization/**")
                 .build();
     }
 
     @Bean
     public GroupedOpenApi ProposalApi() {
         return GroupedOpenApi.builder()
-                .group("문서 - 의결제안서")
+                .group("문서 - 주주제안서")
                 .pathsToMatch("/v1/proposal/**")
                 .build();
     }
@@ -136,9 +172,9 @@ public class SwaggerConfig {
     }
 
     @Bean
-    public GroupedOpenApi DeclarationOfInterestApi() {
+    public GroupedOpenApi RelatedApi() {
         return GroupedOpenApi.builder()
-                .group("문서- 이해관계 신고")
+                .group("문서 - 이해관계 신고")
                 .pathsToMatch("/v1/related-file/**")
                 .build();
     }
