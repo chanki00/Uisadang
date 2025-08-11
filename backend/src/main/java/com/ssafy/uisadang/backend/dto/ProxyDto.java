@@ -1,5 +1,6 @@
 package com.ssafy.uisadang.backend.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ssafy.uisadang.backend.constants.ProxyStatus;
 import com.ssafy.uisadang.backend.constants.ProxyType;
 
@@ -13,10 +14,13 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 public class ProxyDto {
-
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private Long proxyId;
+
     private Long meetingId;
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private Long memberId;
+
     private String jujuNum;
     private String nationality;
     private String notaryOffice;
