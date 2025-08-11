@@ -5,7 +5,7 @@ import axios from "axios";
 import {useAuth} from '../../contexts/AuthContext';
 import {useCreateAgenda} from '../../hooks/useCreateAgenda';
 import {useNavigate} from 'react-router-dom';
-import {useUploadFile, UploadResponse} from '../../hooks/useUploadFile';
+import { useUploadFile, UploadResponse } from '../../hooks/useUploadFile';
 
 const CreateMeeting: React.FC = () => {
     const [meeting, setMeeting] = useState({
@@ -30,7 +30,7 @@ const CreateMeeting: React.FC = () => {
 
     const [file, setFile] = useState<File | null>(null);
     const [uploadedMeta, setUploadedMeta] = useState<UploadResponse | null>(null);
-    const { mutateAsync: uploadFile, isLoading: isUploading } = useUploadFile();
+    const { uploadFile, uploading: isUploading } = useUploadFile();
 
     const [csvFile, setCsvFile] = useState<File | null>(null);
 
@@ -301,7 +301,9 @@ const CreateMeeting: React.FC = () => {
 
                 <div className="form-row2">
                     <button type="button" className="back-button" onClick={handleGoBack}>뒤로 가기</button>
-                    <button type="submit" className="submit-button">총회 생성</button>
+                    <button type="submit" className="submit-button" disabled={loading || isUploading}>
+                        {loading || isUploading ? '처리 중...' : '총회 생성'}
+                    </button>
                 </div>
             </form>
         </div>
