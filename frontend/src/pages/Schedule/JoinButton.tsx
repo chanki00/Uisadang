@@ -10,7 +10,7 @@ function JoinButton({ meetingIdNum }: JoinButtonProps) {
 
   const handleEnter = async () => {
     try {
-      const { data } = await axios.post(`v1/room/${meetingIdNum}/join`);
+      const { data } = await axios.post(`http://localhost:8080/v1/room/${meetingIdNum}/join`);
 
       // 새로고침 대비해서 sessionStorage에 저장
       sessionStorage.setItem("meeting.join", JSON.stringify({
@@ -19,12 +19,12 @@ function JoinButton({ meetingIdNum }: JoinButtonProps) {
         userId: data.userId,
         displayName: data.displayName,
         userType: data.userType,                // "ADMIN" | "SHAREHOLDER"
-        token: data.livekitToken,               // 접속 토큰
+        token: data.token ?? data.livekitToken,               // 접속 토큰
         participantIdentity: data.participantIdentity,
       }));
 
       // 라우팅 (state도 함께 전달하면 최초 렌더가 쾌적)
-      navigate(`/schedule/detail/${meetingIdNum}`, { state: { join: data } });
+      navigate(`/meeting/${meetingIdNum}`, { state: { join: data } });
     } catch (e) {
       console.error(e);
       alert("회의장 입장에 실패했습니다.");
