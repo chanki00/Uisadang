@@ -50,6 +50,12 @@ const AdminMypage: React.FC = () => {
         setModalOpen(true);
     };
 
+    // 다운로드 링크
+    const buildDownloadUrl = (stored?: string) =>
+        stored
+            ? `${import.meta.env.VITE_BACKEND_BASE_URL}/v1/file/download/${encodeURIComponent(stored)}`
+            : '';
+
     // 이름 매핑 (회원 테이블 기준)
     const getShareholderName = (memberId?: number, fallbackJujuNum?: string) =>
         memberId != null && shareholderNameByMemberId[memberId]
@@ -365,7 +371,7 @@ const AdminMypage: React.FC = () => {
                     <p><strong>반려 사유:</strong> {doc.rejectionReason}</p>
                 )}
                 <p><strong>파일:</strong> {doc.filePath ? (
-                    <a href={doc.filePath} target="_blank" rel="noopener noreferrer">다운로드</a>
+                    <a href={buildDownloadUrl(doc.filePath)} target="_blank" rel="noopener noreferrer">다운로드</a>
                 ) : '없음'}</p>
 
                 {!isFinal && (
@@ -791,7 +797,7 @@ const AdminMypage: React.FC = () => {
                                                 <p><strong>제안 제목:</strong> {doc.proposalTitle}</p>
                                                 <p><strong>제안 내용(요약):</strong> {doc.proposalSummary || '-'}</p>
                                                 <p><strong>파일:</strong> {doc.filePath ? (
-                                                    <a href={doc.filePath} target="_blank" rel="noopener noreferrer">다운로드</a>
+                                                    <a href={buildDownloadUrl(doc.filePath)} target="_blank" rel="noopener noreferrer">다운로드</a>
                                                 ) : '없음'}</p>
                                             </div>
                                         )
@@ -834,8 +840,9 @@ const AdminMypage: React.FC = () => {
                                                 <p><strong>질문 제목:</strong> {doc.questionTitle}</p>
                                                 <p><strong>질문 내용:</strong> {doc.questionContent}</p>
                                                 <p><strong>파일:</strong> {doc.filePath ? (
-                                                    <a href={doc.filePath} target="_blank" rel="noopener noreferrer">다운로드</a>
+                                                    <a href={buildDownloadUrl(doc.filePath)} target="_blank" rel="noopener noreferrer">다운로드</a>
                                                 ) : '없음'}</p>
+
                                             </div>
                                         )
                                     }

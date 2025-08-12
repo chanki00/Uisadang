@@ -26,6 +26,8 @@ export interface AdminDashboardProps {
   remoteTracks?: any[];
   agendaData: AgendaItem[];
   setAgendaData: React.Dispatch<React.SetStateAction<AgendaItem[]>>;
+  isRecording: boolean;
+  setIsRecording: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export interface ConferenceRoomProps {
