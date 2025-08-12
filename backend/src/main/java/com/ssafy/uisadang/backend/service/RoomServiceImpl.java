@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 public class RoomServiceImpl implements RoomService {
+
    // DB의 'meeting' 테이블과 상호작용하는 것은 기존의 MeetingRepository 입니다.
    private final MeetingRepository meetingRepository;
    private final MemberRepository memberRepository;
