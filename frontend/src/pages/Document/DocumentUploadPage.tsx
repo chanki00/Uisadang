@@ -18,13 +18,25 @@ import MeetingPickerInline from '../../components/Document/MeetingPickerInline';
 
 type UploadType = 'proxy' | 'split_vote' | 'proposal' | 'question' | 'notarization';
 
+/** 타입별 페이지 타이틀 */
+const getTitleByType = (type: UploadType) =>
+  ({
+    proxy: '위임장 제출',
+    split_vote: '불통일 의결권 행사서 제출',
+    proposal: '주주제안서 제출',
+    question: '사전질의서 제출',
+    notarization: '공증위임장 제출',
+  }[type] ?? '문서 제출');
+
 /** 바깥 컴포넌트: meetingId 유무에 따라 피커 or 내부 폼 렌더 */
 const DocumentUploadPage: React.FC = () => {
   const { type, id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
 
-  const uploadType = (type as UploadType) || 'proposal';
+  const uploadType = ((type as UploadType) || 'proposal') as UploadType;
+  const pageTitle = getTitleByType(uploadType);
+
   const rawId = id ?? '';
   const meetingIdNum = Number(rawId);
   const missingMeeting =
@@ -33,7 +45,7 @@ const DocumentUploadPage: React.FC = () => {
   if (missingMeeting) {
     return (
       <div className="document-wrap">
-        <div className="document-header"><h2>문서 제출</h2></div>
+        <div className="document-header"><h2>{pageTitle}</h2></div>
         <div className="document-grid">
           <aside className="card">
             <div className="info-title">총회 선택이 필요합니다</div>
@@ -67,7 +79,7 @@ const DocumentUploadInner: React.FC<{ uploadType: UploadType; meetingId: number 
   uploadType,
   meetingId,
 }) => {
-  // 🔒 이 훅들은 이 컴포넌트가 렌더되는 모든 경우에 동일한 순서로 호출됨
+  // 🔒 훅은 항상 동일 순서로 호출
   const { data: meeting, loading, error } = useMeetingDetail(meetingId);
   const { agendas } = useAgendaList(meetingId);
 
@@ -94,14 +106,7 @@ const DocumentUploadInner: React.FC<{ uploadType: UploadType; meetingId: number 
   const [jujuNum, setJujuNum] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  const formTitle =
-    ({
-      proxy: '위임장 제출',
-      split_vote: '불통일 의결권 행사서 제출',
-      proposal: '주주제안서 제출',
-      question: '사전질문서 제출',
-      notarization: '공증 위임장 제출',
-    }[uploadType] ?? '문서 제출');
+  const formTitle = getTitleByType(uploadType);
 
   const tipText = (() => {
     switch (uploadType) {

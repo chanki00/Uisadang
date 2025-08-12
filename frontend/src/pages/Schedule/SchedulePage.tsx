@@ -5,15 +5,14 @@ import '../../styles/Schedule.css';
 
 type Status = 'ongoing' | 'upcoming' | 'ended';
 
-interface Props {
-  status: Status;
-}
+interface Props { status: Status; }
 
 interface Meeting {
-  meetingId: number;
+  meetingId?: number; // ← API마다 다름을 대비
+  id?: number;        // ← fallback
   companyName: string;
   title: string;
-  datetime: string;   // ISO
+  datetime: string;
   location?: string;
   description?: string;
 }
@@ -36,11 +35,9 @@ const SchedulePage: React.FC<Props> = ({ status }) => {
     setLoading(true);
     axiosInstance
       .get(`/v1/meeting/status/${status}`, { withCredentials: true })
-      .then((res) => mounted && setMeetings(res.data ?? []))
-      .finally(() => mounted && setLoading(false));
-    return () => {
-      mounted = false;
-    };
+      .then((res) => { if (mounted) setMeetings(res.data ?? []); })
+      .finally(() => { if (mounted) setLoading(false); });
+    return () => { mounted = false; };
   }, [status]);
 
   const filtered = useMemo(() => {
@@ -57,7 +54,6 @@ const SchedulePage: React.FC<Props> = ({ status }) => {
       if (sortKey === 'companyName') {
         return (a.companyName || '').localeCompare(b.companyName || '');
       }
-      // datetime
       const ta = new Date(a.datetime).getTime();
       const tb = new Date(b.datetime).getTime();
       return ta - tb;
@@ -67,7 +63,6 @@ const SchedulePage: React.FC<Props> = ({ status }) => {
 
   return (
     <div className="schedule-wrap">
-      {/* Toolbar */}
       <div className="schedule-toolbar">
         <h2 className="schedule-title">{titleMap[status]}</h2>
 
@@ -79,7 +74,7 @@ const SchedulePage: React.FC<Props> = ({ status }) => {
               value={q}
               onChange={(e) => setQ(e.target.value)}
             />
-            <button className="search-btn" onClick={() => { /* no-op: 즉시검색 */ }}>
+            <button className="search-btn" onClick={() => {/* 즉시검색이라 noop */}}>
               검색
             </button>
           </div>
@@ -95,38 +90,38 @@ const SchedulePage: React.FC<Props> = ({ status }) => {
         </div>
       </div>
 
-      {/* Content */}
       {loading ? (
         <div className="schedule-loading">목록을 불러오는 중...</div>
       ) : filtered.length === 0 ? (
         <div className="schedule-empty">표시할 주주총회가 없습니다.</div>
       ) : (
         <div className="schedule-list">
-          {filtered.map((m) => (
-            <button
-              key={m.meetingId}
-              className="schedule-card"
-              onClick={() => nav(`/schedule/detail/${m.meetingId}`)}
-            >
-              <div className="card-left">
-                <div className="card-title">{m.title}</div>
-                <div className="card-sub">
-                  {new Date(m.datetime).toLocaleString('ko-KR', {
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric',
-                    weekday: 'short',
-                    hour: 'numeric',
-                  })}
+          {filtered.map((m) => {
+            const key = (m.meetingId ?? m.id)!; // 반드시 하나는 온다고 가정
+            const mid = m.meetingId ?? m.id;    // ← 핵심 수정
+            return (
+              <button
+                key={key}
+                className="schedule-card"
+                onClick={() => nav(`/schedule/detail/${mid}`)} // ← undefined 방지
+              >
+                <div className="card-left">
+                  <div className="card-title">{m.title}</div>
+                  <div className="card-sub">
+                    {new Date(m.datetime).toLocaleString('ko-KR', {
+                      year: 'numeric', month: 'long', day: 'numeric',
+                      weekday: 'short', hour: 'numeric',
+                    })}
+                  </div>
                 </div>
-              </div>
-              <div className="card-right">
-                <div className="card-company">{m.companyName}</div>
-                <div className="card-location">{m.location || '온라인/미정'}</div>
-              </div>
-              <div className="card-caret">▾</div>
-            </button>
-          ))}
+                <div className="card-right">
+                  <div className="card-company">{m.companyName}</div>
+                  <div className="card-location">{m.location || '온라인/미정'}</div>
+                </div>
+                <div className="card-caret">▾</div>
+              </button>
+            );
+          })}
         </div>
       )}
     </div>
