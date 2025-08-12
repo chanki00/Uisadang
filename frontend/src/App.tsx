@@ -25,6 +25,8 @@ import ModifyMeeting from './pages/Meeting/ModifyMeeting';
 
 import DocumentSelectPage from './pages/Document/DocumentSelectPage';
 import DocumentUploadPage from './pages/Document/DocumentUploadPage';
+
+import ChatbotButton from './components/Chatbot/ChatbotButton';
 // import ProxyForm from './pages/Document/ProxyForm'; // 직행 사용 안 함
 
 import '../src/App.css';
@@ -87,6 +89,9 @@ const App: React.FC = () => {
           </Routes>
         </main>
       </div>
+
+      {/* 챗봇 버튼 */}
+      <ChatbotButton />
 
       {/* 푸터 */}
       <div className="full-width">
