@@ -5,7 +5,10 @@ import {
   createLocalAudioTrack,
   createLocalVideoTrack,
   LocalAudioTrack,
+  RemoteTrackPublication,
+  RemoteAudioTrack,
   RoomEvent,
+  Track
 } from "livekit-client";
 
 import { AdminDashboardProps } from "../../../types/openvidutype";
@@ -42,8 +45,14 @@ type SpeakingRequest = {
   finishedAt?: string | null;
 };
 
+type RemoteItem = {
+  trackPublication: RemoteTrackPublication;
+  participantIdentity: string;
+};
+
 type Props = AdminDashboardProps & {
-  roomId: number; // OpenviduRoom에서 넘겨주세요
+  roomId: number;
+  remoteTracks: RemoteItem[]; // OpenviduRoom에서 넘겨주세요
 };
 
 function AdminDashboard({
@@ -61,6 +70,7 @@ function AdminDashboard({
   isRecording,
   setIsRecording,
   roomId,
+  remoteTracks,
 }: Props) {
   const [isStreaming, setIsStreaming] = useState(false);
   const [localAudioTrack, setLocalAudioTrack] = useState<LocalAudioTrack>();
@@ -342,9 +352,21 @@ function AdminDashboard({
               <div className="video-placeholder">스트리밍 미시작</div>
             )}
           </VideoWrapper>
-          {localAudioTrack && (
-            <AudioComponent track={localAudioTrack} participantIdentity={participantName} />
-          )}
+        </section>
+        <section className="admin-remote-audios">
+          {remoteTracks.map(({ trackPublication, participantIdentity }) => {
+            if (trackPublication.kind !== Track.Kind.Audio) return null;
+
+            const t = trackPublication.track;
+            if (!t) return null;
+            return (
+              <AudioComponent
+                key={trackPublication.trackSid}
+                track={t as RemoteAudioTrack}
+                participantIdentity={participantIdentity}
+              />
+            );
+          })}
         </section>
 
         {/* 중앙: 안건/투표 */}

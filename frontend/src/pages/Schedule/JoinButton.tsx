@@ -20,7 +20,7 @@ function JoinButton({ meetingIdNum }: JoinButtonProps) {
         roomName: data.roomName,
         userId: data.userId,
         displayName: data.displayName,
-        userType: data.userType,                // "ADMIN" | "SHAREHOLDER"
+        userType: data.userType,               
         livekitToken: data.livekitToken,               // 접속 토큰
         participantIdentity: data.participantIdentity,
       }));
