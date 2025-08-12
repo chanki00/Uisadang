@@ -1,0 +1,128 @@
+/* 컨테이너 폭 & 여백 */
+.schedule-wrap{
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px 8px 64px;
+}
+
+/* 툴바: 좌 타이틀 / 우 액션 정렬 */
+.schedule-toolbar{
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 16px;
+  margin: 6px 0 18px;
+}
+
+.schedule-title{
+  font-size: 22px;
+  font-weight: 800;
+  margin: 0;
+}
+
+/* 액션 영역(검색 + 정렬) */
+.schedule-actions{
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.search-group{
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.search-input{
+  width: 280px;
+  height: 36px;
+  padding: 8px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.search-btn{
+  height: 36px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 10px;
+  background: #1f3fb8;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sort-select{
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fff;
+}
+
+/* 리스트 */
+.schedule-list{
+  display: grid;
+  grid-auto-rows: minmax(76px, auto);
+  gap: 14px;
+}
+
+.schedule-card{
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 300px 22px;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 20px;
+  border: 1px solid #e9ecf4;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(16,24,40,.04);
+  cursor: pointer;
+  text-align: left;
+  transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+}
+
+.schedule-card:hover{
+  transform: translateY(-1px);
+  box-shadow: 0 10px 26px rgba(16,24,40,.08);
+  border-color: #dfe6ff;
+}
+
+.card-left .card-title{
+  font-weight: 800;
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+.card-left .card-sub{
+  color:#6b7280; font-size: 13px;
+}
+
+.card-right{
+  text-align: right;
+}
+.card-company{ font-weight: 700; }
+.card-location{ color:#6b7280; font-size: 12px; margin-top: 2px; }
+
+.card-caret{
+  text-align: right;
+  color: #1f2937;
+  opacity: .7;
+}
+
+/* 상태 */
+.schedule-loading,
+.schedule-empty{
+  padding: 40px 0;
+  color:#6b7280;
+  text-align: center;
+}
+
+/* 반응형 */
+@media (max-width: 1024px){
+  .schedule-toolbar{ grid-template-columns: 1fr; gap: 10px; }
+  .schedule-actions{ justify-content: space-between; }
+  .search-input{ width: 100%; }
+  .schedule-card{ grid-template-columns: 1fr 1fr 22px; }
+}

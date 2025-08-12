@@ -1,92 +1,80 @@
-/* Left sidebar inspired by the e-portal screenshot */
-.sidebar {
-    width: 260px;
-    min-width: 260px;
-    background: #f8fafc;
-    border-right: 1px solid #e5e7eb;
-    padding: 12px;
-    height: 100%;
-    overflow-y: auto;
+/* ===== Sidebar Layout ===== */
+.sidebar{
+  position: sticky;
+  top: 64px;                     /* 상단 네비 높이에 맞춰 조정 */
+  height: calc(100vh - 64px);
+  width: 220px;                  /* 사이드바 고정폭 */
+  padding: 14px;
+  background: #ffffff;
+  border-right: 1px solid #eef0f4;
+  overflow-y: auto;
 }
 
-.sidebar-title {
-    background: #0ea5e9;
-    color: white;
-    padding: 14px 16px;
-    border-radius: 8px;
-    font-weight: 700;
-    margin-bottom: 12px;
-    text-align: center;
+/* 섹션 */
+.sidebar-section + .sidebar-section{ margin-top: 18px; }
+.sidebar-title{
+  font-size: 12px;
+  font-weight: 800;
+  color: #6b7280;
+  letter-spacing: .4px;
+  text-transform: uppercase;
+  padding: 6px 10px;
 }
 
-.group {
-    margin-bottom: 8px;
+/* 아이템(버튼) */
+.sidebar-item{
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  margin: 6px 4px;
+  font-size: 14px;
+  color: #1f2937;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, border-color .15s ease, box-shadow .15s ease;
 }
 
-.group-header {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 12px;
-    background: white;
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
-    font-weight: 600;
-    cursor: pointer;
+.sidebar-item:hover{
+  background: #f5f7ff;
+  border-color: #e7ebff;
 }
 
-.group-header:hover {
-    background: #f3f4f6;
+.sidebar-item:focus{
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(49,86,255,.18);
 }
 
-.chevron {
-    transition: transform 0.2s ease;
+/* Active 상태(현재 위치) */
+.sidebar-item.active{
+  color: #1f3fb8;
+  background: #eef2ff;
+  border-color: #d9e0ff;
+  font-weight: 700;
+  position: relative;
 }
 
-.chevron.open {
-    transform: rotate(180deg);
+/* 좌측 인디케이터 바 */
+.sidebar-item.active::before{
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 2px;
+  background: #3156ff;
 }
 
-.group-list {
-    list-style: none;
-    margin: 6px 0 10px 0;
-    padding-left: 8px;
+/* 작은 화면: 스크롤 여백/너비 최적화 */
+@media (max-width: 1140px){
+  .sidebar{
+    top: 56px;
+    height: calc(100vh - 56px);
+    width: 200px;
+    padding: 10px;
+  }
+  .sidebar-item{ margin: 4px 2px; }
 }
-
-.group-list li {
-    margin: 6px 0;
-}
-
-.link {
-    display: block;
-    padding: 8px 12px;
-    border-radius: 6px;
-    text-decoration: none;
-    color: #111827;
-}
-
-.link:hover {
-    background: #e5f3ff;
-}
-
-.link.active {
-    background: #dbeafe;
-    font-weight: 700;
-}
-
-.link.disabled {
-    color: #9ca3af;
-    cursor: not-allowed;
-}
-
-/* Layout helper if needed */
-.app-with-sidebar {
-    display: grid;
-    grid-template-columns: 260px 1fr;
-    min-height: calc(100vh - 120px);
-}
-
-/*.main-content {*/
-/*    padding: 16px;*/
-/*}*/

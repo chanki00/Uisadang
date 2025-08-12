@@ -1,5 +1,6 @@
+// src/pages/Document/DocumentUploadPage.tsx
 import React, { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import '../../styles/DocumentUploadPage.css';
 
 import { useMeetingDetail } from '../../hooks/useMeetingDetail';
@@ -13,14 +14,60 @@ import ProxyForm from './ProxyForm';
 import SplitVoteForm from './SplitVoteForm';
 import QuestionForm from './QuestionForm';
 import NotarizationForm from './NotarizationForm';
+import MeetingPickerInline from '../../components/Document/MeetingPickerInline';
 
 type UploadType = 'proxy' | 'split_vote' | 'proposal' | 'question' | 'notarization';
 
+/** 바깥 컴포넌트: meetingId 유무에 따라 피커 or 내부 폼 렌더 */
 const DocumentUploadPage: React.FC = () => {
   const { type, id } = useParams();
-  const uploadType = (type as UploadType) || 'proposal';
-  const meetingId = Number(id);
+  const navigate = useNavigate();
+  const location = useLocation();
 
+  const uploadType = (type as UploadType) || 'proposal';
+  const rawId = id ?? '';
+  const meetingIdNum = Number(rawId);
+  const missingMeeting =
+    !rawId || rawId === '0' || Number.isNaN(meetingIdNum) || meetingIdNum <= 0;
+
+  if (missingMeeting) {
+    return (
+      <div className="document-wrap">
+        <div className="document-header"><h2>문서 제출</h2></div>
+        <div className="document-grid">
+          <aside className="card">
+            <div className="info-title">총회 선택이 필요합니다</div>
+            <div className="meeting-desc">
+              사이드바에서 문서를 직접 열면 총회 ID가 없을 수 있어요.
+              아래에서 제출할 총회를 선택하면 계속 진행할 수 있습니다.
+            </div>
+          </aside>
+          <main className="card form-card">
+            <MeetingPickerInline
+              onPick={(pickedId) =>
+                navigate(
+                  `/documents/upload/${uploadType}/${pickedId}${location.search || ''}`,
+                  { replace: true }
+                )
+              }
+            />
+          </main>
+        </div>
+      </div>
+    );
+  }
+
+  return <DocumentUploadInner uploadType={uploadType} meetingId={meetingIdNum} />;
+};
+
+export default DocumentUploadPage;
+
+/** 내부 컴포넌트: 실제 폼 + 모든 훅(항상 동일한 순서로 호출) */
+const DocumentUploadInner: React.FC<{ uploadType: UploadType; meetingId: number }> = ({
+  uploadType,
+  meetingId,
+}) => {
+  // 🔒 이 훅들은 이 컴포넌트가 렌더되는 모든 경우에 동일한 순서로 호출됨
   const { data: meeting, loading, error } = useMeetingDetail(meetingId);
   const { agendas } = useAgendaList(meetingId);
 
@@ -74,11 +121,11 @@ const DocumentUploadPage: React.FC = () => {
   })();
 
   const validate = () => {
-    if (Number.isNaN(meetingId)) return '유효하지 않은 총회 ID입니다.';
     if (!jujuNum) return '주주번호(jujuNum)를 입력해주세요.';
-
-    if (uploadType === 'proposal' && (!proposalTitle || !proposalSummary)) return '제안서 제목과 요약을 입력해주세요.';
-    if (uploadType === 'question' && (!questionTitle || !questionContent)) return '질문 제목과 내용을 입력해주세요.';
+    if (uploadType === 'proposal' && (!proposalTitle || !proposalSummary))
+      return '제안서 제목과 요약을 입력해주세요.';
+    if (uploadType === 'question' && (!questionTitle || !questionContent))
+      return '질문 제목과 내용을 입력해주세요.';
     if (uploadType === 'split_vote') {
       if (selectedAgendaIds.length === 0) return '불통일 의결권을 행사할 안건을 선택해주세요.';
       if (!stocks || Number(stocks) <= 0) return '행사할 주식 수를 입력해주세요.';
@@ -87,7 +134,8 @@ const DocumentUploadPage: React.FC = () => {
     if (uploadType === 'proxy' || uploadType === 'notarization') {
       if (!authenticated) return 'PASS 인증이 필요합니다.';
       if (!delegatedStocks || Number(delegatedStocks) <= 0) return '위임받은 주식 수를 입력해주세요.';
-      if (uploadType === 'notarization' && !nationality) return '국적(nationality)을 입력해주세요.';
+      if (uploadType === 'notarization' && !nationality)
+        return '국적(nationality)을 입력해주세요.';
       if (!file) return '위임장 파일을 첨부해주세요.';
     }
     return null;
@@ -149,23 +197,33 @@ const DocumentUploadPage: React.FC = () => {
   };
 
   const canSubmit =
-    (uploadType === 'proposal'  && proposalTitle && proposalSummary && jujuNum) ||
-    (uploadType === 'question'  && questionTitle && questionContent && jujuNum) ||
-    (uploadType === 'split_vote' && selectedAgendaIds.length > 0 && Number(stocks) > 0 && !!file && jujuNum) ||
-    (uploadType === 'proxy' && authenticated && Number(delegatedStocks) > 0 && !!file && jujuNum) ||
-    (uploadType === 'notarization' && nationality && Number(delegatedStocks) > 0 && !!file && jujuNum);
+    (uploadType === 'proposal' && proposalTitle && proposalSummary && jujuNum) ||
+    (uploadType === 'question' && questionTitle && questionContent && jujuNum) ||
+    (uploadType === 'split_vote' &&
+      selectedAgendaIds.length > 0 &&
+      Number(stocks) > 0 &&
+      !!file &&
+      jujuNum) ||
+    (uploadType === 'proxy' &&
+      authenticated &&
+      Number(delegatedStocks) > 0 &&
+      !!file &&
+      jujuNum) ||
+    (uploadType === 'notarization' &&
+      nationality &&
+      Number(delegatedStocks) > 0 &&
+      !!file &&
+      jujuNum);
 
   if (loading) return <div className="document-wrap">불러오는 중...</div>;
-  if (error)   return <div className="document-wrap">오류: {error}</div>;
+  if (error) return <div className="document-wrap">오류: {error}</div>;
 
   return (
     <div className="document-wrap">
-      <div className="document-header">
-        <h2>{formTitle}</h2>
-      </div>
+      <div className="document-header"><h2>{formTitle}</h2></div>
 
       <div className="document-grid">
-        {/* 좌측: 정보 카드들 */}
+        {/* 좌측 정보 */}
         <aside className="card">
           <div className="info-title">{meeting?.companyName} — {meeting?.title}</div>
           <dl className="meta">
@@ -174,10 +232,10 @@ const DocumentUploadPage: React.FC = () => {
             <dt>장소</dt><dd>{meeting?.location || '-'}</dd>
           </dl>
           <div className="meeting-desc">{meeting?.description || ''}</div>
-          {tipText && <div className="card tip" style={{marginTop:12}}>{tipText}</div>}
+          {tipText && <div className="card tip" style={{ marginTop: 12 }}>{tipText}</div>}
         </aside>
 
-        {/* 우측: 입력 폼 */}
+        {/* 우측 폼 */}
         <main>
           <form onSubmit={handleSubmit} className="card form-card">
             {uploadType === 'proposal' && (
@@ -207,7 +265,9 @@ const DocumentUploadPage: React.FC = () => {
                 agendas={agendas}
                 selectedAgendaIds={selectedAgendaIds}
                 toggleAgenda={(id) =>
-                  setSelectedAgendaIds((prev) => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id])
+                  setSelectedAgendaIds((prev) =>
+                    prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+                  )
                 }
                 stocks={stocks}
                 onChangeStocks={setStocks}
@@ -238,7 +298,7 @@ const DocumentUploadPage: React.FC = () => {
               />
             )}
 
-            {/* 파일 업로드 공통 영역 */}
+            {/* 파일 업로드 공통 */}
             <div className="form-section">
               <label className="form-label">파일 업로드</label>
               <div
@@ -246,7 +306,7 @@ const DocumentUploadPage: React.FC = () => {
                 role="button"
                 tabIndex={0}
                 onClick={() => document.getElementById('document-upload-input')?.click()}
-                onKeyDown={(e)=> (e.key==='Enter') && document.getElementById('document-upload-input')?.click()}
+                onKeyDown={(e) => (e.key === 'Enter') && document.getElementById('document-upload-input')?.click()}
               >
                 <span className="upload-message">파일을 클릭하여 업로드</span>
                 <div className="upload-subtext">PDF, JPG, PNG</div>
@@ -282,5 +342,3 @@ const DocumentUploadPage: React.FC = () => {
     </div>
   );
 };
-
-export default DocumentUploadPage;

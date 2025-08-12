@@ -141,3 +141,22 @@
 @media (max-width: 1140px){
   .document-grid{ grid-template-columns: 1fr; gap: 20px; }
 }
+
+/* --- Meeting Picker (inline) --- */
+.picker-card{ padding: 6px 0; }
+.picker-header{ margin-bottom: 12px; }
+.picker-title{ font-weight: 800; font-size: 18px; }
+.picker-desc{ color:#6b7280; font-size: 13px; margin-top: 4px; }
+.picker-search{ margin: 12px 0; }
+.picker-list{ border:1px solid #eef0f4; border-radius:12px; max-height: 360px; overflow:auto; }
+.picker-item{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:12px 14px; border-bottom:1px solid #f2f3f7;
+}
+.picker-item:last-child{ border-bottom:none; }
+.picker-info .picker-line1{ font-weight:700; }
+.picker-info .picker-line2{ color:#6b7280; font-size:12px; margin-top:2px; }
+.picker-choose{
+  border:none; background:#1f3fb8; color:#fff; padding:8px 12px; border-radius:10px; cursor:pointer;
+}
+.picker-empty{ padding:20px; text-align:center; color:#6b7280; }
