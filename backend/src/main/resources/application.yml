@@ -72,7 +72,7 @@ aws:
 openai:
   api:
     key: ${OPENAI_API_KEY}
-    url: https://gms.ssafy.io/gmsapi/api.openai.com/v1/chat/responses
+    url: https://gms.ssafy.io/gmsapi/api.openai.com/v1/chat/completions
 
 
 springdoc:
