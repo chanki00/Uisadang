@@ -140,6 +140,45 @@ function ConferenceRoom({
       alive = false;
     };
   }, [roomId, setAgendaData]);
+  // 늦게 들어와도 발언 목록 반영
+  useEffect(() => {
+    let alive = true;
+
+    (async () => {
+      try {
+        const { data } = await axios.get<SpeakingRequest[]>(
+          `${BASE_URL}/v1/speaking-request/${roomId}`,
+          { withCredentials: true, timeout: 15000 }
+        );
+
+        const list = Array.isArray(data) ? data : [];
+
+        // 상태 문자열 방어(서버가 '대기중' 등으로 줄 수도 있어서)
+        const norm = (s?: string) =>
+          String(s ?? "").trim().replace(/\s/g, "");
+
+        const queue = list
+          .filter(r => {
+            const s = norm((r as any).status);
+            return s === "대기" || s === "대기중" || s === "WAITING";
+          })
+          .map(r => {
+            // 이름/ID 키가 응답마다 다를 수 있어 안전하게 매핑
+            const name =
+              (r as any).shareholderName ??
+              (r as any).memberName ??
+              `#${(r as any).shareholderId ?? (r as any).memberId ?? ""}`;
+            return name as string;
+          });
+
+        if (alive) setSpeakingRequests(queue);
+      } catch (e) {
+        console.error("초기 대기열 로드 실패:", e);
+      }
+    })();
+
+    return () => { alive = false; };
+  }, [roomId, setSpeakingRequests]);
 
   // ─────────────────────────────
   // 2) LiveKit 데이터 수신 (투표 제어 / 발언 승인·종료)

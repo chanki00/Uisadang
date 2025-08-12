@@ -403,6 +403,18 @@ function AdminDashboard({
     <div className="admin-dashboard">
       <header className="admin-header">
         <h2>관리자 대시보드</h2>
+        <div className="admin-actions">
+          {!isStreaming ? (
+            <button onClick={startStreaming}>스트리밍 시작</button>
+          ) : (
+            <button onClick={stopStreaming}>스트리밍 종료</button>
+          )}
+          {!isRecording ? (
+            <button onClick={() => setIsRecording(true)}>녹화 시작</button>
+          ) : (
+            <button onClick={() => setIsRecording(false)}>녹화 종료</button>
+          )}
+        </div>
       </header>
 
       <section className="admin-summary-boxes">
@@ -440,7 +452,7 @@ function AdminDashboard({
 
             {srList.length === 0 && <p>📭 요청 없음</p>}
 
-            {srList.map((req) => (
+            {srList.filter(r => r.status === "대기").map((req) => (
               <div key={req.speakingRequestId} className="admin-request-row">
                 <div className="req-left">
                   <strong>{req.memberName ?? `#${req.memberId}`}</strong>
