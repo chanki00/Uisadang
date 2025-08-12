@@ -325,7 +325,7 @@ function AdminDashboard({
   // 6) 렌더
   // ─────────────────────────────
   return (
-    <div className="admin-dashboard">
+    <div className="admin-dashboard-container">
       <header className="admin-header">
         <h2>관리자 대시보드</h2>
         <div className="admin-actions">
@@ -341,6 +341,12 @@ function AdminDashboard({
           )}
         </div>
       </header>
+
+      <section className="admin-summary-boxes">
+        <div className="admin-summary-item">전체 참석자<br /><strong>247명</strong></div>
+        <div className="admin-summary-item">인증 완료<br /><strong>198명</strong></div>
+        <div className="admin-summary-item">발언 요청<br /><strong>{speakingRequests.length}건</strong></div>
+      </section>
 
       <main className="admin-main">
         {/* 좌측: 내 송출 프리뷰 */}
