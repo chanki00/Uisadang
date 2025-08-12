@@ -251,7 +251,6 @@ html, body {
 
 .footer-wrapper {
     width: 100%;
-    margin-top: auto;         /* ← 핵심: 아래로 밀착 */
 }
 
 .scroll-indicator {

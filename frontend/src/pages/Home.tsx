@@ -273,6 +273,7 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
 
                 {/* Section 4 */}
                 <div className="section section--bottom">
+                    {/* 위쪽 CTA 콘텐츠 */}
                     <motion.div
                         className="cta-wrapper"
                         initial={{opacity: 0, y: 40}}
@@ -313,12 +314,12 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
                             <button className="bottom-button2">서비스 문의</button>
                         </motion.div>
                     </motion.div>
-
                     <div className="footer-wrapper">
-                        <Footer/>
+                        <Footer />
                     </div>
 
                 </div>
+
             </div>
 
             {/* Scroll Indicator */}
