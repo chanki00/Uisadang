@@ -1,6 +1,8 @@
 import { useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
 
+const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
+
 type JoinButtonProps = {
     meetingIdNum: number; // 상세 페이지에서 넘겨줄 값
 };
@@ -10,7 +12,7 @@ function JoinButton({ meetingIdNum }: JoinButtonProps) {
 
   const handleEnter = async () => {
     try {
-      const { data } = await axios.post(`/v1/room/${meetingIdNum}/join`);
+      const { data } = await axios.post(`${BASE_URL}/v1/room/${meetingIdNum}/join`);
 
       // 새로고침 대비해서 sessionStorage에 저장
       sessionStorage.setItem("meeting.join", JSON.stringify({
