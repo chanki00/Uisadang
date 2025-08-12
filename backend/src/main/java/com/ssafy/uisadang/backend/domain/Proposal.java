@@ -47,9 +47,11 @@ public class Proposal {
     @Column(name = "file_path")
     private String filePath;
 
+
     @Enumerated(EnumType.STRING) // Enum의 이름을 DB에 문자열로 저장
     @Column(name = "status", nullable = false)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Builder.Default
     private ProposalStatus status = ProposalStatus.대기; // JPA 엔티티 생성 시 기본값 설정
 
     @Column(name = "reject_reason", columnDefinition = "TEXT")
