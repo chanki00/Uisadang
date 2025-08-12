@@ -1,105 +1,127 @@
 import React, { useState, useRef, useEffect } from 'react';
-import axios from 'axios'; // axios import
+import axios from 'axios';
 import chatbotimage from '../../assets/images/chatbotimage.png';
 import ximage from '../../assets/images/Ximage-removebg-preview.png';
 import '../../styles/ChatbotButton.css';
+import { AnimatePresence, motion } from 'framer-motion';
 
-// 1. 메시지 객체의 타입을 정의합니다.
+// 1) 메시지 타입
 interface Message {
-  role: 'user' | 'bot' | 'loading'; // 로딩 상태 추가
-  content: string;
+    role: 'user' | 'bot' | 'loading';
+    content: string;
 }
 
 const ChatbotButton: React.FC = () => {
     const [isOpen, setIsOpen] = useState(false);
-    
-    // 2. 채팅 관련 상태 변수들을 추가합니다.
     const [messages, setMessages] = useState<Message[]>([
-        { role: 'bot', content: '안녕하세요! 저는 상법 전문 AI 챗봇입니다. 궁금한 점을 물어보세요.' }
+        { role: 'bot', content: '안녕하세요! 저는 상법 전문 AI 챗봇입니다. 궁금한 점을 물어보세요.' },
     ]);
     const [inputMessage, setInputMessage] = useState('');
-    const chatBodyRef = useRef<HTMLDivElement>(null); // 자동 스크롤을 위한 ref
+    const chatBodyRef = useRef<HTMLDivElement>(null);
 
-    // 3. 메시지 목록이 업데이트될 때마다 맨 아래로 자동 스크롤합니다.
+    // 2) 자동 스크롤
     useEffect(() => {
         if (chatBodyRef.current) {
             chatBodyRef.current.scrollTop = chatBodyRef.current.scrollHeight;
         }
     }, [messages]);
 
-    // 4. 메시지를 전송하는 API 호출 함수를 작성합니다.
+    // 3) 챗봇 창 애니메이션 Variant
+    const panelVariants = {
+        hidden: { y: 40, opacity: 0, scale: 0.98 },
+        visible: { y: 0, opacity: 1, scale: 1 },
+        exit: { y: 40, opacity: 0, scale: 0.98 },
+    };
+
+    // 4) 메시지 전송
     const handleSendMessage = async (e: React.FormEvent) => {
-        e.preventDefault(); // form의 기본 새로고침 동작 방지
-        if (!inputMessage.trim()) return; // 입력된 메시지가 없으면 전송하지 않음
+        e.preventDefault();
+        if (!inputMessage.trim()) return;
 
         const userMessage: Message = { role: 'user', content: inputMessage };
-        setMessages(prev => [...prev, userMessage, { role: 'loading', content: '...' }]);
+        setMessages((prev) => [...prev, userMessage, { role: 'loading', content: '...' }]);
         setInputMessage('');
 
         try {
-           const response = await axios.post(
-                `${import.meta.env.VITE_BACKEND_BASE_URL}/v1/chat`, // 백엔드 API 엔드포인트
-                { message: inputMessage }, // 요청 본문
-                {
-                    // Cross-Origin 환경에서 쿠키를 전송하기 위한 필수 옵션
-                    withCredentials: true 
-                }
+            const response = await axios.post(
+                `${import.meta.env.VITE_BACKEND_BASE_URL}/v1/chat`,
+                { message: userMessage.content },
+                { withCredentials: true } // 쿠키 세션 사용
             );
 
             const botMessage: Message = { role: 'bot', content: response.data.answer };
-            setMessages(prev => [...prev.slice(0, -1), botMessage]); // 로딩 메시지를 실제 답변으로 교체
-
+            setMessages((prev) => [...prev.slice(0, -1), botMessage]); // 로딩 → 답변 치환
         } catch (error) {
-            console.error("Chat API error:", error);
-            const errorMessage: Message = { role: 'bot', content: '오류가 발생했습니다. 잠시 후 다시 시도해주세요.' };
-            setMessages(prev => [...prev.slice(0, -1), errorMessage]); // 로딩 메시지를 에러 메시지로 교체
+            console.error('Chat API error:', error);
+            const errorMessage: Message = {
+                role: 'bot',
+                content: '오류가 발생했습니다. 잠시 후 다시 시도해주세요.',
+            };
+            setMessages((prev) => [...prev.slice(0, -1), errorMessage]); // 로딩 → 에러 치환
         }
     };
 
     return (
         <>
             {/* 채팅창 */}
-            {isOpen && (
-                <div className="chatbot-window">
-                    <div className="chatbot-header">
-                        <span>상법 전문 챗봇</span>
-                        <img
-                            src={ximage}
-                            alt="닫기"
-                            className="chatbot-close"
-                            onClick={() => setIsOpen(false)}
-                        />
-                    </div>
-                    {/* 5. 메시지 목록을 동적으로 렌더링합니다. */}
-                    <div className="chatbot-body" ref={chatBodyRef}>
-                        {messages.map((msg, index) => (
-                            <div key={index} className={`chat-message ${msg.role}`}>
-                                {msg.content}
-                            </div>
-                        ))}
-                    </div>
-                    {/* 6. 입력 폼과 전송 버튼을 연결합니다. */}
-                    <div className="chatbot-footer">
-                        <form onSubmit={handleSendMessage} style={{ display: 'flex', width: '100%' }}>
-                            <input
-                                type="text"
-                                placeholder="메시지를 입력하세요..."
-                                value={inputMessage}
-                                onChange={(e) => setInputMessage(e.target.value)}
+            <AnimatePresence>
+                {isOpen && (
+                    <motion.div
+                        className="chatbot-window"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="상법 전문 챗봇"
+                        initial="hidden"
+                        animate="visible"
+                        exit="exit"
+                        variants={panelVariants}
+                        transition={{ type: 'tween', duration: 0.25, ease: 'easeOut' }}
+                    >
+                        <div className="chatbot-header">
+                            <span>상법 전문 챗봇</span>
+                            <img
+                                src={ximage}
+                                alt="닫기"
+                                className="chatbot-close"
+                                onClick={() => setIsOpen(false)}
                             />
-                            <button type="submit">전송</button>
-                        </form>
-                    </div>
-                </div>
-            )}
+                        </div>
+
+                        <div className="chatbot-body" ref={chatBodyRef}>
+                            {messages.map((msg, index) => (
+                                <div key={index} className={`chat-message ${msg.role}`}>
+                                    {msg.content}
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className="chatbot-footer">
+                            <form onSubmit={handleSendMessage} style={{ display: 'flex', width: '100%' }}>
+                                <input
+                                    type="text"
+                                    placeholder="메시지를 입력하세요..."
+                                    value={inputMessage}
+                                    onChange={(e) => setInputMessage(e.target.value)}
+                                />
+                                <button type="submit">전송</button>
+                            </form>
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
 
             {/* 플로팅 버튼 */}
-            <button className="chatbot-btn" onClick={() => setIsOpen(!isOpen)}>
-                <img src={chatbotimage} alt="챗봇이미지"/>
-            </button>
+            <motion.button
+                className="chatbot-btn"
+                onClick={() => setIsOpen(!isOpen)}
+                whileTap={{ scale: 0.95 }}
+                aria-expanded={isOpen}
+                aria-controls="chatbot-window"
+            >
+                <img src={chatbotimage} alt="챗봇 열기" />
+            </motion.button>
         </>
     );
 };
 
 export default ChatbotButton;
-

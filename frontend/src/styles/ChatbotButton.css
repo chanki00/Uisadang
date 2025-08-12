@@ -133,3 +133,5 @@
     width: 60px;
     height: 60px;
 }
+
+.chatbot-window { will-change: transform, opacity; }
