@@ -45,10 +45,13 @@ public class ChatServiceImpl implements ChatService {
         List<Object> rawHistory = listOps.range(conversationKey, 0, -1);
         List<ChatMessageDto> conversationHistory = objectMapper.convertValue(rawHistory, new TypeReference<>() {});
 
-        // --- 여기를 수정했습니다 ---
         // 대화 시작 시, 챗봇의 역할을 정의하는 시스템 메시지 추가
         if (conversationHistory.isEmpty()) {
-            String systemMessage = "당신은 대한민국 상법 전문가입니다. 사용자가 질문하는 법률 용어나 개념에 대해, 변호사가 일반인에게 설명하듯 명확하고 친절하게 답변해 주세요.";
+            String systemMessage = """
+            당신은 사용자가 상법을 쉽게 이해하도록 돕는 친절한 법률 챗봇입니다.
+            주주총회나 관련 법률 용어에 대해 60자 이내로 짧고 명료하게 답변해 주세요.
+            만약 관련 없는 질문을 받으면 '모르겠습니다'라고 정중히 거절하세요
+            """;
             conversationHistory.add(new ChatMessageDto("system", systemMessage));
         }
 
