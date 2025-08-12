@@ -10,7 +10,7 @@ function JoinButton({ meetingIdNum }: JoinButtonProps) {
 
   const handleEnter = async () => {
     try {
-      const { data } = await axios.post(`http://localhost:8080/v1/room/${meetingIdNum}/join`);
+      const { data } = await axios.post(`/v1/room/${meetingIdNum}/join`);
 
       // 새로고침 대비해서 sessionStorage에 저장
       sessionStorage.setItem("meeting.join", JSON.stringify({
