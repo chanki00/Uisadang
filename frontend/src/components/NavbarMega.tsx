@@ -18,7 +18,7 @@ const NavbarMega: React.FC = () => {
   return (
     <nav className="navbar">
       <div className="navbar-inner">
-        <Link to="/"><img src="/logo.png" alt="로고" style={{ height: 36 }} /></Link>
+        <Link to="/"><img src="/logo.png" alt="로고" style={{ height: 64 }} /></Link>
 
         <div className="nav-links">
           {/* 주주입장 */}
@@ -68,14 +68,14 @@ const NavbarMega: React.FC = () => {
           </div>
         </div>
 
-        <div className="nav-actions">
+        <div className="nav-item">
           {isLoggedIn ? (
               <>
                 <span className="user-info">{user?.name ?? '회원'} 님 환영합니다!</span>
                 <button onClick={handleLogout} className="logout-btn">로그아웃</button>
               </>
           ) : (
-              <Link to="/login">로그인</Link>
+              <Link to="/login" className="login-btn" >로그인</Link>
           )}
         </div>
       </div>

@@ -1,54 +1,54 @@
-.search-bar-container {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 16px;
-    border-radius: 12px;
-    background-color: #ffffff;
-    border: 1px solid #eee;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-    gap: 12px;
-    flex-wrap: wrap;
-}
+/*.search-bar-container {*/
+/*    display: flex;*/
+/*    align-items: center;*/
+/*    justify-content: space-between;*/
+/*    padding: 12px 16px;*/
+/*    border-radius: 12px;*/
+/*    background-color: #ffffff;*/
+/*    border: 1px solid #eee;*/
+/*    box-shadow: 0 2px 4px rgba(0,0,0,0.05);*/
+/*    gap: 12px;*/
+/*    flex-wrap: wrap;*/
+/*}*/
 
-.search-input {
-    flex: 1;
-    padding: 10px 14px;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    font-size: 14px;
-    font-family: inherit;
-    outline: none;
-}
+/*.search-input {*/
+/*    flex: 1;*/
+/*    padding: 10px 14px;*/
+/*    border: 1px solid #ccc;*/
+/*    border-radius: 8px;*/
+/*    font-size: 14px;*/
+/*    font-family: inherit;*/
+/*    outline: none;*/
+/*}*/
 
-.search-input::placeholder {
-    color: #aaa;
-}
+/*.search-input::placeholder {*/
+/*    color: #aaa;*/
+/*}*/
 
-.search-button {
-    padding: 10px 16px;
-    font-size: 14px;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    background-color: #333;
-    color: white;
-    cursor: pointer;
-}
+/*.search-button {*/
+/*    padding: 10px 16px;*/
+/*    font-size: 14px;*/
+/*    border: 1px solid #ccc;*/
+/*    border-radius: 8px;*/
+/*    background-color: #333;*/
+/*    color: white;*/
+/*    cursor: pointer;*/
+/*}*/
 
 
-.search-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 16px;
-    border-radius: 12px;
-    background-color: #ffffff;
-    border: 1px solid #eee;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-    gap: 12px;
-    flex-wrap: wrap;
-    margin : auto;
-    margin-left: 200px;
-    margin-right: 200px;
-    margin-top: 50px;
-}
+/*.search-bar {*/
+/*    display: flex;*/
+/*    align-items: center;*/
+/*    justify-content: space-between;*/
+/*    padding: 12px 16px;*/
+/*    border-radius: 12px;*/
+/*    background-color: #ffffff;*/
+/*    border: 1px solid #eee;*/
+/*    box-shadow: 0 2px 4px rgba(0,0,0,0.05);*/
+/*    gap: 12px;*/
+/*    flex-wrap: wrap;*/
+/*    margin : auto;*/
+/*    margin-left: 200px;*/
+/*    margin-right: 200px;*/
+/*    margin-top: 50px;*/
+/*}*/

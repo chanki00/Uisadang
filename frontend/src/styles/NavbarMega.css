@@ -20,14 +20,23 @@
 .navbar-inner{
     max-width:1280px; margin:0 auto;
     display:flex; align-items:center; justify-content:space-between;
-    padding:12px 20px;
+    padding:5px 20px;
 }
 
 /* 좌측 로고/브랜드 여백 균형 */
 .brand{ display:flex; align-items:center; gap:10px; color:var(--primary); }
 
 /* 상단 링크들 */
-.nav-links{ display:flex; gap:24px; }
+/* 상단 메뉴(nav-links) 안에서만 nav-item 크기 조정 */
+.header-links .nav-item {
+    font-size: 18px; /* 원하는 크기 */
+    font-weight: 500; /* 필요하면 추가 */
+}
+
+.nav-links{
+    display:flex;
+    gap:24px;
+    font-size: 16px }
 
 .nav-item{
     position:relative;
@@ -36,6 +45,10 @@
     color:var(--text);
     cursor:pointer;
     line-height:1;
+    display: flex;
+    /*font-size: 22px;*/
+    font-family: 'Noto Sans KR', sans-serif;
+
 }
 
 /* 하이라이트: 밑줄 대신 얇은 바 */
@@ -126,7 +139,6 @@
     .mega{ width:640px; grid-template-columns:repeat(3,1fr); }
 }
 @media (max-width: 768px){
-    .navbar-inner{ padding:10px 14px; }
     .nav-links{ gap:16px; }
     .mega{ width:min(92vw,560px); grid-template-columns:repeat(2,1fr); left:50%; transform:translate(-50%, 6px); }
     .nav-item:hover .mega{ transform:translate(-50%,0); }
@@ -142,9 +154,28 @@
     background: #fff;
     color: #2F4C80;
     font-weight: 600;
+    font-size: 16px;          /* 폰트 사이즈 통일 */
 }
 
 .logout-btn:hover {
+    background: #2F4C80;
+    color: #fff;
+}
+
+.login-btn {
+    display: inline-flex;
+    text-decoration: none;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 12px; /* 좌우 패딩 추가 */
+    border: 1px solid #2F4C80;
+    border-radius: 8px;
+    background: #fff;
+    color: #2F4C80;
+    font-weight: 600;
+}
+
+.login-btn:hover {
     background: #2F4C80;
     color: #fff;
 }

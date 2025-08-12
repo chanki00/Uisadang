@@ -1,17 +1,18 @@
-import React, { useEffect, useState } from 'react';
+// src/pages/My/JujuMyPage.tsx
+import React, {useEffect, useState} from 'react';
 import '../../styles/MyPage.css';
-import '../../styles/Modal.css'
-import { useAuth } from '../../contexts/AuthContext';
+import '../../styles/Modal.css';
+import {useAuth} from '../../contexts/AuthContext';
 import axiosInstance from '../../hooks/axiosInstance';
 import dayjs from 'dayjs';
-
+import Modal from '../../components/Modal';
 
 const JujuMyPage: React.FC = () => {
-    const { user, logout } = useAuth();
-    const [selectedType, setSelectedType] = useState('일반 위임장');
+    const {user, logout} = useAuth();
+
+    const [selectedType, setSelectedType] = useState<'일반 위임장' | '공증 위임장' | '불통일 의결권 행사서' | '주주 제안서' | '사전 질의서'>('일반 위임장');
 
     const [participationData, setParticipationData] = useState<any[]>([]);
-    // 모달용 상태
     const [selectedMeeting, setSelectedMeeting] = useState<any | null>(null);
     const [showModal, setShowModal] = useState(false);
 
@@ -25,75 +26,65 @@ const JujuMyPage: React.FC = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
 
-    const generalProxies = proxyData.filter(d => d.proxyType === '일반');
-    const notarizedProxies = proxyData.filter(d => d.proxyType === '공증');
+    const generalProxies = proxyData.filter((d) => d.proxyType === '일반');
+    const notarizedProxies = proxyData.filter((d) => d.proxyType === '공증');
 
-    // 총회참여이력상세보기모달더미데이터
+    // 공용 상세 모달
+    const [modalOpen, setModalOpen] = useState(false);
+    const [modalTitle, setModalTitle] = useState('');
+    const [modalContent, setModalContent] = useState<React.ReactNode>(null);
 
-    const dummyVoteDetails = {
-        "삼성SDI 차세대 배터리 기술 공개 (InterBattery 2026)": [
-            {
-                agendaId: 1,
-                agendaTitle: "제1호 의안 - 차세대 배터리 사업 계획 승인",
-                voted: "찬성"
-            },
-            {
-                agendaId: 2,
-                agendaTitle: "제2호 의안 - 신규 이사 선임의 건",
-                voted: "반대"
-            }
-        ],
-        "제57기 정기주주총회": [
-            {
-                agendaId: 1,
-                agendaTitle: "제1호 의안 - 정관 변경의 건",
-                voted: "찬성"
-            }
-        ]
+    const buildDownloadUrl = (stored?: string) =>
+        stored
+            ? `${import.meta.env.VITE_BACKEND_BASE_URL}/v1/file/download/${encodeURIComponent(stored)}`
+            : '';
+
+    const handleOpenModal = (title: string, content: React.ReactNode) => {
+        setModalTitle(title);
+        setModalContent(content);
+        setModalOpen(true);
     };
 
+    // 총회참여이력 상세보기 모달 더미데이터
+    const dummyVoteDetails: Record<string, Array<{ agendaId: number; agendaTitle: string; voted: string }>> = {
+        '삼성SDI 차세대 배터리 기술 공개 (InterBattery 2026)': [
+            {agendaId: 1, agendaTitle: '제1호 의안 - 차세대 배터리 사업 계획 승인', voted: '찬성'},
+            {agendaId: 2, agendaTitle: '제2호 의안 - 신규 이사 선임의 건', voted: '반대'},
+        ],
+        '제57기 정기주주총회': [{agendaId: 1, agendaTitle: '제1호 의안 - 정관 변경의 건', voted: '찬성'}],
+    };
 
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const [
-                    proxyRes,
-                    splitRes,
-                    proposalRes,
-                    prequestionRes,
-                    meetingRes,
-                    agendaRes,
-                    participationRes // ✅ 추가
-
-                ] = await Promise.all([
-                    axiosInstance.get(`/v1/proxy-file/member/${user?.id}`),
-                    axiosInstance.get('/v1/split-vote-file/me'),
-                    axiosInstance.get('/v1/proposal/me'),
-                    axiosInstance.get('/v1/prequestion/me'),
-                    axiosInstance.get('/v1/meeting/all'),  // ✅ 총회 매핑
-                    axiosInstance.get('/v1/agenda/all'),
-                    axiosInstance.get('/v1/member/meetings')// ✅ 안건 매핑
-                ]);
+                const [proxyRes, splitRes, proposalRes, prequestionRes, meetingRes, agendaRes, participationRes] =
+                    await Promise.all([
+                        axiosInstance.get(`/v1/proxy-file/member/${user?.id}`),
+                        axiosInstance.get('/v1/split-vote-file/me'),
+                        axiosInstance.get('/v1/proposal/me'),
+                        axiosInstance.get('/v1/prequestion/me'),
+                        axiosInstance.get('/v1/meeting/all'),
+                        axiosInstance.get('/v1/agenda/all'),
+                        axiosInstance.get('/v1/member/meetings'),
+                    ]);
 
                 setProxyData(proxyRes.data);
                 setSplitVoteData(splitRes.data);
                 setProposalData(proposalRes.data);
                 setPrequestionData(prequestionRes.data);
+                setParticipationData(participationRes.data);
 
-                setParticipationData(participationRes.data);  // ✅ 참여 이력 저장
-
-                const meetingMap: Record<number, string> = {};
-                meetingRes.data.forEach((m: any) => {
-                    meetingMap[m.id] = m.title;
+                const meetingMapObj: Record<number, string> = {};
+                (meetingRes.data || []).forEach((m: any) => {
+                    meetingMapObj[m.id] = m.title;
                 });
-                setMeetingMap(meetingMap);
+                setMeetingMap(meetingMapObj);
 
-                const agendaMap: Record<number, string> = {};
-                agendaRes.data.forEach((a: any) => {
-                    agendaMap[a.id] = a.title;
+                const agendaMapObj: Record<number, string> = {};
+                (agendaRes.data || []).forEach((a: any) => {
+                    agendaMapObj[a.id] = a.title;
                 });
-                setAgendaMap(agendaMap);
-
+                setAgendaMap(agendaMapObj);
             } catch (err) {
                 console.error('마이페이지 데이터 로딩 오류:', err);
                 setError(true);
@@ -105,16 +96,132 @@ const JujuMyPage: React.FC = () => {
         if (user?.id) fetchData();
     }, [user]);
 
+    // 상세 컴포넌트들 (읽기 전용)
+    const MyProxyDetail: React.FC<{ doc: any }> = ({doc}) => {
+        return (
+            <div>
+                <p>
+                    <strong>총회명:</strong> {meetingMap[doc.meetingId] || '-'}
+                </p>
+                {'notaryOffice' in doc && (
+                    <p><strong>공증사무소:</strong> {doc.notaryOffice || '-'}</p>
+                )}
+                <p><strong>주주번호:</strong> {doc.jujuNum || '-'}</p>
+                <p><strong>제출일:</strong> {dayjs(doc.submittedAt).format('YYYY-MM-DD')}</p>
+                <p><strong>상태:</strong> {doc.status}</p>
+                <p><strong>위임 주식 수:</strong> {doc.delegatedStocks?.toLocaleString() || 0}주</p>
+                {doc.approvedAt && (
+                    <p><strong>승인일:</strong> {dayjs(doc.approvedAt).format('YYYY-MM-DD')}</p>
+                )}
+                {doc.status === '반려' && doc.rejectionReason && (
+                    <p><strong>반려 사유:</strong> {doc.rejectionReason}</p>
+                )}
+                <p>
+                    <strong>파일:</strong>{' '}
+                    {doc.filePath ? (
+                        <a href={buildDownloadUrl(doc.filePath)}
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           onClick={(e) => e.stopPropagation()}
+                        >
+                            다운로드
+                        </a>
+                    ) : (
+                        '없음'
+                    )}
+                </p>
+            </div>
+        );
+    };
 
+    const MySplitVoteDetail: React.FC<{ doc: any }> = ({doc}) => {
+        return (
+            <div>
+                <p><strong>총회명:</strong> {meetingMap[doc.meetingId] || '-'}</p>
+                <p><strong>안건명:</strong> {agendaMap[doc.agendaId] || '-'}</p>
+                <p><strong>주주번호:</strong> {doc.jujuNum || '-'}</p>
+                <p><strong>신청일:</strong> {dayjs(doc.requestedAt).format('YYYY-MM-DD')}</p>
+                <p><strong>보유 주식 수:</strong> {doc.stocks?.toLocaleString() || 0}주</p>
+                <p><strong>상태:</strong> {doc.status}</p>
+                {doc.status === '반려' && (
+                    <p>
+                        <strong>반려 사유:</strong> {doc.rejectionReason || '-'}
+                    </p>
+                )}
+            </div>
+        );
+    };
+
+    const MyProposalDetail: React.FC<{ doc: any }> = ({doc}) => {
+        return (
+            <div>
+                <p><strong>총회명:</strong> {meetingMap[doc.meetingId] || '-'}</p>
+                <p><strong>주주번호:</strong> {doc.jujuNum || '-'}</p>
+                <p><strong>제안 제목:</strong> {doc.proposalTitle}</p>
+                <p><strong>제안 요약:</strong> {doc.proposalSummary || '-'}</p>
+                <p><strong>제출일:</strong> {dayjs(doc.createdAt).format('YYYY-MM-DD')}</p>
+                <p>
+                    <strong>파일:</strong>{' '}
+                    {doc.filePath ? (
+                        <a
+                            href={buildDownloadUrl(doc.filePath)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            다운로드
+                        </a>
+                    ) : (
+                        '없음'
+                    )}
+                </p>
+            </div>
+        );
+    };
+
+    const MyPrequestionDetail: React.FC<{ doc: any }> = ({doc}) => {
+        const meetingId = (doc as any).meetingId;
+        return (
+            <div>
+                <p><strong>총회명:</strong> {meetingMap[meetingId] || '-'}</p>
+                <p><strong>주주번호:</strong> {doc.jujuNum || '-'}</p>
+                <p><strong>질문 제목:</strong> {doc.questionTitle}</p>
+                <p><strong>질문 내용:</strong> {doc.questionContent}</p>
+                <p><strong>제출일:</strong> {dayjs(doc.createdAt).format('YYYY-MM-DD')}</p>
+                <p>
+                    <strong>파일:</strong>{' '}
+                    {doc.filePath ? (
+                        <a
+                            href={buildDownloadUrl(doc.filePath)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            다운로드
+                        </a>
+                    ) : (
+                        '없음'
+                    )}
+                </p>
+            </div>
+        );
+    };
 
     return (
         <div className="mypage-container">
+            {/* 공용 상세 모달 */}
+            {modalOpen && (
+                <Modal title={modalTitle} onClose={() => setModalOpen(false)}>
+                    {modalContent}
+                </Modal>
+            )}
+
             <h2>마이페이지</h2>
             <p>제출한 주주 서류를 확인하세요</p>
 
             {/* 유저 정보 */}
             <section className="user-info">
-                <div className="user-avatar" />
+                <div className="user-avatar"/>
                 <div className="user-meta">
                     <h2>{user?.name || '이름 없음'}</h2>
                     <p>가입일자 : {user?.createdAt ? user.createdAt.slice(0, 10) : '-'}</p>
@@ -122,20 +229,22 @@ const JujuMyPage: React.FC = () => {
                 <div className="user-form">
                     <div className="form-group">
                         <label>이름</label>
-                        <input type="text" value={user?.name || ''} readOnly />
+                        <input type="text" value={user?.name || ''} readOnly/>
                     </div>
                     <div className="form-group">
                         <label>이메일</label>
-                        <input type="text" value={user?.email || ''} readOnly />
+                        <input type="text" value={user?.email || ''} readOnly/>
                     </div>
                 </div>
                 <div className="form-buttons">
                     <button className="edit-button">회원정보 수정</button>
-                    <button className="logout-button" onClick={logout}>로그아웃</button>
+                    <button className="logout-button" onClick={logout}>
+                        로그아웃
+                    </button>
                 </div>
             </section>
 
-            {/*총회참여이력*/}
+            {/* 총회 참여 이력 */}
             <section className="participation-history">
                 <h3>총회 참여 이력</h3>
                 <table className="application-table">
@@ -148,30 +257,40 @@ const JujuMyPage: React.FC = () => {
                     </thead>
                     <tbody>
                     {participationData.length === 0 ? (
-                        <tr><td colSpan={3}>참여 이력이 없습니다.</td></tr>
-                    ) : participationData.map((item, idx) => (
-                        <tr key={idx}>
-
-                            <td style={{ cursor: 'pointer', textDecoration: 'underline' }}
-                                onClick={() => {
-                                    setSelectedMeeting(item);
-                                    setShowModal(true);
-                                }}
-                            >{item.companyName} - {item.title}</td>
-                            <td>{dayjs(item.dateTime).format('YYYY.MM.DD HH:mm')}</td>
-                            <td>
-                                {item.videoUrl ? (
-                                    <a href={item.videoUrl} target="_blank" rel="noopener noreferrer">
-                                        ▶️
-                                    </a>
-                                ) : '없음'}
-                            </td>
+                        <tr>
+                            <td colSpan={3}>참여 이력이 없습니다.</td>
                         </tr>
-                    ))}
+                    ) : (
+                        participationData.map((item, idx) => (
+                            <tr key={idx}>
+                                <td
+                                    style={{cursor: 'pointer', textDecoration: 'underline'}}
+                                    onClick={() => {
+                                        setSelectedMeeting(item);
+                                        setShowModal(true);
+                                    }}
+                                >
+                                    {item.companyName} - {item.title}
+                                </td>
+                                <td>{dayjs(item.dateTime).format('YYYY.MM.DD HH:mm')}</td>
+                                <td>
+                                    {item.videoUrl ? (
+                                        <a href={item.videoUrl} target="_blank" rel="noopener noreferrer"
+                                           onClick={(e) => e.stopPropagation()}>
+                                            ▶️
+                                        </a>
+                                    ) : (
+                                        '없음'
+                                    )}
+                                </td>
+                            </tr>
+                        ))
+                    )}
                     </tbody>
                 </table>
             </section>
 
+            {/* 참여 이력 더미 상세 모달 */}
             {showModal && selectedMeeting && (
                 <div className="vote-modal-overlay" onClick={() => setShowModal(false)}>
                     <div className="vote-modal-content" onClick={(e) => e.stopPropagation()}>
@@ -196,23 +315,21 @@ const JujuMyPage: React.FC = () => {
                 </div>
             )}
 
-
-            {/* 탭 메뉴 */}
+            {/* 제출한 서류 */}
             <section className="application-history">
                 <h3>제출한 서류</h3>
                 <div className="application-type-tabs">
                     {['일반 위임장', '공증 위임장', '불통일 의결권 행사서', '주주 제안서', '사전 질의서'].map((type) => (
                         <span
                             key={type}
-                            className={`type-tab ${selectedType === type ? 'active' : ''}`}
-                            onClick={() => setSelectedType(type)}
+                            className={`type-tab ${selectedType === (type as any) ? 'active' : ''}`}
+                            onClick={() => setSelectedType(type as any)}
                         >
-                            {type}
-                        </span>
+              {type}
+            </span>
                     ))}
                 </div>
 
-                {/* 내용 렌더링 */}
                 {loading ? (
                     <p>불러오는 중...</p>
                 ) : error ? (
@@ -232,16 +349,37 @@ const JujuMyPage: React.FC = () => {
                                 </thead>
                                 <tbody>
                                 {generalProxies.length === 0 ? (
-                                    <tr><td colSpan={5}>제출 내역 없음</td></tr>
-                                ) : generalProxies.map(doc => (
-                                    <tr key={doc.id}>
-                                        <td>{meetingMap[doc.meetingId]}</td>
-                                        <td>{doc.jujuNum}</td>
-                                        <td>{dayjs(doc.submittedAt).format('YYYY-MM-DD')}</td>
-                                        <td>{doc.status}</td>
-                                        <td>{doc.filePath ? <a href={doc.filePath}>다운로드</a> : '없음'}</td>
+                                    <tr>
+                                        <td colSpan={5}>제출 내역 없음</td>
                                     </tr>
-                                ))}
+                                ) : (
+                                    generalProxies.map((doc) => (
+                                        <tr
+                                            key={'proxyId' in doc ? doc.proxyId : doc.id}
+                                            onClick={() => handleOpenModal('전자 위임장 상세', <MyProxyDetail doc={doc}/>)}
+                                            style={{cursor: 'pointer'}}
+                                        >
+                                            <td>{meetingMap[doc.meetingId]}</td>
+                                            <td>{doc.jujuNum}</td>
+                                            <td>{dayjs(doc.submittedAt).format('YYYY-MM-DD')}</td>
+                                            <td>{doc.status}</td>
+                                            <td>
+                                                {doc.filePath ? (
+                                                    <a
+                                                        href={buildDownloadUrl(doc.filePath)}
+                                                        onClick={(e) => e.stopPropagation()}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                    >
+                                                        다운로드
+                                                    </a>
+                                                ) : (
+                                                    '없음'
+                                                )}
+                                            </td>
+                                        </tr>
+                                    ))
+                                )}
                                 </tbody>
                             </table>
                         )}
@@ -260,17 +398,38 @@ const JujuMyPage: React.FC = () => {
                                 </thead>
                                 <tbody>
                                 {notarizedProxies.length === 0 ? (
-                                    <tr><td colSpan={6}>제출 내역 없음</td></tr>
-                                ) : notarizedProxies.map(doc => (
-                                    <tr key={doc.id}>
-                                        <td>{doc.meetingTitle}</td>
-                                        <td>{doc.jujuNum}</td>
-                                        <td>{doc.notaryOffice || '-'}</td>
-                                        <td>{dayjs(doc.submittedAt).format('YYYY-MM-DD')}</td>
-                                        <td>{doc.status}</td>
-                                        <td>{doc.filePath ? <a href={doc.filePath}>다운로드</a> : '없음'}</td>
+                                    <tr>
+                                        <td colSpan={6}>제출 내역 없음</td>
                                     </tr>
-                                ))}
+                                ) : (
+                                    notarizedProxies.map((doc) => (
+                                        <tr
+                                            key={'proxyId' in doc ? doc.proxyId : doc.id}
+                                            onClick={() => handleOpenModal('공증 위임장 상세', <MyProxyDetail doc={doc}/>)}
+                                            style={{cursor: 'pointer'}}
+                                        >
+                                            <td>{meetingMap[doc.meetingId]}</td>
+                                            <td>{doc.jujuNum}</td>
+                                            <td>{doc.notaryOffice || '-'}</td>
+                                            <td>{dayjs(doc.submittedAt).format('YYYY-MM-DD')}</td>
+                                            <td>{doc.status}</td>
+                                            <td>
+                                                {doc.filePath ? (
+                                                    <a
+                                                        href={buildDownloadUrl(doc.filePath)}
+                                                        onClick={(e) => e.stopPropagation()}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                    >
+                                                        다운로드
+                                                    </a>
+                                                ) : (
+                                                    '없음'
+                                                )}
+                                            </td>
+                                        </tr>
+                                    ))
+                                )}
                                 </tbody>
                             </table>
                         )}
@@ -289,17 +448,26 @@ const JujuMyPage: React.FC = () => {
                                 </thead>
                                 <tbody>
                                 {splitVoteData.length === 0 ? (
-                                    <tr><td colSpan={6}>제출 내역 없음</td></tr>
-                                ) : splitVoteData.map(doc => (
-                                    <tr key={doc.id}>
-                                        <td>{doc.jujuNum}</td>
-                                        <td>{doc.agendaId}</td>
-                                        <td>{dayjs(doc.requestedAt).format('YYYY-MM-DD')}</td>
-                                        <td>{doc.stocks.toLocaleString()}</td>
-                                        <td>{doc.status}</td>
-                                        <td>{doc.rejectionReason || '-'}</td>
+                                    <tr>
+                                        <td colSpan={6}>제출 내역 없음</td>
                                     </tr>
-                                ))}
+                                ) : (
+                                    splitVoteData.map((doc) => (
+                                        <tr
+                                            key={doc.id}
+                                            onClick={() => handleOpenModal('불통일 의결권 상세', <MySplitVoteDetail
+                                                doc={doc}/>)}
+                                            style={{cursor: 'pointer'}}
+                                        >
+                                            <td>{doc.jujuNum}</td>
+                                            <td>{doc.agendaId}</td>
+                                            <td>{dayjs(doc.requestedAt).format('YYYY-MM-DD')}</td>
+                                            <td>{doc.stocks.toLocaleString()}</td>
+                                            <td>{doc.status}</td>
+                                            <td>{doc.rejectionReason || '-'}</td>
+                                        </tr>
+                                    ))
+                                )}
                                 </tbody>
                             </table>
                         )}
@@ -316,15 +484,36 @@ const JujuMyPage: React.FC = () => {
                                 </thead>
                                 <tbody>
                                 {proposalData.length === 0 ? (
-                                    <tr><td colSpan={4}>제출 내역 없음</td></tr>
-                                ) : proposalData.map(doc => (
-                                    <tr key={doc.id}>
-                                        <td>{doc.proposalTitle}</td>
-                                        <td>{doc.proposalSummary}</td>
-                                        <td>{dayjs(doc.createdAt).format('YYYY-MM-DD')}</td>
-                                        <td>{doc.filePath ? <a href={doc.filePath}>다운로드</a> : '없음'}</td>
+                                    <tr>
+                                        <td colSpan={4}>제출 내역 없음</td>
                                     </tr>
-                                ))}
+                                ) : (
+                                    proposalData.map((doc) => (
+                                        <tr
+                                            key={doc.id}
+                                            onClick={() => handleOpenModal('주주 제안서 상세', <MyProposalDetail doc={doc}/>)}
+                                            style={{cursor: 'pointer'}}
+                                        >
+                                            <td>{doc.proposalTitle}</td>
+                                            <td>{doc.proposalSummary}</td>
+                                            <td>{dayjs(doc.createdAt).format('YYYY-MM-DD')}</td>
+                                            <td>
+                                                {doc.filePath ? (
+                                                    <a
+                                                        href={buildDownloadUrl(doc.filePath)}
+                                                        onClick={(e) => e.stopPropagation()}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                    >
+                                                        다운로드
+                                                    </a>
+                                                ) : (
+                                                    '없음'
+                                                )}
+                                            </td>
+                                        </tr>
+                                    ))
+                                )}
                                 </tbody>
                             </table>
                         )}
@@ -341,15 +530,37 @@ const JujuMyPage: React.FC = () => {
                                 </thead>
                                 <tbody>
                                 {prequestionData.length === 0 ? (
-                                    <tr><td colSpan={4}>제출 내역 없음</td></tr>
-                                ) : prequestionData.map(doc => (
-                                    <tr key={doc.id}>
-                                        <td>{doc.questionTitle}</td>
-                                        <td>{doc.questionContent}</td>
-                                        <td>{dayjs(doc.createdAt).format('YYYY-MM-DD')}</td>
-                                        <td>{doc.filePath ? <a href={doc.filePath}>다운로드</a> : '없음'}</td>
+                                    <tr>
+                                        <td colSpan={4}>제출 내역 없음</td>
                                     </tr>
-                                ))}
+                                ) : (
+                                    prequestionData.map((doc) => (
+                                        <tr
+                                            key={doc.id}
+                                            onClick={() => handleOpenModal('사전 질의서 상세', <MyPrequestionDetail
+                                                doc={doc}/>)}
+                                            style={{cursor: 'pointer'}}
+                                        >
+                                            <td>{doc.questionTitle}</td>
+                                            <td>{doc.questionContent}</td>
+                                            <td>{dayjs(doc.createdAt).format('YYYY-MM-DD')}</td>
+                                            <td>
+                                                {doc.filePath ? (
+                                                    <a
+                                                        href={buildDownloadUrl(doc.filePath)}
+                                                        onClick={(e) => e.stopPropagation()}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                    >
+                                                        다운로드
+                                                    </a>
+                                                ) : (
+                                                    '없음'
+                                                )}
+                                            </td>
+                                        </tr>
+                                    ))
+                                )}
                                 </tbody>
                             </table>
                         )}
