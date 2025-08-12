@@ -2,6 +2,7 @@ package com.ssafy.uisadang.backend.controller;
 
 import com.ssafy.uisadang.backend.constants.SplitVoteStatus;
 import com.ssafy.uisadang.backend.dto.SplitVoteDto;
+import com.ssafy.uisadang.backend.dto.SplitVotesDto;
 import com.ssafy.uisadang.backend.oauth2.CustomOAuth2User;
 import com.ssafy.uisadang.backend.service.SplitVoteService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -42,10 +43,26 @@ public class SplitVoteController {
     @PostMapping
     public ResponseEntity<SplitVoteDto> create(
             @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser,
-            @RequestBody SplitVoteDto dto
+            @RequestBody SplitVotesDto dto
     ) {
-        SplitVoteDto createdDto = splitVoteService.createSplitVote(dto, customUser.getId());
-        return ResponseEntity.status(HttpStatus.CREATED).body(createdDto);
+        SplitVoteDto createdDto = new SplitVoteDto();
+
+        createdDto.builder().meetingId(dto.getMeetingId())
+                .requesterId(dto.getRequesterId())
+                .id(dto.getRequesterId())
+                .jujuNum(dto.getJujuNum())
+                .requestedAt(dto.getRequestedAt())
+                .approvedAt(dto.getApprovedAt())
+                .stocks(dto.getStocks())
+                .filePath(dto.getFilePath())
+                .fileName(dto.getFileName());
+
+
+        for(int i = 0; i < dto.getAgendaIds().size(); i++){
+            createdDto.builder().agendaId(dto.getAgendaIds().get(i));
+            splitVoteService.createSplitVote(createdDto, customUser.getId());
+        }
+        return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
     @Operation(summary = "ID로 신청 단건 조회", description = "ID로 특정 불통일 의결권 신청 정보를 조회합니다.")
