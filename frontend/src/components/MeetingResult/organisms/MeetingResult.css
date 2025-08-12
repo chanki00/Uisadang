@@ -1,48 +1,39 @@
-/* .meeting-summary-section {
-  display: flex;
-  flex-direction: row;
-  gap: 0.75rem;           
-  justify-content: center;
-  align-items: flex-start;
-  padding: 1rem 2rem;     
-  flex-wrap: wrap;
-} */
-
-.meeting-summary-section,
-.resultsave-section {
-  width: 100%;
-  max-width: 1024px;       /* 최대 너비 제한 */
-  padding: 0 1.5rem;       /* 좌우 여백 동일하게 */
-  box-sizing: border-box;
-  margin: 0 auto;  
+/* 페이지 레이아웃 */
+.result-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px 0 64px;
 }
 
+/* 상단 카드 */
 .meeting-summary-section {
-  display: flex;
-  gap: 1rem;
-  justify-content: center;
-  flex-wrap: wrap;
-  margin-bottom: 2rem;    /* 아래 여백 */
-  padding: 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+@media (max-width: 1024px) {
+  .meeting-summary-section { grid-template-columns: 1fr; }
 }
 
-.resultsave-section{
-    background-color: white;
-    border-radius: 5px;
+/* 탭/본문 카드 */
+.resultsave-section {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 24px;
 }
 
+/* AI 보고서 카드 묶음 */
 .ai-report-section {
-  display: flex;
-  justify-content: space-between;
-  gap: 2rem;
-  flex-wrap: wrap;
-  margin-top: 2rem;
-
-  /* ✅ 상단 summary-section과 동일한 너비로 맞춤 */
-  width: 100%;
-  max-width: 1024px;
-  padding: 0 0;
-  margin-left: auto;
-  margin-right: auto;
-  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
 }
+@media (max-width: 1024px) {
+  .ai-report-section { grid-template-columns: 1fr; }
+}
+
+/* 테이블 공통: 가로 스크롤 래퍼 */
+.table-wrap { overflow-x: auto; }

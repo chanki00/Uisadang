@@ -1,53 +1,45 @@
-/* components/VoteResultSummary.css */
-.vote-result-summary {
-  width: 100%;
+/* 상단 타이틀 + 버튼 */
+.vote-result-summary .vote-header-row{
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:12px;
 }
-
-.vote-header-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1rem;
+.vote-result-summary .button-group{ display:flex; gap:8px; }
+.vote-result-summary .download-btn{
+  border:1px solid #e5e7eb; background:#fff; border-radius:8px;
+  padding:8px 10px; font-size:13px; cursor:pointer;
 }
+.vote-result-summary .download-btn:hover{ background:#f9fafb; }
 
-.button-group {
-  display: flex;
-  gap: 0.5rem;
+/* 표 */
+.vote-result-summary .vote-table{
+  width:100%; border-collapse:collapse; table-layout:fixed; font-size:14px;
 }
-
-.download-btn {
-  background-color: #333;
-  color: white;
-  border: none;
-  padding: 0.5rem 1rem;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: bold;
+.vote-result-summary .vote-table thead th{
+  text-align:left; font-weight:600; color:#111827;
+  background:#f5f6f8; border-bottom:1px solid #e5e7eb; padding:10px 8px;
 }
-
-.result-table {
-  width: 100%;
-  border-collapse: collapse;
-  background-color: white;
-  font-size: 0.95rem;
+.vote-result-summary .vote-table tbody td{
+  padding:10px 8px; border-bottom:1px solid #f3f4f6; color:#111827;
+  white-space:nowrap; word-break:keep-all; vertical-align:middle;
 }
+.vote-result-summary .vote-table tbody tr:hover{ background:#fafafa; }
 
-.result-table th,
-.result-table td {
-  padding: 0.75rem;
-  border-bottom: 1px solid #ddd;
-  text-align: left;
-}
+/* 열 폭/정렬 (스샷 스타일) */
+.vote-result-summary .vote-table th:nth-child(1),
+.vote-result-summary .vote-table td:nth-child(1){ width:36%; white-space:normal; }
+.vote-result-summary .vote-table th:nth-child(2),
+.vote-result-summary .vote-table th:nth-child(3),
+.vote-result-summary .vote-table th:nth-child(4),
+.vote-result-summary .vote-table th:nth-child(5),
+.vote-result-summary .vote-table th:nth-child(6),
+.vote-result-summary .vote-table td:nth-child(2),
+.vote-result-summary .vote-table td:nth-child(3),
+.vote-result-summary .vote-table td:nth-child(4),
+.vote-result-summary .vote-table td:nth-child(5),
+.vote-result-summary .vote-table td:nth-child(6){ text-align:center; }
 
-.result-table th {
-  background-color: #f9f9f9;
-}
-
-.badge {
-  background-color: #eee;
-  color: #333;
-  padding: 0.3rem 0.6rem;
-  border-radius: 12px;
-  font-weight: 500;
-  font-size: 0.85rem;
+/* 결과 배지 */
+.vote-result-summary .badge{
+  display:inline-block; padding:2px 8px; font-size:12px; font-weight:700; line-height:1.6;
+  color:#2563eb; background:#eff6ff; border-radius:9999px;
 }
