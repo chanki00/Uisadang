@@ -1,3 +1,7 @@
+import type { Dispatch, SetStateAction } from "react";
+
+export type Setter<T> = Dispatch<SetStateAction<T>>;
+
 import {
   LocalVideoTrack,
   RemoteVideoTrack,
@@ -19,9 +23,9 @@ export interface AdminDashboardProps {
   localTrack?: LocalVideoTrack;
   setLocalTrack: (track?: LocalVideoTrack) => void;
   speakingRequests: string[];
-  setSpeakingRequests: (list: string[]) => void;
+  setSpeakingRequests: Setter<string[]>;
   approvedSpeakers: string[];
-  setApprovedSpeakers: (list: string[]) => void;
+  setApprovedSpeakers: Setter<string[]>;
   setRoom: (room?: Room) => void;
   remoteTracks?: any[];
   agendaData: AgendaItem[];
@@ -35,9 +39,9 @@ export interface ConferenceRoomProps {
   participantName: string;
   remoteAdminTrack?: RemoteVideoTrack;
   speakingRequests: string[];
-  setSpeakingRequests: React.Dispatch<React.SetStateAction<string[]>>;
+  setSpeakingRequests: Setter<string[]>;
   approvedSpeakers: string[];
-  setApprovedSpeakers: (list: string[]) => void;
+  setApprovedSpeakers: Setter<string[]>;
   setRoom: (room?: Room) => void;
   agendaData: AgendaItem[];
   setAgendaData: React.Dispatch<React.SetStateAction<AgendaItem[]>>;
