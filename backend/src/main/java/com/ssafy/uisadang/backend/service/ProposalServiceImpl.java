@@ -1,5 +1,6 @@
 package com.ssafy.uisadang.backend.service;
 
+import com.ssafy.uisadang.backend.constants.ProposalStatus; // Enum 임포트 추가
 import com.ssafy.uisadang.backend.domain.Meeting;
 import com.ssafy.uisadang.backend.domain.Member;
 import com.ssafy.uisadang.backend.domain.Proposal;
@@ -12,7 +13,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-// import org.springframework.web.multipart.MultipartFile; // 더 이상 필요 없으므로 제거
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -28,21 +28,14 @@ public class ProposalServiceImpl implements ProposalService {
     @Override
     @Transactional
     public ProposalDto createProposal(ProposalDto dto, Long proposerId) {
-        // 1. 연관 엔티티 조회
         Member proposer = memberRepository.findById(proposerId)
                 .orElseThrow(() -> new EntityNotFoundException("사용자를 찾을 수 없습니다. ID: " + proposerId));
         Meeting meeting = meetingRepository.findById(dto.getMeetingId())
                 .orElseThrow(() -> new EntityNotFoundException("총회를 찾을 수 없습니다. ID: " + dto.getMeetingId()));
 
-        // 2. DTO를 엔티티로 변환 (파일 정보는 DTO에 이미 담겨 있음)
         Proposal proposal = convertToEntity(dto, meeting, proposer);
-
-        // 3. 물리적인 파일 처리 로직이 완전히 사라짐.
-
-        // 4. 엔티티 저장
         Proposal savedProposal = proposalRepository.save(proposal);
 
-        // 5. 저장된 엔티티를 DTO로 변환하여 반환
         return convertToDto(savedProposal);
     }
 
@@ -77,25 +70,40 @@ public class ProposalServiceImpl implements ProposalService {
 
     @Override
     @Transactional
-    public void deleteProposal(Long id, Long currentUserId) { // 1. 메소드 시그니처 변경
-        // 2. 삭제할 제안을 DB에서 조회
+    public ProposalDto updateProposalStatus(Long proposalId, ProposalStatus status, String rejectReason) {
+        // 1. 상태를 변경할 제안을 조회합니다.
+        Proposal proposal = proposalRepository.findById(proposalId)
+                .orElseThrow(() -> new EntityNotFoundException("주주 제안을 찾을 수 없습니다. ID: " + proposalId));
+
+        // 2. 제안의 상태를 업데이트합니다.
+        proposal.setStatus(status);
+
+        // 3. 상태가 '반려'인 경우에만 반려 사유를 저장하고, 그 외에는 null로 초기화하여 데이터 일관성을 유지합니다.
+        if (status == ProposalStatus.반려) {
+            proposal.setRejectReason(rejectReason);
+        } else {
+            proposal.setRejectReason(null);
+        }
+
+        // @Transactional에 의해 변경 감지(Dirty Checking)가 동작하므로, 별도의 save 호출은 필요 없습니다.
+
+        // 4. 업데이트된 정보를 DTO로 변환하여 반환합니다.
+        return convertToDto(proposal);
+    }
+
+    @Override
+    @Transactional
+    public void deleteProposal(Long id, Long currentUserId) {
         Proposal proposal = proposalRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("삭제할 제안을 찾을 수 없습니다. ID: " + id));
 
-        // 3. (핵심) 현재 로그인한 사용자가 제안의 작성자인지 권한 확인
         if (!proposal.getProposer().getId().equals(currentUserId)) {
-            // 작성자가 아니면 AccessDeniedException을 발생시켜 작업 중단
             throw new AccessDeniedException("이 제안을 삭제할 권한이 없습니다.");
         }
-
-        // 4. 권한이 확인된 경우에만 삭제 로직 수행
         proposalRepository.delete(proposal);
     }
 
-    // --- private 헬퍼 메서드 (변경 없음) ---
-
     private ProposalDto convertToDto(Proposal entity) {
-        // proposer가 null일 수 있는 경우를 대비 (ON DELETE SET NULL 정책 등)
         Long proposerId = (entity.getProposer() != null) ? entity.getProposer().getId() : null;
 
         return ProposalDto.builder()
@@ -107,11 +115,13 @@ public class ProposalServiceImpl implements ProposalService {
                 .proposalSummary(entity.getProposalSummary())
                 .fileName(entity.getFileName())
                 .filePath(entity.getFilePath())
+                .status(entity.getStatus())
+                .rejectReason(entity.getRejectReason())
                 .build();
     }
 
     private Proposal convertToEntity(ProposalDto dto, Meeting meeting, Member proposer) {
-        return Proposal.builder()
+        Proposal proposal = Proposal.builder()
                 .meeting(meeting)
                 .proposer(proposer)
                 .jujuNum(dto.getJujuNum())
@@ -120,5 +130,12 @@ public class ProposalServiceImpl implements ProposalService {
                 .fileName(dto.getFileName())
                 .filePath(dto.getFilePath())
                 .build();
+
+        // createProposal 시에는 dto.getStatus()가 null이므로 엔티티의 기본값('대기')이 사용됨
+        if (dto.getStatus() != null) {
+            proposal.setStatus(dto.getStatus());
+        }
+
+        return proposal;
     }
 }
