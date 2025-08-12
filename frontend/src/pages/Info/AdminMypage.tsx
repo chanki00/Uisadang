@@ -37,6 +37,7 @@ const AdminMypage: React.FC = () => {
     const [jujuLoading, setJujuLoading] = useState(false);
     const [jujuError, setJujuError] = useState<string | null>(null);
     const [deletingId, setDeletingId] = useState<string | number | null>(null);
+    
 
     const notarizedProxies = proxyData.filter((doc) => doc.proxyType === '공증');
     const generalProxies = proxyData.filter((doc) => doc.proxyType === '일반');
@@ -546,9 +547,9 @@ const AdminMypage: React.FC = () => {
 
                                                 <td>
                                                     <div className="buttonedit" onClick={(e) => e.stopPropagation()}>
-                                                        {/* ✅ 결과 버튼: 완료일 때만 활성화, /meetingresult/:id 로 이동 */}
+                                                        {/* ✅ 결과 버튼: 완료일 때만 활성화, 색상 파랑 */}
                                                         <button
-                                                            className="button"
+                                                            className={`button result-btn ${isEnded ? 'active' : ''}`}
                                                             disabled={!isEnded}
                                                             title={isEnded ? '' : '완료 상태에서만 결과를 볼 수 있습니다.'}
                                                             onClick={() => navigate(`/meetingresult/${meeting.id}`)}
@@ -556,7 +557,7 @@ const AdminMypage: React.FC = () => {
                                                             결과
                                                         </button>
 
-                                                        {/* 수정: 그대로 /modifymeeting/:id */}
+                                                        {/* 수정 버튼은 그대로 */}
                                                         <button
                                                             className="button edit-button"
                                                             onClick={() => navigate(`/modifymeeting/${meeting.id}`)}

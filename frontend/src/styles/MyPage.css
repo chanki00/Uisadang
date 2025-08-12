@@ -244,3 +244,35 @@ input {
     display: flex;
     gap: 10px;
 }
+
+/* ---- 결과 버튼 스타일 ---- */
+.button.result-btn{
+  border: 1px solid #e5e7eb;
+  background: #f3f4f6;
+  color: #6b7280;
+}
+.button.result-btn.active{
+  background: #2563eb;      /* 활성화: 파랑 */
+  border-color: #2563eb;
+  color: #fff;
+}
+.button.result-btn:disabled{
+  opacity: .6;
+  cursor: not-allowed;
+  background: #f3f4f6;
+  color: #9ca3af;
+}
+
+/* ---- 서류관리 탭 빨간 점 ---- */
+.application-type-tabs .type-tab{
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.application-type-tabs .type-tab .dot{
+  width: 8px; height: 8px;
+  background: #ef4444;          /* 빨간 점 */
+  border-radius: 9999px;
+  box-shadow: 0 0 0 2px #fff;   /* 탭 글자와 안 겹치게 하이라이트 */
+}
