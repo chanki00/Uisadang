@@ -52,7 +52,7 @@ html, body {
 /* 메인 컨텐츠는 flex 금지: 위에서부터 자연스럽게 쌓이게 */
 .main-content{
   display: block !important;      /* flex 상속/기존 스타일 무력화 */
-  padding: 24px 28px;             /* 상단 여백만 주기 */
+  /*padding: 24px 28px;             !* 상단 여백만 주기 *!*/
   min-height: calc(100vh - 120px);/* 헤더+푸터 높이에 맞게 조정(대략값) */
   box-sizing: border-box;
   background: #f7f8fb;
