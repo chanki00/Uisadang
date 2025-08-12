@@ -41,11 +41,11 @@ let LIVEKIT_URL =  "wss://i13b109.p.ssafy.io/openvidu/"; // 실제 주소로 바
 // }
 
 type JoinPayload = {
-  meetingId: number;
+  roomId: number;
   roomName: string;
   userId: number;
   displayName: string;
-  userType: "ADMIN" | "SHAREHOLDER";
+  userType: "ADMIN" | "USER";
   livekitToken: string;
   participantIdentity: string; // "admin" or "user-42"
 };
@@ -65,7 +65,7 @@ function OpenViduRoom() {
 
 
   // 2) 가드: join 정보 없거나, URL meetingId와 불일치 → 상세로 리디렉트
-  if (!saved || String(saved.meetingId) !== String(meetingId)) {
+  if (!saved || String(saved.roomId) !== String(meetingId)) {
     return <Navigate to={`/schedule/detail/${meetingId}`} replace />;
   }
 
@@ -74,6 +74,7 @@ function OpenViduRoom() {
     saved.userType === "ADMIN" ? "관리자" : "참가자";
   const participantName = saved.displayName;
   const roomName = saved.roomName;
+  const roomId = saved.roomId;
   const userId = saved.userId;
 
   // 4) 상태
@@ -125,7 +126,7 @@ function OpenViduRoom() {
 
    
 
-      if (track?.kind === "video" && saved.userType === "SHAREHOLDER") {
+      if (track?.kind === "video" && saved.userType === "USER") {
         setRemoteAdminTrack(track as RemoteVideoTrack);
       }
     };
@@ -134,7 +135,7 @@ function OpenViduRoom() {
       setRemoteTracks((prev) =>
         prev.filter((t) => t.trackPublication.trackSid !== publication.trackSid)
       );
-      if (_track?.kind === "video" && saved.userType === "SHAREHOLDER") {
+      if (_track?.kind === "video" && saved.userType === "USER") {
         setRemoteAdminTrack(undefined);
       }
     };
@@ -153,7 +154,7 @@ function OpenViduRoom() {
         r.remoteParticipants.forEach((p) => {
           p.trackPublications.forEach((pub: RemoteTrackPublication) => {
             const tr = pub.track;
-            if (pub?.kind === "video" && saved.userType === "SHAREHOLDER") {
+            if (pub?.kind === "video" && saved.userType === "USER") {
               setRemoteAdminTrack(tr as RemoteVideoTrack);
             }
           });
@@ -193,7 +194,7 @@ function OpenViduRoom() {
       setAgendaData={setAgendaData}
       isRecording={isRecording}
       setIsRecording={setIsRecording}
-      meetingId={saved.meetingId}
+      roomId = {roomId}
     />
   ) : (
     <ConferenceRoom
@@ -207,7 +208,7 @@ function OpenViduRoom() {
       setRoom={setRoom}
       agendaData={agendaData}
       setAgendaData={setAgendaData}
-      meetingId={saved.meetingId}   // saved에서 일관되게 사용
+      roomId={saved.roomId}   // saved에서 일관되게 사용
       userId={userId}
     />
   );

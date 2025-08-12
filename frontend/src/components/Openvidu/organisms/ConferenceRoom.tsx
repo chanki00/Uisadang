@@ -265,7 +265,7 @@ function ConferenceRoom({
   ) => {
     try {
       // TODO: 실제 투표 제출 API 스펙에 맞게 교체
-      // await axios.post(`/v1/vote/${roomId}/${agendaId}`, voteData, { withCredentials: true });
+      // await axios.post(`/v1/vote/${meetingId}/${agendaId}`, voteData, { withCredentials: true });
     } finally {
       setVoteModalOpen(false);
     }
