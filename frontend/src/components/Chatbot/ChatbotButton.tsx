@@ -37,25 +37,12 @@ const ChatbotButton: React.FC = () => {
         setInputMessage('');
 
         try {
-            // TODO: 실제 서비스에서는 로그인 시 저장한 토큰을 사용해야 합니다.
-            // const accessToken = localStorage.getItem('accessToken');
-            const accessToken = "YOUR_JWT_ACCESS_TOKEN"; // 테스트용 임시 토큰
-
-            if (!accessToken) {
-                // 토큰이 없는 경우 에러 처리
-                const errorMessage: Message = { role: 'bot', content: '로그인이 필요합니다.' };
-                setMessages(prev => [...prev.slice(0, -1), errorMessage]);
-                return;
-            }
-
-            const response = await axios.post(
+           const response = await axios.post(
                 `${import.meta.env.VITE_BACKEND_BASE_URL}/v1/chat`, // 백엔드 API 엔드포인트
                 { message: inputMessage }, // 요청 본문
                 {
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${accessToken}` // 인증 헤더
-                    }
+                    // Cross-Origin 환경에서 쿠키를 전송하기 위한 필수 옵션
+                    withCredentials: true 
                 }
             );
 
