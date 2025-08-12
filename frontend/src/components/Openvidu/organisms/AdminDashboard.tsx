@@ -32,14 +32,14 @@ type AgendaUI = {
 type VoteStatusMap = Record<number, VoteStatus>;
 
 type SpeakingRequest = {
-  id: number;
-  shareholderId: number;
-  roomId: number;
+  speakingRequestId: number;
+  meetingId: number;           // 서버 표기 그대로
+  memberId: number;            // 주주/회원 PK
+  memberName: string;          // 표시용 이름
   status: "대기" | "승인" | "거부" | "종료";
   requestedAt: string;
   approvedAt?: string | null;
   finishedAt?: string | null;
-  shareholderName?: string;
 };
 
 type Props = AdminDashboardProps & {
@@ -66,6 +66,7 @@ function AdminDashboard({
   const [localAudioTrack, setLocalAudioTrack] = useState<LocalAudioTrack>();
   const [recordings, setRecordings] = useState<Recording[]>([]);
   const [srList, setSrList] = useState<SpeakingRequest[]>([]);
+  const getReqId = (r: SpeakingRequest) => r.speakingRequestId;
 
   // ─────────────────────────────
   // 1) 안건 목록(DB) + 투표상태(REDIS)
@@ -182,8 +183,8 @@ function AdminDashboard({
         );
         await fetchSpeakingRequests();
 
-        const req = srList.find((r) => r.id === requestId);
-        const displayName = req?.shareholderName ?? `#${req?.shareholderId ?? ""}`;
+        const req = srList.find((r) => r.speakingRequestId === requestId);
+        const displayName = req?.memberName ?? `#${req?.memberId ?? ""}`;
 
         if (room && (status === "승인" || status === "종료")) {
           const payload =
@@ -378,20 +379,20 @@ function AdminDashboard({
             {srList.length === 0 && <p>📭 요청 없음</p>}
 
             {srList.map((req) => (
-              <div key={req.id} className="admin-request-row">
+              <div key={req.speakingRequestId} className="admin-request-row">
                 <div className="req-left">
-                  <strong>{req.shareholderName ?? `#${req.shareholderId}`}</strong>
+                  <strong>{req.memberName ?? `#${req.memberId}`}</strong>
                   <span style={{ marginLeft: 8, opacity: 0.7 }}>[{req.status}]</span>
                 </div>
                 <div className="req-actions">
                   {req.status === "대기" && (
                     <>
-                      <button onClick={() => patchStatus(req.id, "승인")}>승인</button>
-                      <button onClick={() => patchStatus(req.id, "거부")}>거절</button>
+                      <button onClick={() => patchStatus(req.speakingRequestId, "승인")}>승인</button>
+                      <button onClick={() => patchStatus(req.speakingRequestId, "거부")}>거절</button>
                     </>
                   )}
                   {req.status === "승인" && (
-                    <button onClick={() => patchStatus(req.id, "종료")}>발언 종료</button>
+                    <button onClick={() => patchStatus(req.speakingRequestId, "종료")}>발언 종료</button>
                   )}
                 </div>
               </div>
