@@ -49,7 +49,7 @@ const ChatbotButton: React.FC = () => {
             }
 
             const response = await axios.post(
-                'http://localhost:8080/v1/chat', // 백엔드 API 엔드포인트
+                `${import.meta.env.VITE_BACKEND_BASE_URL}/v1/chat`, // 백엔드 API 엔드포인트
                 { message: inputMessage }, // 요청 본문
                 {
                     headers: {
