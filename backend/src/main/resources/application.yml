@@ -17,6 +17,7 @@ spring:
     redis:
       host: ${REDIS_HOST}
       port: ${REDIS_PORT}
+      username: ${REDIS_USERNAME}
       password: ${REDIS_PASSWORD}
       database: 0
   security:
@@ -68,6 +69,11 @@ cloud:
 aws:
   s3:
     bucket: ${AWS_BUCKET}
+
+openai:
+  api:
+    key: ${OPENAI_API_KEY}
+    url: https://gms.ssafy.io/gmsapi/api.openai.com/v1/chat/completions
 
 
 springdoc:
