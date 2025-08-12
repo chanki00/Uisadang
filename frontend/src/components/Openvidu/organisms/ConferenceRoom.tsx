@@ -24,7 +24,7 @@ type VoteType = "보통결의" | "특별결의";
 
 type ApiAgenda = {
   id: number;
-  meetingId: number;
+  roomId: number;
   title: string;
   description: string;
   type: VoteType;
@@ -43,7 +43,7 @@ type VoteStatusMap = Record<number, VoteStatus>;
 type SpeakingRequest = {
   id: number;
   shareholderId: number;
-  meetingId: number;
+  roomId: number;
   status: "대기" | "승인" | "거부" | "종료";
   requestedAt: string;
   approvedAt?: string | null;
@@ -63,9 +63,9 @@ function ConferenceRoom({
   setRoom,
   agendaData,
   setAgendaData,
-  meetingId,
+  roomId,
   userId,
-}: ConferenceRoomProps & { meetingId: number; userId: number }) {
+}: ConferenceRoomProps & { roomId: number; userId: number }) {
   const [activeTab, setActiveTab] =
     useState<"전체" | VoteStatus>("전체");
   const [localAudioTrack, setLocalAudioTrack] = useState<LocalAudioTrack>();
@@ -83,14 +83,14 @@ function ConferenceRoom({
   // 1) 안건 목록(DB) + 투표상태(REDIS) 초기화
   // ─────────────────────────────
   useEffect(() => {
-    if (!meetingId) return;
+    if (!roomId) return;
     let alive = true;
 
     (async () => {
       try {
         // DB에서 안건 목록
         const { data } = await axios.get<ApiAgenda[]>(
-          `${BASE_URL}/v1/agenda/meeting/${meetingId}`,
+          `${BASE_URL}/v1/agenda/meeting/${roomId}`,
           { withCredentials: true, timeout: 15000 }
         );
 
@@ -106,7 +106,7 @@ function ConferenceRoom({
         let map: VoteStatusMap | null = null;
         try {
           const try1 = await axios
-            .get<VoteStatusMap>(`${BASE_URL}/v1/vote/status/meeting/${meetingId}`, {
+            .get<VoteStatusMap>(`${BASE_URL}/v1/vote/status/meeting/${roomId}`, {
               withCredentials: true,
               timeout: 8000,
             })
@@ -114,7 +114,7 @@ function ConferenceRoom({
           const try2 =
             try1 ??
             (await axios
-              .get<VoteStatusMap>(`${BASE_URL}/v1/agenda/${meetingId}/vote-status`, {
+              .get<VoteStatusMap>(`${BASE_URL}/v1/agenda/${roomId}/vote-status`, {
                 withCredentials: true,
                 timeout: 8000,
               })
@@ -139,7 +139,7 @@ function ConferenceRoom({
     return () => {
       alive = false;
     };
-  }, [meetingId, setAgendaData]);
+  }, [roomId, setAgendaData]);
 
   // ─────────────────────────────
   // 2) LiveKit 데이터 수신 (투표 제어 / 발언 승인·종료)
@@ -212,10 +212,10 @@ function ConferenceRoom({
   // 4) 발언 요청
   // ─────────────────────────────
   const requestSpeaking = async () => {
-    if (!meetingId || !userId) return;
+    if (!roomId || !userId) return;
     try {
       const { data } = await axios.post<SpeakingRequest>(
-        `${BASE_URL}/v1/speaking-request/${meetingId}`,
+        `${BASE_URL}/v1/speaking-request/${roomId}`,
         { shareholderId: userId }, // 서버가 세션으로 식별하면 생략 가능
         { withCredentials: true, timeout: 15000 }
       );
@@ -229,7 +229,7 @@ function ConferenceRoom({
           type: "speaking-request",
           participant: participantName,
           requestId: data.id,
-          meetingId,
+          roomId,
           shareholderId: userId,
           at: new Date().toISOString(),
         };
@@ -265,7 +265,7 @@ function ConferenceRoom({
   ) => {
     try {
       // TODO: 실제 투표 제출 API 스펙에 맞게 교체
-      // await axios.post(`/v1/vote/${meetingId}/${agendaId}`, voteData, { withCredentials: true });
+      // await axios.post(`/v1/vote/${roomId}/${agendaId}`, voteData, { withCredentials: true });
     } finally {
       setVoteModalOpen(false);
     }
