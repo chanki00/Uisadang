@@ -72,7 +72,7 @@ const NavbarMega: React.FC = () => {
           </button>
           <Link to="/" className="nm-brand" onClick={() => setMenuOpen(false)}>
             <img src="/logo.png" alt="전자주주총회 로고" className="nm-logo-img" />
-            <span className="nm-brand-text">의사당 - 전자주주총회</span>
+            <span className="nm-brand-text">의사당</span>
           </Link>
         </div>
 
