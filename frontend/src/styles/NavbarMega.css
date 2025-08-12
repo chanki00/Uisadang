@@ -266,3 +266,14 @@
     display: inline-block;
   }
 }
+
+/* ===== Mobile nested list under flyout (개최기업입장 하위 메뉴) ===== */
+.nm-sublist {
+  padding-left: 10px;   /* 하위 항목 들여쓰기 */
+}
+
+@media (max-width: 768px) {
+  .nm-sublist .nm-item {
+    padding-left: 22px; /* 모바일에서 하위 항목 더 안쪽으로 */
+  }
+}

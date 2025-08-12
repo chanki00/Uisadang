@@ -16,6 +16,7 @@ const NavbarMega: React.FC = () => {
   const [me, setMe] = useState<MemberMe | null>(null);
   const [loading, setLoading] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [companyOpen, setCompanyOpen] = useState(false);
   const [docsOpen, setDocsOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
 
@@ -40,7 +41,7 @@ const NavbarMega: React.FC = () => {
   const isActive = (test: (p: string) => boolean) => (test(pathname) ? 'active' : '');
   const go = (to: string) => () => { setMenuOpen(false); nav(to); };
 
-  // 개최기업입장 버튼
+  // 개최기업입장 빠른 이동 (기존 기능)
   const handleCompanyEntry = () => {
     if (me?.role === 'ADMIN') nav('/adminmypage');
     else nav('/admin-verify');
@@ -86,16 +87,33 @@ const NavbarMega: React.FC = () => {
             주주입장
           </button>
 
-          <button
-            className={`nm-link ${isActive(p => p.startsWith('/admin'))}`}
-            onClick={handleCompanyEntry}
-            type="button"
+          {/* 개최기업입장 - 드롭다운 */}
+          <div
+            className={`nm-dropdown ${companyOpen ? 'open' : ''}`}
+            onMouseEnter={() => setCompanyOpen(true)}
+            onMouseLeave={() => setCompanyOpen(false)}
           >
-            개최기업입장
-            {me?.role === 'ADMIN' && adminCompany && (
-              <span className="nm-chip" title={adminCompany}>{adminCompany}</span>
-            )}
-          </button>
+            <button
+              className={`nm-link nm-link-caret ${isActive(p => p.startsWith('/admin') || p.startsWith('/createmeeting'))}`}
+              onClick={() => setCompanyOpen(v => !v)}
+              aria-haspopup="menu"
+              aria-expanded={companyOpen}
+              type="button"
+            >
+              개최기업입장
+              {me?.role === 'ADMIN' && adminCompany && (
+                <span className="nm-chip" title={adminCompany}>{adminCompany}</span>
+              )}
+            </button>
+            <div className="nm-menu" role="menu" aria-label="개최기업 메뉴">
+              <button className="nm-item" onClick={go('/createmeeting')} type="button">총회 생성</button>
+              {me?.role !== 'ADMIN' ? (
+                <button className="nm-item" onClick={go('/admin-verify')} type="button">관리자 인증</button>
+              ) : (
+                <button className="nm-item" onClick={go('/adminmypage')} type="button">관리자 페이지</button>
+              )}
+            </div>
+          </div>
 
           {/* 전자문서 드롭다운 */}
           <div
@@ -166,6 +184,12 @@ const NavbarMega: React.FC = () => {
             <div className="nm-flyout-title">탐색</div>
             <button className="nm-item" onClick={go('/schedule/ongoing')} type="button">주주입장</button>
             <button className="nm-item" onClick={handleCompanyEntry} type="button">개최기업입장</button>
+            <div className="nm-sublist">
+              <button className="nm-item" onClick={go('/createmeeting')} type="button">총회 생성</button>
+              {me?.role !== 'ADMIN'
+                ? <button className="nm-item" onClick={go('/admin-verify')} type="button">관리자 인증</button>
+                : <button className="nm-item" onClick={go('/adminmypage')} type="button">관리자 페이지</button>}
+            </div>
           </div>
 
           <div className="nm-flyout-section">
