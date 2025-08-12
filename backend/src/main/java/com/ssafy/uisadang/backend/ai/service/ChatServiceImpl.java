@@ -1,78 +1,96 @@
-package com.ssafy.uisadang.backend.ai.service;
+package com.ssafy.uisadang.backend.ai.service.impl;
 
-
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ssafy.uisadang.backend.ai.dto.ChatMessageDto;
+import com.ssafy.uisadang.backend.ai.service.ChatService;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.core.ListOperations;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 @Service
 public class ChatServiceImpl implements ChatService {
 
     private final WebClient webClient;
     private final String apiKey;
+    private final RedisTemplate<String, Object> redisTemplate;
+    private final ObjectMapper objectMapper;
 
     public ChatServiceImpl(WebClient.Builder webClientBuilder,
                            @Value("${openai.api.url}") String apiUrl,
-                           @Value("${openai.api.key}") String apiKey) {
+                           @Value("${openai.api.key}") String apiKey,
+                           RedisTemplate<String, Object> redisTemplate) {
         this.webClient = webClientBuilder.baseUrl(apiUrl).build();
         this.apiKey = apiKey;
+        this.redisTemplate = redisTemplate;
+        this.objectMapper = new ObjectMapper();
     }
 
     @Override
-    public String getChatResponse(String userMessage) {
-        // --- curl 명령어에 맞게 요청 본문(Request Body)을 정확히 구성 ---
+    // 1. 인터페이스와 동일하게 메소드 시그니처 수정
+    public String getChatResponse(Long userId, String userMessage) {
+
+        // 2. 파라미터로 받은 userId를 사용하여 Redis 키 생성 (임시 코드 삭제)
+        String conversationKey = "chat:history:" + userId;
+
+        ListOperations<String, Object> listOps = redisTemplate.opsForList();
+
+        // Redis에서 대화 기록 불러오기
+        List<Object> rawHistory = listOps.range(conversationKey, 0, -1);
+        List<ChatMessageDto> conversationHistory = objectMapper.convertValue(rawHistory, new TypeReference<>() {});
+
+        // 대화 시작 시, 시스템 메시지 추가
+        if (conversationHistory.isEmpty()) {
+            conversationHistory.add(new ChatMessageDto("system", "Answer in Korean"));
+        }
+
+        // 사용자의 새 메시지 기록에 추가
+        conversationHistory.add(new ChatMessageDto("user", userMessage));
+
+        // AI API 요청 본문 생성
         Map<String, Object> requestBody = new HashMap<>();
-
-        // 1. 'messages' 배열 생성 (시스템 메시지 + 사용자 메시지)
-        List<Map<String, String>> messages = List.of(
-                Map.of("role", "system", "content", "Answer in Korean"),
-                Map.of("role", "user", "content", userMessage)
-        );
-
-        // 2. 요청 파라미터 설정
         requestBody.put("model", "gpt-4.1-mini");
-        requestBody.put("messages", messages);
+        requestBody.put("messages", conversationHistory);
         requestBody.put("max_tokens", 4096);
         requestBody.put("temperature", 0.3);
 
         try {
-            // WebClient를 사용하여 API 호출
             JsonNode response = webClient.post()
                     .header(HttpHeaders.AUTHORIZATION, "Bearer " + this.apiKey)
                     .contentType(MediaType.APPLICATION_JSON)
-                    .bodyValue(requestBody) // 새로 구성된 요청 본문 전달
-                    .retrieve()
-                    .bodyToMono(JsonNode.class)
-                    .block();
+                    .bodyValue(requestBody)
+                    .retrieve().bodyToMono(JsonNode.class).block();
 
-            // --- 표준 chat/completions 응답 형식에 맞춰 결과 추출 ---
-            // 응답 구조: choices -> [0] -> message -> content
-            if (response != null && response.has("choices") && response.get("choices").isArray() && !response.get("choices").isEmpty()) {
-                JsonNode firstChoice = response.get("choices").get(0);
-                if (firstChoice.has("message") && firstChoice.get("message").has("content")) {
-                    return firstChoice.get("message").get("content").asText();
-                }
+            if (response != null && response.has("choices") && !response.get("choices").isEmpty()) {
+                String aiAnswer = response.get("choices").get(0).get("message").get("content").asText();
+
+                // AI 답변을 대화 기록에 추가하고 Redis에 저장
+                conversationHistory.add(new ChatMessageDto("assistant", aiAnswer));
+
+                // 기존 기록을 지우고 새로 저장
+                redisTemplate.delete(conversationKey);
+                listOps.rightPushAll(conversationKey, new ArrayList<Object>(conversationHistory));
+
+                // 대화 기록에 만료 시간 설정
+                redisTemplate.expire(conversationKey, 30, TimeUnit.MINUTES);
+
+                return aiAnswer;
             }
-
-            // 디버깅을 위해 실제 응답을 출력
-            if (response != null) {
-                System.out.println("AI 서버로부터 예상치 못한 형식의 응답을 받았습니다: " + response.toPrettyString());
-            }
-
         } catch (Exception e) {
             e.printStackTrace();
-            return "챗봇 응답을 처리하는 중 오류가 발생했습니다.";
+            return "챗봇 응답 처리 중 오류가 발생했습니다.";
         }
-
         return "유효한 응답을 받지 못했습니다.";
     }
 }
-
-
