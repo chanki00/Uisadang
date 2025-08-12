@@ -28,6 +28,7 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-web'
 	implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
 
+
 	// WebClient
 	implementation("org.springframework.boot:spring-boot-starter-webflux")
 
@@ -45,6 +46,7 @@ dependencies {
 	// JUnit Platform Suite (이 부분이 @Suite와 @SelectClasses 등을 제공)
 	testImplementation 'org.junit.platform:junit-platform-suite' // 또는 testImplementation 'org.junit.platform:junit-platform-suite-api'
 	testRuntimeOnly 'org.junit.platform:junit-platform-suite-engine'
+	testImplementation 'com.squareup.okhttp3:mockwebserver:4.12.0'
 
 	// Spring Boot Test (스프링 컨텍스트 테스트용)
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
