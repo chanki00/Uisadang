@@ -16,12 +16,12 @@ function JoinButton({ meetingIdNum }: JoinButtonProps) {
 
       // 새로고침 대비해서 sessionStorage에 저장
       sessionStorage.setItem("meeting.join", JSON.stringify({
-        meetingId: data.meetingId,
+        meetingId: data.roomId,
         roomName: data.roomName,
         userId: data.userId,
         displayName: data.displayName,
         userType: data.userType,                // "ADMIN" | "SHAREHOLDER"
-        token: data.token ?? data.livekitToken,               // 접속 토큰
+        livekitToken: data.livekitToken,               // 접속 토큰
         participantIdentity: data.participantIdentity,
       }));
 
