@@ -23,7 +23,7 @@ const NavbarMega: React.FC = () => {
         <div className="nav-links">
           {/* 주주입장 */}
           <div className="nav-item">
-            <span>주주입장</span>
+            <span>주주 메뉴</span>
             <div className="mega">
               <div className="col">
                 <div className="label">참여</div>
@@ -45,7 +45,7 @@ const NavbarMega: React.FC = () => {
 
           {/* 개최기업입장 */}
           <div className="nav-item">
-            <span>개최기업입장</span>
+            <span>개최기업 메뉴</span>
             <div className="mega">
               <div className="col">
                 <div className="label">총회 관리</div>

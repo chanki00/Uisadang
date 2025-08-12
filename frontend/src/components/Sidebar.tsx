@@ -28,7 +28,7 @@ const Sidebar: React.FC = () => {
 
       <div className="sidebar-section">
         <div className="sidebar-title">나의 정보</div>
-        <button className="sidebar-item" onClick={go('/mypage')}>마이페이지</button>
+        <button className="sidebar-item" onClick={go('/jujumypage')}>마이페이지</button>
       </div>
     </aside>
   );

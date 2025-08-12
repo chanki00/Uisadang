@@ -10,6 +10,8 @@ import Login from './pages/Info/Login';
 import JujuMyPage from './pages/Info/JujuMyPage';
 import AdminMypage from './pages/Info/AdminMypage';
 import VerifyIdentity from './pages/Info/VerifyIdentity';
+import AdminVerifyPage from './pages/Info/AdminVerifyPage';
+
 
 import Meeting from './components/Openvidu/organisms/meeting';
 import OpenViduRoom from './pages/OpenviduRoom';
@@ -49,9 +51,11 @@ const App: React.FC = () => {
 
             {/* 인증/마이페이지 */}
             <Route path="/login" element={<Login />} />
-            <Route path="/Jujumypage" element={<JujuMyPage />} />
+            <Route path="/jujumypage" element={<JujuMyPage />} />
             <Route path="/adminmypage" element={<AdminMypage />} />
             <Route path="/verifyIdentity" element={<VerifyIdentity />} />
+            <Route path="/admin-verify" element={<AdminVerifyPage />} />
+
 
             {/* 회의/결과 */}
             <Route path="/meeting/:meetingIdNum" element={<Meeting />} />
