@@ -28,6 +28,9 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-web'
 	implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
 
+	// WebClient
+	implementation("org.springframework.boot:spring-boot-starter-webflux")
+
 	// Openvidu
 	implementation 'io.livekit:livekit-server:0.8.2' // 최신 버전 사용을 권장합니다
 
