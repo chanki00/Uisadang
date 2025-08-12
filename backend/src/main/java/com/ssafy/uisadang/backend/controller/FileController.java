@@ -20,35 +20,35 @@ import java.io.IOException;
 @RequiredArgsConstructor
 public class FileController {
 
-    private final FileService fileService;
+   private final FileService fileService;
 
-    @Operation(summary = "파일 업로드", description = "서버에 파일을 업로드하고, 원본 파일명과 저장된 고유 파일명을 반환합니다.")
-    @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<FileUploadResultDto> uploadFile(
-            @RequestParam("file") MultipartFile file
-    ) throws IOException {
+   @Operation(summary = "파일 업로드", description = "서버에 파일을 업로드하고, 원본 파일명과 저장된 고유 파일명을 반환합니다.")
+   @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+   public ResponseEntity<FileUploadResultDto> uploadFile(
+           @RequestParam("file") MultipartFile file
+   ) throws IOException {
 
-        FileUploadResultDto resultDto = fileService.uploadFile(file);
-        return ResponseEntity.ok(resultDto);
-    }
+       FileUploadResultDto resultDto = fileService.uploadFile(file);
+       return ResponseEntity.ok(resultDto);
+   }
 
-    @Operation(summary = "파일 다운로드", description = "S3에 저장된 파일을 다운로드합니다.")
-    @GetMapping("/download/{storedFileName}")
-    public ResponseEntity<Resource> downloadFile(
-            @Parameter(description = "다운로드할 파일의 S3 내 저장 이름 (예: uuid_원본파일이름.확장자)", required = true)
-            @PathVariable String storedFileName
-    ) throws IOException {
-        return fileService.downloadFile(storedFileName);
-    }
+   @Operation(summary = "파일 다운로드", description = "S3에 저장된 파일을 다운로드합니다.")
+   @GetMapping("/download/{storedFileName}")
+   public ResponseEntity<Resource> downloadFile(
+           @Parameter(description = "다운로드할 파일의 S3 내 저장 이름 (예: uuid_원본파일이름.확장자)", required = true)
+           @PathVariable String storedFileName
+   ) throws IOException {
+       return fileService.downloadFile(storedFileName);
+   }
 
-    @Operation(summary = "파일 삭제", description = "S3에 저장된 파일을 삭제합니다.")
-    @DeleteMapping("/delete/{storedFileName}")
-    public ResponseEntity<Void> deleteFile(
-            @Parameter(description = "삭제할 파일의 S3 내 저장 이름", required = true)
-            @PathVariable String storedFileName
-    ) {
-        fileService.deleteFile(storedFileName);
-        return ResponseEntity.noContent().build();
-    }
+   @Operation(summary = "파일 삭제", description = "S3에 저장된 파일을 삭제합니다.")
+   @DeleteMapping("/delete/{storedFileName}")
+   public ResponseEntity<Void> deleteFile(
+           @Parameter(description = "삭제할 파일의 S3 내 저장 이름", required = true)
+           @PathVariable String storedFileName
+   ) {
+       fileService.deleteFile(storedFileName);
+       return ResponseEntity.noContent().build();
+   }
 
 }

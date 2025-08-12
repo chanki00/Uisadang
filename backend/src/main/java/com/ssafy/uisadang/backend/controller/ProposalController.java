@@ -1,7 +1,10 @@
 package com.ssafy.uisadang.backend.controller;
 
+import com.ssafy.uisadang.backend.dto.MemberResponse;
 import com.ssafy.uisadang.backend.dto.ProposalDto;
-import com.ssafy.uisadang.backend.oauth2.CustomOAuth2User; // import 추가
+import com.ssafy.uisadang.backend.dto.ProposalStatusUpdateRequestDto;
+import com.ssafy.uisadang.backend.oauth2.CustomOAuth2User;
+import com.ssafy.uisadang.backend.service.MemberService;
 import com.ssafy.uisadang.backend.service.ProposalService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -11,13 +14,16 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Objects;
 
 @Tag(name = "주주 제안", description = "주주 제안(의안제출서) 관리 API")
 @SecurityRequirement(name = "bearer-key")
@@ -27,6 +33,7 @@ import java.util.List;
 public class ProposalController {
 
     private final ProposalService proposalService;
+    private final MemberService memberService;
 
     @Operation(summary = "주주 제안 정보 생성", description = "업로드된 주주 제안의 정보를 DB에 저장합니다. (파일 첨부는 선택 사항이며, 첨부 시 /api/v1/files/upload API를 먼저 사용해야 합니다.)")
     @ApiResponses({
@@ -47,13 +54,12 @@ public class ProposalController {
 
     @Operation(summary = "ID로 주주 제안 조회", description = "ID로 특정 주주 제안 정보를 조회합니다.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "조회 성공"),
+            @ApiResponse(responseCode = "200", description = "조회 성공",
+                    content = @Content(schema = @Schema(implementation = ProposalDto.class))),
             @ApiResponse(responseCode = "404", description = "제안을 찾을 수 없음")
     })
     @GetMapping("/{id}")
-    public ResponseEntity<ProposalDto> getById(
-            @PathVariable Long id
-    ) {
+    public ResponseEntity<ProposalDto> getById(@PathVariable Long id) {
         ProposalDto dto = proposalService.getProposalById(id);
         return ResponseEntity.ok(dto);
     }
@@ -71,26 +77,56 @@ public class ProposalController {
     @Operation(summary = "총회별 주주 제안 목록 조회", description = "특정 총회(Meeting)에 제출된 모든 주주 제안 목록을 조회합니다.")
     @ApiResponse(responseCode = "200", description = "조회 성공")
     @GetMapping("/meeting/{meetingId}")
-    public ResponseEntity<List<ProposalDto>> getByMeetingId(
-            @PathVariable Long meetingId
-    ) {
-        // [수정] 서비스 호출 시 사용자 ID 전달 (서비스 로직 수정 필요)
+    public ResponseEntity<List<ProposalDto>> getByMeetingId(@PathVariable Long meetingId) {
         List<ProposalDto> dtoList = proposalService.getProposalsByMeetingId(meetingId);
         return ResponseEntity.ok(dtoList);
+    }
+
+    // --- [신규] 제안 상태 변경 API ---
+    @Operation(summary = "주주 제안 상태 변경 (승인/반려)", description = "관리자가 주주 제안의 상태를 '승인' 또는 '반려'로 변경합니다. (관리자 권한 필요)")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "상태 변경 성공",
+                    content = @Content(schema = @Schema(implementation = ProposalDto.class))),
+            @ApiResponse(responseCode = "401", description = "인증되지 않은 사용자"),
+            @ApiResponse(responseCode = "403", description = "권한 없음 (관리자가 아님)"),
+            @ApiResponse(responseCode = "404", description = "제안 또는 사용자를 찾을 수 없음")
+    })
+    @PatchMapping("/{proposalId}/status")
+    public ResponseEntity<ProposalDto> updateStatus(
+            @Parameter(description = "상태를 변경할 제안의 ID") @PathVariable Long proposalId,
+            @RequestBody ProposalStatusUpdateRequestDto requestDto,
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser
+    ) {
+        // 2. 관리자 권한 확인 로직
+        MemberResponse member = memberService.findById(customUser.getId())
+                .orElseThrow(() -> new EntityNotFoundException("요청한 사용자 정보를 찾을 수 없습니다. ID: " + customUser.getId()));
+
+        // MemberResponse의 Role이 "ADMIN"이 아니면 예외 발생
+        // (Role이 Enum 타입이라면 Objects.equals(member.getRole(), Role.ADMIN) 과 같이 비교)
+        if (!Objects.equals(member.getRole(), "ADMIN")) {
+            throw new AccessDeniedException("이 작업을 수행할 권한이 없습니다.");
+        }
+
+        // 3. 권한이 확인되면 기존 서비스 로직 호출
+        ProposalDto updatedDto = proposalService.updateProposalStatus(
+                proposalId,
+                requestDto.getStatus(),
+                requestDto.getRejectReason()
+        );
+        return ResponseEntity.ok(updatedDto);
     }
 
     @Operation(summary = "주주 제안 삭제", description = "ID로 특정 주주 제안 및 관련 파일을 삭제합니다.")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "삭제 성공"),
+            @ApiResponse(responseCode = "403", description = "삭제 권한 없음"),
             @ApiResponse(responseCode = "404", description = "삭제할 제안을 찾을 수 없음")
     })
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(
             @PathVariable Long id,
-            // [수정 1] 현재 사용자 정보를 받아 권한 확인에 사용
             @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser
     ) {
-        // [수정 2] 서비스 호출 시 현재 사용자 ID를 함께 전달
         proposalService.deleteProposal(id, customUser.getId());
         return ResponseEntity.noContent().build();
     }

@@ -1,9 +1,13 @@
 package com.ssafy.uisadang.backend.domain;
 
+import com.ssafy.uisadang.backend.constants.ProposalStatus;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.ColumnDefault;
+import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
+import org.hibernate.type.SqlTypes;
 
 @Getter
 @Setter
@@ -18,30 +22,39 @@ public class Proposal {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // Meeting 엔티티와 다대일(ManyToOne) 관계 설정 (수정됨)
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "meeting_id", nullable = false) // NOT NULL 제약 조건 추가
+    @JoinColumn(name = "meeting_id", nullable = false)
     @OnDelete(action = OnDeleteAction.CASCADE)
     private Meeting meeting;
 
-    // Member 엔티티와 다대일 관계 (제안자 정보)
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "proposer_id", nullable = false)
     @OnDelete(action = OnDeleteAction.CASCADE)
-    private Member proposer; // 'members' 테이블과 매핑되는 Member 엔티티
+    private Member proposer;
 
     @Column(name = "juju_num", length = 100)
     private String jujuNum;
 
-    @Column(name = "proposal_title", length = 255, nullable = false) // NOT NULL 제약 조건 추가
+    @Column(name = "proposal_title", nullable = false)
     private String proposalTitle;
 
     @Column(name = "proposal_summary", columnDefinition = "TEXT")
     private String proposalSummary;
 
-    @Column(name = "file_name", length = 255)
+    @Column(name = "file_name")
     private String fileName;
 
-    @Column(name = "file_path", length = 255) // NOT NULL 제약 조건 제거
+    @Column(name = "file_path")
     private String filePath;
+
+
+    @Enumerated(EnumType.STRING) // Enum의 이름을 DB에 문자열로 저장
+    @Column(name = "status", nullable = false)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Builder.Default
+    private ProposalStatus status = ProposalStatus.대기; // JPA 엔티티 생성 시 기본값 설정
+
+    @Column(name = "reject_reason", columnDefinition = "TEXT")
+    private String rejectReason;
 }
+

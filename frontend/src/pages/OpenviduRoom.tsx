@@ -15,7 +15,7 @@ import ConferenceRoom from "../components/Openvidu/organisms/ConferenceRoom";
 const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
 
 let LIVEKIT_URL =  "wss://i13b109.p.ssafy.io/openvidu/"; // 실제 주소로 바꾸세요
-let APPLICATION_SERVER_URL = "https://i13b109.p.ssafy.io/api/"; // 테스트용 dummy
+// let APPLICATION_SERVER_URL = "https://i13b109.p.ssafy.io/call/"; // 테스트용 dummy
 // let LIVEKIT_URL = ""; // 실제 주소로 바꾸세요
 // let APPLICATION_SERVER_URL = ""; // 테스트용 dummy
 // configureUrls();
@@ -53,13 +53,6 @@ type JoinPayload = {
 function OpenViduRoom() {
   const { meetingId } = useParams<{ meetingId: string }>();
   const location = useLocation() as { state?: { join?: JoinPayload } };
-
-  async function getTokenLegacy(roomName: string, participantName: string) {
-      const { data } = await axios.post(`${APPLICATION_SERVER_URL}token`, {
-        roomName, participantName
-      });
-      return data.token as string;
-  }
 
   // 1) 라우팅 state 우선, 없으면 sessionStorage 백업 복구
   const saved = useMemo(() => {
@@ -166,11 +159,8 @@ function OpenViduRoom() {
           });
         });
       } catch (e) {
-         const token = await getTokenLegacy(roomName, participantName);
-
-         // console.log(token);
-         await r.connect(LIVEKIT_URL, token);
-        // console.error(e);
+        alert("회의장 접속에 실패했습니다. 다시 시도해 주세요.");
+        console.error(e);
       }
     })();
 

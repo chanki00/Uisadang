@@ -41,7 +41,7 @@ const ScheduleItem: React.FC<ScheduleItemProps> = ({
             </div>
 
             {isOpen && (
-                <div className="schedule-details">
+                <div className="schedule-container">
                     {companyName && (
                         <p>
                             <strong>회사명:</strong> {companyName}

@@ -43,7 +43,7 @@ type SpeakingRequest = {
 };
 
 type Props = AdminDashboardProps & {
-  meetingId: number; // OpenviduRoom에서 넘겨주세요
+  roomId: number; // OpenviduRoom에서 넘겨주세요
 };
 
 function AdminDashboard({
@@ -60,7 +60,7 @@ function AdminDashboard({
   setAgendaData,
   isRecording,
   setIsRecording,
-  meetingId,
+  roomId,
 }: Props) {
   const [isStreaming, setIsStreaming] = useState(false);
   const [localAudioTrack, setLocalAudioTrack] = useState<LocalAudioTrack>();
@@ -74,7 +74,7 @@ function AdminDashboard({
     try {
       const { data } = await axios.get<
         Array<{ id: number; meetingId: number; title: string; description: string; type: VoteType }>
-      >(`${BASE_URL}/v1/agenda/meeting/${meetingId}`, {
+      >(`${BASE_URL}/v1/agenda/meeting/${roomId}`, {
         withCredentials: true,
         timeout: 15000,
       });
@@ -90,7 +90,7 @@ function AdminDashboard({
       let map: VoteStatusMap | null = null;
       try {
         const try1 = await axios
-          .get<VoteStatusMap>(`${BASE_URL}/v1/vote/status/meeting/${meetingId}`, {
+          .get<VoteStatusMap>(`${BASE_URL}/v1/vote/status/meeting/${roomId}`, {
             withCredentials: true,
             timeout: 8000,
           })
@@ -98,7 +98,7 @@ function AdminDashboard({
         const try2 =
           try1 ??
           (await axios
-            .get<VoteStatusMap>(`${BASE_URL}/v1/agenda/${meetingId}/vote-status`, {
+            .get<VoteStatusMap>(`${BASE_URL}/v1/agenda/${roomId}/vote-status`, {
               withCredentials: true,
               timeout: 8000,
             })
@@ -117,7 +117,7 @@ function AdminDashboard({
     } catch (e) {
       console.error("안건/투표상태 초기화 실패:", e);
     }
-  }, [meetingId, setAgendaData]);
+  }, [roomId, setAgendaData]);
 
   useEffect(() => {
     fetchAgendasAndStatus();
@@ -129,14 +129,14 @@ function AdminDashboard({
   const fetchSpeakingRequests = useCallback(async () => {
     try {
       const { data } = await axios.get<SpeakingRequest[]>(
-        `${BASE_URL}/v1/speaking-request/${meetingId}`,
+        `${BASE_URL}/v1/speaking-request/${roomId}`,
         { withCredentials: true, timeout: 15000 }
       );
       setSrList(Array.isArray(data) ? data : []);
     } catch (e) {
       console.error("발언 요청 목록 조회 실패:", e);
     }
-  }, [meetingId]);
+  }, [roomId]);
 
   useEffect(() => {
     fetchSpeakingRequests();
@@ -151,7 +151,7 @@ function AdminDashboard({
     const onData = async (payload: Uint8Array) => {
       try {
         const msg = JSON.parse(new TextDecoder().decode(payload));
-        if (msg.type === "speaking-request" && msg.meetingId === meetingId) {
+        if (msg.type === "speaking-request" && msg.meetingId === roomId) {
           if (!speakingRequests.includes(msg.participant)) {
             setSpeakingRequests([...speakingRequests, msg.participant]);
           }
@@ -166,7 +166,7 @@ function AdminDashboard({
     return () => {
       room.off(RoomEvent.DataReceived, onData);
     };
-  }, [room, meetingId, speakingRequests, setSpeakingRequests, fetchSpeakingRequests]);
+  }, [room, roomId, speakingRequests, setSpeakingRequests, fetchSpeakingRequests]);
 
   // ─────────────────────────────
   // 3) 발언 요청 상태 변경
