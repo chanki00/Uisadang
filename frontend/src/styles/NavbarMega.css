@@ -1,150 +1,268 @@
-/* ========== Base ========== */
-:root{
-    --primary:#2F4C80;   /* 진한 남청 */
-    /*--accent:#4AA8D8;    !* 포인트 *!*/
-    --text:#111827;
-    --muted:#6b7280;
-    --line:#e5e7eb;
-    --bg:#ffffff;
-    --radius:12px;
+/* ===== 공통 ===== */
+.nm-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: saturate(180%) blur(8px);
+  border-bottom: 1px solid #e5e7eb;
+  font-family: 'Segoe UI', sans-serif;
 }
 
-.navbar{
-    position: sticky; top:0; z-index:40;
-    background: var(--bg);
-    border-bottom: 1px solid var(--line);
-    /* 살짝 유리 느낌, 과하지 않게 */
-    backdrop-filter: saturate(140%) blur(6px);
+.nm-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  height: 56px;
+  padding: 0 16px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr; /* 좌-중앙-우 */
+  align-items: center;
 }
 
-.navbar-inner{
-    max-width:1280px; margin:0 auto;
-    display:flex; align-items:center; justify-content:space-between;
-    padding:12px 20px;
+/* ===== Left ===== */
+.nm-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
-/* 좌측 로고/브랜드 여백 균형 */
-.brand{ display:flex; align-items:center; gap:10px; color:var(--primary); }
-
-/* 상단 링크들 */
-.nav-links{ display:flex; gap:24px; }
-
-.nav-item{
-    position:relative;
-    padding:10px 6px;
-    font-weight:600;
-    color:var(--text);
-    cursor:pointer;
-    line-height:1;
+.nm-burger {
+  display: none; /* 모바일에서만 보임 */
+  border: none;
+  background: transparent;
+  font-size: 22px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  cursor: pointer;
 }
 
-/* 하이라이트: 밑줄 대신 얇은 바 */
-.nav-item::after{
-    content:"";
-    position:absolute; left:8px; right:8px; bottom:-12px;
-    height:2px; background:var(--accent);
-    transform:scaleX(0); transform-origin:left;
-    transition:transform .18s ease;
-    border-radius:2px;
-}
-.nav-item:hover::after,
-.nav-item[aria-current="page"]::after{ transform:scaleX(1); }
-
-/* 접근성 포커스 */
-.nav-item:focus-visible{
-    outline: none;
-    box-shadow: 0 0 0 3px rgba(74,168,216,.35);
-    border-radius:8px;
+.nm-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: #111827;
+  font-weight: 800;
 }
 
-/* ========== Mega menu ========== */
-.mega{
-    position:absolute; left:0; top:calc(100% + 12px);
-    width:760px; background:var(--bg);
-    border:1px solid var(--line);
-    border-radius:var(--radius);
-    padding:18px;
-    display:grid; grid-template-columns:repeat(4,1fr); gap:16px;
-    box-shadow: 0 12px 28px rgba(0,0,0,.08);
-    opacity:0; pointer-events:none; transform:translateY(6px);
-    transition: opacity .15s ease, transform .15s ease;
+.nm-logo-img {
+  height: 36px;
 }
 
-/* 아이템 위에서만 열리도록 (의도치 않은 튐 방지) */
-.nav-item:hover .mega{
-    opacity:1; pointer-events:auto; transform:translateY(0);
+.nm-brand-text {
+  font-size: 15px;
 }
 
-/* 작은 삼각형 포인터 */
-.mega::before{
-    content:""; position:absolute; top:-8px; left:24px;
-    width:14px; height:14px; background:var(--bg);
-    border-left:1px solid var(--line); border-top:1px solid var(--line);
-    transform:rotate(45deg);
+/* ===== Center Nav ===== */
+.nm-center {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
 }
 
-.mega .col{ display:flex; flex-direction:column; gap:6px; }
-.mega .label{
-    font-size:20px; color:var(--muted);
-    text-transform:uppercase; letter-spacing:.02em;
-    margin-bottom:4px;
-}
-.mega a{
-    text-decoration:none; color:var(--text);
-    padding:8px 10px; border-radius:8px; font-weight:500;
-}
-.mega a:hover{ background:#f6f7fb; }
-
-/* ========== 우측 영역(환영문 + 버튼) ========== */
-.nav-actions{ display:flex; align-items:center; gap:14px; }
-
-.welcome{
-    font-size:14px; color:#374151; letter-spacing:.01em;
+.nm-link {
+  background: none;
+  border: none;
+  font-size: 14px;
+  font-weight: 500;
+  color: #374151;
+  cursor: pointer;
+  padding: 8px 10px;
+  border-radius: 6px;
 }
 
-.user-info {
-    font-size: 18px; /* 글씨 크기 키움 */
-    font-weight: 700; /* 볼드체 */
-    color: black;
-    padding-right: 20px;
-    font-family: 'Noto Sans KR', sans-serif, b;
+.nm-link:hover,
+.nm-link.active {
+  background: #f3f4f6;
+  color: #111827;
 }
 
-/* 버튼: 얌전한 아웃라인 */
-.btn-outline{
-    appearance:none; border:1px solid #cfd5e1; background:var(--bg);
-    color:var(--primary); font-weight:600;
-    padding:8px 14px; border-radius:10px;
-    transition: border-color .15s ease, box-shadow .15s ease, transform .05s ease;
-}
-.btn-outline:hover{ border-color:#b8c2d8; box-shadow:0 2px 10px rgba(0,0,0,.06); }
-.btn-outline:active{ transform:translateY(1px); }
-.btn-outline:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(74,168,216,.35); }
-
-/* ========== 반응형 ========== */
-@media (max-width: 1024px){
-    .mega{ width:640px; grid-template-columns:repeat(3,1fr); }
-}
-@media (max-width: 768px){
-    .navbar-inner{ padding:10px 14px; }
-    .nav-links{ gap:16px; }
-    .mega{ width:min(92vw,560px); grid-template-columns:repeat(2,1fr); left:50%; transform:translate(-50%, 6px); }
-    .nav-item:hover .mega{ transform:translate(-50%,0); }
+/* 드롭다운 메뉴 */
+.nm-dropdown {
+  position: relative;
 }
 
-.logout-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 6px 12px; /* 좌우 패딩 추가 */
-    border: 1px solid #2F4C80;
-    border-radius: 8px;
-    background: #fff;
-    color: #2F4C80;
-    font-weight: 600;
+.nm-link-caret::after {
+  content: " ▼";
+  font-size: 10px;
 }
 
-.logout-btn:hover {
-    background: #2F4C80;
-    color: #fff;
+.nm-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 6px 0;
+  display: none;
+  min-width: 160px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  z-index: 100;
+}
+
+.nm-menu-right {
+  right: 0;
+  left: auto;
+}
+
+.nm-dropdown.open .nm-menu {
+  display: block;
+}
+
+.nm-item {
+  display: block;
+  width: 100%;
+  background: none;
+  border: none;
+  text-align: left;
+  padding: 8px 14px;
+  font-size: 14px;
+  cursor: pointer;
+  color: #374151;
+}
+
+.nm-item:hover {
+  background: #f3f4f6;
+}
+
+.nm-divider {
+  height: 1px;
+  background: #e5e7eb;
+  margin: 6px 0;
+}
+
+.nm-chip {
+  display: inline-block;
+  background: #e5e7eb;
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 10px;
+  margin-left: 4px;
+}
+
+/* ===== Right ===== */
+.nm-right {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+}
+
+.nm-user {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.nm-avatar {
+  width: 26px;
+  height: 26px;
+  background: #4b5563;
+  color: white;
+  border-radius: 50%;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nm-username {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.nm-cta {
+  background: #2563eb;
+  color: white;
+  font-size: 14px;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.nm-cta:hover {
+  background: #1d4ed8;
+}
+
+.nm-cta.full {
+  display: block;
+  width: 100%;
+  text-align: center;
+}
+
+/* ===== Danger 버튼 ===== */
+.nm-item.danger {
+  color: #dc2626;
+}
+
+.nm-item.danger:hover {
+  background: #fee2e2;
+}
+
+/* ===== Mobile Flyout ===== */
+.nm-flyout {
+  display: none;
+}
+
+.nm-flyout.open {
+  display: block;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 100;
+}
+
+.nm-flyout-panel {
+  background: white;
+  width: 260px;
+  height: 100%;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.nm-flyout-close {
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  margin-bottom: 10px;
+}
+
+.nm-flyout-section {
+  margin-bottom: 20px;
+}
+
+.nm-flyout-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #6b7280;
+  margin-bottom: 6px;
+}
+
+.nm-userline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+}
+
+.nm-role {
+  font-size: 11px;
+  color: #6b7280;
+}
+
+/* ===== 반응형 ===== */
+@media (max-width: 768px) {
+  .nm-center {
+    display: none;
+  }
+
+  .nm-burger {
+    display: inline-block;
+  }
 }

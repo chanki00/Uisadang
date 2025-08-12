@@ -1,85 +1,206 @@
-import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import axiosInstance from '../hooks/axiosInstance';
 import '../styles/NavbarMega.css';
-import { useAuth } from '../contexts/AuthContext';
 
-// 역할 중심 상단 네비 (서류 업로드 직행 링크 없음)
+type MemberMe = {
+  name?: string;
+  role?: 'USER' | 'ADMIN' | string;
+  email?: string;
+};
 
-// 로그인 상태 가져오는거
 const NavbarMega: React.FC = () => {
-  const { user, isLoggedIn, logout } = useAuth();
-  const navigate = useNavigate();
+  const nav = useNavigate();
+  const { pathname } = useLocation();
 
-  const handleLogout = () => {
-    logout();
-    navigate('/');
+  const [me, setMe] = useState<MemberMe | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [docsOpen, setDocsOpen] = useState(false);
+  const [userOpen, setUserOpen] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      try {
+        const res = await axiosInstance.get('/v1/member/me', { withCredentials: true });
+        if (mounted) setMe(res?.data ?? null);
+      } catch {
+        if (mounted) setMe(null);
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    })();
+    return () => { mounted = false; };
+  }, []);
+
+  // 관리자 인증 때 저장한 회사명(선택 사항)
+  const adminCompany = useMemo(() => localStorage.getItem('adminCompany') || '', [pathname]);
+
+  const isActive = (test: (p: string) => boolean) => (test(pathname) ? 'active' : '');
+  const go = (to: string) => () => { setMenuOpen(false); nav(to); };
+
+  // 개최기업입장 버튼
+  const handleCompanyEntry = () => {
+    if (me?.role === 'ADMIN') nav('/adminmypage');
+    else nav('/admin-verify');
+    setMenuOpen(false);
+  };
+
+  const handleLogout = async () => {
+    try {
+      // await axiosInstance.post('/v1/auth/logout', {}, { withCredentials: true });
+    } catch {}
+    setMe(null);
+    localStorage.removeItem('adminCompany');
+    nav('/login');
   };
 
   return (
-    <nav className="navbar">
-      <div className="navbar-inner">
-        <Link to="/"><img src="/logo.png" alt="로고" style={{ height: 36 }} /></Link>
-
-        <div className="nav-links">
-          {/* 주주입장 */}
-          <div className="nav-item">
-            <span>주주 메뉴</span>
-            <div className="mega">
-              <div className="col">
-                <div className="label">참여</div>
-                <Link to="/schedule">참석 가능한 총회</Link>
-                <Link to="/meeting">회의 입장</Link>
-              </div>
-              <div className="col">
-                <div className="label">전자문서</div>
-                {/* 업로드 직행 금지 → 선택 페이지로 */}
-                <Link to="/documents">서류 선택 및 제출</Link>
-              </div>
-              <div className="col">
-                <div className="label">내 정보</div>
-                <Link to="/Jujumypage">주주 마이페이지</Link>
-                <Link to="/verifyIdentity">본인 인증</Link>
-              </div>
-            </div>
-          </div>
-
-          {/* 개최기업입장 */}
-          <div className="nav-item">
-            <span>개최기업 메뉴</span>
-            <div className="mega">
-              <div className="col">
-                <div className="label">총회 관리</div>
-                <Link to="/createmeeting">총회 생성</Link>
-                <Link to="/schedule">일정/목록</Link>
-                <Link to="/scheduleListregister">주주명부 등록</Link>
-              </div>
-              <div className="col">
-                <div className="label">운영</div>
-                <Link to="/adminmypage">운영자 마이페이지</Link>
-                <Link to="/meeting">회의실</Link>
-                <Link to="/meetingresult">회의 결과</Link>
-              </div>
-              <div className="col">
-                <div className="label">전자문서</div>
-                {/* 업로드 직행 금지 */}
-                <Link to="/documents">서류 선택 및 제출</Link>
-              </div>
-            </div>
-          </div>
+    <header className="nm-wrap">
+      <div className="nm-inner">
+        {/* Left: Brand */}
+        <div className="nm-left">
+          <button
+            className="nm-burger"
+            aria-label="메뉴 열기"
+            onClick={() => setMenuOpen(v => !v)}
+            type="button"
+          >
+            ☰
+          </button>
+          <Link to="/" className="nm-brand" onClick={() => setMenuOpen(false)}>
+            <img src="/logo.png" alt="전자주주총회 로고" className="nm-logo-img" />
+            <span className="nm-brand-text">의사당 - 전자주주총회</span>
+          </Link>
         </div>
 
-        <div className="nav-actions">
-          {isLoggedIn ? (
-              <>
-                <span className="user-info">{user?.name ?? '회원'} 님 환영합니다!</span>
-                <button onClick={handleLogout} className="logout-btn">로그아웃</button>
-              </>
+        {/* Center: Primary nav */}
+        <nav className="nm-center" aria-label="주요 탐색">
+          <button
+            className={`nm-link ${isActive(p => p.startsWith('/schedule'))}`}
+            onClick={go('/schedule/ongoing')}
+            aria-current={pathname.startsWith('/schedule') ? 'page' : undefined}
+            type="button"
+          >
+            주주입장
+          </button>
+
+          <button
+            className={`nm-link ${isActive(p => p.startsWith('/admin'))}`}
+            onClick={handleCompanyEntry}
+            type="button"
+          >
+            개최기업입장
+            {me?.role === 'ADMIN' && adminCompany && (
+              <span className="nm-chip" title={adminCompany}>{adminCompany}</span>
+            )}
+          </button>
+
+          {/* 전자문서 드롭다운 */}
+          <div
+            className={`nm-dropdown ${docsOpen ? 'open' : ''}`}
+            onMouseEnter={() => setDocsOpen(true)}
+            onMouseLeave={() => setDocsOpen(false)}
+          >
+            <button
+              className={`nm-link nm-link-caret ${isActive(p => p.startsWith('/documents'))}`}
+              onClick={() => setDocsOpen(v => !v)}
+              aria-expanded={docsOpen}
+              aria-haspopup="menu"
+              type="button"
+            >
+              전자문서
+            </button>
+            <div className="nm-menu" role="menu" aria-label="전자문서 메뉴">
+              <button className="nm-item" onClick={go('/documents/upload/proposal')} type="button">주주제안서</button>
+              <button className="nm-item" onClick={go('/documents/upload/question')} type="button">사전질의서</button>
+              <button className="nm-item" onClick={go('/documents/upload/proxy')} type="button">위임장</button>
+              <button className="nm-item" onClick={go('/documents/upload/notarization')} type="button">공증위임장</button>
+              <button className="nm-item" onClick={go('/documents/upload/split_vote')} type="button">불통일투표</button>
+            </div>
+          </div>
+        </nav>
+
+        {/* Right: Auth/User */}
+        <div className="nm-right">
+          {loading ? null : me ? (
+            <div
+              className={`nm-dropdown ${userOpen ? 'open' : ''}`}
+              onMouseEnter={() => setUserOpen(true)}
+              onMouseLeave={() => setUserOpen(false)}
+            >
+              <button
+                className="nm-user"
+                onClick={() => setUserOpen(v => !v)}
+                aria-haspopup="menu"
+                aria-expanded={userOpen}
+                type="button"
+              >
+                <span className="nm-avatar">{(me.name || 'U').slice(0, 1)}</span>
+                <span className="nm-username">{me.name || '사용자'}</span>
+              </button>
+              <div className="nm-menu nm-menu-right" role="menu" aria-label="사용자 메뉴">
+                <button className="nm-item" onClick={go('/Jujumypage')} type="button">마이페이지</button>
+                {me.role !== 'ADMIN' ? (
+                  <button className="nm-item" onClick={go('/admin-verify')} type="button">관리자 인증</button>
+                ) : (
+                  <button className="nm-item" onClick={go('/adminmypage')} type="button">관리자 페이지</button>
+                )}
+                <div className="nm-divider" />
+                <button className="nm-item danger" onClick={handleLogout} type="button">로그아웃</button>
+              </div>
+            </div>
           ) : (
-              <Link to="/login">로그인</Link>
+            <button className="nm-cta" onClick={go('/login')} type="button">로그인</button>
           )}
         </div>
       </div>
-    </nav>
+
+      {/* Mobile flyout */}
+      <div className={`nm-flyout ${menuOpen ? 'open' : ''}`} onClick={() => setMenuOpen(false)}>
+        <div className="nm-flyout-panel" onClick={(e) => e.stopPropagation()}>
+          <button className="nm-flyout-close" onClick={() => setMenuOpen(false)} type="button">×</button>
+
+          <div className="nm-flyout-section">
+            <div className="nm-flyout-title">탐색</div>
+            <button className="nm-item" onClick={go('/schedule/ongoing')} type="button">주주입장</button>
+            <button className="nm-item" onClick={handleCompanyEntry} type="button">개최기업입장</button>
+          </div>
+
+          <div className="nm-flyout-section">
+            <div className="nm-flyout-title">전자문서</div>
+            <button className="nm-item" onClick={go('/documents/upload/proposal')} type="button">주주제안서</button>
+            <button className="nm-item" onClick={go('/documents/upload/question')} type="button">사전질의서</button>
+            <button className="nm-item" onClick={go('/documents/upload/proxy')} type="button">위임장</button>
+            <button className="nm-item" onClick={go('/documents/upload/notarization')} type="button">공증위임장</button>
+            <button className="nm-item" onClick={go('/documents/upload/split_vote')} type="button">불통일투표</button>
+          </div>
+
+          <div className="nm-flyout-section">
+            <div className="nm-flyout-title">계정</div>
+            {me ? (
+              <>
+                <div className="nm-userline">
+                  <span className="nm-avatar">{(me.name || 'U').slice(0, 1)}</span>
+                  <div>
+                    <div className="nm-username">{me.name || '사용자'}</div>
+                    <div className="nm-role">ROLE: {me.role || 'USER'}</div>
+                  </div>
+                </div>
+                <button className="nm-item" onClick={go('/Jujumypage')} type="button">마이페이지</button>
+                {me.role !== 'ADMIN'
+                  ? <button className="nm-item" onClick={go('/admin-verify')} type="button">관리자 인증</button>
+                  : <button className="nm-item" onClick={go('/adminmypage')} type="button">관리자 페이지</button>}
+                <button className="nm-item danger" onClick={handleLogout} type="button">로그아웃</button>
+              </>
+            ) : (
+              <button className="nm-cta full" onClick={go('/login')} type="button">로그인</button>
+            )}
+          </div>
+        </div>
+      </div>
+    </header>
   );
 };
 
