@@ -1,41 +1,49 @@
-// components/SpeechLog.tsx
+// components/MeetingResult/molecules/SpeechLog.tsx
 import React, { useEffect, useState } from "react";
 import "./SpeechLog.css";
 
-interface SpeechEntry {
+/** ===== 타입 ===== */
+export interface SpeechEntry {
   speaker: string;
-  role: "주주" | "관리자";
-  time: string;
+  role: "주주" | "관리자" | string; // 백엔드에서 문자열이 다를 수 있어 넓게 허용
+  time: string; // "HH:mm ~ HH:mm" 혹은 ISO 변환 후 표시
 }
 
+interface Props {
+  /** 발언 로그 배열. 없으면 더미 표시 */
+  data?: SpeechEntry[];
+}
+
+/** ===== 더미 ===== */
 const dummyData: SpeechEntry[] = [
   { speaker: "김주주", role: "주주", time: "14:02 ~ 14:05" },
   { speaker: "이의장", role: "관리자", time: "14:05 ~ 14:10" },
   { speaker: "박주주", role: "주주", time: "14:12 ~ 14:13" },
 ];
 
-const SpeechLog = () => {
+const SpeechLog: React.FC<Props> = ({ data }) => {
   const [logs, setLogs] = useState<SpeechEntry[]>([]);
 
   useEffect(() => {
-    // ✅ 실제 백엔드에서 가져오는 경우
-    /*
-    fetch("/api/speech-log")
-      .then((res) => res.json())
-      .then((data) => setLogs(data));
-    */
-    setLogs(dummyData);
-  }, []);
+    setLogs(Array.isArray(data) && data.length > 0 ? data : dummyData);
+  }, [data]);
 
   return (
     <div className="speech-log">
-      <h2>발언 로그</h2>
+      <div className="speech-header-row">
+        <h4>발언 로그</h4>
+        <div className="button-group">
+          <button className="download-btn">⬇ Excel</button>
+          <button className="download-btn">📄 PDF</button>
+        </div>
+      </div>
+
       <table className="speech-table">
         <thead>
           <tr>
             <th>발언자</th>
-            <th>발언자 유형</th>
-            <th>발언 시각</th>
+            <th>역할</th>
+            <th>시간</th>
           </tr>
         </thead>
         <tbody>
@@ -46,6 +54,13 @@ const SpeechLog = () => {
               <td>{entry.time}</td>
             </tr>
           ))}
+          {logs.length === 0 && (
+            <tr>
+              <td colSpan={3} style={{ textAlign: "center", color: "#6b7280" }}>
+                데이터가 없습니다.
+              </td>
+            </tr>
+          )}
         </tbody>
       </table>
     </div>

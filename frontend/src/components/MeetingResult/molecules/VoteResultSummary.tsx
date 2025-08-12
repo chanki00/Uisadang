@@ -1,56 +1,57 @@
-// components/VoteResultSummary.tsx
+// components/MeetingResult/molecules/VoteResultSummary.tsx
 import React, { useEffect, useState } from "react";
 import "./VoteResultSummary.css";
 
-interface VoteSummary {
-  agenda: string;
-  pros: string;
-  cons: string;
-  abstain: string;
-  voteRate: string;
-  result: string;
+/** ===== 타입 ===== */
+export interface VoteSummary {
+  agenda: string;     // 안건명
+  pros: string;       // 찬성 (표수/비율 문자열)
+  cons: string;       // 반대
+  abstain: string;    // 기권
+  voteRate: string;   // 투표율
+  result: string;     // 가결/부결 등
 }
 
+interface Props {
+  /** 백엔드에서 받은 투표 결과 배열.
+   *  없으면 더미데이터로 표시(개발 중 안전장치) */
+  data?: VoteSummary[];
+}
+
+/** ===== 더미 ===== */
 const dummyData: VoteSummary[] = [
   {
     agenda: "제1호 재무제표 승인",
-    pros: "892표 (90.4%)",
-    cons: "67표 (6.8%)",
-    abstain: "28표 (2.8%)",
+    pros: "890표 (89.0%)",
+    cons: "68표 (6.8%)",
+    abstain: "42표 (4.2%)",
     voteRate: "78.96%",
     result: "가결",
   },
   {
     agenda: "제2호 이사 선임",
-    pros: "845표 (85.6%)",
-    cons: "98표 (9.9%)",
-    abstain: "44표 (4.5%)",
-    voteRate: "78.96%",
+    pros: "820표 (82.0%)",
+    cons: "140표 (14.0%)",
+    abstain: "40표 (4.0%)",
+    voteRate: "76.10%",
     result: "가결",
   },
   {
     agenda: "제3호 감사 선임",
-    pros: "923표 (93.5%)",
-    cons: "42표 (4.3%)",
-    abstain: "22표 (2.2%)",
-    voteRate: "78.96%",
+    pros: "760표 (76.0%)",
+    cons: "200표 (20.0%)",
+    abstain: "40표 (4.0%)",
+    voteRate: "73.45%",
     result: "가결",
   },
 ];
 
-const VoteResultSummary = () => {
+const VoteResultSummary: React.FC<Props> = ({ data }) => {
   const [voteData, setVoteData] = useState<VoteSummary[]>([]);
 
   useEffect(() => {
-    // ✅ 실제 백엔드 연동 시 사용하는 코드
-    /*
-    fetch("/api/vote-results")
-      .then((res) => res.json())
-      .then((data) => setVoteData(data));
-    */
-    // 더미 데이터 세팅
-    setVoteData(dummyData);
-  }, []);
+    setVoteData(Array.isArray(data) && data.length > 0 ? data : dummyData);
+  }, [data]);
 
   return (
     <div className="vote-result-summary">
@@ -62,7 +63,7 @@ const VoteResultSummary = () => {
         </div>
       </div>
 
-      <table className="result-table">
+      <table className="vote-table">
         <thead>
           <tr>
             <th>안건</th>
