@@ -12,31 +12,31 @@ import axios from "axios";
 import AdminDashboard from "../components/Openvidu/organisms/AdminDashboard";
 import ConferenceRoom from "../components/Openvidu/organisms/ConferenceRoom";
 
-// let LIVEKIT_URL =  "wss://i13b109.p.ssafy.io/openvidu/"; // 실제 주소로 바꾸세요
-// let APPLICATION_SERVER_URL = "https://i13b109.p.ssafy.io/call/"; // 테스트용 dummy
-let LIVEKIT_URL = ""; // 실제 주소로 바꾸세요
-let APPLICATION_SERVER_URL = ""; // 테스트용 dummy
-configureUrls();
+let LIVEKIT_URL =  "wss://i13b109.p.ssafy.io/openvidu/"; // 실제 주소로 바꾸세요
+let APPLICATION_SERVER_URL = "https://i13b109.p.ssafy.io/call/"; // 테스트용 dummy
+// let LIVEKIT_URL = ""; // 실제 주소로 바꾸세요
+// let APPLICATION_SERVER_URL = ""; // 테스트용 dummy
+// configureUrls();
 
-function configureUrls() {
-  // If APPLICATION_SERVER_URL is not configured, use default value from OpenVidu Local deployment
-  if (!APPLICATION_SERVER_URL) {
-    if (window.location.hostname === "localhost") {
-      APPLICATION_SERVER_URL = "http://localhost:6080/";
-    } else {
-      APPLICATION_SERVER_URL = "https://" + window.location.hostname + ":6443/";
-    }
-  }
+// function configureUrls() {
+//   // If APPLICATION_SERVER_URL is not configured, use default value from OpenVidu Local deployment
+//   if (!APPLICATION_SERVER_URL) {
+//     if (window.location.hostname === "localhost") {
+//       APPLICATION_SERVER_URL = "http://localhost:6080/";
+//     } else {
+//       APPLICATION_SERVER_URL = "https://" + window.location.hostname + ":6443/";
+//     }
+//   }
 
-  // If LIVEKIT_URL is not configured, use default value from OpenVidu Local deployment
-  if (!LIVEKIT_URL) {
-    if (window.location.hostname === "localhost") {
-      LIVEKIT_URL = "ws://localhost:7880/";
-    } else {
-      LIVEKIT_URL = "wss://" + window.location.hostname + ":7443/";
-    }
-  }
-}
+//   // If LIVEKIT_URL is not configured, use default value from OpenVidu Local deployment
+//   if (!LIVEKIT_URL) {
+//     if (window.location.hostname === "localhost") {
+//       LIVEKIT_URL = "ws://localhost:7880/";
+//     } else {
+//       LIVEKIT_URL = "wss://" + window.location.hostname + ":7443/";
+//     }
+//   }
+// }
 
 type JoinPayload = {
   meetingId: number;
