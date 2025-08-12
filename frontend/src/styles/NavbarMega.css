@@ -12,7 +12,7 @@
 .nm-inner {
   max-width: 1200px;
   margin: 0 auto;
-  height: 56px;
+  height: 64px;
   padding: 0 16px;
   display: grid;
   grid-template-columns: 1fr auto 1fr; /* 좌-중앙-우 */
@@ -46,11 +46,12 @@
 }
 
 .nm-logo-img {
-  height: 36px;
+  height: 64px;
 }
 
 .nm-brand-text {
-  font-size: 15px;
+  font-size: 18px;
+  font-family: 'Noto Sans KR', sans-serif;
 }
 
 /* ===== Center Nav ===== */
@@ -176,7 +177,7 @@
 }
 
 .nm-cta {
-  background: #2563eb;
+  background: #2F4C80;
   color: white;
   font-size: 14px;
   padding: 6px 12px;
