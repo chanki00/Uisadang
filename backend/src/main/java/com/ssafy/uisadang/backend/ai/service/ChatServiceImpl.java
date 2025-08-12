@@ -1,10 +1,9 @@
-package com.ssafy.uisadang.backend.ai.service.impl;
+package com.ssafy.uisadang.backend.ai.service;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ssafy.uisadang.backend.ai.dto.ChatMessageDto;
-import com.ssafy.uisadang.backend.ai.service.ChatService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.ListOperations;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -38,21 +37,19 @@ public class ChatServiceImpl implements ChatService {
     }
 
     @Override
-    // 1. 인터페이스와 동일하게 메소드 시그니처 수정
     public String getChatResponse(Long userId, String userMessage) {
 
-        // 2. 파라미터로 받은 userId를 사용하여 Redis 키 생성 (임시 코드 삭제)
         String conversationKey = "chat:history:" + userId;
-
         ListOperations<String, Object> listOps = redisTemplate.opsForList();
 
-        // Redis에서 대화 기록 불러오기
         List<Object> rawHistory = listOps.range(conversationKey, 0, -1);
         List<ChatMessageDto> conversationHistory = objectMapper.convertValue(rawHistory, new TypeReference<>() {});
 
-        // 대화 시작 시, 시스템 메시지 추가
+        // --- 여기를 수정했습니다 ---
+        // 대화 시작 시, 챗봇의 역할을 정의하는 시스템 메시지 추가
         if (conversationHistory.isEmpty()) {
-            conversationHistory.add(new ChatMessageDto("system", "Answer in Korean"));
+            String systemMessage = "당신은 대한민국 상법 전문가입니다. 사용자가 질문하는 법률 용어나 개념에 대해, 변호사가 일반인에게 설명하듯 명확하고 친절하게 답변해 주세요.";
+            conversationHistory.add(new ChatMessageDto("system", systemMessage));
         }
 
         // 사용자의 새 메시지 기록에 추가
@@ -78,11 +75,8 @@ public class ChatServiceImpl implements ChatService {
                 // AI 답변을 대화 기록에 추가하고 Redis에 저장
                 conversationHistory.add(new ChatMessageDto("assistant", aiAnswer));
 
-                // 기존 기록을 지우고 새로 저장
                 redisTemplate.delete(conversationKey);
                 listOps.rightPushAll(conversationKey, new ArrayList<Object>(conversationHistory));
-
-                // 대화 기록에 만료 시간 설정
                 redisTemplate.expire(conversationKey, 30, TimeUnit.MINUTES);
 
                 return aiAnswer;
