@@ -33,9 +33,9 @@ public class SpeakingRequestServiceImpl implements SpeakingRequestService {
         Member member = memberRepository.findById(memberId)
                 .orElseThrow(() -> new EntityNotFoundException("사용자를 찾을 수 없습니다."));
 
-        speakingRequestRepository.findByMeetingAndMember(meeting, member).ifPresent(req -> {
-            throw new IllegalStateException("이미 발언 요청이 존재합니다.");
-        });
+        // speakingRequestRepository.findByMeetingAndMember(meeting, member).ifPresent(req -> {
+        //     throw new IllegalStateException("이미 발언 요청이 존재합니다.");
+        // });
 
         SpeakingRequest newRequest = new SpeakingRequest(meeting, member);
         SpeakingRequest savedRequest = speakingRequestRepository.save(newRequest);
