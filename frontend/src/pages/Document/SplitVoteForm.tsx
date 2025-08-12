@@ -1,43 +1,75 @@
 import React from 'react';
+import AgendaItem from '../../types/AgendaItem';
 
 interface SplitVoteFormProps {
-    agenda: string[];
-    jujuNum: string;
-    toggleAgendaSelection: (value: string) => void;
-    onChangeJujuNum: (value: string) => void;
+  agendas: AgendaItem[];
+  selectedAgendaIds: number[];
+  toggleAgenda: (id: number) => void;
+  stocks: string;
+  onChangeStocks: (v: string) => void;
+  jujuNum: string;
+  onChangeJujuNum: (v: string) => void;
 }
 
-const SplitVoteForm: React.FC<SplitVoteFormProps> = ({ agenda, jujuNum, toggleAgendaSelection, onChangeJujuNum }) => {
-    return (
-        <div className="form-section">
-            <label className="form-label">불통일 의결권 행사할 안건 선택</label>
-            <div>
-                {['안건1 - 재무제표 승인', '안건2 - 사내이사 선임', '안건3 - 감사 선임'].map((label, i) => {
-                    const value = `agenda${i + 1}`;
-                    return (
-                        <label key={value} style={{ display: 'block', marginBottom: '0.5rem' }}>
-                            <input
-                                type="checkbox"
-                                value={value}
-                                checked={agenda.includes(value)}
-                                onChange={() => toggleAgendaSelection(value)}
-                            />{' '}{label}
-                        </label>
-                    );
-                })}
-            </div>
+const SplitVoteForm: React.FC<SplitVoteFormProps> = ({
+  agendas,
+  selectedAgendaIds,
+  toggleAgenda,
+  stocks,
+  onChangeStocks,
+  jujuNum,
+  onChangeJujuNum,
+}) => {
+  return (
+    <>
+      <div className="form-section">
+        <label className="form-label">불통일 의결권 행사할 안건 선택 <small>선택 {selectedAgendaIds.length}건</small></label>
 
-            <div className="form-section" style={{ marginTop: '1rem' }}>
-                <label className="form-label">주주번호</label>
+        {agendas.length === 0 && <div>등록된 안건이 없습니다.</div>}
+
+        <div className="agenda-grid">
+          {agendas.map((a) => {
+            const checked = selectedAgendaIds.includes(a.id);
+            return (
+              <label key={a.id} className="agenda-item">
                 <input
-                    className="form-input"
-                    value={jujuNum}
-                    onChange={(e) => onChangeJujuNum(e.target.value)}
-                    placeholder="주주번호를 입력하세요"
+                  type="checkbox"
+                  checked={checked}
+                  onChange={() => toggleAgenda(a.id)}
                 />
-            </div>
+                <span>{a.title}</span>
+              </label>
+            );
+          })}
         </div>
-    );
+      </div>
+
+      <div className="form-section">
+        <label className="form-label">행사할 주식 수</label>
+        <input
+          className="form-input"
+          type="number"
+          min={1}
+          step={1}
+          onKeyDown={(e) => (['e','E','-','+'].includes(e.key) ? e.preventDefault() : null)}
+          onWheel={(e) => (e.target as HTMLInputElement).blur()}
+          value={stocks}
+          onChange={(e) => onChangeStocks(e.target.value)}
+          placeholder="숫자만 입력"
+        />
+      </div>
+
+      <div className="form-section">
+        <label className="form-label">주주번호</label>
+        <input
+          className="form-input"
+          value={jujuNum}
+          onChange={(e) => onChangeJujuNum(e.target.value)}
+          placeholder="주주번호를 입력하세요"
+        />
+      </div>
+    </>
+  );
 };
 
 export default SplitVoteForm;

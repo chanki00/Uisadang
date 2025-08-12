@@ -20,11 +20,11 @@ const GROUPS: Group[] = [
         title: '전자문서',
         items: [
             { label: '문서 선택', to: '/documents' },
-            { label: '제안서', to: '/documents/upload/proposal/0' },
+            { label: '주주제안서', to: '/documents/upload/proposal/0' },
             { label: '위임장', to: '/documents/upload/proxy/0' },
-            { label: '분할투표', to: '/documents/upload/split-vote/0' },
-            { label: '질의서', to: '/documents/upload/question/0' },
-            { label: '공증(지문·서명)', to: '/documents/upload/notarization/0' },
+            { label: '불통일투표', to: '/documents/upload/split-vote/0' },
+            { label: '사전질의서', to: '/documents/upload/question/0' },
+            { label: '공증위임장', to: '/documents/upload/notarization/0' },
         ],
     },
     {
