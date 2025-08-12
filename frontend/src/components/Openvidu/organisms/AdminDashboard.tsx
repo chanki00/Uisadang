@@ -34,7 +34,7 @@ type VoteStatusMap = Record<number, VoteStatus>;
 type SpeakingRequest = {
   id: number;
   shareholderId: number;
-  meetingId: number;
+  roomId: number;
   status: "대기" | "승인" | "거부" | "종료";
   requestedAt: string;
   approvedAt?: string | null;
@@ -151,7 +151,8 @@ function AdminDashboard({
     const onData = async (payload: Uint8Array) => {
       try {
         const msg = JSON.parse(new TextDecoder().decode(payload));
-        if (msg.type === "speaking-request" && msg.meetingId === roomId) {
+        const msgRoomId = msg.roomId ?? msg.meetingId;
+        if (msg.type === "speaking-request" && msgRoomId === roomId) {
           if (!speakingRequests.includes(msg.participant)) {
             setSpeakingRequests([...speakingRequests, msg.participant]);
           }

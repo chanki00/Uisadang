@@ -230,6 +230,7 @@ function ConferenceRoom({
           participant: participantName,
           requestId: data.id,
           roomId,
+          meetingId: roomId,
           shareholderId: userId,
           at: new Date().toISOString(),
         };

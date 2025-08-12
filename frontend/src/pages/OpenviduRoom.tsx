@@ -51,7 +51,8 @@ type JoinPayload = {
 };
 
 function OpenViduRoom() {
-  const { meetingId } = useParams<{ meetingId: string }>();
+  const params = useParams<Record<string, string | undefined>>();
+  const urlRoomId = params.roomId ?? params.meetingId ?? params.meetingIdNum;
   const location = useLocation() as { state?: { join?: JoinPayload } };
 
   // 1) 라우팅 state 우선, 없으면 sessionStorage 백업 복구
@@ -65,8 +66,8 @@ function OpenViduRoom() {
 
 
   // 2) 가드: join 정보 없거나, URL meetingId와 불일치 → 상세로 리디렉트
-  if (!saved || String(saved.roomId) !== String(meetingId)) {
-    return <Navigate to={`/schedule/detail/${meetingId}`} replace />;
+  if (!saved || String(saved.roomId) !== String(urlRoomId)) {
+    return <Navigate to={`/schedule/detail/${urlRoomId ?? ""}`} replace />;
   }
 
   // 3) saved 정보에서 파생
