@@ -31,9 +31,9 @@ html, body {
     flex-direction: column;
 }
 
-.main-content.with-margin {
-    margin-top: 100px;
-}
+/*.main-content.with-margin {*/
+/*    margin-top: 100px;*/
+/*}*/
 
 /* Navbar, Footer는 전체 너비 사용 */
 .full-width {
