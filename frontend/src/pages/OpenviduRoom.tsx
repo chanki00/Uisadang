@@ -130,7 +130,7 @@ function OpenViduRoom() {
 
    
 
-      if (track?.kind === "video" && saved.userType === "USER") {
+      if (track?.kind === "video" && saved.userType === "SHAREHOLDER") {
         setRemoteAdminTrack(track as RemoteVideoTrack);
       }
     };
@@ -139,7 +139,7 @@ function OpenViduRoom() {
       setRemoteTracks((prev) =>
         prev.filter((t) => t.trackPublication.trackSid !== publication.trackSid)
       );
-      if (track?.kind === "video" && saved.userType === "USER") {
+      if (_track?.kind === "video" && saved.userType === "SHAREHOLDER") {
         setRemoteAdminTrack(undefined);
       }
     };
@@ -152,13 +152,13 @@ function OpenViduRoom() {
         r.on(RoomEvent.TrackUnsubscribed, onTrackUnsubscribed);
         r.on(RoomEvent.RecordingStatusChanged, setIsRecording);
 
-        await r.connect(url, saved.livekitToken);
+        await r.connect(url, saved.token);
 
         // 초기 스캔: 이미 구독된 관리자 트랙 찾아 연결
         r.remoteParticipants.forEach((p) => {
           p.trackPublications.forEach((pub: RemoteTrackPublication) => {
             const tr = pub.track;
-            if (track?.kind === "video" && saved.userType === "USER") {
+            if (pub?.kind === "video" && saved.userType === "SHAREHOLDER") {
               setRemoteAdminTrack(tr as RemoteVideoTrack);
             }
           });
@@ -201,6 +201,7 @@ function OpenViduRoom() {
       setAgendaData={setAgendaData}
       isRecording={isRecording}
       setIsRecording={setIsRecording}
+      meetingId={saved.meetingId}
     />
   ) : (
     <ConferenceRoom
@@ -214,7 +215,7 @@ function OpenViduRoom() {
       setRoom={setRoom}
       agendaData={agendaData}
       setAgendaData={setAgendaData}
-      meetingId={saved.roomId}   // saved에서 일관되게 사용
+      meetingId={saved.meetingId}   // saved에서 일관되게 사용
       userId={userId}
     />
   );
