@@ -16,7 +16,7 @@ function JoinButton({ meetingIdNum }: JoinButtonProps) {
 
       // 새로고침 대비해서 sessionStorage에 저장
       sessionStorage.setItem("meeting.join", JSON.stringify({
-        meetingId: data.roomId,
+        roomId: data.roomId,
         roomName: data.roomName,
         userId: data.userId,
         displayName: data.displayName,
