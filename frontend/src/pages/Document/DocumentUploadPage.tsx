@@ -54,8 +54,8 @@ const DocumentUploadPage: React.FC = () => {
   const endpoints: Record<UploadType, string> = {
     proxy: '/v1/proxy-file',
     proposal: '/v1/proposal',
-    question: '/v1/question',
-    split_vote: '/v1/split-vote',
+    question: '/v1/prequestion',
+    split_vote: '/v1/split-vote-file',
     notarization: '/v1/notarization',
   };
 

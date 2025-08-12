@@ -125,8 +125,16 @@ public class SwaggerConfig {
     @Bean
     public GroupedOpenApi RoomApi() {
         return GroupedOpenApi.builder()
-                .group("9. 주주총회-API")
+                .group("회의 - 주주총회-API")
                 .pathsToMatch("/v1/room/**")
+                .build();
+    }
+
+    @Bean
+    public GroupedOpenApi SpeakingRequestApi() {
+        return GroupedOpenApi.builder()
+                .group("회의 - 발언요청-API")
+                .pathsToMatch("/v1/speaking-request/**")
                 .build();
     }
 
