@@ -12,6 +12,8 @@ import axios from "axios";
 import AdminDashboard from "../components/Openvidu/organisms/AdminDashboard";
 import ConferenceRoom from "../components/Openvidu/organisms/ConferenceRoom";
 
+const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
+
 let LIVEKIT_URL =  "wss://i13b109.p.ssafy.io/openvidu/"; // 실제 주소로 바꾸세요
 let APPLICATION_SERVER_URL = "https://i13b109.p.ssafy.io/call/"; // 테스트용 dummy
 // let LIVEKIT_URL = ""; // 실제 주소로 바꾸세요
@@ -44,7 +46,7 @@ type JoinPayload = {
   userId: number;
   displayName: string;
   userType: "ADMIN" | "SHAREHOLDER";
-  token: string;
+  livekitToken: string;
   participantIdentity: string; // "admin" or "user-42"
 };
 
@@ -64,9 +66,10 @@ function OpenViduRoom() {
     if (location.state?.join) return location.state.join;
     const raw = sessionStorage.getItem("meeting.join");
 
-
     return raw ? (JSON.parse(raw) as JoinPayload) : undefined;
   }, [location.state]);
+
+
 
   // 2) 가드: join 정보 없거나, URL meetingId와 불일치 → 상세로 리디렉트
   if (!saved || String(saved.meetingId) !== String(meetingId)) {
@@ -118,7 +121,6 @@ function OpenViduRoom() {
   useEffect(() => {
     const r = new Room();
     setRoom(r);
-    
     const onTrackSubscribed = (track: any, publication: RemoteTrackPublication, participant: any) => {
       // dedupe by trackSid
       setRemoteTracks((prev) =>
@@ -152,7 +154,7 @@ function OpenViduRoom() {
         r.on(RoomEvent.TrackUnsubscribed, onTrackUnsubscribed);
         r.on(RoomEvent.RecordingStatusChanged, setIsRecording);
 
-        await r.connect(url, saved.token);
+        await r.connect(url, saved.livekitToken);
 
         // 초기 스캔: 이미 구독된 관리자 트랙 찾아 연결
         r.remoteParticipants.forEach((p) => {
@@ -179,7 +181,7 @@ function OpenViduRoom() {
       r.disconnect();
     };
   // saved.token/role이 바뀔 일은 거의 없지만, 안전하게 의존성 포함
-  }, [saved.token, role]);
+  }, [saved.livekitToken, role]);
 
   // 6) 로딩
   if (!room) return <div>입장 중…</div>;

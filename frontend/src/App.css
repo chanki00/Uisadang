@@ -39,3 +39,30 @@ html, body {
 .full-width {
     width: 100%;
 }
+
+/* ===== Layout reset for main area ===== */
+/* 사이드바 + 컨텐츠 2열 그리드 고정 */
+.app-with-sidebar{
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  align-items: start;
+  gap: 0;
+}
+
+/* 메인 컨텐츠는 flex 금지: 위에서부터 자연스럽게 쌓이게 */
+.main-content{
+  display: block !important;      /* flex 상속/기존 스타일 무력화 */
+  padding: 24px 28px;             /* 상단 여백만 주기 */
+  min-height: calc(100vh - 120px);/* 헤더+푸터 높이에 맞게 조정(대략값) */
+  box-sizing: border-box;
+  background: #f7f8fb;
+}
+
+/* 홈이 아닐 때 좌여백용 클래스였다면 margin 대신 padding으로 정리 */
+.main-content.with-margin{ padding: 24px 28px; }
+
+/* 섹션들이 아래로 밀리지 않도록 기본 정렬 */
+.main-content > *{ margin-top: 0; }
+
+/* 사이드바 sticky 높이와 헤더 높이가 다르면 여기 조정 */
+.sidebar{ top: 64px; }

@@ -15,6 +15,8 @@ import VideoWrapper from "../atoms/VideoWrapper";
 import RecordingList, { Recording } from "../molecules/RecordingList";
 import "./AdminDashboard.css";
 
+const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
+
 // ----- 타입 -----
 type VoteStatus = "대기중" | "진행중" | "완료";
 type VoteType = "보통결의" | "특별결의";
@@ -72,7 +74,7 @@ function AdminDashboard({
     try {
       const { data } = await axios.get<
         Array<{ id: number; meetingId: number; title: string; description: string; type: VoteType }>
-      >(`/v1/agenda/meeting/${meetingId}`, {
+      >(`${BASE_URL}/v1/agenda/meeting/${meetingId}`, {
         withCredentials: true,
         timeout: 15000,
       });
@@ -88,7 +90,7 @@ function AdminDashboard({
       let map: VoteStatusMap | null = null;
       try {
         const try1 = await axios
-          .get<VoteStatusMap>(`/v1/vote/status/meeting/${meetingId}`, {
+          .get<VoteStatusMap>(`${BASE_URL}/v1/vote/status/meeting/${meetingId}`, {
             withCredentials: true,
             timeout: 8000,
           })
@@ -96,7 +98,7 @@ function AdminDashboard({
         const try2 =
           try1 ??
           (await axios
-            .get<VoteStatusMap>(`/v1/agenda/${meetingId}/vote-status`, {
+            .get<VoteStatusMap>(`${BASE_URL}/v1/agenda/${meetingId}/vote-status`, {
               withCredentials: true,
               timeout: 8000,
             })
@@ -127,7 +129,7 @@ function AdminDashboard({
   const fetchSpeakingRequests = useCallback(async () => {
     try {
       const { data } = await axios.get<SpeakingRequest[]>(
-        `/v1/speaking-request/${meetingId}`,
+        `${BASE_URL}/v1/speaking-request/${meetingId}`,
         { withCredentials: true, timeout: 15000 }
       );
       setSrList(Array.isArray(data) ? data : []);
@@ -173,7 +175,7 @@ function AdminDashboard({
     async (requestId: number, status: "승인" | "거부" | "종료") => {
       try {
         await axios.patch(
-          `/v1/speaking-request/${requestId}/status`,
+          `${BASE_URL}/v1/speaking-request/${requestId}/status`,
           { status },
           { withCredentials: true, timeout: 15000 }
         );
@@ -228,13 +230,13 @@ function AdminDashboard({
     try {
       await axios
         .patch(
-          `/v1/vote/status/${agendaId}`,
+          `${BASE_URL}/v1/vote/status/${agendaId}`,
           { status },
           { withCredentials: true, timeout: 8000 }
         )
         .catch(async () => {
           await axios.post(
-            `/v1/vote/status`,
+            `${BASE_URL}/v1/vote/status`,
             { agendaId, status },
             { withCredentials: true, timeout: 8000 }
           );

@@ -16,6 +16,8 @@ import VoteResult from "../molecules/VoteResult";
 import FlipVideo from "../atoms/FoldVideo";
 import "./ConferenceRoom.css";
 
+const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
+
 // ----- 타입 -----
 type VoteStatus = "대기중" | "진행중" | "완료";
 type VoteType = "보통결의" | "특별결의";
@@ -88,7 +90,7 @@ function ConferenceRoom({
       try {
         // DB에서 안건 목록
         const { data } = await axios.get<ApiAgenda[]>(
-          `/v1/agenda/meeting/${meetingId}`,
+          `${BASE_URL}/v1/agenda/meeting/${meetingId}`,
           { withCredentials: true, timeout: 15000 }
         );
 
@@ -104,7 +106,7 @@ function ConferenceRoom({
         let map: VoteStatusMap | null = null;
         try {
           const try1 = await axios
-            .get<VoteStatusMap>(`/v1/vote/status/meeting/${meetingId}`, {
+            .get<VoteStatusMap>(`${BASE_URL}/v1/vote/status/meeting/${meetingId}`, {
               withCredentials: true,
               timeout: 8000,
             })
@@ -112,7 +114,7 @@ function ConferenceRoom({
           const try2 =
             try1 ??
             (await axios
-              .get<VoteStatusMap>(`/v1/agenda/${meetingId}/vote-status`, {
+              .get<VoteStatusMap>(`${BASE_URL}/v1/agenda/${meetingId}/vote-status`, {
                 withCredentials: true,
                 timeout: 8000,
               })
@@ -213,7 +215,7 @@ function ConferenceRoom({
     if (!meetingId || !userId) return;
     try {
       const { data } = await axios.post<SpeakingRequest>(
-        `/v1/speaking-request/${meetingId}`,
+        `${BASE_URL}/v1/speaking-request/${meetingId}`,
         { shareholderId: userId }, // 서버가 세션으로 식별하면 생략 가능
         { withCredentials: true, timeout: 15000 }
       );
