@@ -1,0 +1,13 @@
+package com.ssafy.uisadang.backend.ai;
+
+
+public interface ChatService {
+
+    /**
+     * 사용자의 메시지를 받아 AI 챗봇의 응답을 반환합니다.
+     *
+     * @param userMessage 사용자가 입력한 질문
+     * @return AI 챗봇의 답변 문자열
+     */
+    String getChatResponse(String userMessage);
+}

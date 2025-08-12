@@ -186,4 +186,12 @@ public class SwaggerConfig {
                 .pathsToMatch("/v1/related-file/**")
                 .build();
     }
+
+    @Bean
+    public GroupedOpenApi ChatApi() {
+        return GroupedOpenApi.builder()
+                .group("챗봇 서비스")
+                .pathsToMatch("/v1/chat/**")
+                .build();
+    }
 }

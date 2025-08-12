@@ -69,6 +69,11 @@ aws:
   s3:
     bucket: ${AWS_BUCKET}
 
+openai:
+  api:
+    key: ${OPENAI_API_KEY}
+    url: https://gms.ssafy.io/gmsapi/api.openai.com/v1/chat/responses
+
 
 springdoc:
   swagger-ui:
