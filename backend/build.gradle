@@ -28,6 +28,10 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-web'
 	implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
 
+
+	// WebClient
+	implementation("org.springframework.boot:spring-boot-starter-webflux")
+
 	// Openvidu
 	implementation 'io.livekit:livekit-server:0.8.2' // 최신 버전 사용을 권장합니다
 
@@ -42,12 +46,17 @@ dependencies {
 	// JUnit Platform Suite (이 부분이 @Suite와 @SelectClasses 등을 제공)
 	testImplementation 'org.junit.platform:junit-platform-suite' // 또는 testImplementation 'org.junit.platform:junit-platform-suite-api'
 	testRuntimeOnly 'org.junit.platform:junit-platform-suite-engine'
+	testImplementation 'com.squareup.okhttp3:mockwebserver:4.12.0'
 
 	// Spring Boot Test (스프링 컨텍스트 테스트용)
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 
 	// Swagger
 	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.2.0'
+
+	// Redis
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+	implementation 'org.springframework:spring-messaging'
 
 	//JWT token
 	implementation group: 'io.jsonwebtoken', name: 'jjwt-api', version: '0.11.5'
