@@ -138,23 +138,33 @@ function AdminDashboard({
   // ─────────────────────────────
   // 2) 발언 요청 API
   // ─────────────────────────────
+  const displayNameOf = (r: SpeakingRequest) => r.memberName ?? `#${r.memberId}`;
+
   const fetchSpeakingRequests = useCallback(async () => {
     try {
       const { data } = await axios.get<SpeakingRequest[]>(
         `${BASE_URL}/v1/speaking-request/${roomId}`,
         { withCredentials: true, timeout: 15000 }
       );
-      setSrList(Array.isArray(data) ? data : []);
+      const list = Array.isArray(data) ? data : [];
+      setSrList(list);
+      return list;
     } catch (e) {
       console.error("발언 요청 목록 조회 실패:", e);
+      setSrList([]);
+      return [];
     }
   }, [roomId]);
 
   useEffect(() => {
-    fetchSpeakingRequests();
-    const t = setInterval(fetchSpeakingRequests, 5000);
-    return () => clearInterval(t);
-  }, [fetchSpeakingRequests]);
+    (async () => {
+      const list = await fetchSpeakingRequests();
+      const queue = list
+        .filter(r => r.status === "대기")
+        .map(displayNameOf);
+      setSpeakingRequests(queue);
+    })();
+  }, [fetchSpeakingRequests, setSpeakingRequests]);
 
   // LiveKit 데이터 수신(참가자 요청)
   useEffect(() => {
@@ -173,6 +183,7 @@ function AdminDashboard({
 
         if (msg.type === "queue-remove") {
           setSpeakingRequests(prev => prev.filter(n => n !== msg.participant));
+          await fetchSpeakingRequests();
         }
       } catch (e) {
         console.error("📛 DataReceived 처리 실패:", e);
