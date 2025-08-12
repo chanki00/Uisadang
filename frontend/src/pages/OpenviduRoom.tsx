@@ -46,7 +46,7 @@ type JoinPayload = {
   userId: number;
   displayName: string;
   userType: "ADMIN" | "SHAREHOLDER";
-  token: string;
+  livekitToken: string;
   participantIdentity: string; // "admin" or "user-42"
 };
 
@@ -119,8 +119,6 @@ function OpenViduRoom() {
 
   // 5) 접속: saved.token으로 자동 연결 + 이벤트 리스너
   useEffect(() => {
-    if (!saved) { console.warn("[connect] saved 없음"); return; }
-    if (!saved.token) { console.error("[connect] token 없음:", saved); return; }
     const r = new Room();
     setRoom(r);
     const onTrackSubscribed = (track: any, publication: RemoteTrackPublication, participant: any) => {
