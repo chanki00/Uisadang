@@ -1,4 +1,4 @@
-package com.ssafy.uisadang.backend.ai;
+package com.ssafy.uisadang.backend.ai.service;
 
 
 import com.fasterxml.jackson.databind.JsonNode;

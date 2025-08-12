@@ -1,5 +1,8 @@
-package com.ssafy.uisadang.backend.ai;
+package com.ssafy.uisadang.backend.ai.controller;
 
+import com.ssafy.uisadang.backend.ai.dto.ChatRequestDto;
+import com.ssafy.uisadang.backend.ai.dto.ChatResponseDto;
+import com.ssafy.uisadang.backend.ai.service.ChatService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
