@@ -54,7 +54,7 @@ const App: React.FC = () => {
                         <Route path="/verifyIdentity" element={<VerifyIdentity />} />
 
                         {/* 회의/결과 */}
-                        <Route path="/meeting" element={<Meeting />} />
+                        <Route path="/meeting/:meetingIdNum" element={<Meeting />} />
                         <Route path="/openvidu" element={<OpenViduRoom />} />
                         <Route path="/meetingresult" element={<MeetingResult />} />
 

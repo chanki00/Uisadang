@@ -1,15 +1,55 @@
+// components/Openvidu/organisms/ConferenceRoom.tsx
 import { useEffect, useState } from "react";
-import { ConferenceRoomProps } from "../../../types/openvidutype";
-import { createLocalAudioTrack, RoomEvent, LocalAudioTrack } from "livekit-client";
 import axios from "axios";
+import {
+  createLocalAudioTrack,
+  LocalAudioTrack,
+  RoomEvent,
+} from "livekit-client";
+
+import { ConferenceRoomProps } from "../../../types/openvidutype";
 import VideoComponent from "../molecules/VideoComponent";
 import AudioComponent from "../molecules/AudioComponent";
-import AgendaCard from '../molecules/AgendaCard';
-import VoteModal from '../molecules/VoteModal';
-import VoteResult from '../molecules/VoteResult';
+import AgendaCard from "../molecules/AgendaCard";
+import VoteModal from "../molecules/VoteModal";
+import VoteResult from "../molecules/VoteResult";
+import FlipVideo from "../atoms/FoldVideo";
 import "./ConferenceRoom.css";
 
+// ----- 타입 -----
+type VoteStatus = "대기중" | "진행중" | "완료";
+type VoteType = "보통결의" | "특별결의";
 
+type ApiAgenda = {
+  id: number;
+  meetingId: number;
+  title: string;
+  description: string;
+  type: VoteType;
+};
+
+type AgendaUI = {
+  id: number;
+  title: string;
+  description: string;
+  voteType: VoteType;
+  status: VoteStatus;
+};
+
+type VoteStatusMap = Record<number, VoteStatus>;
+
+type SpeakingRequest = {
+  id: number;
+  shareholderId: number;
+  meetingId: number;
+  status: "대기" | "승인" | "거부" | "종료";
+  requestedAt: string;
+  approvedAt?: string | null;
+  finishedAt?: string | null;
+  shareholderName?: string;
+};
+
+// ----- 컴포넌트 -----
 function ConferenceRoom({
   room,
   participantName,
@@ -22,213 +62,232 @@ function ConferenceRoom({
   agendaData,
   setAgendaData,
   meetingId,
-  userId
+  userId,
 }: ConferenceRoomProps & { meetingId: number; userId: number }) {
-  const [activeTab, setActiveTab] = useState<'전체' | '대기중' | '진행중' | '완료'>('전체');
-  const [roomName, setRoomName] = useState("TestRoom");
+  const [activeTab, setActiveTab] =
+    useState<"전체" | VoteStatus>("전체");
+  const [localAudioTrack, setLocalAudioTrack] = useState<LocalAudioTrack>();
+
   const [isVoteModalOpen, setVoteModalOpen] = useState(false);
   const [isVoteResultOpen, setVoteResultOpen] = useState(false);
+
+  const [selectedAgenda, setSelectedAgenda] = useState<AgendaUI | null>(null);
   const [activeVotingAgendaId, setActiveVotingAgendaId] = useState<number | null>(null);
-  const [isDelegate, setIsDelegate] = useState(false);
-  const [delegateInfo, setDelegateInfo] = useState<null | {
-    proxyId: number;
-    delegatedStocks: number;   // 위임받은 주식수
-    approvedAt?: string | null; // 승인일(승인 여부 판단용)
-  }>(null);
-  const [voteMode, setVoteMode] = useState<null | 'owner' | 'proxy'>(null);
-  const [localAudioTrack, setLocalAudioTrack] = useState<LocalAudioTrack>();
-  const handleOpenVoteModal = (mode: 'owner' | 'proxy' = 'owner') => {
-    setVoteMode(mode);
-    setVoteModalOpen(true);
-  };
 
-  // useEffect(() => {
-  //   async function publishAudio() {
-  //     if (room && approvedSpeakers.includes(participantName)) {
-  //       const audioTrack = await createLocalAudioTrack();
-  //       await room.localParticipant.publishTrack(audioTrack);
-  //       console.log("🎤 마이크 트랙 publish 완료");
-  //     }
-  //   }
-  //   publishAudio();
-  // }, [approvedSpeakers]);
+  // (예시) 내 보유 주식 수가 필요하면 저장소/프로필 등에서 읽어옴
+  const myShares = Number(localStorage.getItem("myShares") ?? 0);
 
+  // ─────────────────────────────
+  // 1) 안건 목록(DB) + 투표상태(REDIS) 초기화
+  // ─────────────────────────────
+  useEffect(() => {
+    if (!meetingId) return;
+    let alive = true;
+
+    (async () => {
+      try {
+        // DB에서 안건 목록
+        const { data } = await axios.get<ApiAgenda[]>(
+          `/v1/agenda/meeting/${meetingId}`,
+          { withCredentials: true, timeout: 15000 }
+        );
+
+        const agendas: AgendaUI[] = (Array.isArray(data) ? data : []).map((a) => ({
+          id: a.id,
+          title: a.title,
+          description: a.description,
+          voteType: a.type,
+          status: "대기중",
+        }));
+
+        // REDIS의 투표상태 맵 조회(있으면 병합)
+        let map: VoteStatusMap | null = null;
+        try {
+          const try1 = await axios
+            .get<VoteStatusMap>(`/v1/vote/status/meeting/${meetingId}`, {
+              withCredentials: true,
+              timeout: 8000,
+            })
+            .catch(() => null);
+          const try2 =
+            try1 ??
+            (await axios
+              .get<VoteStatusMap>(`/v1/agenda/${meetingId}/vote-status`, {
+                withCredentials: true,
+                timeout: 8000,
+              })
+              .catch(() => null));
+          map = try2?.data ?? null;
+        } catch {
+          map = null;
+        }
+
+        const merged = agendas.map((ag) => ({
+          ...ag,
+          status: map?.[ag.id] ?? "대기중",
+        }));
+
+        if (!alive) return;
+        setAgendaData(merged);
+      } catch (e) {
+        console.error("안건/투표상태 초기화 실패:", e);
+      }
+    })();
+
+    return () => {
+      alive = false;
+    };
+  }, [meetingId, setAgendaData]);
+
+  // ─────────────────────────────
+  // 2) LiveKit 데이터 수신 (투표 제어 / 발언 승인·종료)
+  // ─────────────────────────────
   useEffect(() => {
     if (!room) return;
 
-    const handleData = async (payload: Uint8Array) => {
+    const handleData = (payload: Uint8Array) => {
       try {
-        const decoded = new TextDecoder().decode(payload);
-        const message = JSON.parse(decoded);
+        const message = JSON.parse(new TextDecoder().decode(payload));
 
-        // 🔸 투표 제어 처리
         if (message.type === "vote-control") {
-          if (message.status === "진행중") {
-            console.log(`📩 안건 ${message.agendaId} 투표 시작 수신`);
-            setAgendaData(prev =>
-              prev.map((agenda) =>
-                agenda.id === message.agendaId
-                  ? { ...agenda, status: "진행중" }
-                  : agenda
-              )
-            );
-            setActiveVotingAgendaId(message.agendaId);
-          }
-
-          if (message.status === "완료") {
-            console.log(`📩 안건 ${message.agendaId} 투표 종료 수신`);
-            setAgendaData(prev =>
-              prev.map((agenda) =>
-                agenda.id === message.agendaId
-                  ? { ...agenda, status: "완료" }
-                  : agenda
-              )
-            );
-          }
+          const { status, agendaId } = message as {
+            status: "시작" | "완료";
+            agendaId: number;
+          };
+          setAgendaData((prev: AgendaUI[]) =>
+            prev.map((a) =>
+              a.id === agendaId
+                ? { ...a, status: status === "시작" ? "진행중" : "완료" }
+                : a
+            )
+          );
+          setActiveVotingAgendaId(status === "시작" ? agendaId : null);
         }
 
-        // 🔸 발언 승인 처리
         if (message.type === "speech-approved" && message.participant === participantName) {
-          console.log(`🎤 ${participantName} 발언 승인 수신 → 마이크 켜기`);
-          setApprovedSpeakers([...approvedSpeakers, message.participant]);
+          if (!approvedSpeakers.includes(participantName)) {
+            setApprovedSpeakers([...approvedSpeakers, participantName]);
+          }
         }
 
         if (message.type === "speech-ended" && message.participant === participantName) {
-          console.log(`🛑 ${participantName} 발언 종료 수신 → 마이크 끄기`);
-          
-          setApprovedSpeakers(approvedSpeakers.filter(n => n !== participantName));
-          
-          console.log(approvedSpeakers)
-          if (localAudioTrack instanceof LocalAudioTrack) {
-            await room.localParticipant.unpublishTrack(localAudioTrack);
-            localAudioTrack.stop();
-            setLocalAudioTrack(undefined);
-            }
-          }
-      } catch (err) {
-        console.error("📛 데이터 수신 오류", err);
+          setApprovedSpeakers(approvedSpeakers.filter((n) => n !== participantName));
+        }
+      } catch (e) {
+        console.error("📛 DataReceived 처리 실패:", e);
       }
     };
 
     room.on(RoomEvent.DataReceived, handleData);
-
     return () => {
-      room.off(RoomEvent.DataReceived, handleData);
+      room.off(RoomEvent.DataReceived, handleData); // cleanup은 void
     };
-  }, [room, participantName, setAgendaData]);
+  }, [room, participantName, approvedSpeakers, setApprovedSpeakers, setAgendaData]);
 
-
+  // ─────────────────────────────
+  // 3) 발언 승인 상태에 따른 마이크 ON/OFF
+  // ─────────────────────────────
   useEffect(() => {
-    async function fetchProxyList() {
-      try {
-        console.log("✅ useEffect triggered:", { meetingId, userId });
-        if (!meetingId || !userId) return;
-        const res = await axios.get(`/v1/electronic-proxy/meeting/${meetingId}`);
-        const list: any[] = res.data ?? [];
-        console.log(res.data);
-        // 현재 로그인 사용자가 대리인으로 등록된 위임장(승인 완료)을 찾음
-        const myProxy = list.find((p) => p?.delegateId === userId && (p?.approvedAt ?? null));
-        if (myProxy) {
-          setIsDelegate(true);
-          setDelegateInfo({
-            proxyId: myProxy.id,
-            delegatedStocks: Number(myProxy.delegatedStocks ?? 0),
-            approvedAt: myProxy.approvedAt,
-          });
-        } else {
-          setIsDelegate(false);
-          setDelegateInfo(null);
-        }
-      } catch (e) {
-        console.error("전자위임장 조회 실패:", e);
-      }
-    }
-    fetchProxyList();
-  }, [meetingId, userId]);
+    async function syncMic() {
+      const approved = approvedSpeakers.includes(participantName);
 
-  // 🧠 발언 승인된 경우 마이크 자동 켜기
-  useEffect(() => {
-    async function handleMic() {
-      const isApproved = approvedSpeakers.includes(participantName);
-      if (room && isApproved && !localAudioTrack) {
-        const micTrack = await createLocalAudioTrack();
-        await room.localParticipant.publishTrack(micTrack);
-        setLocalAudioTrack(micTrack);
+      if (room && approved && !localAudioTrack) {
+        const mic = await createLocalAudioTrack();
+        await room.localParticipant.publishTrack(mic);
+        setLocalAudioTrack(mic);
       }
 
-      if (room && !isApproved && localAudioTrack) {
+      if (room && !approved && localAudioTrack) {
         room.localParticipant.unpublishTrack(localAudioTrack);
         localAudioTrack.stop();
         setLocalAudioTrack(undefined);
       }
     }
+    syncMic();
+  }, [room, approvedSpeakers, participantName, localAudioTrack]);
 
-    handleMic();
-  }, [approvedSpeakers]);
-
-
-  // // 📢 발언 요청 (프론트에서만 작동)
-  // const requestSpeaking = () => {
-  //   if (!speakingRequests.includes(participantName)) {
-  //     const updated = [...speakingRequests, participantName];
-  //     console.log("📨 요청 보냄:", updated);
-  //     setSpeakingRequests(updated);
-  //   }
-
-  //   // ✅ 실제 구현에서는 아래 API를 호출
-  //   /*
-  //   await axios.post(`/api/meetings/${meetingId}/speaking-request`, {
-  //     userId: userId,
-  //   });
-  //   */
-  // };
+  // ─────────────────────────────
+  // 4) 발언 요청
+  // ─────────────────────────────
   const requestSpeaking = async () => {
-    if (!room) return;
+    if (!meetingId || !userId) return;
+    try {
+      const { data } = await axios.post<SpeakingRequest>(
+        `/v1/speaking-request/${meetingId}`,
+        { shareholderId: userId }, // 서버가 세션으로 식별하면 생략 가능
+        { withCredentials: true, timeout: 15000 }
+      );
 
-    const message = {
-      type: "speaking-request",
-      participant: participantName,
-      time: new Date().toISOString(),
-    };
+      if (!speakingRequests.includes(participantName)) {
+        setSpeakingRequests([...speakingRequests, participantName]);
+      }
 
-    const encoder = new TextEncoder();
-    const encoded = encoder.encode(JSON.stringify(message));
+      if (room) {
+        const payload = {
+          type: "speaking-request",
+          participant: participantName,
+          requestId: data.id,
+          meetingId,
+          shareholderId: userId,
+          at: new Date().toISOString(),
+        };
+        await room.localParticipant.publishData(
+          new TextEncoder().encode(JSON.stringify(payload)),
+          { reliable: true }
+        );
+      }
 
-    await room.localParticipant.publishData(encoded, { reliable: true });
-
-    console.log("📨 발언 요청 전송:", message);
+      alert("발언 요청이 접수되었습니다.");
+    } catch (e: any) {
+      console.error("발언 요청 실패:", e);
+      alert(e?.response?.data?.message ?? "발언 요청 중 오류가 발생했습니다.");
+    }
   };
 
+  // ─────────────────────────────
+  // 5) 모달 핸들러
+  // ─────────────────────────────
+  const openVoteModal = (ag: AgendaUI) => {
+    setSelectedAgenda(ag);
+    setVoteModalOpen(true);
+  };
 
-  const voteResultTitle = "제1호 의안 - 제41기 재무제표 승인 의 건";
-  const voteStats = {
-    찬성: 987,
-    반대: 201,
-    기권: 47,
-    total: 1235,
+  const openVoteResult = (ag: AgendaUI) => {
+    setSelectedAgenda(ag);
+    setVoteResultOpen(true);
   };
-  const voteDetail = {
-    totalShares: 1235000,
-    participationRate: 100,
-    quorumType: "과반수 출석",
-    voteEndTime: "2025-01-15 14:32:15",
+
+  const submitVote = async (
+    agendaId: number,
+    voteData: { 찬성: number; 반대: number; 기권: number }
+  ) => {
+    try {
+      // TODO: 실제 투표 제출 API 스펙에 맞게 교체
+      // await axios.post(`/v1/vote/${meetingId}/${agendaId}`, voteData, { withCredentials: true });
+    } finally {
+      setVoteModalOpen(false);
+    }
   };
+
+  // ─────────────────────────────
+  // 6) 렌더
+  // ─────────────────────────────
+  const filteredAgenda = (agendaData as AgendaUI[]).filter((a) => {
+    if (activeTab === "전체") return true;
+    return a.status === activeTab;
+  });
 
   return (
     <div className="conf-container">
-      <div id="room" style={{ display: "flex", flexDirection: "row", gap: "2rem" }}>
-        {/* 왼쪽: 영상 + 안건 */}
+      <div id="room" style={{ display: "flex", gap: "2rem" }}>
+        {/* 좌측: 영상 + 안건 */}
         <div className="left-panel">
-          {/* 영상 */}
-          <div className="video-wrapper">
-            <div className="video-container">
-              {remoteAdminTrack && (
-                <VideoComponent track={remoteAdminTrack} participantIdentity="관리자" />
-              )}
-            </div>
-          </div>
+          <FlipVideo>
+            {remoteAdminTrack && (
+              <VideoComponent track={remoteAdminTrack} participantIdentity={"admin"} />
+            )}
+          </FlipVideo>
 
-          {/* 탭 + 안건 카드 */}
           <div className="agenda-section">
             <div className="tabRow">
               <div className="tab-container">
@@ -236,151 +295,106 @@ function ConferenceRoom({
                   <button
                     key={label}
                     className={`tab-btn ${activeTab === label ? "active" : ""}`}
-                    onClick={() => setActiveTab(label as typeof activeTab)}
+                    onClick={() =>
+                      setActiveTab(label as "전체" | VoteStatus)
+                    }
                   >
                     {label}
                   </button>
                 ))}
               </div>
-              <button className="exitBtn">회의장 나가기</button>
+
+              <div className="vote-actions">
+                <button onClick={() => selectedAgenda && openVoteModal(selectedAgenda)}>
+                  투표하기
+                </button>
+                <button onClick={() => selectedAgenda && openVoteResult(selectedAgenda)}>
+                  결과 확인
+                </button>
+              </div>
             </div>
 
-            <div className="agenda-list">
-              {agendaData
-                .filter((agenda) => activeTab === '전체' || agenda.status === activeTab)
-                .map((agenda, idx) => (
-                  <AgendaCard 
-                    key={agenda.id} 
-                    {...agenda} isActive={idx === 0} 
-                    handleVote={() => handleOpenVoteModal('owner')}
-                    isDelegate = {isDelegate} 
-                    handleProxyVote={() => handleOpenVoteModal('proxy')}
-                    openResultModal={() => setVoteResultOpen(true)}
-                    activeVotingAgendaId={activeVotingAgendaId}
-                  />
+            <div className="agenda-grid">
+              {(filteredAgenda as AgendaUI[]).map((ag) => (
+                <AgendaCard
+                  key={ag.id}
+                  id={ag.id}
+                  title={ag.title}
+                  description={ag.description}
+                  status={ag.status}
+                  voteType={ag.voteType}
+                  isActive={ag.id === activeVotingAgendaId}
+                  quorumStatus={0}                 // 정족수 퍼센트가 있으면 매핑
+                  handleVote={() => openVoteModal(ag)}
+                  openResultModal={() => openVoteResult(ag)}
+                  isDelegate={false}
+                />
               ))}
-              {isVoteModalOpen && (
-                <VoteModal
-                  totalShares={
-                    voteMode === 'proxy'
-                      ? (delegateInfo?.delegatedStocks ?? 0)
-                      : 900
-                  }
-                  isUninomial={true}
-                  onClose={() => {
-                    setVoteModalOpen(false);
-                    setVoteMode(null);
-                  }}
-                  onSubmit={(votes) => {
-                    console.log('제출된 투표:', votes);
-                    const payload = {
-                      mode: voteMode,
-                      proxyId: voteMode === 'proxy' ? delegateInfo?.proxyId : undefined,
-                      meetingId,
-                      agendaId: activeVotingAgendaId,
-                      votes,
-                    };
-                    console.log('제출된 투표:',payload);
-
-                    setVoteModalOpen(false);
-                    setVoteResultOpen(true);
-                    setVoteMode(null);
-                  }}
-                />
-              )}
-              {isVoteResultOpen && (
-                <VoteResult
-                  title={voteResultTitle}
-                  voteStats={voteStats}
-                  detail={voteDetail}
-                  onClose={() => setVoteResultOpen(false)}
-                  onReportClick={() => console.log("상세 보고서 클릭됨")}
-                />
-              )}
             </div>
           </div>
         </div>
 
-        {/* 오른쪽: 회의장 텍스트/버튼 영역 */}
-        <div className="control-panel">
-          {/* 🔴 실시간 정보 영역 */}
-          <div className="live-info">
-            <h4>실시간 정보</h4>
-
-            {/* 회의 기본 정보 */}
-            <div className="meeting-summary">
-              <p>제24회 정기 주주총회</p>
-              <span>500명 시청중 · 00:30:28 스트리밍 중</span>
-            </div>
-
-            {/* 참여율 박스 */}
-            <div className="attendance-box">
-              <h5>실시간 참여 현황</h5>
-              <div className="stat-row">
-                <span>참여율</span>
-                <span className="percent">76.5%</span>
-              </div>
-              <div className="stat-row">
-                <span className="subtext">출석 주식 수</span>
-                <span className="subtext">765,000 / 1,000,000주</span>
-              </div>
-              <div className="progress-bar">
-                <div className="progress-fill" style={{ width: "76.5%" }}></div>
-              </div>
-            </div>
-          </div>
-
-          <div className="speaker-control">
-            <h4>발언 요청</h4>
-            {/* 현재 발언자 */}
-            <div className="current-speaker">
-              <div className="section-header">
-                <h4>현재 발언자</h4>
-                <span className="section-badge">🔴 발언 중</span>
-              </div>
-              <div className="current-speaker-info">
-                <strong>김철수 대표이사</strong><br />
-                발언 시작: 14:23 | 경과 시간: 5분 12초
-              </div>
-            </div>
-
-            {/* 발언 대기열 */}
-            <div className="waiting-list">
-              <div className="section-header">
-                <h4>발언 대기열</h4>
-                <span className="section-badge">3명 대기</span>
-              </div>
-              <ul className="waiting-list">
-                <li>
-                  <span className="name">① 박영희 주주</span>
-                  <span className="request-time">14:20</span>
-                </li>
-                <li>
-                  <span className="name">② 이민수 주주</span>
-                  <span className="request-time">14:25</span>
-                </li>
-                <li>
-                  <span className="name">③ 정수민 주주</span>
-                  <span className="request-time">14:27</span>
-                </li>
-              </ul>
-            </div>
-
-            {/* 참가자용 요청 버튼 */}
+        {/* 우측: 발언 요청/오디오 */}
+        <div className="right-panel">
+          <div className="request-panel">
+            <h3>발언 요청</h3>
             <div className="request-button-wrapper">
               <button onClick={requestSpeaking}>발언 요청</button>
+
               {approvedSpeakers.includes(participantName) && (
                 <>
                   <p>🎤 발언 중입니다</p>
                   {localAudioTrack && (
-                    <AudioComponent track={localAudioTrack} participantIdentity={participantName} />
+                    <AudioComponent
+                      track={localAudioTrack}
+                      participantIdentity={participantName}
+                    />
                   )}
                 </>
               )}
             </div>
+
+            {speakingRequests.length > 0 && (
+              <>
+                <h4>대기열</h4>
+                <ul>
+                  {speakingRequests.map((n, i) => (
+                    <li key={i}>{n}</li>
+                  ))}
+                </ul>
+              </>
+            )}
           </div>
         </div>
       </div>
+
+      {/* 모달들 */}
+      {isVoteModalOpen && selectedAgenda && (
+        <VoteModal
+          totalShares={myShares}
+          // 컴포넌트 주석: false=통일, true=불통일 → 필요 시 규칙에 맞춰 조정
+          isUninomial={selectedAgenda.voteType === "특별결의"}
+          onSubmit={(vote) => submitVote(selectedAgenda.id, vote)}
+          onClose={() => setVoteModalOpen(false)}
+        />
+      )}
+
+      {isVoteResultOpen && selectedAgenda && (
+        <VoteResult
+          title={selectedAgenda.title}
+          voteStats={{ 찬성: 0, 반대: 0, 기권: 0, total: 0 }} // TODO: 결과 API로 교체
+          detail={{
+            totalShares: myShares,
+            participationRate: 0,
+            quorumType: selectedAgenda.voteType,
+            voteEndTime: new Date().toLocaleString(),
+          }}
+          onReportClick={() => {
+            // TODO: 보고서 다운로드/상세 보기
+          }}
+          onClose={() => setVoteResultOpen(false)}
+        />
+      )}
     </div>
   );
 }

@@ -77,6 +77,14 @@
   box-shadow: 0 2px 4px rgba(0,0,0,0.05);
 }
 
+
+.streaming-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+
 .admin-section h3 {
     margin-top: 0;
 }
@@ -225,4 +233,27 @@
   padding: 0.3rem 0;
   border-bottom: 1px solid #eee;
   font-size: 0.95rem;
+}
+
+/* AdminDashboard.css */
+.recording-control {
+  margin-top: 1rem;
+}
+
+.btn {
+  padding: 8px 16px;
+  font-weight: bold;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background-color: #007bff;
+  color: white;
+}
+
+.btn-danger {
+  background-color: #dc3545;
+  color: white;
 }
