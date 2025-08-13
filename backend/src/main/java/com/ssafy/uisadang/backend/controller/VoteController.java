@@ -1,0 +1,33 @@
+package com.ssafy.uisadang.backend.controller;
+
+import com.ssafy.uisadang.backend.domain.Vote;
+import com.ssafy.uisadang.backend.dto.MyAgendaResponse;
+import com.ssafy.uisadang.backend.oauth2.CustomOAuth2User;
+import com.ssafy.uisadang.backend.service.VoteService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/v1/vote")
+@RequiredArgsConstructor
+public class VoteController {
+
+    private final VoteService voteService;
+
+    @GetMapping("/myagenda/{meetingId}")
+    public ResponseEntity<List<MyAgendaResponse>> findByMemberIdAndAgendaId(@AuthenticationPrincipal CustomOAuth2User userDetails,
+                                                                @PathVariable Long meetingId) {
+
+        System.out.println("내 안건 조회");
+        List<MyAgendaResponse> myAgenda = voteService.findMyAgenda(userDetails.getId(), meetingId);
+
+        return ResponseEntity.ok(myAgenda);
+    }
+}
