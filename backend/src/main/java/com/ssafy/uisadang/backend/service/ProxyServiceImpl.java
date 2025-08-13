@@ -13,6 +13,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronizationAdapter;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.util.StringUtils;
 
 // 파일 관련 import 제거
 import java.time.LocalDateTime;
@@ -27,6 +30,7 @@ public class ProxyServiceImpl implements ProxyService {
     private final ProxyRepository proxyRepository;
     private final MeetingRepository meetingRepository;
     private final MemberRepository memberRepository;
+    private final FileService fileService;
 
     @Override
     @Transactional
@@ -98,19 +102,38 @@ public class ProxyServiceImpl implements ProxyService {
         return entityToDto(proxy);
     }
 
-    @Override
+   @Override
     @Transactional
     public void deleteProxy(Long proxyId, Long currentUserId) {
+        // 1. 삭제할 위임장을 DB에서 조회합니다.
         Proxy proxy = proxyRepository.findById(proxyId)
                 .orElseThrow(() -> new EntityNotFoundException("해당 위임장을 찾을 수 없습니다. ID: " + proxyId));
 
-        // [핵심] 현재 로그인한 사용자가 위임장을 생성한 본인(위임자)인지 확인
+        // 2. 현재 로그인한 사용자가 위임장을 생성한 본인(위임자)인지 권한을 확인합니다.
         if (!proxy.getMember().getId().equals(currentUserId)) {
             throw new AccessDeniedException("이 위임장을 삭제할 권한이 없습니다.");
         }
 
+        // 3. DB에서 엔티티가 삭제되기 전에 파일 경로(S3에 저장된 파일명)를 미리 가져옵니다.
+        // (※ Proxy 엔티티에 getFilePath()와 같은 파일 경로를 반환하는 메서드가 있다고 가정합니다.)
+        String storedFileName = proxy.getFilePath();
+
+        // 4. 데이터베이스에서 Proxy 엔티티를 삭제합니다.
         proxyRepository.delete(proxy);
+
+        // 5. 파일 경로가 존재할 경우, DB 트랜잭션이 성공적으로 커밋된 후에 S3 파일 삭제를 실행합니다.
+        //    이 방식을 통해 DB 삭제가 실패하면 파일도 삭제되지 않아 데이터 불일치를 방지할 수 있습니다.
+        if (StringUtils.hasText(storedFileName)) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronizationAdapter() {
+                @Override
+                public void afterCommit() {
+                    // FileService를 통해 S3에 저장된 실제 파일을 삭제합니다.
+                    fileService.deleteFile(storedFileName);
+                }
+            });
+        }
     }
+
 
 
     // Entity -> DTO 변환 헬퍼 메소드 (원본 유지)
