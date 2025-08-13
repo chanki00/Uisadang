@@ -24,6 +24,7 @@ public class ProposalServiceImpl implements ProposalService {
     private final ProposalRepository proposalRepository;
     private final MeetingRepository meetingRepository;
     private final MemberRepository memberRepository;
+    private final FileService fileService;
 
     @Override
     @Transactional

@@ -5,10 +5,14 @@ import {
   createLocalAudioTrack,
   createLocalVideoTrack,
   LocalAudioTrack,
+  RemoteTrackPublication,
+  RemoteAudioTrack,
   RoomEvent,
+  Track
 } from "livekit-client";
 
 import { AdminDashboardProps } from "../../../types/openvidutype";
+import VoteModal from "../molecules/VoteModal";
 import VideoComponent from "../molecules/VideoComponent";
 import AudioComponent from "../molecules/AudioComponent";
 import VideoWrapper from "../atoms/VideoWrapper";
@@ -32,18 +36,24 @@ type AgendaUI = {
 type VoteStatusMap = Record<number, VoteStatus>;
 
 type SpeakingRequest = {
-  id: number;
-  shareholderId: number;
-  roomId: number;
+  speakingRequestId: number;
+  meetingId: number;           // 서버 표기 그대로
+  memberId: number;            // 주주/회원 PK
+  memberName: string;          // 표시용 이름
   status: "대기" | "승인" | "거부" | "종료";
   requestedAt: string;
   approvedAt?: string | null;
   finishedAt?: string | null;
-  shareholderName?: string;
+};
+
+type RemoteItem = {
+  trackPublication: RemoteTrackPublication;
+  participantIdentity: string;
 };
 
 type Props = AdminDashboardProps & {
-  roomId: number; // OpenviduRoom에서 넘겨주세요
+  roomId: number;
+  remoteTracks: RemoteItem[]; // OpenviduRoom에서 넘겨주세요
 };
 
 function AdminDashboard({
@@ -61,11 +71,13 @@ function AdminDashboard({
   isRecording,
   setIsRecording,
   roomId,
+  remoteTracks,
 }: Props) {
   const [isStreaming, setIsStreaming] = useState(false);
   const [localAudioTrack, setLocalAudioTrack] = useState<LocalAudioTrack>();
   const [recordings, setRecordings] = useState<Recording[]>([]);
   const [srList, setSrList] = useState<SpeakingRequest[]>([]);
+  const getReqId = (r: SpeakingRequest) => r.speakingRequestId;
 
   // ─────────────────────────────
   // 1) 안건 목록(DB) + 투표상태(REDIS)
@@ -126,23 +138,33 @@ function AdminDashboard({
   // ─────────────────────────────
   // 2) 발언 요청 API
   // ─────────────────────────────
+  const displayNameOf = (r: SpeakingRequest) => r.memberName ?? `#${r.memberId}`;
+
   const fetchSpeakingRequests = useCallback(async () => {
     try {
       const { data } = await axios.get<SpeakingRequest[]>(
         `${BASE_URL}/v1/speaking-request/${roomId}`,
         { withCredentials: true, timeout: 15000 }
       );
-      setSrList(Array.isArray(data) ? data : []);
+      const list = Array.isArray(data) ? data : [];
+      setSrList(list);
+      return list;
     } catch (e) {
       console.error("발언 요청 목록 조회 실패:", e);
+      setSrList([]);
+      return [];
     }
   }, [roomId]);
 
   useEffect(() => {
-    fetchSpeakingRequests();
-    const t = setInterval(fetchSpeakingRequests, 5000);
-    return () => clearInterval(t);
-  }, [fetchSpeakingRequests]);
+    (async () => {
+      const list = await fetchSpeakingRequests();
+      const queue = list
+        .filter(r => r.status === "대기")
+        .map(displayNameOf);
+      setSpeakingRequests(queue);
+    })();
+  }, [fetchSpeakingRequests, setSpeakingRequests]);
 
   // LiveKit 데이터 수신(참가자 요청)
   useEffect(() => {
@@ -153,9 +175,14 @@ function AdminDashboard({
         const msg = JSON.parse(new TextDecoder().decode(payload));
         const msgRoomId = msg.roomId ?? msg.meetingId;
         if (msg.type === "speaking-request" && msgRoomId === roomId) {
-          if (!speakingRequests.includes(msg.participant)) {
-            setSpeakingRequests([...speakingRequests, msg.participant]);
-          }
+          setSpeakingRequests(prev =>
+            prev.includes(msg.participant) ? prev : [...prev, msg.participant]
+          );
+          await fetchSpeakingRequests();
+        }
+
+        if (msg.type === "queue-remove") {
+          setSpeakingRequests(prev => prev.filter(n => n !== msg.participant));
           await fetchSpeakingRequests();
         }
       } catch (e) {
@@ -167,7 +194,7 @@ function AdminDashboard({
     return () => {
       room.off(RoomEvent.DataReceived, onData);
     };
-  }, [room, roomId, speakingRequests, setSpeakingRequests, fetchSpeakingRequests]);
+  }, [room, roomId, setSpeakingRequests, fetchSpeakingRequests]);
 
   // ─────────────────────────────
   // 3) 발언 요청 상태 변경
@@ -182,8 +209,8 @@ function AdminDashboard({
         );
         await fetchSpeakingRequests();
 
-        const req = srList.find((r) => r.id === requestId);
-        const displayName = req?.shareholderName ?? `#${req?.shareholderId ?? ""}`;
+        const req = srList.find((r) => r.speakingRequestId === requestId);
+        const displayName = req?.memberName ?? `#${req?.memberId ?? ""}`;
 
         if (room && (status === "승인" || status === "종료")) {
           const payload =
@@ -196,17 +223,46 @@ function AdminDashboard({
           );
         }
 
+        // 🔹 승인 → 로컬 업데이트 + 전체에 대기열 제거 통지
         if (status === "승인") {
-          if (displayName && !approvedSpeakers.includes(displayName)) {
-            setApprovedSpeakers([...approvedSpeakers, displayName]);
+          if (displayName) {
+            setApprovedSpeakers(prev =>
+              prev.includes(displayName) ? prev : [...prev, displayName]
+            );
+            setSpeakingRequests(prev => prev.filter(n => n !== displayName));
+            if (room) {
+              await room.localParticipant.publishData(
+                new TextEncoder().encode(JSON.stringify({
+                  type: "queue-remove",
+                  participant: displayName
+                })),
+                { reliable: true } // ← broadcast
+              );
+            }
           }
-          setSpeakingRequests(speakingRequests.filter((n) => n !== displayName));
         }
+
+        // 🔹 거절 → 로컬 업데이트 + 전체에 대기열 제거 통지
         if (status === "거부") {
-          setSpeakingRequests(speakingRequests.filter((n) => n !== displayName));
+          if (displayName) {
+            setSpeakingRequests(prev => prev.filter(n => n !== displayName));
+            if (room) {
+              await room.localParticipant.publishData(
+                new TextEncoder().encode(JSON.stringify({
+                  type: "queue-remove",
+                  participant: displayName
+                })),
+                { reliable: true }
+              );
+            }
+          }
         }
+
+        // 🔹 종료 → 현재 발언자 목록에서 제거
         if (status === "종료") {
-          setApprovedSpeakers(approvedSpeakers.filter((n) => n !== displayName));
+          if (displayName) {
+            setApprovedSpeakers(prev => prev.filter(n => n !== displayName));
+          }
         }
       } catch (e: any) {
         console.error("상태 변경 실패:", e);
@@ -216,9 +272,7 @@ function AdminDashboard({
     [
       room,
       srList,
-      approvedSpeakers,
       setApprovedSpeakers,
-      speakingRequests,
       setSpeakingRequests,
       fetchSpeakingRequests,
     ]
@@ -286,6 +340,8 @@ function AdminDashboard({
       setLocalTrack(cam);
       setLocalAudioTrack(mic);
       setIsStreaming(true);
+
+      ensureRecordingRunning();
     } catch (err) {
       console.error("🎥 스트리밍 시작 실패:", err);
     }
@@ -305,10 +361,40 @@ function AdminDashboard({
       setLocalTrack(undefined);
       setLocalAudioTrack(undefined);
       setIsStreaming(false);
+
+      stopRecordingIfAny();
     } catch (err) {
       console.error("🎥 스트리밍 종료 실패:", err);
     }
   };
+
+  const ensureRecordingRunning = useCallback(async () => {
+    if (!room?.name || isRecording) return;
+    try {
+      // 스트리밍 시작 직후 트랙 publish가 settle 되도록 아주 짧게 대기(선택)
+      await new Promise((r) => setTimeout(r, 300));
+      await axios.post("http://localhost:6080/recordings/start", {
+        roomName: room.name,
+      });
+      setIsRecording(true);
+      console.log("🎥 자동 녹화 시작");
+    } catch (e) {
+      console.error("자동 녹화 시작 실패:", e);
+    }
+  }, [room, isRecording, setIsRecording]);
+
+  const stopRecordingIfAny = useCallback(async () => {
+    if (!room?.name || !isRecording) return;
+    try {
+      await axios.post("http://localhost:6080/recordings/stop", {
+        roomName: room.name,
+      });
+      setIsRecording(false);
+      console.log("🛑 자동 녹화 종료");
+    } catch (e) {
+      console.error("자동 녹화 종료 실패:", e);
+    }
+  }, [room, isRecording, setIsRecording]);
 
   // ─────────────────────────────
   // 6) 렌더
@@ -331,23 +417,15 @@ function AdminDashboard({
         </div>
       </header>
 
-      <main className="admin-main">
-        {/* 좌측: 내 송출 프리뷰 */}
-        <section className="admin-video">
-          <VideoWrapper>
-            {localTrack ? (
-              <VideoComponent track={localTrack} participantIdentity={participantName} />
-            ) : (
-              <div className="video-placeholder">스트리밍 미시작</div>
-            )}
-          </VideoWrapper>
-          {localAudioTrack && (
-            <AudioComponent track={localAudioTrack} participantIdentity={participantName} />
-          )}
-        </section>
+      <section className="admin-summary-boxes">
+        <div className="admin-summary-item">전체 참석자<br /><strong>247명</strong></div>
+        <div className="admin-summary-item">인증 완료<br /><strong>198명</strong></div>
+        <div className="admin-summary-item">발언 요청<br /><strong>{speakingRequests.length}건</strong></div>
+      </section>
 
-        {/* 중앙: 안건/투표 */}
-        <section className="admin-agenda">
+      <main className="admin-main">
+        {/* {총회 안건 제어} */}
+        <section className="admin-left">
           <h3>안건 관리</h3>
           <div className="agenda-grid">
             {(agendaData as AgendaUI[]).map((ag) => (
@@ -368,30 +446,27 @@ function AdminDashboard({
               </div>
             ))}
           </div>
-        </section>
 
-        {/* 우측: 발언 요청 관리 */}
-        <aside className="admin-side">
-          <div className="admin-section">
+          <div className="admin-speaking">
             <h3>발언 요청 관리</h3>
 
             {srList.length === 0 && <p>📭 요청 없음</p>}
 
-            {srList.map((req) => (
-              <div key={req.id} className="admin-request-row">
+            {srList.filter(r => r.status === "대기").map((req) => (
+              <div key={req.speakingRequestId} className="admin-request-row">
                 <div className="req-left">
-                  <strong>{req.shareholderName ?? `#${req.shareholderId}`}</strong>
+                  <strong>{req.memberName ?? `#${req.memberId}`}</strong>
                   <span style={{ marginLeft: 8, opacity: 0.7 }}>[{req.status}]</span>
                 </div>
                 <div className="req-actions">
                   {req.status === "대기" && (
                     <>
-                      <button onClick={() => patchStatus(req.id, "승인")}>승인</button>
-                      <button onClick={() => patchStatus(req.id, "거부")}>거절</button>
+                      <button onClick={() => patchStatus(req.speakingRequestId, "승인")}>승인</button>
+                      <button onClick={() => patchStatus(req.speakingRequestId, "거부")}>거절</button>
                     </>
                   )}
                   {req.status === "승인" && (
-                    <button onClick={() => patchStatus(req.id, "종료")}>발언 종료</button>
+                    <button onClick={() => patchStatus(req.speakingRequestId, "종료")}>발언 종료</button>
                   )}
                 </div>
               </div>
@@ -420,12 +495,34 @@ function AdminDashboard({
               </ul>
             </div>
           )}
+        </section>
 
-          <div className="admin-section">
-            <h3>녹화 목록</h3>
-            <RecordingList recordings={recordings} />
+        <aside className="admin-right">
+          <div className="admin-video">
+            <VideoWrapper>
+              {localTrack ? (
+                <VideoComponent track={localTrack} participantIdentity={participantName} />
+              ) : (
+                <div className="video-placeholder">스트리밍 미시작</div>
+              )}
+            </VideoWrapper>
           </div>
-        </aside>
+          <div className="admin-remote-audios">
+            {remoteTracks.map(({ trackPublication, participantIdentity }) => {
+              if (trackPublication.kind !== Track.Kind.Audio) return null;
+
+              const t = trackPublication.track;
+              if (!t) return null;
+              return (
+                <AudioComponent
+                  key={trackPublication.trackSid}
+                  track={t as RemoteAudioTrack}
+                  participantIdentity={participantIdentity}
+                />
+              );
+            })}
+          </div>
+        </aside> 
       </main>
     </div>
   );

@@ -140,6 +140,45 @@ function ConferenceRoom({
       alive = false;
     };
   }, [roomId, setAgendaData]);
+  // 늦게 들어와도 발언 목록 반영
+  useEffect(() => {
+    let alive = true;
+
+    (async () => {
+      try {
+        const { data } = await axios.get<SpeakingRequest[]>(
+          `${BASE_URL}/v1/speaking-request/${roomId}`,
+          { withCredentials: true, timeout: 15000 }
+        );
+
+        const list = Array.isArray(data) ? data : [];
+
+        // 상태 문자열 방어(서버가 '대기중' 등으로 줄 수도 있어서)
+        const norm = (s?: string) =>
+          String(s ?? "").trim().replace(/\s/g, "");
+
+        const queue = list
+          .filter(r => {
+            const s = norm((r as any).status);
+            return s === "대기" || s === "대기중" || s === "WAITING";
+          })
+          .map(r => {
+            // 이름/ID 키가 응답마다 다를 수 있어 안전하게 매핑
+            const name =
+              (r as any).shareholderName ??
+              (r as any).memberName ??
+              `#${(r as any).shareholderId ?? (r as any).memberId ?? ""}`;
+            return name as string;
+          });
+
+        if (alive) setSpeakingRequests(queue);
+      } catch (e) {
+        console.error("초기 대기열 로드 실패:", e);
+      }
+    })();
+
+    return () => { alive = false; };
+  }, [roomId, setSpeakingRequests]);
 
   // ─────────────────────────────
   // 2) LiveKit 데이터 수신 (투표 제어 / 발언 승인·종료)
@@ -167,14 +206,25 @@ function ConferenceRoom({
         }
 
         if (message.type === "speech-approved" && message.participant === participantName) {
-          if (!approvedSpeakers.includes(participantName)) {
-            setApprovedSpeakers([...approvedSpeakers, participantName]);
-          }
+          setApprovedSpeakers(prev =>
+            prev.includes(participantName) ? prev : [...prev, participantName]
+          );
         }
 
         if (message.type === "speech-ended" && message.participant === participantName) {
-          setApprovedSpeakers(approvedSpeakers.filter((n) => n !== participantName));
+          setApprovedSpeakers(prev => prev.filter(n => n !== participantName));
         }
+
+        if (message.type === "speaking-request") {
+          setSpeakingRequests(prev =>
+            prev.includes(message.participant) ? prev : [...prev, message.participant]
+          );
+        }
+
+        if (message.type === "queue-remove") {
+          setSpeakingRequests(prev => prev.filter(n => n !== message.participant));
+        }
+
       } catch (e) {
         console.error("📛 DataReceived 처리 실패:", e);
       }
@@ -184,7 +234,7 @@ function ConferenceRoom({
     return () => {
       room.off(RoomEvent.DataReceived, handleData); // cleanup은 void
     };
-  }, [room, participantName, approvedSpeakers, setApprovedSpeakers, setAgendaData]);
+  }, [room, participantName, setSpeakingRequests, setApprovedSpeakers, setAgendaData]);
 
   // ─────────────────────────────
   // 3) 발언 승인 상태에 따른 마이크 ON/OFF
@@ -212,40 +262,36 @@ function ConferenceRoom({
   // 4) 발언 요청
   // ─────────────────────────────
   const requestSpeaking = async () => {
-    if (!roomId || !userId) return;
+    if (!roomId || !roomId) return;
+
+    setSpeakingRequests(prev =>
+      prev.includes(participantName) ? prev : [...prev, participantName]
+    );
+
+    const message = {
+      type: "speaking-request",
+      participant: participantName,
+      time: new Date().toISOString(),
+    };
+    const encoder = new TextEncoder();
+    await room.localParticipant.publishData(
+      encoder.encode(JSON.stringify(message)),
+      { reliable: true } // destinationSids 생략 → 전체 방송
+    );
+    console.log("📨 발언 요청 전송:", message);
+
     try {
-      const { data } = await axios.post<SpeakingRequest>(
+      await axios.post<SpeakingRequest>(
         `${BASE_URL}/v1/speaking-request/${roomId}`,
-        { shareholderId: userId }, // 서버가 세션으로 식별하면 생략 가능
+        { shareholderId: userId },
         { withCredentials: true, timeout: 15000 }
       );
-
-      if (!speakingRequests.includes(participantName)) {
-        setSpeakingRequests([...speakingRequests, participantName]);
-      }
-
-      if (room) {
-        const payload = {
-          type: "speaking-request",
-          participant: participantName,
-          requestId: data.id,
-          roomId,
-          meetingId: roomId,
-          shareholderId: userId,
-          at: new Date().toISOString(),
-        };
-        await room.localParticipant.publishData(
-          new TextEncoder().encode(JSON.stringify(payload)),
-          { reliable: true }
-        );
-      }
-
       alert("발언 요청이 접수되었습니다.");
     } catch (e: any) {
       console.error("발언 요청 실패:", e);
       alert(e?.response?.data?.message ?? "발언 요청 중 오류가 발생했습니다.");
     }
-  };
+  }; 
 
   // ─────────────────────────────
   // 5) 모달 핸들러

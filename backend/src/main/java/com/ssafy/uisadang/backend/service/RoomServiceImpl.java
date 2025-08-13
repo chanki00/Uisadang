@@ -23,10 +23,10 @@ public class RoomServiceImpl implements RoomService {
    private final MeetingRepository meetingRepository;
    private final MemberRepository memberRepository;
 
-   @Value("${livekit.api.key}")
+   @Value("${LIVEKIT.API.KEY}")
    private String livekitApiKey;
 
-   @Value("${livekit.api.secret}")
+   @Value("${LIVEKIT.API.SECRET}")
    private String livekitApiSecret;
 
    @Override

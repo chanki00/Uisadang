@@ -1,32 +1,33 @@
-.vote-participation-list {
-  width: 100%;
+/* 드롭다운 */
+.vote-participation-list .participant-header-row{
+  display:flex; justify-content:flex-end; align-items:center; gap:8px; margin-bottom:10px;
+}
+.vote-participation-list .agenda-dropdown{
+  border:1px solid #e5e7eb; border-radius:8px; padding:8px 10px; background:#fff; font-size:13px;
 }
 
-.participant-header-row {
-  display: flex;
-  justify-content: flex-start;
-  margin-bottom: 1rem;
+/* 표 */
+.vote-participation-list .participant-table{
+  width:100%; border-collapse:collapse; table-layout:fixed; font-size:14px;
 }
+.vote-participation-list .participant-table thead th{
+  text-align:left; font-weight:600; color:#111827;
+  background:#f5f6f8; border-bottom:1px solid #e5e7eb; padding:10px 8px;
+}
+.vote-participation-list .participant-table tbody td{
+  padding:10px 8px; border-bottom:1px solid #f3f4f6; color:#111827;
+  white-space:nowrap; word-break:keep-all; vertical-align:middle;
+}
+.vote-participation-list .participant-table tbody tr:hover{ background:#fafafa; }
 
-.agenda-dropdown {
-  padding: 0.5rem;
-  font-size: 1rem;
-}
-
-.participation-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.95rem;
-  background-color: white;
-}
-
-.participation-table th,
-.participation-table td {
-  padding: 0.75rem;
-  border-bottom: 1px solid #ddd;
-  text-align: left;
-}
-
-.participation-table th {
-  background-color: #f9f9f9;
-}
+/* 열 폭/정렬 */
+.vote-participation-list .participant-table th:nth-child(1),
+.vote-participation-list .participant-table td:nth-child(1){ width:14%; }
+.vote-participation-list .participant-table th:nth-child(2),
+.vote-participation-list .participant-table td:nth-child(2){ width:32%; white-space:normal; }
+.vote-participation-list .participant-table th:nth-child(3),
+.vote-participation-list .participant-table th:nth-child(4),
+.vote-participation-list .participant-table th:nth-child(5),
+.vote-participation-list .participant-table td:nth-child(3),
+.vote-participation-list .participant-table td:nth-child(4),
+.vote-participation-list .participant-table td:nth-child(5){ text-align:center; }

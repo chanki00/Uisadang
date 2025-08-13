@@ -1,12 +1,10 @@
-// components/MeetingResult/molecules/SpeechLog.tsx
 import React, { useEffect, useState } from "react";
 import "./SpeechLog.css";
 
-/** ===== 타입 ===== */
 export interface SpeechEntry {
   speaker: string;
-  role: "주주" | "관리자" | string; // 백엔드에서 문자열이 다를 수 있어 넓게 허용
-  time: string; // "HH:mm ~ HH:mm" 혹은 ISO 변환 후 표시
+  role: "주주" | "관리자" | string;
+  time: string; // "HH:mm ~ HH:mm"
 }
 
 interface Props {
@@ -14,7 +12,6 @@ interface Props {
   data?: SpeechEntry[];
 }
 
-/** ===== 더미 ===== */
 const dummyData: SpeechEntry[] = [
   { speaker: "김주주", role: "주주", time: "14:02 ~ 14:05" },
   { speaker: "이의장", role: "관리자", time: "14:05 ~ 14:10" },
@@ -33,36 +30,38 @@ const SpeechLog: React.FC<Props> = ({ data }) => {
       <div className="speech-header-row">
         <h4>발언 로그</h4>
         <div className="button-group">
-          <button className="download-btn">⬇ Excel</button>
+          <button className="download-btn">⇩ Excel</button>
           <button className="download-btn">📄 PDF</button>
         </div>
       </div>
 
-      <table className="speech-table">
-        <thead>
-          <tr>
-            <th>발언자</th>
-            <th>역할</th>
-            <th>시간</th>
-          </tr>
-        </thead>
-        <tbody>
-          {logs.map((entry, idx) => (
-            <tr key={idx}>
-              <td>{entry.speaker}</td>
-              <td>{entry.role}</td>
-              <td>{entry.time}</td>
-            </tr>
-          ))}
-          {logs.length === 0 && (
+      <div className="table-wrap">
+        <table className="speech-table">
+          <thead>
             <tr>
-              <td colSpan={3} style={{ textAlign: "center", color: "#6b7280" }}>
-                데이터가 없습니다.
-              </td>
+              <th>발언자</th>
+              <th>역할</th>
+              <th>시간</th>
             </tr>
-          )}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {logs.map((entry, idx) => (
+              <tr key={idx}>
+                <td>{entry.speaker}</td>
+                <td style={{ textAlign: "center" }}>{entry.role}</td>
+                <td style={{ textAlign: "center" }}>{entry.time}</td>
+              </tr>
+            ))}
+            {logs.length === 0 && (
+              <tr>
+                <td colSpan={3} style={{ textAlign: "center", color: "#6b7280" }}>
+                  데이터가 없습니다.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 };

@@ -1,6 +1,6 @@
 /* Admin Dashboard Styles */
 
-.admin-dashboard-container {
+.admin-dashboard {
   padding: 2rem;
   font-family: sans-serif;
   max-width: 100%;
@@ -18,15 +18,6 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-}
-
-.admin-logout-btn {
-  background: #eee;
-  border: none;
-  padding: 0.5rem 1rem;
-  border-radius: 0.5rem;
-  cursor: pointer;
-  font-weight: bold;
 }
 
 .admin-summary-boxes {
@@ -49,27 +40,29 @@
   margin-top: 0.3rem;
 }
 
-.admin-container-dashboard {
+.admin-main {
   display: flex;
   justify-content: space-between;
   gap: 2rem;
 }
 
-.admin-left-panel {
+.admin-left {
   flex: 2;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
 }
 
-.admin-right-panel {
+.admin-right {
   flex: 1;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
 }
 
-.admin-section {
+.agenda-grid,
+.admin-speaking, 
+.admin-video{
   background: #fff;
   border: 1px solid #ccc;
   border-radius: 1rem;
