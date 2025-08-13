@@ -204,33 +204,28 @@ const DocumentUploadInner: React.FC<{ uploadType: UploadType; meetingId: number 
                 const now = new Date().toISOString();
                 if (!uploaded) throw new Error('파일 업로드 결과가 없습니다.');
 
-                // 1) agendaIds 중복 제거 + 유효값만
                 const agendaIds = Array.from(
                     new Set(selectedAgendaIds.map((n) => Math.trunc(n)).filter((n) => Number.isFinite(n) && n > 0))
                 );
                 if (agendaIds.length === 0) throw new Error('선택된 안건이 없습니다.');
 
-                // 2) stocks 정수화
                 const stocksNum = Math.trunc(Number(stocks));
                 if (!stocksNum || stocksNum <= 0) throw new Error('행사할 주식 수가 올바르지 않습니다.');
 
-                // 3) 서버가 받는 필드만 포함 (status/rejectionReason/approvedAt 제외)
-                const payload = {
+                const payload: Parameters<typeof postSplitVote>[0] = {
                     agendaIds,
                     meetingId,
                     jujuNum,
                     requestedAt: now,
                     stocks: stocksNum,
+                    status: '대기',
                     fileName: uploaded.fileName,
-                    filePath: uploaded.filePath,
+                    filePath: uploaded.filePath
                 };
 
-                // documents.ts 타입 시그니처를 바꾸지 않기 위해 캐스팅만 적용
-                // -> 실제 전송 JSON에는 위 payload의 키들만 포함됨
-                await postSplitVote(payload as any);
-
-                alert('제출이 완료되었습니다.');
+                await postSplitVote(payload); // as any 불필요
             }
+
             alert('제출이 완료되었습니다.');
         } catch (err: any) {
             console.error(err);
@@ -335,20 +330,20 @@ const DocumentUploadInner: React.FC<{ uploadType: UploadType; meetingId: number 
                             />
                         )}
 
-                      {uploadType === 'notarization' && (
-                          <NotarizationForm
-                              authenticated={authenticated}
-                              onAuthenticate={() => setAuthenticated(true)}
-                              nationality={nationality}
-                              jujuNum={jujuNum}
-                              delegatedStocks={delegatedStocks}
-                              onChangeNation={setNationality}
-                              onChangeJujuNum={setJujuNum}
-                              onChangeDelegatedStocks={setDelegatedStocks}
-                          />
-                      )}
+                        {uploadType === 'notarization' && (
+                            <NotarizationForm
+                                authenticated={authenticated}
+                                onAuthenticate={() => setAuthenticated(true)}
+                                nationality={nationality}
+                                jujuNum={jujuNum}
+                                delegatedStocks={delegatedStocks}
+                                onChangeNation={setNationality}
+                                onChangeJujuNum={setJujuNum}
+                                onChangeDelegatedStocks={setDelegatedStocks}
+                            />
+                        )}
 
-                      {/* 파일 업로드 공통 */}
+                        {/* 파일 업로드 공통 */}
                         <div className="form-section">
                             <label className="form-label">파일 업로드</label>
                             <div
