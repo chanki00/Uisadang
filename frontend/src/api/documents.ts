@@ -22,8 +22,8 @@ export const postSplitVote = (body: {
   status: '대기' | '승인' | '반려';
   rejectionReason?: string;
   approvedAt?: string;
-  fileName: string;
-  filePath: string;
+  fileName?: string;
+  filePath?: string;
 }) => axiosInstance.post('/v1/split-vote-file', body, { withCredentials: true });
 
 export const postProxyFile = (body: {
