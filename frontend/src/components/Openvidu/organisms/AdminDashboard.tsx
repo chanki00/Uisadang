@@ -378,6 +378,7 @@ function AdminDashboard({
       // 스트리밍 시작 직후 트랙 publish가 settle 되도록 아주 짧게 대기(선택)
       await new Promise((r) => setTimeout(r, 300));
       await axios.post(`${RECORDING_BASE}/start`, {
+        roomName: room.name,
         meetingId: roomId,
       });
       setIsRecording(true);
@@ -399,6 +400,8 @@ function AdminDashboard({
       console.error("자동 녹화 종료 실패:", e);
     }
   }, [room, isRecording, setIsRecording]);
+
+
 
   // ─────────────────────────────
   // 6) 렌더
