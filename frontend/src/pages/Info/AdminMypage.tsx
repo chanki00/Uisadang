@@ -575,6 +575,9 @@ const AdminMypage: React.FC = () => {
                                     const statusLc = String(rawStatus).toLowerCase();
                                     const isEnded = statusLc === 'ended' || rawStatus === '완료';
 
+                                    // ✅ 예정 상태에서만 수정/삭제 허용
+                                    const isEditable = rawStatus === '예정';
+
                                     const isSelected = selectedMeetingId === meeting.id;
 
                                     return (
@@ -583,16 +586,17 @@ const AdminMypage: React.FC = () => {
                                             onClick={() => {
                                                 setSelectedMeetingId(meeting.id);
                                                 const el = document.getElementById('doc-section');
-                                                if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'});
+                                                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
                                             }}
-                                            style={{cursor: 'pointer', background: isSelected ? '#f6f7fb' : undefined}}
+                                            style={{ cursor: 'pointer', background: isSelected ? '#f6f7fb' : undefined }}
                                         >
                                             <td>{meeting.title}</td>
                                             <td>{createdAt ? dayjs(createdAt).format('YYYY-MM-DD') : '-'}</td>
-                                            <td style={{textTransform: 'none'}}>{rawStatus || '-'}</td>
+                                            <td style={{ textTransform: 'none' }}>{rawStatus || '-'}</td>
 
                                             <td>
                                                 <div className="buttonedit" onClick={(e) => e.stopPropagation()}>
+                                                    {/* 결과 버튼: 완료일 때만 활성화 (기존 로직 유지) */}
                                                     <button
                                                         className={`button result-btn ${isEnded ? 'active' : ''}`}
                                                         disabled={!isEnded}
@@ -602,8 +606,11 @@ const AdminMypage: React.FC = () => {
                                                         결과
                                                     </button>
 
+                                                    {/* ✅ 수정/삭제: 예정일 때만 활성화 */}
                                                     <button
                                                         className="button edit-button"
+                                                        disabled={!isEditable}
+                                                        title={isEditable ? '' : '예정 상태에서만 수정할 수 있습니다.'}
                                                         onClick={() => navigate(`/modifymeeting/${meeting.id}`)}
                                                     >
                                                         수정
@@ -611,6 +618,8 @@ const AdminMypage: React.FC = () => {
 
                                                     <button
                                                         className="button delete-button"
+                                                        disabled={!isEditable}
+                                                        title={isEditable ? '' : '예정 상태에서만 삭제할 수 있습니다.'}
                                                         onClick={() => {
                                                             if (window.confirm('정말 이 총회와 안건들을 모두 삭제하시겠습니까?')) {
                                                                 deleteMeetingWithAgendas(meeting.id);
@@ -701,7 +710,14 @@ const AdminMypage: React.FC = () => {
                                     <td>{doc.jujuNum || '알 수 없음'}</td>
                                     <td>{agendaMap[doc.agendaId] || '로딩중'}</td>
                                     <td>{dayjs(doc.requestedAt).format('YYYY-MM-DD')}</td>
-                                    <td><span className="badge">{doc.status}</span></td>
+                                    <td>
+                                        <span className="badge">
+                                            {doc.status === '대기' && '🟡 대기'}
+                                            {doc.status === '승인' && '🟢 승인'}
+                                            {doc.status === '반려' && '🔴 반려'}
+                                        </span>
+                                    </td>
+
                                     <td>{doc.rejectionReason || '-'}</td>
                                 </tr>
                             ))
@@ -739,7 +755,13 @@ const AdminMypage: React.FC = () => {
                                 >
                                     <td>{meetingMap[doc.meetingId] || '로딩중'}</td>
                                     <td>{dayjs(doc.submittedAt).format('YYYY-MM-DD')}</td>
-                                    <td><span className="badge">{doc.status}</span></td>
+                                    <td>
+                                        <span className="badge">
+                                            {doc.status === '대기' && '🟡 대기'}
+                                            {doc.status === '승인' && '🟢 승인'}
+                                            {doc.status === '반려' && '🔴 반려'}
+                                        </span>
+                                    </td>
                                     <td>
                                         {doc.approvedAt
                                             ? dayjs(doc.approvedAt).format('YYYY-MM-DD')
@@ -785,7 +807,13 @@ const AdminMypage: React.FC = () => {
                                     <td>{meetingMap[doc.meetingId]}</td>
                                     <td>{doc.notaryOffice || '-'}</td>
                                     <td>{dayjs(doc.submittedAt).format('YYYY-MM-DD')}</td>
-                                    <td><span className="badge">{doc.status}</span></td>
+                                    <td>
+                                        <span className="badge">
+                                            {doc.status === '대기' && '🟡 대기'}
+                                            {doc.status === '승인' && '🟢 승인'}
+                                            {doc.status === '반려' && '🔴 반려'}
+                                        </span>
+                                    </td>
                                     <td>
                                         {doc.approvedAt
                                             ? dayjs(doc.approvedAt).format('YYYY-MM-DD')

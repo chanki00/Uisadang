@@ -157,7 +157,7 @@ const ModifyMeeting = () => {
       }
 
       alert("총회가 성공적으로 수정되었습니다");
-      navigate(`/Schedule/${id}`);
+      navigate(`/schedule/detail/${id}`);
     } catch (err) {
       alert("총회 수정 중 오류가 발생했습니다.");
     }
