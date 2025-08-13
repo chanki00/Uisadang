@@ -12,6 +12,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronizationAdapter;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.util.StringUtils;
 // import org.springframework.web.multipart.MultipartFile; // 더 이상 필요 없으므로 제거
 
 import java.util.List;
@@ -24,6 +27,7 @@ public class JujuListFileServiceImpl implements JujuListFileService {
     private final JujuListFileRepository jujuListFileRepository;
     private final MeetingRepository meetingRepository;
     private final MemberRepository memberRepository;
+    private final FileService fileService;
 
     @Override
     @Transactional
@@ -77,20 +81,36 @@ public class JujuListFileServiceImpl implements JujuListFileService {
 
     @Override
     @Transactional
-    public void deleteJujuListFile(Long id, Long currentUserId) { // 1. currentUserId 파라미터 추가
-        // 2. 삭제할 파일을 DB에서 조회
-        JujuListFile entity = jujuListFileRepository.findById(id)
+    public void deleteJujuListFile(Long id, Long currentUserId) {
+        // 1. 엔티티 조회
+        JujuListFile jujuListFile = jujuListFileRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("삭제할 주주명부 파일을 찾을 수 없습니다. ID: " + id));
 
-        // 3. (핵심) 현재 로그인한 사용자가 파일 소유자인지 권한 확인
-        if (!entity.getSubmitter().getId().equals(currentUserId)) {
-            // 소유자가 아니면 AccessDeniedException을 발생시켜 작업 중단
+        // 2. 현재 로그인한 사용자가 파일 소유자인지 권한 확인
+        if (!jujuListFile.getSubmitter().getId().equals(currentUserId)) {
             throw new AccessDeniedException("이 파일을 삭제할 권한이 없습니다.");
         }
 
-        // 4. 권한이 확인된 경우에만 삭제 로직 수행
-        jujuListFileRepository.delete(entity); // deleteById(id) 대신 조회한 엔티티를 바로 삭제하는 것이 더 효율적입니다.
+        // 3. DB에서 엔티티가 삭제되기 전에 파일 경로(S3에 저장된 파일명)를 미리 가져옵니다.
+        // ※ JujuListFile 엔티티에 저장된 파일명을 가져오는 메소드명을 확인 후 맞춰주세요. (예: getStoredFileName())
+        String storedFileName = jujuListFile.getFilePath();
+
+        // 4. 데이터베이스에서 JujuListFile 엔티티를 삭제합니다.
+        jujuListFileRepository.delete(jujuListFile);
+
+        // 5. 파일 경로가 존재할 경우, DB 트랜잭션이 성공적으로 커밋된 후에 S3 파일 삭제를 실행합니다.
+        //    - 이렇게 하면 DB 삭제가 실패했을 때 파일만 삭제되는 데이터 불일치 상황을 방지할 수 있습니다.
+        if (StringUtils.hasText(storedFileName)) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronizationAdapter() {
+                @Override
+                public void afterCommit() {
+                    // FileService를 통해 S3에 저장된 실제 파일을 삭제합니다.
+                    fileService.deleteFile(storedFileName);
+                }
+            });
+        }
     }
+
 
     private JujuListFileDto convertToDto(JujuListFile entity) {
         Long submitterId = (entity.getSubmitter() != null) ? entity.getSubmitter().getId() : null;

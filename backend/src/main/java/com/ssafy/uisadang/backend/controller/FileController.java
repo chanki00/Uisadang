@@ -16,7 +16,7 @@ import java.io.IOException;
 
 @Tag(name = "파일 API", description = "파일 업로드, 다운로드, 수정, 삭제 관련 API")
 @RestController
-@RequestMapping("/v1/file") // 경로를 복수형으로 수정
+@RequestMapping("/v1/file")
 @RequiredArgsConstructor
 public class FileController {
 

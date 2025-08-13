@@ -13,6 +13,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronizationAdapter;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.util.StringUtils;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -95,14 +98,35 @@ public class ProposalServiceImpl implements ProposalService {
     @Override
     @Transactional
     public void deleteProposal(Long id, Long currentUserId) {
+        // 1. 엔티티 조회
         Proposal proposal = proposalRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("삭제할 제안을 찾을 수 없습니다. ID: " + id));
 
+        // 2. 권한 확인: 현재 로그인한 사용자가 제안의 작성자인지 확인
         if (!proposal.getProposer().getId().equals(currentUserId)) {
             throw new AccessDeniedException("이 제안을 삭제할 권한이 없습니다.");
         }
+
+        // 3. DB 엔티티가 삭제되기 전에 파일 경로(S3에 저장된 파일명)를 미리 가져옵니다.
+        // ※ Proposal 엔티티에 파일 경로가 저장된 필드의 getter 메소드명을 확인 후 맞춰주세요. (예: getFilePath())
+        String storedFileName = proposal.getFilePath();
+
+        // 4. 데이터베이스에서 Proposal 엔티티를 삭제합니다.
         proposalRepository.delete(proposal);
+
+        // 5. 파일 경로가 존재할 경우, DB 트랜잭션이 성공적으로 커밋된 후에 S3 파일 삭제를 실행합니다.
+        //    - 이렇게 하면 DB 삭제가 실패했을 때 파일만 삭제되는 데이터 불일치 상황을 방지할 수 있습니다.
+        if (StringUtils.hasText(storedFileName)) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronizationAdapter() {
+                @Override
+                public void afterCommit() {
+                    // FileService를 통해 S3에 저장된 실제 파일을 삭제합니다.
+                    fileService.deleteFile(storedFileName);
+                }
+            });
+        }
     }
+
 
     private ProposalDto convertToDto(Proposal entity) {
         Long proposerId = (entity.getProposer() != null) ? entity.getProposer().getId() : null;
