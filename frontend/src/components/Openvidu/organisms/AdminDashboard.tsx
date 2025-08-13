@@ -496,14 +496,10 @@ function AdminDashboard({
                         <span style={{ marginLeft: 8, opacity: 0.7 }}>[{row.status}]</span>
                       </div>
                       <div className="req-actions">
-                        {!row.requestId ? (
-                          <button disabled>동기화 중…</button>
-                        ) : (
                           <>
                             <button onClick={() => patchStatus(row.requestId!, "승인")}>승인</button>
                             <button onClick={() => patchStatus(row.requestId!, "거부")}>거절</button>
                           </>
-                        )}
                       </div>
                     </div>
                   ))
