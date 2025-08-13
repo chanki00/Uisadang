@@ -29,9 +29,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const [user, setUser] = useState<User | null>(null);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
-  // ✅ 개발모드 우회: 더미 유저로 로그인 처리
   useEffect(() => {
     if (BYPASS) {
+      // 개발모드 우회: 더미 유저 세팅
       const mock: User = {
         id: 1,
         uuid: "dev-mock-uuid",
@@ -42,29 +42,41 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       };
       setUser(mock);
       setIsLoggedIn(true);
-      // 토큰이 필요한 인터셉터/백엔드가 있다면 임시 토큰도 심어둠
       localStorage.setItem("accessToken", "dev-bypass-token");
       return;
     }
 
-    // 🔐 실제 모드: 배포 백엔드의 세션/토큰으로 유저 조회
-    (async () => {
+    // 예전 코드와 동일한 동작
+    const fetchUser = async () => {
       try {
-        const { data } = await axiosInstance.get("/v1/auth/me");
-        setUser(data);
+        const res = await axiosInstance.get("/v1/member/me");
+        setUser(res.data);
         setIsLoggedIn(true);
-      } catch {
+      } catch (err) {
         setUser(null);
         setIsLoggedIn(false);
       }
-    })();
+    };
+    fetchUser();
   }, []);
 
-  const logout = () => {
-    // 개발 우회일 때도 UI만 정리하고, 새로고침하면 다시 더미 로그인됨
-    localStorage.removeItem("accessToken");
-    setUser(null);
-    setIsLoggedIn(false);
+  const logout = async () => {
+    if (BYPASS) {
+      // 우회 모드일 때는 그냥 상태만 초기화
+      localStorage.removeItem("accessToken");
+      setUser(null);
+      setIsLoggedIn(false);
+      return;
+    }
+
+    try {
+      await axiosInstance.post("/v1/member/logout");
+    } catch (err) {
+      console.error("로그아웃 실패:", err);
+    } finally {
+      setUser(null);
+      setIsLoggedIn(false);
+    }
   };
 
   return (
