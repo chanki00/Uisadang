@@ -1,5 +1,6 @@
 // components/MeetingResult/organisms/MeetingResult.tsx
 import React, { useState, useEffect } from "react";
+import axios from "axios";
 import { useParams } from "react-router-dom";
 import axiosInstance from "../../../hooks/axiosInstance";
 import dayjs from "dayjs"; // ✅ 시간 포맷용
@@ -36,6 +37,7 @@ type MeetingDetail = {
   description?: string;
   videoUrl?: string;
 };
+const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
 
 const MeetingResult = () => {
   const { meetingId } = useParams<{ meetingId: string }>();
@@ -54,6 +56,33 @@ const MeetingResult = () => {
 
   // ✅ SpeechLog가 기대하는 형태로 타입 지정
   const [speechLog, setSpeechLog] = useState<SpeechEntry[]>([]);
+
+  const handleDownload = async () => {
+    try {
+      const storedFileName = `recordings/${meetingId}.mp4`;
+      const url = `${BASE_URL}/v1/file/download/${encodeURIComponent(storedFileName)}`;
+
+      // 파일 스트림을 blob으로 받기
+      const res = await axios.get(url, {
+        responseType: "blob",
+        withCredentials: true, // 쿠키 인증 사용하는 경우 필수
+      });
+
+      // blob → 임시 URL → 다운로드 트리거
+      const blobUrl = window.URL.createObjectURL(new Blob([res.data]));
+      let filename = `recordings/${meetingId}.mp4`;
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(blobUrl);
+    } catch (e) {
+      console.error("다운로드 실패:", e);
+      alert("파일 다운로드 중 오류가 발생했습니다.");
+    }
+  };
 
   useEffect(() => {
     if (!meetingId) return;
@@ -124,6 +153,7 @@ const MeetingResult = () => {
             { label: "데이터 크기", value: "—" },
           ]}
         />
+        <button onClick={handleDownload}>다운로드</button>
       </div>
 
       <div className="resultsave-section">

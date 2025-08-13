@@ -78,7 +78,7 @@ app.post("/livekit/webhook", async (req, res) => {
 
 // Start a recording
 app.post("/recordings/start", async (req, res) => {
-  const { roomName } = req.body;
+  const { meetingId } = req.body;
 
   if (!roomName) {
     return res.status(400).json({ errorMessage: "roomName is required" });
@@ -97,7 +97,7 @@ app.post("/recordings/start", async (req, res) => {
   // The room name, time and room ID in the file path help to organize the recordings
   const fileOutput = new EncodedFileOutput({
     fileType: EncodedFileType.MP4,
-    filepath: `${RECORDINGS_PATH}/{room_name}-{time}-{room_id}`,
+    filepath: `${RECORDINGS_PATH}/${meetingId}`,
     disableManifest: true,
   });
 

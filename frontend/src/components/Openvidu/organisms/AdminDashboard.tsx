@@ -378,14 +378,14 @@ function AdminDashboard({
       // 스트리밍 시작 직후 트랙 publish가 settle 되도록 아주 짧게 대기(선택)
       await new Promise((r) => setTimeout(r, 300));
       await axios.post(`${RECORDING_BASE}/start`, {
-        roomName: room.name,
+        meetingId: roomId,
       });
       setIsRecording(true);
       console.log("🎥 자동 녹화 시작");
     } catch (e) {
       console.error("자동 녹화 시작 실패:", e);
     }
-  }, [room, isRecording, setIsRecording]);
+  }, [room, roomId, isRecording, setIsRecording]);
 
   const stopRecordingIfAny = useCallback(async () => {
     if (!room?.name || !isRecording) return;
