@@ -181,6 +181,8 @@ function AdminDashboard({
       try {
         const msg = JSON.parse(new TextDecoder().decode(payload));
         const msgRoomId = msg.roomId ?? msg.meetingId;
+        console.log(msgRoomId)
+        console.log(roomId)
         if (msg.type === "speaking-request" && msgRoomId === roomId) {
           setSpeakingRequests(prev =>
             prev.includes(msg.participant) ? prev : [...prev, msg.participant]
