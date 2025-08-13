@@ -227,7 +227,7 @@ public class ChatServiceImpl implements ChatService {
         Map<String, Object> requestBody = new HashMap<>();
         requestBody.put("model", "gpt-4.1-mini");
         requestBody.put("messages", conversationHistory);
-        requestBody.put("max_tokens", 150);
+        requestBody.put("max_tokens", 300);
         requestBody.put("temperature", 0.3);
 
         try {
