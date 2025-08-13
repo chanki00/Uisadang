@@ -21,6 +21,10 @@ import "./AdminDashboard.css";
 
 const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
 
+// 녹화 서버(프록시) 베이스 경로: 환경변수로 오버라이드 가능, 기본은 Nginx 프록시(/recordings)
+const RECORDING_BASE =
+  (import.meta.env.VITE_RECORDING_BASE_URL?.replace(/\/$/, "")) || "/recordings";
+
 // ----- 타입 -----
 type VoteStatus = "대기중" | "진행중" | "완료";
 type VoteType = "보통결의" | "특별결의";
@@ -373,7 +377,7 @@ function AdminDashboard({
     try {
       // 스트리밍 시작 직후 트랙 publish가 settle 되도록 아주 짧게 대기(선택)
       await new Promise((r) => setTimeout(r, 300));
-      await axios.post("http://localhost:6081/recordings/start", {
+      await axios.post(`${RECORDING_BASE}/start`, {
         roomName: room.name,
       });
       setIsRecording(true);
@@ -386,7 +390,7 @@ function AdminDashboard({
   const stopRecordingIfAny = useCallback(async () => {
     if (!room?.name || !isRecording) return;
     try {
-      await axios.post("http://localhost:6081/recordings/stop", {
+      await axios.post(`${RECORDING_BASE}/stop`, {
         roomName: room.name,
       });
       setIsRecording(false);
@@ -410,9 +414,9 @@ function AdminDashboard({
             <button onClick={stopStreaming}>스트리밍 종료</button>
           )}
           {!isRecording ? (
-            <button onClick={() => setIsRecording(true)}>녹화 시작</button>
+            <button onClick={ensureRecordingRunning}>녹화 시작</button>
           ) : (
-            <button onClick={() => setIsRecording(false)}>녹화 종료</button>
+            <button onClick={stopRecordingIfAny}>녹화 종료</button>
           )}
         </div>
       </header>
@@ -522,7 +526,7 @@ function AdminDashboard({
               );
             })}
           </div>
-        </aside> 
+        </aside>
       </main>
     </div>
   );
