@@ -241,9 +241,10 @@ public class ChatServiceImpl implements ChatService {
                 String aiAnswer = response.get("choices").get(0).get("message").get("content").asText();
 
                // AI 응답 후처리: 불필요한 특수문자 제거 (개행 허용)
-                aiAnswer = aiAnswer
-                .replaceAll("[^가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z0-9\\s.,?!\n]", "")
+               aiAnswer = aiAnswer
+                .replaceAll("[^가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z0-9\\r\\n\\s.,?!]", "")
                 .trim();
+
 
                 conversationHistory.add(new ChatMessageDto("assistant", aiAnswer));
 
