@@ -3,11 +3,12 @@ import { useMeetingDetail } from '../../hooks/useMeetingDetail';
 import { useAgendaList } from '../../hooks/useAgendaList';
 import JoinButton from "./JoinButton";
 import '../../styles/ScheduleDetailPage.css';
+import VoteModal from "../../components/Openvidu/molecules/VoteModal";
 
 import dayjs from 'dayjs';
 import 'dayjs/locale/ko';
-import React from "react"; // 한국어
-
+// import React from "react"; // 한국어
+import React, { useMemo, useState } from 'react'; // ✅ useState 추가
 dayjs.locale('ko');
 
 
@@ -20,10 +21,54 @@ export default function ScheduleDetailPage() {
     const { data: meeting, loading: meetingLoading } = useMeetingDetail(meetingIdNum);
     const { agendas, loading: agendaLoading } = useAgendaList(meetingIdNum);
 
+    // ✅ 모달 on/off
+    const [isVoteOpen, setIsVoteOpen] = useState(false);
+
+    // ✅ 날짜/상태 분기
+    const meetingTime = useMemo(() => (meeting?.datetime ? dayjs(meeting.datetime) : null), [meeting?.datetime]);
+    const isToday = meetingTime ? meetingTime.isSame(dayjs(), 'day') : false;
+    const isFuture = meetingTime ? meetingTime.isAfter(dayjs(), 'day') : false;
+    // const isPast = meetingTime ? meetingTime.isBefore(dayjs(), 'day') : false; // 필요시 사용
+
     if (meetingLoading || agendaLoading) return <div>로딩 중...</div>;
     const formattedDate = meeting?.datetime
         ? dayjs(meeting.datetime).format('YYYY년 M월 D일 dddd A h시')
         : '';
+    // ✅ 지금 시각
+    const now = dayjs();
+
+    // ✅ 백엔드가 사전투표 기간을 내려주는 경우 우선 사용
+    const apiStart = meeting?.preVoteStart ? dayjs(meeting.preVoteStart) : null;
+    const apiEnd   = meeting?.preVoteEnd   ? dayjs(meeting.preVoteEnd)   : null;
+
+// ✅ 없으면 관례 기본값: 주총 10일 전 09:00 ~ 주총 전날 17:00
+    const fallbackStart = meetingTime
+        ? meetingTime.startOf('day').subtract(10, 'day').hour(9).minute(0).second(0)
+        : null;
+    const fallbackEnd = meetingTime
+        ? meetingTime.startOf('day').subtract(1, 'day').hour(17).minute(0).second(0)
+        : null;
+
+    const preVoteStart = apiStart ?? fallbackStart;
+    const preVoteEnd   = apiEnd   ?? fallbackEnd;
+
+// ✅ 법적 종료 상한: '주총 전날 23:59:59' 보다 늦지 않게 캡
+    const legalEndCap = meetingTime
+        ? meetingTime.startOf('day').subtract(1, 'day').endOf('day')
+        : null;
+
+    const effectiveEnd = preVoteEnd && legalEndCap
+        ? dayjs.min(preVoteEnd, legalEndCap)
+        : preVoteEnd;
+
+// ✅ 버튼 분기에서 쓸 플래그
+    const isMeetingDay = !!meetingTime && meetingTime.isSame(now, 'day'); // 당일
+    const inPreVote =
+        !!preVoteStart &&
+        !!effectiveEnd &&
+        now.isAfter(preVoteStart) &&
+        now.isBefore(effectiveEnd.add(1, 'second')); // 경계 포함
+
 
     return (
         <>
@@ -37,9 +82,11 @@ export default function ScheduleDetailPage() {
                 <p><strong>개최 장소:</strong> {meeting?.location} </p>
             </p>
                 </div>
+
                 <div className="meeting-actions">
 
                 </div>
+
                 <div className="meeting-description">
             <p>{meeting?.description}</p>
                 </div>
@@ -52,8 +99,22 @@ export default function ScheduleDetailPage() {
                 <p><strong>영상:</strong> {meeting?.videoUrl?? '아직 없음'}</p>
 
             </div>
-                <div>
-                <JoinButton meetingIdNum={meetingIdNum} />
+                {/* 버튼 노출 규칙 */}
+                <div className="meeting-actions" style={{ display: 'flex', gap: 12 }}>
+                    {isMeetingDay && (
+                        <JoinButton meetingIdNum={meetingIdNum} />
+                    )}
+
+                    {inPreVote && !isMeetingDay && (
+                        <button
+                            className="btn btn-primary"
+                            onClick={() => setIsVoteOpen(true)}
+                            aria-label="사전투표 열기"
+                        >
+                            사전투표
+                        </button>
+                    )}
+                    {/* 그 외 케이스: 아무 버튼도 렌더하지 않음 */}
                 </div>
 
             <h3>안건 목록   </h3>
@@ -70,6 +131,19 @@ export default function ScheduleDetailPage() {
                 ))}
             </div>
             </div>
+
+            {/* ✅ 클릭 시에만 모달 마운트 = 자동 팝업 방지 */}
+            {isVoteOpen && (
+                <VoteModal
+                    isOpen={true}                     // 컴포넌트가 쓰는 prop 이름에 맞춰 조정 필요 시 here
+                    onClose={() => setIsVoteOpen(false)}
+                    meetingId={meetingIdNum}
+                    agendas={agendas}
+                    meetingTitle={meeting?.title}
+                    meetingDate={meeting?.datetime}
+                />
+            )}
+
         </>
     );
 }
