@@ -234,3 +234,29 @@
         gap: 12px;
     }
 }
+
+/* 긴 바 형태 버튼용 공통 클래스 (JoinButton 내부에서 사용) */
+.join-btn {
+    margin-top: 20px;
+    margin-bottom: 50px;
+    display: block;
+    width: 100%;
+    padding: 14px 18px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    background: #2F4C80;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: transform .02s ease, background-color .2s ease, box-shadow .2s ease;
+    box-shadow: 0 6px 18px rgba(47, 76, 128, .25);
+}
+.join-btn:hover { background: #3c5f9f; }
+.join-btn:active { transform: translateY(1px); }
+
+/* 반응형: 모바일에서 버튼이 헤더 아래로 내려오며 전체폭 사용 */
+@media (max-width: 768px) {
+    .header-grid {
+        grid-template-columns: 1fr;
+    }
