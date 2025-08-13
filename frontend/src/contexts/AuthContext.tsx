@@ -70,12 +70,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     }
 
     try {
-      await axiosInstance.post("/v1/member/logout");
+      // 쿠키 세션 쓰는 경우: withCredentials가 반드시 살아있어야 함
+      await axiosInstance.post(
+        "/v1/member/logout",
+        {},
+        { withCredentials: true }
+      );
     } catch (err) {
       console.error("로그아웃 실패:", err);
     } finally {
+      // ✅ 로컬 저장 토큰/헤더 제거 (JWT 쓰는 경우 방어적으로 제거)
+      localStorage.removeItem("accessToken");
+      try {
+        delete (axiosInstance.defaults.headers as any).common?.Authorization;
+      } catch {}
+
       setUser(null);
       setIsLoggedIn(false);
+
+      // ✅ 메모리 상태/쿼리 캐시 초기화를 위해 하드 리로드 추천
+      window.location.replace("/login"); // 또는 '/': 프로젝트 정책에 맞춰 변경
     }
   };
 
