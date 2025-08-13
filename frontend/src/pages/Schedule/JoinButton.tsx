@@ -1,5 +1,6 @@
 import { useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
+import '../../styles/ScheduleDetailPage.css'
 
 const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
 
@@ -33,7 +34,7 @@ function JoinButton({ meetingIdNum }: JoinButtonProps) {
     }
   };
 
-  return <button onClick={handleEnter}>회의장 입장</button>;
+  return <button className="join-btn" onClick={handleEnter}>회의장 입장</button>;
 }
 
 export default JoinButton;
