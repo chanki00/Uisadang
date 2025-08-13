@@ -78,82 +78,107 @@ const AgendaCard = ({
         {voteType && <span className="conf-agenda-type">{voteType}</span>}
       </div>
 
-        {/* 👇 여기부터 추가된 조건부 상세 정보 */}
-        {isOpen && (
-        <div className="agenda-detail">
-            {status === '대기중' && (
-            <p>해당 안건은 투표 예정 시간에 진행될 예정입니다.</p>
-            )}
+      {/* 👇 여기부터 추가된 조건부 상세 정보 */}
+      {isOpen && (
+        <>
+          {mode === "user" && (
+            <div className="agenda-detail">
+              {status === "대기중" && (
+                <p>해당 안건은 투표 예정 시간에 진행될 예정입니다.</p>
+              )}
 
-            {status === '진행중' &&  (
-            <div>
-                <p>정족수 현황: {quorumStatus ?? 0}% 충족</p>
-                <button onClick={handleVote}>투표하기</button>
-                {isDelegate && (
-                  <button onClick={handleProxyVote} style={{ marginLeft: 8 }}>
-                    대리인 투표하기
-                  </button>
-                )}
-            </div>
-            )}
-
-            {status === '완료' && (
-            <div>
-                <h4>투표 결과 요약</h4>
-                <ul>
-                <li>찬성: {voteSummary?.찬성 ?? 0}%</li>
-                <li>반대: {voteSummary?.반대 ?? 0}%</li>
-                <li>기권: {voteSummary?.기권 ?? 0}%</li>
-                </ul>
-                <button onClick={openResultModal}>투표 결과 보기</button>
-                <div className="vote-history">
-                {voters?.map((v, i) => (
-                    <div key={i} className="voter-row">
-                    <span>{v.name}</span>
-                    <span>{v.vote}</span>
-                    <span>{v.shares}주</span>
-                    </div>
-                ))}
+              {status === "진행중" && (
+                <div>
+                  <p>정족수 현황: {quorumStatus ?? 0}% 충족</p>
+                  <button onClick={handleVote}>투표하기</button>
+                  {isDelegate && (
+                    <button
+                      onClick={handleProxyVote}
+                      style={{ marginLeft: 8 }}
+                    >
+                      대리인 투표하기
+                    </button>
+                  )}
                 </div>
+              )}
+
+              {status === "완료" && (
+                <div>
+                  <h4>투표 결과 요약</h4>
+                  <ul>
+                    <li>찬성: {voteSummary?.찬성 ?? 0}%</li>
+                    <li>반대: {voteSummary?.반대 ?? 0}%</li>
+                    <li>기권: {voteSummary?.기권 ?? 0}%</li>
+                  </ul>
+                  <button onClick={openResultModal}>투표 결과 보기</button>
+                  <div className="vote-history">
+                    {voters?.map((v, i) => (
+                      <div key={i} className="voter-row">
+                        <span>{v.name}</span>
+                        <span>{v.vote}</span>
+                        <span>{v.shares}주</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
-            )}
-            {/* ⬇️ 추가: 관리자 상세 제어 버튼 묶음 (기존 렌더 구조/텍스트는 손대지 않음) */}
-            {mode === 'admin' && (
-              <div className="admin-controls" style={{ marginTop: 12, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          )}
+
+          {/* ⬇️ 추가: 관리자 상세 제어 버튼 묶음 */}
+          {mode === "admin" && (
+            <div
+              className="admin-controls"
+              style={{
+                marginTop: 12,
+                display: "flex",
+                gap: 8,
+                flexWrap: "wrap"
+              }}
+            >
+              <button
+                onClick={onStartVote}
+                disabled={!!controlsDisabled || !isWaiting}
+              >
+                투표 시작
+              </button>
+              <button
+                onClick={onEndVote}
+                disabled={!!controlsDisabled || !isVoting}
+              >
+                투표 종료
+              </button>
+
+              {/* 구분선 */}
+              <span
+                style={{
+                  width: 1,
+                  background: "#e5e7eb",
+                  alignSelf: "stretch"
+                }}
+              />
+
+              {resultRevealed ? (
                 <button
-                  onClick={onStartVote}
-                  disabled={!!controlsDisabled || !isWaiting}
+                  onClick={onHideResults}
+                  disabled={!!controlsDisabled}
                 >
-                  투표 시작
+                  결과 숨기기
                 </button>
+              ) : (
                 <button
-                  onClick={onEndVote}
-                  disabled={!!controlsDisabled || !isVoting}
+                  onClick={onRevealResults}
+                  disabled={!!controlsDisabled || !isFinished}
                 >
-                  투표 종료
+                  결과 공개
                 </button>
-                {/* 구분선 가벼운 시각 처리 */}
-                <span style={{ width: 1, background: '#e5e7eb', alignSelf: 'stretch' }} />
-                {resultRevealed ? (
-                  <button
-                    onClick={onHideResults}
-                    disabled={!!controlsDisabled}
-                  >
-                    결과 숨기기
-                  </button>
-                ) : (
-                  <button
-                    onClick={onRevealResults}
-                    disabled={!!controlsDisabled || !isFinished}
-                  >
-                    결과 공개
-                  </button>
-                )}
-                <button onClick={openResultModal}>결과 보기</button>
-              </div>
-            )}
-        </div>
-        )}
+              )}
+
+              <button onClick={openResultModal}>결과 보기</button>
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 };

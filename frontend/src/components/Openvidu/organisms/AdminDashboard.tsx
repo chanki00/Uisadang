@@ -433,18 +433,7 @@ function AdminDashboard({
     <div className="admin-dashboard">
       <header className="admin-header">
         <h2>관리자 대시보드</h2>
-        <div className="admin-actions">
-          {!isStreaming ? (
-            <button onClick={startStreaming}>스트리밍 시작</button>
-          ) : (
-            <button onClick={stopStreaming}>스트리밍 종료</button>
-          )}
-          {!isRecording ? (
-            <button onClick={ensureRecordingRunning}>녹화 시작</button>
-          ) : (
-            <button onClick={stopRecordingIfAny}>녹화 종료</button>
-          )}
-        </div>
+        <button>총회 종료</button>
       </header>
 
       <section className="admin-summary-boxes">
@@ -456,7 +445,22 @@ function AdminDashboard({
       <main className="admin-main">
         {/* {총회 안건 제어} */}
         <section className="admin-left">
-          <h3>안건 관리</h3>
+          <div className="agenda-section">
+            <div className="tabRow">
+              <div className="tab-container">
+                {["전체", "대기중", "진행중", "완료"].map((label) => (
+                  <button
+                    key={label}
+                    className={`tab-btn ${activeTab === label ? "active" : ""}`}
+                    onClick={() =>
+                      setActiveTab(label as "전체" | VoteStatus)
+                    }
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className="agenda-list">
               {(filteredAgenda as AgendaUI[]).map((ag) => (
                 <AgendaCard
@@ -479,6 +483,7 @@ function AdminDashboard({
                 />
               ))}
             </div>
+          </div>
 
             <div className="admin-speaking">
               <h3>발언 요청 관리</h3>
