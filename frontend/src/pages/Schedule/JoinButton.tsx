@@ -1,5 +1,6 @@
 import { useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
+import axiosInstance from '../../hooks/axiosInstance';
 import '../../styles/ScheduleDetailPage.css'
 
 const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
@@ -13,7 +14,7 @@ function JoinButton({ meetingIdNum }: JoinButtonProps) {
 
   const handleEnter = async () => {
     try {
-      const { data } = await axios.post(`${BASE_URL}/v1/room/${meetingIdNum}/join`);
+      const { data } = await axiosInstance.post(`/v1/room/${meetingIdNum}/join`);
 
       // 새로고침 대비해서 sessionStorage에 저장
       sessionStorage.setItem("meeting.join", JSON.stringify({

@@ -352,18 +352,17 @@ function ConferenceRoom({
                   </button>
                 ))}
               </div>
-
-              <div className="vote-actions">
-                <button onClick={() => selectedAgenda && openVoteModal(selectedAgenda)}>
-                  투표하기
-                </button>
-                <button onClick={() => selectedAgenda && openVoteResult(selectedAgenda)}>
-                  결과 확인
-                </button>
-              </div>
+              <button className="exitBtn"
+                onClick={() => {
+                room?.removeAllListeners();
+                room?.disconnect();
+                setRoom?.(undefined);
+                }}>
+                회의장 나가기
+              </button>
             </div>
 
-            <div className="agenda-grid">
+            <div className="agenda-list">
               {(filteredAgenda as AgendaUI[]).map((ag) => (
                 <AgendaCard
                   key={ag.id}
@@ -373,7 +372,8 @@ function ConferenceRoom({
                   status={ag.status}
                   voteType={ag.voteType}
                   isActive={ag.id === activeVotingAgendaId}
-                  quorumStatus={0}                 // 정족수 퍼센트가 있으면 매핑
+                  quorumStatus={0}
+                  mode="user"                 // 정족수 퍼센트가 있으면 매핑
                   handleVote={() => openVoteModal(ag)}
                   openResultModal={() => openVoteResult(ag)}
                   isDelegate={false}
