@@ -35,7 +35,6 @@ public class ChatServiceImpl implements ChatService {
         this.redisTemplate = redisTemplate;
         this.objectMapper = new ObjectMapper();
     }
-
     @Override
     public String getChatResponse(Long userId, String userMessage) {
 
@@ -45,24 +44,24 @@ public class ChatServiceImpl implements ChatService {
         List<Object> rawHistory = listOps.range(conversationKey, 0, -1);
         List<ChatMessageDto> conversationHistory = objectMapper.convertValue(rawHistory, new TypeReference<>() {});
 
-        // 대화 시작 시, 챗봇의 역할을 정의하는 시스템 메시지 추가
         if (conversationHistory.isEmpty()) {
+            // [수정 1] 시스템 프롬프트 강화
             String systemMessage = """
-                당신은 상법 및 주주총회 전문 AI입니다. 아래 규칙을 반드시 지켜 답변하세요.
-                답변은 반드시 30자 이내로 핵심만 간결하게 전달할 것.
-                전문 분야가 아닌 질문에는 반드시 '모르겠습니다'라고만 답변할 것
+                당신은 상법 전문 AI입니다. 아래 규칙을 반드시 준수하세요.
+                1. 답변은 30자 이내의 핵심만 간결하게 한 문장으로 하세요.
+                2. 답변에 따옴표나 특수문자를 절대 사용하지 마세요.
+                3. 전문 분야가 아니면, 반드시 '모르겠습니다'라고만 답변하세요.
             """;
             conversationHistory.add(new ChatMessageDto("system", systemMessage));
         }
 
-        // 사용자의 새 메시지 기록에 추가
         conversationHistory.add(new ChatMessageDto("user", userMessage));
 
-        // AI API 요청 본문 생성
         Map<String, Object> requestBody = new HashMap<>();
         requestBody.put("model", "gpt-4.1-mini");
         requestBody.put("messages", conversationHistory);
-        requestBody.put("max_tokens", 4096);
+        // [수정 2] max_tokens 값 대폭 감소
+        requestBody.put("max_tokens", 150);
         requestBody.put("temperature", 0.3);
 
         try {
@@ -75,7 +74,9 @@ public class ChatServiceImpl implements ChatService {
             if (response != null && response.has("choices") && !response.get("choices").isEmpty()) {
                 String aiAnswer = response.get("choices").get(0).get("message").get("content").asText();
 
-                // AI 답변을 대화 기록에 추가하고 Redis에 저장
+                // [수정 3] AI 응답 후처리: 불필요한 특수문자 제거
+                aiAnswer = aiAnswer.replaceAll("[^가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z0-9\\s.,?!]", "").trim();
+
                 conversationHistory.add(new ChatMessageDto("assistant", aiAnswer));
 
                 redisTemplate.delete(conversationKey);
@@ -90,4 +91,5 @@ public class ChatServiceImpl implements ChatService {
         }
         return "유효한 응답을 받지 못했습니다.";
     }
+
 }
