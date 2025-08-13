@@ -135,7 +135,7 @@
   grid-template-columns: 1fr 1fr;
   gap:10px 16px;
 }
-.agenda-item{ display:flex; gap:10px; align-items:center; font-size:14px; }
+.agenda-item{ gap:10px; align-items:center; font-size:14px; }
 
 /* 반응형: 태블릿 이하 1열로 자연스럽게 */
 @media (max-width: 1140px){

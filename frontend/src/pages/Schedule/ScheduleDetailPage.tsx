@@ -68,7 +68,7 @@ export default function ScheduleDetailPage() {
                         </div>
                     </div>
                 ))}
-            </div>
+            </div>fir
             </div>
         </>
     );

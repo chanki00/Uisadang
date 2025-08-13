@@ -246,7 +246,7 @@ input {
     font-size: 14px;
     font-weight: 500;
     color: white;
-    width: 50px;
+    width: 60px;
 }
 
 .edit-button {
@@ -331,3 +331,41 @@ input {
     border-color: #e74c3c;
     color: #fff;
 }
+
+/* --- 참여 이력 카드 그리드 --- */
+.participation-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+}
+
+.meeting-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: #fff;
+    cursor: pointer;
+    transition: box-shadow .2s, transform .1s;
+}
+.meeting-card:hover { box-shadow: 0 6px 18px rgba(0,0,0,.08); transform: translateY(-1px); }
+
+.meeting-thumb {
+    width: 64px; height: 64px; border-radius: 10px; object-fit: cover; flex: 0 0 64px;
+    background: #f3f4f6;
+    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px;
+}
+.meeting-thumb.placeholder { background: linear-gradient(135deg,#eef2ff,#f5f3ff); }
+
+.meeting-meta { display: flex; flex-direction: column; gap: 4px; }
+.meeting-title { font-weight: 600; }
+.meeting-datetime { font-size: 12px; color: #6b7280; }
+.replay-link { font-size: 12px; text-decoration: underline; }
+.no-video { font-size: 12px; color: #9ca3af; }
+
+.empty-state { padding: 16px; color: #6b7280; }
+
+/* --- 투표 모달 요약 --- */
+.vote-total { margin-top: 8px; font-weight: 600; }
