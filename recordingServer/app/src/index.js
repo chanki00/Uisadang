@@ -97,7 +97,7 @@ app.post("/recordings/start", async (req, res) => {
   // The room name, time and room ID in the file path help to organize the recordings
   const fileOutput = new EncodedFileOutput({
     fileType: EncodedFileType.MP4,
-    filepath: `${RECORDINGS_PATH}/${meetingId}`,
+    filepath: `${RECORDINGS_PATH}/${meetingId}.mp4`,
     disableManifest: true,
   });
 
