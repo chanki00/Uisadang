@@ -252,6 +252,7 @@ const DocumentUploadInner: React.FC<{ uploadType: UploadType; meetingId: number 
             !!file &&
             jujuNum) ||
         (uploadType === 'notarization' &&
+            authenticated &&  // ✅ 여기 추가
             nationality &&
             Number(delegatedStocks) > 0 &&
             !!file &&
