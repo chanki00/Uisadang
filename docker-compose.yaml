@@ -43,7 +43,7 @@ services:
   postgres:
     image: postgres:15
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     environment:
       - POSTGRES_USER=${POSTGRES_USER}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
@@ -60,17 +60,13 @@ services:
     volumes:
       - jenkins-data:/var/jenkins_home
       - /var/run/docker.sock:/var/run/docker.sock
-      - /usr/bin/docker:/usr/bin/docker                
+      - /usr/bin/docker:/usr/bin/docker
       - /usr/local/bin/docker-compose:/usr/local/bin/docker-compose
 
     environment:
       - JENKINS_OPTS=--prefix=/jenkins
     restart: unless-stopped
 
-
-  
-
-  
 volumes:
   postgres-data:
   mongo-data:
