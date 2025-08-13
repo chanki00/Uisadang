@@ -203,29 +203,34 @@ const DocumentUploadInner: React.FC<{ uploadType: UploadType; meetingId: number 
             } else if (uploadType === 'split_vote') {
                 const now = new Date().toISOString();
                 if (!uploaded) throw new Error('파일 업로드 결과가 없습니다.');
-                await postSplitVote({
-                        agendaIds: selectedAgendaIds,      // ✅ 배열로 한 번에
-                        meetingId,
-                        jujuNum,
-                        requestedAt: now,
-                        stocks: Number(stocks),
-                        status: '대기',
-                        fileName: uploaded.fileName,
-                        filePath: uploaded.filePath,
-                });
-            } else if (uploadType === 'proxy' || uploadType === 'notarization') {
-                await postProxyFile({
+
+                // 1) agendaIds 중복 제거 + 유효값만
+                const agendaIds = Array.from(
+                    new Set(selectedAgendaIds.map((n) => Math.trunc(n)).filter((n) => Number.isFinite(n) && n > 0))
+                );
+                if (agendaIds.length === 0) throw new Error('선택된 안건이 없습니다.');
+
+                // 2) stocks 정수화
+                const stocksNum = Math.trunc(Number(stocks));
+                if (!stocksNum || stocksNum <= 0) throw new Error('행사할 주식 수가 올바르지 않습니다.');
+
+                // 3) 서버가 받는 필드만 포함 (status/rejectionReason/approvedAt 제외)
+                const payload = {
+                    agendaIds,
                     meetingId,
                     jujuNum,
-                    delegatedStocks: Number(delegatedStocks),
-                    proxyType: uploadType === 'notarization' ? '공증' : '일반',
-                    status: '대기',
-                    submittedAt: new Date().toISOString(),
-                    nationality: uploadType === 'notarization' ? nationality : undefined,
-                    ...(uploaded ?? {}), // 업로드는 필수라 null 아닐 예정
-                });
-            }
+                    requestedAt: now,
+                    stocks: stocksNum,
+                    fileName: uploaded.fileName,
+                    filePath: uploaded.filePath,
+                };
 
+                // documents.ts 타입 시그니처를 바꾸지 않기 위해 캐스팅만 적용
+                // -> 실제 전송 JSON에는 위 payload의 키들만 포함됨
+                await postSplitVote(payload as any);
+
+                alert('제출이 완료되었습니다.');
+            }
             alert('제출이 완료되었습니다.');
         } catch (err: any) {
             console.error(err);
