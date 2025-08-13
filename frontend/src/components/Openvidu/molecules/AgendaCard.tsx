@@ -21,10 +21,44 @@ interface Props {
   activeVotingAgendaId?: number | null;
   isDelegate?: boolean;
   handleProxyVote?: () => void; 
+  mode?: "admin" | "user";
+  resultRevealed?: boolean;
+  onStartVote?: () => void;
+  onEndVote?: () => void;
+  onRevealResults?: () => void;
+  onHideResults?: () => void;
+  controlsDisabled?: boolean;
 }
 
-const AgendaCard = ({ id, title, description, status, voteType, isActive, voteSummary, quorumStatus,voters,handleVote,openResultModal,activeVotingAgendaId,isDelegate,handleProxyVote }: Props) => {
+const AgendaCard = ({
+  id,
+  title,
+  description,
+  status,
+  voteType,
+  isActive,
+  voteSummary,
+  quorumStatus,
+  voters,
+  handleVote,
+  openResultModal,
+  activeVotingAgendaId,
+  isDelegate,
+  handleProxyVote,
+
+  // ⬇️ 관리자용 props를 추가로 구조분해 (기존 동작 변경 없음)
+  mode,
+  resultRevealed,
+  onStartVote,
+  onEndVote,
+  onRevealResults,
+  onHideResults,
+  controlsDisabled,
+}: Props) => {
   const [isOpen, setIsOpen] = useState(false);
+  const isWaiting = status === '대기중';
+  const isVoting = status === '진행중';
+  const isFinished = status === '완료';
 
   return (
     <div className={`conf-agenda-card ${isActive ? 'active' : ''}`}>
@@ -82,6 +116,41 @@ const AgendaCard = ({ id, title, description, status, voteType, isActive, voteSu
                 ))}
                 </div>
             </div>
+            )}
+            {/* ⬇️ 추가: 관리자 상세 제어 버튼 묶음 (기존 렌더 구조/텍스트는 손대지 않음) */}
+            {mode === 'admin' && (
+              <div className="admin-controls" style={{ marginTop: 12, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <button
+                  onClick={onStartVote}
+                  disabled={!!controlsDisabled || !isWaiting}
+                >
+                  투표 시작
+                </button>
+                <button
+                  onClick={onEndVote}
+                  disabled={!!controlsDisabled || !isVoting}
+                >
+                  투표 종료
+                </button>
+                {/* 구분선 가벼운 시각 처리 */}
+                <span style={{ width: 1, background: '#e5e7eb', alignSelf: 'stretch' }} />
+                {resultRevealed ? (
+                  <button
+                    onClick={onHideResults}
+                    disabled={!!controlsDisabled}
+                  >
+                    결과 숨기기
+                  </button>
+                ) : (
+                  <button
+                    onClick={onRevealResults}
+                    disabled={!!controlsDisabled || !isFinished}
+                  >
+                    결과 공개
+                  </button>
+                )}
+                <button onClick={openResultModal}>결과 보기</button>
+              </div>
             )}
         </div>
         )}
