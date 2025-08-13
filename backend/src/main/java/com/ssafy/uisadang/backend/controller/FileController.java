@@ -41,14 +41,14 @@ public class FileController {
        return fileService.downloadFile(storedFileName);
    }
 
-   @Operation(summary = "파일 삭제", description = "S3에 저장된 파일을 삭제합니다.")
-   @DeleteMapping("/delete/{storedFileName}")
-   public ResponseEntity<Void> deleteFile(
-           @Parameter(description = "삭제할 파일의 S3 내 저장 이름", required = true)
-           @PathVariable String storedFileName
-   ) {
-       fileService.deleteFile(storedFileName);
-       return ResponseEntity.noContent().build();
-   }
+//    @Operation(summary = "파일 삭제", description = "S3에 저장된 파일을 삭제합니다.")
+//    @DeleteMapping("/delete/{storedFileName}")
+//    public ResponseEntity<Void> deleteFile(
+//            @Parameter(description = "삭제할 파일의 S3 내 저장 이름", required = true)
+//            @PathVariable String storedFileName
+//    ) {
+//        fileService.deleteFile(storedFileName);
+//        return ResponseEntity.noContent().build();
+//    }
 
 }
