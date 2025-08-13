@@ -80,11 +80,11 @@ app.post("/livekit/webhook", async (req, res) => {
 app.post("/recordings/start", async (req, res) => {
   const { meetingId } = req.body;
 
-  if (!roomName) {
-    return res.status(400).json({ errorMessage: "roomName is required" });
+  if (!meetingId) {
+    return res.status(400).json({ errorMessage: "meetingId is required" });
   }
 
-  const activeRecording = await getActiveRecordingByRoom(roomName);
+  const activeRecording = await getActiveRecordingByRoom(meetingId);
 
   // Check if there is already an active recording for this room
   if (activeRecording) {
@@ -103,7 +103,7 @@ app.post("/recordings/start", async (req, res) => {
 
   try {
     // Start a RoomCompositeEgress to record all participants in the room
-    const egressInfo = await egressClient.startRoomCompositeEgress(roomName, {
+    const egressInfo = await egressClient.startRoomCompositeEgress(meetingId, {
       file: fileOutput,
     });
     const recording = {
