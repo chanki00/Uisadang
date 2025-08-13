@@ -36,7 +36,7 @@ public class FileServiceImpl implements FileService {
    public FileUploadResultDto uploadFile(MultipartFile file) throws IOException {
        String originalFileName = file.getOriginalFilename();
        // [참고] 사용자님의 로직에 따라 저장 파일명에 원본 파일명을 포함합니다.
-       String storedFileName = String.valueOf(UUID.randomUUID()) + "_" + originalFileName;
+       String storedFileName = "uploads/" + String.valueOf(UUID.randomUUID()) + "_" + originalFileName;
 
        ObjectMetadata metadata = new ObjectMetadata();
        metadata.setContentLength(file.getSize());
