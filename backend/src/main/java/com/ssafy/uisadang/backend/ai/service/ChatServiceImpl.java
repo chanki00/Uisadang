@@ -45,12 +45,14 @@ public class ChatServiceImpl implements ChatService {
         List<ChatMessageDto> conversationHistory = objectMapper.convertValue(rawHistory, new TypeReference<>() {});
 
         if (conversationHistory.isEmpty()) {
-            // [수정 1] 시스템 프롬프트 강화
             String systemMessage = """
-                당신은 상법 전문 AI입니다. 아래 규칙을 반드시 준수하세요.
+                당신은 주주총회 실무 전문 AI입니다.
+                '주주제안서', '사전질의서', '위임장', '공증위임장', '불통일투표'를 포함한 주주총회 관련 법률 용어와 절차에 대해 설명합니다.
+
+                아래 규칙을 반드시 준수하세요:
                 1. 답변은 30자 이내의 핵심만 간결하게 한 문장으로 하세요.
-                2. 답변에 따옴표나 특수문자를 절대 사용하지 마세요.
-                3. 전문 분야가 아니면, 반드시 '모르겠습니다'라고만 답변하세요.
+                2. 답변에 따옴표나 불필요한 특수문자를 사용하지 마세요.
+                3. 위에 명시된 전문 분야가 아니면, 반드시 '모르겠습니다'라고만 답변하세요.
             """;
             conversationHistory.add(new ChatMessageDto("system", systemMessage));
         }
@@ -60,7 +62,6 @@ public class ChatServiceImpl implements ChatService {
         Map<String, Object> requestBody = new HashMap<>();
         requestBody.put("model", "gpt-4.1-mini");
         requestBody.put("messages", conversationHistory);
-        // [수정 2] max_tokens 값 대폭 감소
         requestBody.put("max_tokens", 150);
         requestBody.put("temperature", 0.3);
 
