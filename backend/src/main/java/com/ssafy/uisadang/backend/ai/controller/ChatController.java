@@ -38,10 +38,10 @@ public class ChatController {
         // 주입받은 사용자 정보에서 userId 추출
         Long userId = customUser.getId();
 
-        if(userId!= 41){
-            // 임시로 나만 되도록
-            return ResponseEntity.notFound().build();
-        }
+//        if(userId!= 41){
+//            // 임시로 나만 되도록
+//            return ResponseEntity.notFound().build();
+//        }
 
         // Service 호출 시 userId 전달
         String botResponse = chatService.getChatResponse(userId, request.getMessage());
