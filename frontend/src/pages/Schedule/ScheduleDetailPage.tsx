@@ -34,41 +34,6 @@ export default function ScheduleDetailPage() {
     const formattedDate = meeting?.datetime
         ? dayjs(meeting.datetime).format('YYYY년 M월 D일 dddd A h시')
         : '';
-    // ✅ 지금 시각
-    const now = dayjs();
-
-    // ✅ 백엔드가 사전투표 기간을 내려주는 경우 우선 사용
-    const apiStart = meeting?.preVoteStart ? dayjs(meeting.preVoteStart) : null;
-    const apiEnd   = meeting?.preVoteEnd   ? dayjs(meeting.preVoteEnd)   : null;
-
-// ✅ 없으면 관례 기본값: 주총 10일 전 09:00 ~ 주총 전날 17:00
-    const fallbackStart = meetingTime
-        ? meetingTime.startOf('day').subtract(10, 'day').hour(9).minute(0).second(0)
-        : null;
-    const fallbackEnd = meetingTime
-        ? meetingTime.startOf('day').subtract(1, 'day').hour(17).minute(0).second(0)
-        : null;
-
-    const preVoteStart = apiStart ?? fallbackStart;
-    const preVoteEnd   = apiEnd   ?? fallbackEnd;
-
-// ✅ 법적 종료 상한: '주총 전날 23:59:59' 보다 늦지 않게 캡
-    const legalEndCap = meetingTime
-        ? meetingTime.startOf('day').subtract(1, 'day').endOf('day')
-        : null;
-
-    const effectiveEnd = preVoteEnd && legalEndCap
-        ? dayjs.min(preVoteEnd, legalEndCap)
-        : preVoteEnd;
-
-// ✅ 버튼 분기에서 쓸 플래그
-    const isMeetingDay = !!meetingTime && meetingTime.isSame(now, 'day'); // 당일
-    const inPreVote =
-        !!preVoteStart &&
-        !!effectiveEnd &&
-        now.isAfter(preVoteStart) &&
-        now.isBefore(effectiveEnd.add(1, 'second')); // 경계 포함
-
 
     return (
         <>
@@ -99,13 +64,13 @@ export default function ScheduleDetailPage() {
                 <p><strong>영상:</strong> {meeting?.videoUrl?? '아직 없음'}</p>
 
             </div>
-                {/* 버튼 노출 규칙 */}
+                {/* ✅ 여기서 버튼 분기 처리 */}
                 <div className="meeting-actions" style={{ display: 'flex', gap: 12 }}>
-                    {isMeetingDay && (
+                    {isToday ? (
+                        // ⭕ 일정 당일: 총회입장 버튼만
                         <JoinButton meetingIdNum={meetingIdNum} />
-                    )}
-
-                    {inPreVote && !isMeetingDay && (
+                    ) : (
+                        // ❌ 일정 당일 아님: 투표(사전투표) 버튼
                         <button
                             className="btn btn-primary"
                             onClick={() => setIsVoteOpen(true)}
@@ -114,7 +79,18 @@ export default function ScheduleDetailPage() {
                             사전투표
                         </button>
                     )}
-                    {/* 그 외 케이스: 아무 버튼도 렌더하지 않음 */}
+
+                    {/* 필요하면 예정 상태에서 회의장 입장 버튼도 보여주기 (요구사항에 '예정 > 회의장입장 > 사전투표' 문구가 있어서 옵션으로 둠) */}
+                    {isFuture && (
+                        <button
+                            className="btn btn-secondary"
+                            onClick={() => setIsVoteOpen(true)}
+                            aria-label="예정 회의 사전투표 열기"
+                            title="예정 회의는 사전투표만 가능합니다"
+                        >
+                            사전투표
+                        </button>
+                    )}
                 </div>
 
             <h3>안건 목록   </h3>
