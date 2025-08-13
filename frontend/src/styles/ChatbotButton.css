@@ -110,7 +110,6 @@
 
 /* 입력창 */
 .chatbot-footer {
-    display: flex;
     border-top: 1px solid #ddd;
 }
 
@@ -125,7 +124,7 @@
     background: #4a90e2;
     color: white;
     border: none;
-    padding: 0 15px;
+    height: 30px;
     cursor: pointer;
 }
 
@@ -135,3 +134,35 @@
 }
 
 .chatbot-window { will-change: transform, opacity; }
+
+.chatbot-form {
+    display: flex;
+    align-items: flex-end;      /* 버튼과 하단선 맞춤 */
+    gap: 0;                     /* 간격 0 */
+    padding: 8px;               /* 바깥 여백만 */
+}
+
+.chatbot-form textarea {
+    flex: 1;
+    min-height: 28px;           /* 한 줄 높이 */
+    max-height: 120px;          /* JS와 동일한 최대치 */
+    resize: none;               /* 사용자가 모서리 드래그 못 하게 */
+    border: none;
+    outline: none;
+    padding: 8px 10px;
+    line-height: 1.4;
+    box-sizing: border-box;
+    overflow-y: hidden;         /* 최대치 넘으면 JS가 auto로 바꿈 */
+}
+/* 전송 버튼: 바로 붙게, 높이 맞춤 */
+.chatbot-form button {
+    margin-left: 0;             /* 간격 제거 */
+    border: none;
+    border-left: 1px solid #e5e7eb;
+    height: 36px;               /* textarea와 비슷하게 */
+    padding: 0 12px;
+    background: #4a90e2;
+    color: #fff;
+    cursor: pointer;
+    border-radius: 6px;
+}
