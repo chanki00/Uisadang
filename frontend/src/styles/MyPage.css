@@ -261,24 +261,6 @@ input {
     gap: 10px;
 }
 
-/* ---- 결과 버튼 스타일 ---- */
-.button.result-btn{
-  border: 1px solid #e5e7eb;
-  background: #f3f4f6;
-  color: #6b7280;
-}
-.button.result-btn.active{
-  background: #2563eb;      /* 활성화: 파랑 */
-  border-color: #2563eb;
-  color: #fff;
-}
-.button.result-btn:disabled{
-  opacity: .6;
-  cursor: not-allowed;
-  background: #f3f4f6;
-  color: #9ca3af;
-}
-
 /* ---- 서류관리 탭 빨간 점 ---- */
 .application-type-tabs .type-tab{
   position: relative;
@@ -297,4 +279,55 @@ input {
     opacity: .6;
     cursor: not-allowed;
     filter: grayscale(30%);
+}
+
+/* ===== 상태 뱃지 (외부 프레임워크 .badge 덮어쓰기) ===== */
+.application-history .badge {
+    padding: 4px 10px;
+    border-radius: 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #fff;
+    border: 0;
+}
+
+.application-history .badge.대기 {
+    background-color: #facc15 !important; /* 노랑 */
+    color: #111 !important;
+}
+.application-history .badge.승인 {
+    background-color: #22c55e !important; /* 초록 */
+}
+.application-history .badge.반려 {
+    background-color: #ef4444 !important; /* 빨강 */
+}
+
+/* ===== 결과/수정/삭제 버튼 상태 ===== */
+.button.result-btn{
+    border: 1px solid #e5e7eb;
+    background: #f3f4f6;
+    color: #6b7280;
+}
+.button.result-btn.active{           /* 결과 버튼 '활성' = 파랑 */
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #fff;
+}
+.button.result-btn:disabled{
+    opacity: .6;
+    cursor: not-allowed;
+    background: #f3f4f6;
+    color: #9ca3af;
+}
+
+/* 수정/삭제 전용 활성 색상 */
+.button.result-btn.edit-active{      /* 예정일 때: 수정 = 검정 */
+    background: #111;
+    border-color: #111;
+    color: #fff;
+}
+.button.result-btn.delete-active{    /* 예정일 때: 삭제 = 빨강 */
+    background: #e74c3c;
+    border-color: #e74c3c;
+    color: #fff;
 }

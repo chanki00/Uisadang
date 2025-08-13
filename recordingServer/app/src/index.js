@@ -110,7 +110,7 @@ app.post("/recordings/start", async (req, res) => {
     const egressInfo = await egressClient.startRoomCompositeEgress(roomName, {
       file: fileOutput,
     });
-    if (egressInfo.egressId) egressToMeeting.set(info.egressId, meetingId);
+    if (egressInfo.egressId) egressToMeeting.set(egressInfo.egressId, meetingId);
 
     const recording = {
       name: egressInfo?.fileResults?.[0]?.filename?.split("/")?.pop(),
@@ -133,10 +133,8 @@ app.post("/recordings/stop", async (req, res) => {
     return res.status(400).json({ errorMessage: "roomName is required" });
   }
 
-  const activeRecording = await getActiveRecordingByRoom(roomName);
-
-  // Check if there is an active recording for this room
-  if (!activeRecording) {
+  const activeEgressId = await getActiveRecordingByRoom(roomName);
+  if (!activeEgressId) {
     return res
       .status(409)
       .json({ errorMessage: "Recording not started for this room" });
@@ -144,7 +142,7 @@ app.post("/recordings/stop", async (req, res) => {
 
   try {
     // Stop the egress to finish the recording
-    const stopped = await egressClient.stopEgress(activeRecording);
+    const stopped = await egressClient.stopEgress(activeEgressId);
     const file = stopped.fileResults[0];
     const meetingId = egressToMeeting.get(activeEgressId);
     egressToMeeting.delete(activeEgressId);

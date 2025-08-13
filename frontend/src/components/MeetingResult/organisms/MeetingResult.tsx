@@ -60,7 +60,7 @@ const MeetingResult = () => {
   const handleDownload = async () => {
     try {
       const storedFileName = `recordings/${meetingId}.mp4`;
-      const url = `${BASE_URL}/v1/file/download/${storedFileName}`;
+      const url = `${BASE_URL}/v1/file/download?storedFileName=${encodeURIComponent(storedFileName)}`;
 
       // 파일 스트림을 blob으로 받기
       const res = await axios.get(url, {

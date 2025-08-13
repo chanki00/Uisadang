@@ -252,6 +252,20 @@ const AdminMypage: React.FC = () => {
         fetchJujuFiles();
     }, [selectedMeetingId]);
 
+    // 수정/삭제 핸들러 (return 위쪽에 추가)
+    const handleModify = (meetingId: number) => {
+        if (!meetingId) return;
+        navigate(`/modifymeeting/${meetingId}`);
+    };
+
+    const handleDelete = async (meetingId: number) => {
+        if (!meetingId) return;
+        if (window.confirm('정말 이 총회와 안건들을 모두 삭제하시겠습니까?')) {
+            await deleteMeetingWithAgendas(meetingId);
+        }
+    };
+
+
     // ===== 상태 변경 API(불통일/위임) =====
     const patchSplitVoteStatus = async (
         id: number,
@@ -586,13 +600,13 @@ const AdminMypage: React.FC = () => {
                                             onClick={() => {
                                                 setSelectedMeetingId(meeting.id);
                                                 const el = document.getElementById('doc-section');
-                                                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                                                if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'});
                                             }}
-                                            style={{ cursor: 'pointer', background: isSelected ? '#f6f7fb' : undefined }}
+                                            style={{cursor: 'pointer', background: isSelected ? '#f6f7fb' : undefined}}
                                         >
                                             <td>{meeting.title}</td>
                                             <td>{createdAt ? dayjs(createdAt).format('YYYY-MM-DD') : '-'}</td>
-                                            <td style={{ textTransform: 'none' }}>{rawStatus || '-'}</td>
+                                            <td style={{textTransform: 'none'}}>{rawStatus || '-'}</td>
 
                                             <td>
                                                 <div className="buttonedit" onClick={(e) => e.stopPropagation()}>
@@ -606,22 +620,18 @@ const AdminMypage: React.FC = () => {
                                                         결과
                                                     </button>
 
-                                                    {/* ✅ 수정/삭제: 예정일 때만 활성화 */}
                                                     <button
-                                                        className="button edit-button"
+                                                        className={`button result-btn ${isEditable ? 'edit-active' : ''}`}
                                                         disabled={!isEditable}
-                                                        title={isEditable ? '' : '예정 상태에서만 수정할 수 있습니다.'}
-                                                        onClick={() => navigate(`/modifymeeting/${meeting.id}`)}
+                                                        onClick={() => isEditable && handleModify(meeting.id)}
                                                     >
                                                         수정
                                                     </button>
-
                                                     <button
-                                                        className="button delete-button"
+                                                        className={`button result-btn ${isEditable ? 'delete-active' : ''}`}
                                                         disabled={!isEditable}
-                                                        title={isEditable ? '' : '예정 상태에서만 삭제할 수 있습니다.'}
                                                         onClick={() => {
-                                                            if (window.confirm('정말 이 총회와 안건들을 모두 삭제하시겠습니까?')) {
+                                                            if (isEditable && window.confirm('정말 이 총회와 안건들을 모두 삭제하시겠습니까?')) {
                                                                 deleteMeetingWithAgendas(meeting.id);
                                                             }
                                                         }}
@@ -711,7 +721,7 @@ const AdminMypage: React.FC = () => {
                                     <td>{agendaMap[doc.agendaId] || '로딩중'}</td>
                                     <td>{dayjs(doc.requestedAt).format('YYYY-MM-DD')}</td>
                                     <td>
-                                        <span className="badge">
+                                        <span className={`badge ${doc.status}`}>
                                             {doc.status === '대기' && '🟡 대기'}
                                             {doc.status === '승인' && '🟢 승인'}
                                             {doc.status === '반려' && '🔴 반려'}
@@ -756,7 +766,7 @@ const AdminMypage: React.FC = () => {
                                     <td>{meetingMap[doc.meetingId] || '로딩중'}</td>
                                     <td>{dayjs(doc.submittedAt).format('YYYY-MM-DD')}</td>
                                     <td>
-                                        <span className="badge">
+                                        <span className={`badge ${doc.status}`}>
                                             {doc.status === '대기' && '🟡 대기'}
                                             {doc.status === '승인' && '🟢 승인'}
                                             {doc.status === '반려' && '🔴 반려'}
@@ -808,7 +818,7 @@ const AdminMypage: React.FC = () => {
                                     <td>{doc.notaryOffice || '-'}</td>
                                     <td>{dayjs(doc.submittedAt).format('YYYY-MM-DD')}</td>
                                     <td>
-                                        <span className="badge">
+                                        <span className={`badge ${doc.status}`}>
                                             {doc.status === '대기' && '🟡 대기'}
                                             {doc.status === '승인' && '🟢 승인'}
                                             {doc.status === '반려' && '🔴 반려'}

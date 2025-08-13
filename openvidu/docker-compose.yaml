@@ -44,9 +44,9 @@ services:
     command: >
       redis-server --bind 0.0.0.0   
       --requirepass ${REDIS_PASSWORD:-}
-  depends_on:
-    setup:
-      condition: service_completed_successfully
+    depends_on:
+      setup:
+        condition: service_completed_successfully
 
   minio:
     image: docker.io/bitnami/minio:2025.5.24-debian-12-r1
