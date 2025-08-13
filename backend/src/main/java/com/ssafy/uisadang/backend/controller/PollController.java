@@ -1,26 +1,17 @@
 // PollController.java (SSE 엔드포인트 + 기존 REST, WebSocket 제거)
 package com.ssafy.uisadang.backend.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ssafy.uisadang.backend.dto.MemberDto;
-import com.ssafy.uisadang.backend.dto.VoteRequest;
 import com.ssafy.uisadang.backend.dto.EventPayloads.EndEvent;
 import com.ssafy.uisadang.backend.dto.EventPayloads.StartEvent;
 import com.ssafy.uisadang.backend.dto.EventPayloads.UpdateEvent;
+import com.ssafy.uisadang.backend.dto.VoteRequest;
 import com.ssafy.uisadang.backend.event.RedisEventPublisher;
 import com.ssafy.uisadang.backend.service.PollService;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.time.Instant;
 import java.util.Map;
@@ -105,6 +96,10 @@ public class PollController {
 
     @PostMapping("/end")
     public ResponseEntity<?> end(@RequestBody Map<String, Long> body) {
+        /**
+         * Todo: 종료할 때, 출석한 목록과 이해관계자 목록 가져와서 출석주식수에서 이해관계자의 의결권 수 빼야 함
+         */
+        
         Long agendaId = body.get("agendaId");
         if (agendaId == null) {
             return ResponseEntity.badRequest().body(Map.of("error", "agendaId가 필요합니다."));
