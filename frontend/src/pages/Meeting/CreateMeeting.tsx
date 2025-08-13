@@ -1,9 +1,12 @@
+// src/pages/.../CreateMeeting.tsx
 import React, { useState } from 'react';
 import '../../styles/CreateMeeting.css';
 import { useCreateMeeting } from '../../hooks/useCreateMeeting';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCreateAgenda } from '../../hooks/useCreateAgenda';
+import { useUploadFile } from '../../hooks/useUploadFile';
 import { useNavigate } from 'react-router-dom';
+import type { CreateMeetingRequest } from '../../types/MeetingRequest';
 
 const CreateMeeting: React.FC = () => {
     const [meeting, setMeeting] = useState({
@@ -18,11 +21,16 @@ const CreateMeeting: React.FC = () => {
         mode: '',
     });
 
+    const [agendas, setAgendas] = useState([{ title: '', description: '', type: '' }]);
+
+    // 파일 업로드 상태
+    const [attachment, setAttachment] = useState<File | null>(null);
+    const [uploadedMeta, setUploadedMeta] = useState<{ fileName: string; filePath: string } | null>(null);
+
     const { createMeeting, loading } = useCreateMeeting();
     const { user } = useAuth();
     const { createAgenda } = useCreateAgenda();
-
-    const [agendas, setAgendas] = useState([{ title: '', description: '', type: '' }]);
+    const { uploadFile, uploading } = useUploadFile();
 
     const isOffline = meeting.mode === 'offline';
     const navigate = useNavigate();
@@ -53,6 +61,22 @@ const CreateMeeting: React.FC = () => {
     const addAgenda = () => setAgendas(prev => [...prev, { title: '', description: '', type: '' }]);
     const removeAgenda = (idx: number) => setAgendas(prev => prev.filter((_, i) => i !== idx));
 
+    // 파일 선택 시 즉시 업로드
+    const onSelectFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const f = e.target.files?.[0] ?? null;
+        setAttachment(f);
+        setUploadedMeta(null);
+
+        if (!f) return;
+        try {
+            const meta = await uploadFile(f); // { fileName, filePath }
+            setUploadedMeta(meta);
+        } catch (err) {
+            alert('파일 업로드에 실패했습니다.');
+            console.error(err);
+        }
+    };
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!user) {
@@ -60,8 +84,16 @@ const CreateMeeting: React.FC = () => {
             return;
         }
 
+        // 업로드 파일 선택했는데 업로드 메타가 아직 없으면 차단
+        if (attachment && !uploadedMeta) {
+            alert('파일 업로드가 끝나지 않았습니다. 잠시 후 다시 시도하세요.');
+            return;
+        }
+
         const datetime = new Date(`${meeting.date}T${meeting.time}`);
-        const payload = {
+
+        // MeetingRequest 스펙에 맞춰 기본 payload 구성
+        const payload: CreateMeetingRequest = {
             title: meeting.title,
             companyName: meeting.companyName,
             description: meeting.description,
@@ -75,9 +107,17 @@ const CreateMeeting: React.FC = () => {
             datetime: datetime.toISOString(),
         };
 
+        // 백엔드가 회의 생성 시 파일 경로도 같이 받는 스펙이라면(키 이름 불명확 시 둘 다 포함)
+        if (uploadedMeta?.fileName && uploadedMeta?.filePath) {
+            (payload as any).fileName = uploadedMeta.fileName; // 카멜 케이스
+            (payload as any).filePath = uploadedMeta.filePath;
+            (payload as any).filename = uploadedMeta.fileName; // 로워케이스 호환
+            (payload as any).filepath = uploadedMeta.filePath;
+        }
+
         try {
             // 1) 총회 생성
-            const created = await createMeeting(payload);
+            const created = await createMeeting(payload as CreateMeetingRequest);
             const meetingId = created.id;
 
             // 2) 안건 생성
@@ -105,9 +145,7 @@ const CreateMeeting: React.FC = () => {
         <div className="meeting-container">
             <h2>총회 생성</h2>
 
-            <div className="info-box">
-                총회의 주요 정보를 입력해 주세요.
-            </div>
+            <div className="info-box">총회의 주요 정보를 입력해 주세요.</div>
 
             <form onSubmit={handleSubmit}>
                 <div className="form-row">
@@ -154,6 +192,14 @@ const CreateMeeting: React.FC = () => {
                         onChange={handleChange}
                         placeholder="총회의 목적, 주요 내용 등을 입력하세요"
                     />
+                </div>
+
+                {/* 관련 서류 업로드 */}
+                <div className="form-row">
+                    <label>관련 서류 업로드 (총회 식순, 재무제표 등)</label>
+                    <input type="file" onChange={onSelectFile} />
+                    {uploading && <small>업로드 중...</small>}
+                    {uploadedMeta && <small>업로드 완료: {uploadedMeta.fileName}</small>}
                 </div>
 
                 <div className="form-row">
@@ -228,8 +274,12 @@ const CreateMeeting: React.FC = () => {
                     <button type="button" className="back-button" onClick={handleGoBack}>
                         뒤로 가기
                     </button>
-                    <button type="submit" className="submit-button" disabled={loading}>
-                        {loading ? '처리 중...' : '총회 생성'}
+                    <button
+                        type="submit"
+                        className="submit-button"
+                        disabled={loading || uploading}
+                    >
+                        {loading || uploading ? '처리 중...' : '총회 생성'}
                     </button>
                 </div>
             </form>
