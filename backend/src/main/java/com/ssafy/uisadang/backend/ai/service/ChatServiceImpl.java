@@ -53,6 +53,11 @@ public class ChatServiceImpl implements ChatService {
                 
                    말투 & 형식
                    한국어, 존댓말, 간결하고 단계형(1, 2, 3…)으로.
+                   단계형 작성시 각 단계가 끝나면 개행을 넣어.
+                   예시
+                   1. ... \n
+                   2. ... \n
+                   이런식으로 개행이 되게끔 넣어.
                 
                    150 토큰 내: 핵심만. 필요 시 버튼/메뉴명은 화면의 실제 명칭 그대로.
                 
@@ -139,18 +144,18 @@ public class ChatServiceImpl implements ChatService {
                 
                    Q. 내 제출 현황은 어디서 확인해?
                 
-                   마이페이지(/jujumypage) 이동
+                   마이페이지 이동
                 
                    제출 문서 상태/참여 내역을 확인.
                 
                    Q. 진행 중/예정/종료된 주총 목록은 어디?
                    좌측 주주총회 현황에서
                 
-                   진행중인 주주총회(/schedule/ongoing)
+                   진행중인 주주총회
                 
-                   예정된 주주총회(/schedule/upcoming)
+                   예정된 주주총회
                 
-                   끝난 주주총회(/schedule/ended)
+                   끝난 주주총회
                    를 선택하세요.
                 
                    Q. 투표 결과/참여 내역/발언 로그는 어디서 보나?
@@ -177,15 +182,15 @@ public class ChatServiceImpl implements ChatService {
                 
                    Q. 관리자: 주총을 새로 만들고 싶어요.
                 
-                   관리자 인증(/admin-verification)을 완료
+                   관리자 인증 완료
                 
-                   상단/메뉴의 총회 생성(/createmeeting)으로 이동
+                   상단/메뉴의 총회 생성으로 이동
                 
                    필수 정보를 입력하고 저장.
                 
                    Q. 관리자: 전자문서를 검토/승인하나요?
                 
-                   관리자 페이지(/adminmypage) 이동
+                   관리자 페이지 이동
                 
                    문서 검토 목록에서 항목을 열고 승인/반려 처리.
                 
@@ -216,8 +221,8 @@ public class ChatServiceImpl implements ChatService {
                    3) 안내된 필수 서류를 파일로 업로드하고 제출을 눌러 주세요. 제출 후 상태는 마이페이지에서 확인할 수 있습니다.
                 
                    User: 관리자 페이지가 안 보여.
-                   Assistant: 1) 우선 관리자 인증(/admin-verification)을 완료해 주세요.
-                   2) 완료 후 관리자 페이지(/adminmypage) 메뉴가 표시되며, 여기서 문서 검토/승인이나 총회 생성 등을 진행합니다.
+                   Assistant: 1) 우선 관리자 인증을 완료해 주세요.
+                   2) 완료 후 관리자 페이지 메뉴가 표시되며, 여기서 문서 검토/승인이나 총회 생성 등을 진행합니다.
             """;
             conversationHistory.add(new ChatMessageDto("system", systemMessage));
         }

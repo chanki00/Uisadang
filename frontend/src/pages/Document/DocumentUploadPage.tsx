@@ -5,9 +5,7 @@ import '../../styles/DocumentUploadPage.css';
 
 import {useMeetingDetail} from '../../hooks/useMeetingDetail';
 import {useAgendaList} from '../../hooks/useAgendaList';
-
-import {uploadFile} from '../../api/files';
-import {postProposal, postPrequestion, postSplitVote, postProxyFile} from '../../api/documents';
+import {postProposal, postPrequestion, postProxyFile, postSplitVote} from '../../api/documents';
 
 import ProposalForm from './ProposalForm';
 import ProxyForm from './ProxyForm';
@@ -15,6 +13,7 @@ import SplitVoteForm from './SplitVoteForm';
 import QuestionForm from './QuestionForm';
 import NotarizationForm from './NotarizationForm';
 import MeetingPickerInline from '../../components/Document/MeetingPickerInline';
+import {uploadFile} from "../../api/files";
 
 type UploadType = 'proxy' | 'split_vote' | 'proposal' | 'question' | 'notarization';
 
@@ -203,19 +202,17 @@ const DocumentUploadInner: React.FC<{ uploadType: UploadType; meetingId: number 
                 });
             } else if (uploadType === 'split_vote') {
                 const now = new Date().toISOString();
-                await Promise.all(
-                    selectedAgendaIds.map((aid) =>
-                        postSplitVote({
-                            agendaId: aid,
-                            meetingId,
-                            jujuNum,
-                            requestedAt: now,
-                            stocks: Number(stocks),
-                            status: '대기',
-                            ...(uploaded ?? {}), // 업로드는 필수라 null 아닐 예정
-                        })
-                    )
-                );
+                if (!uploaded) throw new Error('파일 업로드 결과가 없습니다.');
+                await postSplitVote({
+                        agendaIds: selectedAgendaIds,      // ✅ 배열로 한 번에
+                        meetingId,
+                        jujuNum,
+                        requestedAt: now,
+                        stocks: Number(stocks),
+                        status: '대기',
+                        fileName: uploaded.fileName,
+                        filePath: uploaded.filePath,
+                });
             } else if (uploadType === 'proxy' || uploadType === 'notarization') {
                 await postProxyFile({
                     meetingId,

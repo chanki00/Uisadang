@@ -12,6 +12,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -38,6 +39,10 @@ public class ChatController {
         // 주입받은 사용자 정보에서 userId 추출
         Long userId = customUser.getId();
 
+       if(userId== null){
+           // 로그인 안됬으면 401 에러
+           return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+       }
 //        if(userId!= 41){
 //            // 임시로 나만 되도록
 //            return ResponseEntity.notFound().build();
