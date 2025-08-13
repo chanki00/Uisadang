@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import '../../styles/SearchBar.css';
 import '../../styles/SchedulePage.css';
+import '../../styles/Schedule.css'
 
 interface SearchBarProps {
     onSearch: (keyword: string) => void;
@@ -20,7 +21,7 @@ const SearchBar: React.FC<SearchBarProps> = ({ onSearch }) => {
                     onChange={(e) => setValue(e.target.value)}
                 />
                 <button
-                    className="search-button"
+                    className="search-btngit"
                     onClick={() => onSearch(value)}
                 >
                     검색
