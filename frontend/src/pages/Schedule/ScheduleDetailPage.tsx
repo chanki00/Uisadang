@@ -38,7 +38,7 @@ export default function ScheduleDetailPage() {
             </p>
                 </div>
                 <div className="meeting-actions">
-                    <JoinButton meetingIdNum={meetingIdNum} />
+
                 </div>
                 <div className="meeting-description">
             <p>{meeting?.description}</p>
@@ -50,9 +50,13 @@ export default function ScheduleDetailPage() {
                 <p><strong>상태:</strong> {meeting?.status}</p>
                 {/*<p><strong>호스트 ID:</strong> {meeting?.hostId}</p>*/}
                 <p><strong>영상:</strong> {meeting?.videoUrl?? '아직 없음'}</p>
-            </div>
 
-            <h3>안건 목록</h3>
+            </div>
+                <div>
+                <JoinButton meetingIdNum={meetingIdNum} />
+                </div>
+
+            <h3>안건 목록   </h3>
             <div className="agenda-container">
                 {agendas.map((agenda, index) => (
                     <div key={agenda.id} className="agenda-card">
