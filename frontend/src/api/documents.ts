@@ -14,10 +14,16 @@ export const postPrequestion = (body: {
 }) => axiosInstance.post('/v1/prequestion', body, { withCredentials: true });
 
 export const postSplitVote = (body: {
-  agendaId: number; meetingId: number; jujuNum: string;
-  requestedAt: string; stocks: number;
+  agendaIds: number[];
+  meetingId: number;
+  jujuNum: string;
+  requestedAt: string;
+  stocks: number;
   status: '대기' | '승인' | '반려';
-  fileName?: string; filePath?: string;
+  rejectionReason?: string;
+  approvedAt?: string;
+  fileName: string;
+  filePath: string;
 }) => axiosInstance.post('/v1/split-vote-file', body, { withCredentials: true });
 
 export const postProxyFile = (body: {
