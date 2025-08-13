@@ -198,7 +198,7 @@ html, body {
     gap: 12px;
 }
 
-.button-section4 {
+.btn {
     display: flex;
     gap: 10px;
     justify-content: center;

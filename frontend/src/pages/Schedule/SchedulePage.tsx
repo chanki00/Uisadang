@@ -77,17 +77,16 @@ const SchedulePage: React.FC<Props> = ({ status }) => {
             <button className="search-btn" onClick={() => {/* 즉시검색이라 noop */}}>
               검색
             </button>
-
-            <select
-                className="sort-select"
-                value={sortKey}
-                onChange={(e) => setSortKey(e.target.value as any)}
-            >
-              <option value="datetime">일시</option>
-              <option value="companyName">회사명</option>
-            </select>
           </div>
 
+          <select
+            className="sort-select"
+            value={sortKey}
+            onChange={(e) => setSortKey(e.target.value as any)}
+          >
+            <option value="datetime">일시</option>
+            <option value="companyName">회사명</option>
+          </select>
         </div>
       </div>
 
