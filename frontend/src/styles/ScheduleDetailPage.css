@@ -238,7 +238,7 @@
 /* 긴 바 형태 버튼용 공통 클래스 (JoinButton 내부에서 사용) */
 .join-btn {
     margin-top: 20px;
-    margin-bottom: 50px;
+    margin-bottom: 20px;
     display: block;
     width: 100%;
     padding: 14px 18px;
@@ -259,4 +259,4 @@
 @media (max-width: 768px) {
     .header-grid {
         grid-template-columns: 1fr;
-    }
+    }}
