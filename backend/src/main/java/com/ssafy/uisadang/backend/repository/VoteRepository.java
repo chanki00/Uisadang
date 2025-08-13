@@ -24,4 +24,5 @@ public interface VoteRepository extends JpaRepository<Vote, Long> {
     void upsertMemberVote(Long meetingId, Long agendaId, Long memberId, Long approval, Long opposite,
                           Long abstain, LocalDateTime createdAt);
 
+    Vote findByMemberIdAndAgendaId(Long memberId, Long agendaId);
 }
