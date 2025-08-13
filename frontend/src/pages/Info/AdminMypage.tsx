@@ -620,30 +620,19 @@ const AdminMypage: React.FC = () => {
                                                         결과
                                                     </button>
 
-                                                    {/* 수정 버튼 */}
                                                     <button
-                                                        className={`button result-btn ${meeting.status === '예정' ? 'edit-active' : ''}`}
-                                                        disabled={meeting.status !== '예정'}
-                                                        title={meeting.status === '예정' ? '' : '예정 상태에서만 수정할 수 있습니다.'}
-                                                        onClick={() => {
-                                                            if (meeting.status === '예정') {
-                                                                handleModify(meeting.id);
-                                                            }
-                                                        }}
+                                                        className={`button result-btn ${isEditable ? 'edit-active' : ''}`}
+                                                        disabled={!isEditable}
+                                                        onClick={() => isEditable && handleModify(meeting.id)}
                                                     >
                                                         수정
                                                     </button>
-
-                                                    {/* 삭제 버튼 */}
                                                     <button
-                                                        className={`button result-btn ${meeting.status === '예정' ? 'delete-active' : ''}`}
-                                                        disabled={meeting.status !== '예정'}
-                                                        title={meeting.status === '예정' ? '' : '예정 상태에서만 삭제할 수 있습니다.'}
+                                                        className={`button result-btn ${isEditable ? 'delete-active' : ''}`}
+                                                        disabled={!isEditable}
                                                         onClick={() => {
-                                                            if (meeting.status === '예정') {
-                                                                if (window.confirm('정말 이 총회와 안건들을 모두 삭제하시겠습니까?')) {
-                                                                    deleteMeetingWithAgendas(meeting.id);
-                                                                }
+                                                            if (isEditable && window.confirm('정말 이 총회와 안건들을 모두 삭제하시겠습니까?')) {
+                                                                deleteMeetingWithAgendas(meeting.id);
                                                             }
                                                         }}
                                                     >
