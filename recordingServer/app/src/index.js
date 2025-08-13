@@ -42,6 +42,8 @@ const webhookReceiver = new WebhookReceiver(
   LIVEKIT_API_SECRET
 );
 
+const egressToMeeting = new Map();
+
 // Generate access tokens for participants to join a room
 app.post("/token", async (req, res) => {
   const roomName = req.body.roomName;
@@ -95,9 +97,11 @@ app.post("/recordings/start", async (req, res) => {
 
   // Use the EncodedFileOutput to save the recording to an MP4 file
   // The room name, time and room ID in the file path help to organize the recordings
+  const fileKey = `${RECORDINGS_PATH.replace(/\/$/, "")}/${meetingId}.mp4`;
+
   const fileOutput = new EncodedFileOutput({
     fileType: EncodedFileType.MP4,
-    filepath: `${RECORDINGS_PATH}/${meetingId}.mp4`,
+    filepath: fileKey,
     disableManifest: true,
   });
 
@@ -106,10 +110,14 @@ app.post("/recordings/start", async (req, res) => {
     const egressInfo = await egressClient.startRoomCompositeEgress(roomName, {
       file: fileOutput,
     });
+    if (egressInfo.egressId) egressToMeeting.set(info.egressId, meetingId);
+
     const recording = {
-      name: egressInfo.fileResults[0].filename.split("/").pop(),
+      name: egressInfo?.fileResults?.[0]?.filename?.split("/")?.pop(),
+      egressId: egressInfo.egressId,
       startedAt: Number(egressInfo.startedAt) / 1_000_000,
     };
+
     res.json({ message: "Recording started", recording });
   } catch (error) {
     console.error("Error starting recording.", error);
@@ -136,17 +144,40 @@ app.post("/recordings/stop", async (req, res) => {
 
   try {
     // Stop the egress to finish the recording
-    const egressInfo = await egressClient.stopEgress(activeRecording);
-    const file = egressInfo.fileResults[0];
-    const recording = {
-      name: file.filename.split("/").pop(),
-    };
-    return res.json({ message: "Recording stopped", recording });
+    const stopped = await egressClient.stopEgress(activeRecording);
+    const file = stopped.fileResults[0];
+    const meetingId = egressToMeeting.get(activeEgressId);
+    egressToMeeting.delete(activeEgressId);
+
+    const { bucket, key: actualKey } = parseS3Url(file.filename);
+
+    const desiredKey = `${RECORDINGS_PATH.replace(/\/$/, "")}/${meetingId}.mp4`;
+
+    if (actualKey !== desiredKey) {
+      await s3Service.copyObject({
+        Bucket: bucket,
+        CopySource: `${bucket}/${actualKey}`,
+        Key: desiredKey,
+      });
+      await s3Service.deleteObject(actualKey);
+    }
+
+    return res.json({
+       message: "Recording stopped", 
+       recording: { name: desiredKey.split("/").pop(), key: desiredKey, bucket }, });
   } catch (error) {
     console.error("Error stopping recording.", error);
     return res.status(500).json({ errorMessage: "Error stopping recording" });
   }
 });
+
+function parseS3Url(s3url) {
+  const noScheme = s3url.replace(/^s3:\/\//, "");
+  const firstSlash = noScheme.indexOf("/");
+  const bucket = noScheme.slice(0, firstSlash);
+  const key = noScheme.slice(firstSlash + 1);
+  return { bucket, key };
+}
 
 // List recordings
 app.get("/recordings", async (req, res) => {

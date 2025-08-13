@@ -1,7 +1,8 @@
 import {
   S3Client,
-  GetObjectCommand,
+  CopyObjectCommand,
   DeleteObjectCommand,
+  GetObjectCommand,
   ListObjectsV2Command,
   HeadObjectCommand,
 } from "@aws-sdk/client-s3";
@@ -69,6 +70,10 @@ export class S3Service {
     return body;
   }
 
+  async copyObject({ Bucket = this.bucket, CopySource, Key }) {
+    await this.client.send(new CopyObjectCommand({ Bucket, CopySource, Key }));
+  }
+
   async listObjects(prefix) {
     const params = {
       Bucket: S3_BUCKET,
@@ -77,16 +82,7 @@ export class S3Service {
     const command = new ListObjectsV2Command(params);
     return await this.run(command);
   }
-
-  async deleteObject(key) {
-    const params = {
-      Bucket: S3_BUCKET,
-      Key: key,
-    };
-    const command = new DeleteObjectCommand(params);
-    return this.run(command);
-  }
-
+  
   async run(command) {
     return this.s3Client.send(command);
   }
