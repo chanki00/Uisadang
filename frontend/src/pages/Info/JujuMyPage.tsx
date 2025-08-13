@@ -45,14 +45,44 @@ const JujuMyPage: React.FC = () => {
         setModalOpen(true);
     };
 
-    // 총회참여이력 상세보기 모달 더미데이터
-    const dummyVoteDetails: Record<string, Array<{ agendaId: number; agendaTitle: string; voted: string }>> = {
-        '삼성SDI 차세대 배터리 기술 공개 (InterBattery 2026)': [
-            {agendaId: 1, agendaTitle: '제1호 의안 - 차세대 배터리 사업 계획 승인', voted: '찬성'},
-            {agendaId: 2, agendaTitle: '제2호 의안 - 신규 이사 선임의 건', voted: '반대'},
-        ],
-        '제57기 정기주주총회': [{agendaId: 1, agendaTitle: '제1호 의안 - 정관 변경의 건', voted: '찬성'}],
+    // 총회참여이력 상세보기 모달데이터
+    const [voteDetails, setVoteDetails] = useState<Array<{ agendaId: number; agendaTitle?: string; voted?: string }>>([]);
+    const [voteLoading, setVoteLoading] = useState(false);
+    const [voteError, setVoteError] = useState<string | null>(null);
+
+    const openMeetingVotesModal = async (meeting: any) => {
+        const meetingId = meeting.meetingId ?? meeting.id; // meetingId 없으면 id 사용
+        if (!meetingId) {
+            console.error('meetingId 없음:', meeting);
+            setVoteError('총회 ID가 없어 투표 내역을 불러올 수 없습니다.');
+            setShowModal(true);
+            setSelectedMeeting(meeting);
+            setVoteDetails([]);
+            return;
+        }
+
+        setSelectedMeeting(meeting);
+        setShowModal(true);
+        setVoteLoading(true);
+        setVoteError(null);
+
+        try {
+            const res = await axiosInstance.get(`/v1/vote/myagenda/${meetingId}`); // ✅ 이 API 사용
+            const rows = (res.data ?? []).map((v: any) => ({
+                agendaId: v.agendaId,
+                agendaTitle: v.agendaTitle || agendaMap[v.agendaId] || '-',
+                voted: v.voted ?? v.vote ?? '-', // 서버 필드명 방어
+            }));
+            setVoteDetails(rows);
+        } catch (e) {
+            console.error(e);
+            setVoteError('투표 내역을 불러오지 못했습니다.');
+            setVoteDetails([]);
+        } finally {
+            setVoteLoading(false);
+        }
     };
+
 
     useEffect(() => {
         const fetchData = async () => {
@@ -265,10 +295,7 @@ const JujuMyPage: React.FC = () => {
                             <tr key={idx}>
                                 <td
                                     style={{cursor: 'pointer', textDecoration: 'underline'}}
-                                    onClick={() => {
-                                        setSelectedMeeting(item);
-                                        setShowModal(true);
-                                    }}
+                                    onClick={() => openMeetingVotesModal(item)}
                                 >
                                     {item.companyName} - {item.title}
                                 </td>
@@ -295,22 +322,31 @@ const JujuMyPage: React.FC = () => {
                 <div className="vote-modal-overlay" onClick={() => setShowModal(false)}>
                     <div className="vote-modal-content" onClick={(e) => e.stopPropagation()}>
                         <h3>{selectedMeeting.title}</h3>
-                        <table className="vote-table">
-                            <thead>
-                            <tr>
-                                <th>안건명</th>
-                                <th>투표 여부</th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            {(dummyVoteDetails[selectedMeeting.title] || []).map((v, idx) => (
-                                <tr key={idx}>
-                                    <td>{v.agendaTitle}</td>
-                                    <td>{v.voted}</td>
+
+                        {voteLoading ? (
+                            <p>불러오는 중...</p>
+                        ) : voteError ? (
+                            <p>{voteError}</p>
+                        ) : voteDetails.length === 0 ? (
+                            <p>표시할 투표 내역이 없습니다.</p>
+                        ) : (
+                            <table className="vote-table">
+                                <thead>
+                                <tr>
+                                    <th>안건명</th>
+                                    <th>투표 여부</th>
                                 </tr>
-                            ))}
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                {voteDetails.map((v, idx) => (
+                                    <tr key={idx}>
+                                        <td>{v.agendaTitle || agendaMap[v.agendaId] || '-'}</td>
+                                        <td>{v.voted || '-'}</td>
+                                    </tr>
+                                ))}
+                                </tbody>
+                            </table>
+                        )}
                     </div>
                 </div>
             )}

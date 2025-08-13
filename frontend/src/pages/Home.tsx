@@ -187,8 +187,7 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
                                             <div className="card-text">{meeting.description}</div>
                                         </div>
 
-                                        <button
-                                            className="card-button"
+                                        <button className="card-button"
                                             onClick={() => navigate(`/schedule/detail/${meeting.meetingId}`)}
                                         >
                                             상세보기

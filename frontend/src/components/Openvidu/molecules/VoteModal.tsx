@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import Modal from '../../Modal_vote';
 import './VoteModal.css';
 
+
 interface VoteFormData {
   찬성: number;
   반대: number;
