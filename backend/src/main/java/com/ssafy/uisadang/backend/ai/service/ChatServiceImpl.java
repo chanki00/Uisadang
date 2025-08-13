@@ -240,8 +240,10 @@ public class ChatServiceImpl implements ChatService {
             if (response != null && response.has("choices") && !response.get("choices").isEmpty()) {
                 String aiAnswer = response.get("choices").get(0).get("message").get("content").asText();
 
-                // [수정 3] AI 응답 후처리: 불필요한 특수문자 제거
-                aiAnswer = aiAnswer.replaceAll("[^가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z0-9\\s.,?!]", "").trim();
+               // AI 응답 후처리: 불필요한 특수문자 제거 (개행 허용)
+                aiAnswer = aiAnswer
+                .replaceAll("[^가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z0-9\\s.,?!\n]", "")
+                .trim();
 
                 conversationHistory.add(new ChatMessageDto("assistant", aiAnswer));
 
