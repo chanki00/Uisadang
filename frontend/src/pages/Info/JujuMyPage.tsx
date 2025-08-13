@@ -7,6 +7,23 @@ import axiosInstance from '../../hooks/axiosInstance';
 import dayjs from 'dayjs';
 import Modal from '../../components/Modal';
 
+type ParticipationItem = {
+    id?: number;
+    meetingId?: number;
+    title: string;
+    companyName: string;
+    dateTime: string;      // /v1/member/meetings 응답 키가 dateTime
+    videoUrl?: string;
+    thumbnailUrl?: string; // 있으면 사용, 없으면 이니셜 아바타 표시
+};
+
+type AgendaVoteSummary = {
+    title: string;   // 안건명
+    approval: number;
+    opposite: number;
+    abstain: number;
+};
+
 const JujuMyPage: React.FC = () => {
     const {user, logout} = useAuth();
 
@@ -22,6 +39,7 @@ const JujuMyPage: React.FC = () => {
     const [prequestionData, setPrequestionData] = useState<any[]>([]);
     const [meetingMap, setMeetingMap] = useState<Record<number, string>>({});
     const [agendaMap, setAgendaMap] = useState<Record<number, string>>({});
+    const [voteSummaries, setVoteSummaries] = useState<AgendaVoteSummary[]>([]);
 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
@@ -50,14 +68,13 @@ const JujuMyPage: React.FC = () => {
     const [voteLoading, setVoteLoading] = useState(false);
     const [voteError, setVoteError] = useState<string | null>(null);
 
-    const openMeetingVotesModal = async (meeting: any) => {
-        const meetingId = meeting.meetingId ?? meeting.id; // meetingId 없으면 id 사용
+    const openMeetingVotesModal = async (meeting: ParticipationItem) => {
+        const meetingId = (meeting.meetingId ?? meeting.id);
         if (!meetingId) {
-            console.error('meetingId 없음:', meeting);
             setVoteError('총회 ID가 없어 투표 내역을 불러올 수 없습니다.');
             setShowModal(true);
             setSelectedMeeting(meeting);
-            setVoteDetails([]);
+            setVoteSummaries([]);
             return;
         }
 
@@ -67,22 +84,23 @@ const JujuMyPage: React.FC = () => {
         setVoteError(null);
 
         try {
-            const res = await axiosInstance.get(`/v1/vote/myagenda/${meetingId}`); // ✅ 이 API 사용
-            const rows = (res.data ?? []).map((v: any) => ({
-                agendaId: v.agendaId,
-                agendaTitle: v.agendaTitle || agendaMap[v.agendaId] || '-',
-                voted: v.voted ?? v.vote ?? '-', // 서버 필드명 방어
+            const { data } = await axiosInstance.get(`/v1/vote/myagenda/${meetingId}`);
+            // 기대 응답: [{ title, approval, opposite, abstain }]
+            const rows: AgendaVoteSummary[] = (data ?? []).map((r: any) => ({
+                title: r.title ?? r.agendaTitle ?? '-',
+                approval: Number(r.approval ?? 0),
+                opposite: Number(r.opposite ?? 0),
+                abstain: Number(r.abstain ?? 0),
             }));
-            setVoteDetails(rows);
+            setVoteSummaries(rows);
         } catch (e) {
             console.error(e);
             setVoteError('투표 내역을 불러오지 못했습니다.');
-            setVoteDetails([]);
+            setVoteSummaries([]);
         } finally {
             setVoteLoading(false);
         }
     };
-
 
     useEffect(() => {
         const fetchData = async () => {
@@ -275,47 +293,69 @@ const JujuMyPage: React.FC = () => {
             </section>
 
             {/* 총회 참여 이력 */}
+            {/* REPLACE: 기존 participation-history 섹션 전체를 아래로 교체 */}
             <section className="participation-history">
                 <h3>총회 참여 이력</h3>
-                <table className="application-table">
-                    <thead>
-                    <tr>
-                        <th>총회명</th>
-                        <th>일시</th>
-                        <th>다시보기</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    {participationData.length === 0 ? (
-                        <tr>
-                            <td colSpan={3}>참여 이력이 없습니다.</td>
-                        </tr>
-                    ) : (
-                        participationData.map((item, idx) => (
-                            <tr key={idx}>
-                                <td
-                                    style={{cursor: 'pointer', textDecoration: 'underline'}}
+
+                {participationData.length === 0 ? (
+                    <div className="empty-state">참여 이력이 없습니다.</div>
+                ) : (
+                    <div className="participation-grid">
+                        {(participationData as ParticipationItem[]).map((item, idx) => {
+                            const key = (item.meetingId ?? item.id ?? idx) + '-' + item.title;
+                            const initial =
+                                (item.companyName || item.title || '?').trim().charAt(0).toUpperCase();
+
+                            return (
+                                <div
+                                    key={key}
+                                    className="meeting-card"
                                     onClick={() => openMeetingVotesModal(item)}
+                                    role="button"
                                 >
-                                    {item.companyName} - {item.title}
-                                </td>
-                                <td>{dayjs(item.dateTime).format('YYYY.MM.DD HH:mm')}</td>
-                                <td>
-                                    {item.videoUrl ? (
-                                        <a href={item.videoUrl} target="_blank" rel="noopener noreferrer"
-                                           onClick={(e) => e.stopPropagation()}>
-                                            ▶️
-                                        </a>
+                                    {/* 썸네일 or 이니셜 아바타 */}
+                                    {item.thumbnailUrl ? (
+                                        <img
+                                            className="meeting-thumb"
+                                            src={item.thumbnailUrl}
+                                            alt={`${item.companyName} 썸네일`}
+                                            onClick={(e) => e.stopPropagation()}
+                                        />
                                     ) : (
-                                        '없음'
+                                        <div className="meeting-thumb placeholder" aria-hidden>
+                                            {initial}
+                                        </div>
                                     )}
-                                </td>
-                            </tr>
-                        ))
-                    )}
-                    </tbody>
-                </table>
+
+                                    <div className="meeting-meta">
+                                        <div className="meeting-title">
+                                            {item.companyName} - {item.title}
+                                        </div>
+                                        <div className="meeting-datetime">
+                                            {dayjs(item.dateTime).format('YYYY.MM.DD HH:mm')}
+                                        </div>
+
+                                        {item.videoUrl ? (
+                                            <a
+                                                href={item.videoUrl}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                onClick={(e) => e.stopPropagation()}
+                                                className="replay-link"
+                                            >
+                                                다시보기 ▶
+                                            </a>
+                                        ) : (
+                                            <span className="no-video">다시보기 없음</span>
+                                        )}
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                )}
             </section>
+
 
             {/* 참여 이력 더미 상세 모달 */}
             {showModal && selectedMeeting && (
@@ -327,25 +367,51 @@ const JujuMyPage: React.FC = () => {
                             <p>불러오는 중...</p>
                         ) : voteError ? (
                             <p>{voteError}</p>
-                        ) : voteDetails.length === 0 ? (
-                            <p>표시할 투표 내역이 없습니다.</p>
+                        ) : voteSummaries.length === 0 ? (
+                            <p>표시할 투표 요약이 없습니다.</p>
                         ) : (
-                            <table className="vote-table">
-                                <thead>
-                                <tr>
-                                    <th>안건명</th>
-                                    <th>투표 여부</th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                {voteDetails.map((v, idx) => (
-                                    <tr key={idx}>
-                                        <td>{v.agendaTitle || agendaMap[v.agendaId] || '-'}</td>
-                                        <td>{v.voted || '-'}</td>
+                            <>
+                                <table className="vote-table">
+                                    <thead>
+                                    <tr>
+                                        <th>안건</th>
+                                        <th>찬성</th>
+                                        <th>반대</th>
+                                        <th>기권</th>
+                                        <th>찬성률</th>
                                     </tr>
-                                ))}
-                                </tbody>
-                            </table>
+                                    </thead>
+                                    <tbody>
+                                    {voteSummaries.map((r, i) => {
+                                        const total = r.approval + r.opposite + r.abstain;
+                                        const rate = total ? Math.round((r.approval / total) * 100) : 0;
+                                        return (
+                                            <tr key={i}>
+                                                <td>{r.title}</td>
+                                                <td>{r.approval.toLocaleString()}</td>
+                                                <td>{r.opposite.toLocaleString()}</td>
+                                                <td>{r.abstain.toLocaleString()}</td>
+                                                <td>{rate}%</td>
+                                            </tr>
+                                        );
+                                    })}
+                                    </tbody>
+                                </table>
+
+                                {/* 총합 행 (선택) */}
+                                {(() => {
+                                    const sumA = voteSummaries.reduce((s, v) => s + v.approval, 0);
+                                    const sumO = voteSummaries.reduce((s, v) => s + v.opposite, 0);
+                                    const sumN = voteSummaries.reduce((s, v) => s + v.abstain, 0);
+                                    const total = sumA + sumO + sumN;
+                                    const rate = total ? Math.round((sumA / total) * 100) : 0;
+                                    return (
+                                        <div className="vote-total">
+                                            총합: 찬성 {sumA.toLocaleString()} · 반대 {sumO.toLocaleString()} · 기권 {sumN.toLocaleString()} (찬성률 {rate}%)
+                                        </div>
+                                    );
+                                })()}
+                            </>
                         )}
                     </div>
                 </div>
