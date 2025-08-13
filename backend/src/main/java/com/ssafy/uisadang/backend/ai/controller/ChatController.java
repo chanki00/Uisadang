@@ -14,10 +14,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @Tag(name = "AI 챗봇", description = "AI 챗봇 관련 API")
 @RestController
@@ -50,5 +47,18 @@ public class ChatController {
         String botResponse = chatService.getChatResponse(userId, request.getMessage());
 
         return ResponseEntity.ok(new ChatResponseDto(botResponse));
+    }
+
+    @Operation(summary = "챗봇 대화 히스토리 초기화", description = "현재 로그인한 사용자의 챗봇 대화 기록을 삭제하여 초기 상태로 되돌립니다.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "대화 기록 초기화 성공"),
+            @ApiResponse(responseCode = "401", description = "인증되지 않은 사용자")
+    })
+    @DeleteMapping("/history")
+    public ResponseEntity<Void> clearHistory(
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser) {
+
+        chatService.clearChatHistory(customUser.getId());
+        return ResponseEntity.ok().build();
     }
 }

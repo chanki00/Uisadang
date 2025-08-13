@@ -258,4 +258,11 @@ public class ChatServiceImpl implements ChatService {
         return "유효한 응답을 받지 못했습니다.";
     }
 
+    @Override
+    public void clearChatHistory(Long userId) {
+        String conversationKey = "chat:history:" + userId;
+        redisTemplate.delete(conversationKey);
+    }
+
+
 }
