@@ -373,7 +373,7 @@ function AdminDashboard({
     try {
       // 스트리밍 시작 직후 트랙 publish가 settle 되도록 아주 짧게 대기(선택)
       await new Promise((r) => setTimeout(r, 300));
-      await axios.post("http://localhost:6080/recordings/start", {
+      await axios.post("http://localhost:6081/recordings/start", {
         roomName: room.name,
       });
       setIsRecording(true);
@@ -386,7 +386,7 @@ function AdminDashboard({
   const stopRecordingIfAny = useCallback(async () => {
     if (!room?.name || !isRecording) return;
     try {
-      await axios.post("http://localhost:6080/recordings/stop", {
+      await axios.post("http://localhost:6081/recordings/stop", {
         roomName: room.name,
       });
       setIsRecording(false);
