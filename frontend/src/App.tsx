@@ -10,7 +10,7 @@ import Home from "./pages/Home";
 import Login from "./pages/Info/Login";
 import JujuMyPage from "./pages/Info/JujuMyPage";
 import AdminMypage from "./pages/Info/AdminMypage";
-import VerifyIdentity from "./pages/Info/VerifyIdentity";
+//import VerifyIdentity from "./pages/Info/VerifyIdentity";
 import AdminVerifyPage from "./pages/Info/AdminVerifyPage";
 
 import MeetingRoom from "./components/Openvidu/organisms/meeting";
@@ -57,20 +57,10 @@ const App: React.FC = () => {
             <Route path="/login" element={<Login />} />
             <Route path="/jujumypage" element={<JujuMyPage />} />
             <Route path="/adminmypage" element={<AdminMypage />} />
-            <Route path="/verifyIdentity" element={<VerifyIdentity />} />
             <Route path="/admin-verify" element={<AdminVerifyPage />} />
 
-            {/* ✅ 회의장: 인증 필요 */}
-            <Route
-              element={
-                <RequireShareholderAuth
-                  meetingIdParamName="meetingId"
-                  verifyPath="/verifyIdentity"
-                />
-              }
-            >
+         
               <Route path="/meeting/room/:meetingId" element={<MeetingRoom />} />
-            </Route>
 
             {/* 레거시 경로 대응 */}
             <Route
