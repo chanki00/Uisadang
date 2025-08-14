@@ -498,6 +498,8 @@ function ConferenceRoom({
           isUninomial={selectedAgenda.voteType === "특별결의"}
           onSubmit={(vote) => submitVote(selectedAgenda.id, vote)}
           onClose={() => setVoteModalOpen(false)}
+          activeVotingAgendaId = {activeVotingAgendaId}           // ✅ 총회 ID
+          agendaID={selectedAgenda.id}   // ✅ 안건 ID 
         />
       )}
 

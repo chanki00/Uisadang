@@ -15,6 +15,10 @@ interface VoteModalProps {
   isUninomial: boolean; // false = 통일, true = 불통일
   onClose: () => void;
   onSubmit: (voteData: VoteFormData) => void;
+  meetingId?: number;   // ✅ 추가
+  agendaID?: number | null;    // ✅ 추가
+  memberId?: number;   
+  activeVotingAgendaId?: number | null; // ✅ 추가
 }
 
 const VoteModal: React.FC<VoteModalProps> = ({
@@ -22,6 +26,8 @@ const VoteModal: React.FC<VoteModalProps> = ({
   isUninomial,
   onClose,
   onSubmit,
+  activeVotingAgendaId,
+  agendaID
 }) => {
   type OptionType = '찬성' | '반대' | '기권';
   const [selectedOption, setSelectedOption] = useState<OptionType | null>(null);
@@ -30,18 +36,49 @@ const VoteModal: React.FC<VoteModalProps> = ({
   const [submitting, setSubmitting] = useState(false);
 
   // ✅ 공통: meetingId/agendaId/memberId 해석(상위/전역에서 세팅해 둔다고 가정)
-  function resolveIds() {
-    const qs = new URLSearchParams(window.location.search);
-    const meetingId =
-      Number(localStorage.getItem('meetingId') ||
-            sessionStorage.getItem('meetingId') ||
-            qs.get('meetingId') || 0);
+  // function resolveIds() {
+  //   const qs = new URLSearchParams(window.location.search);
+  //   const meetingId =
+  //     Number(localStorage.getItem('meetingId') ||
+  //           sessionStorage.getItem('meetingId') ||
+  //           qs.get('meetingId') || 0);
 
-    const agendaId = Number(localStorage.getItem('activeAgendaId') || 0);
-    const memberId = Number(localStorage.getItem('memberId') || 0);
+  //   const agendaId = Number(localStorage.getItem('activeAgendaId') || 0);
+  //   const memberId = Number(localStorage.getItem('memberId') || 0);
 
-    return { meetingId, agendaId, memberId };
+  //   return { meetingId, agendaId, memberId };
+  // }
+// ✅ replace resolveIds()
+// ✅ VoteModal.tsx 안의 resolveIds 교체
+function resolveIds() {
+  const qs = new URLSearchParams(window.location.search);
+
+  // meeting.join 파싱
+  const joinRaw = sessionStorage.getItem('meeting.join');
+  let join: any = null;
+  try { if (joinRaw) join = JSON.parse(joinRaw); } catch {}
+
+  // meetingId: localStorage → meeting.join.roomId → sessionStorage → 쿼리 → 경로
+  const meetingId = Number(
+    join.roomId || 0
+  );
+
+  // agendaId: 네 프로젝트에서 쓰는 키 모두 시도
+  const agendaId = Number(
+    agendaID
+  );
+
+  // memberId(주주ID): localStorage → meeting.join.userId → sessionStorage → 쿼리
+  const memberId = Number(
+    join.userId || 0
+  );
+
+  if (import.meta.env.DEV) {
+    console.log('[vote] resolved ids =>', { meetingId, agendaId, memberId, join });
   }
+  return { meetingId, agendaId, memberId };
+}
+
 
   // 🔹 불통일 투표일 때 실시간 유효성 검사
   const handleChange = (field: keyof VoteFormData, value: number) => {
