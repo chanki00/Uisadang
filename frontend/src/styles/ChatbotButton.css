@@ -26,6 +26,7 @@
 .chatbot-btn img {
     width: 60px;
     height: 60px;
+    object-fit: contain;
 }
 
 .chatbot-window {
@@ -43,7 +44,7 @@
 .chatbot-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0);
+    background: rgba(0, 0, 0, 0);
     z-index: 1000;
 }
 
@@ -55,7 +56,6 @@
     height: 20px;
     cursor: nwse-resize;
     z-index: 20;
-
     border-top: 3px solid #ffffff;
     border-left: 3px solid #ffffff;
     border-top-left-radius: 12px;
@@ -69,12 +69,6 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-}
-
-.chatbot-close {
-    width: 30px;
-    height: 30px;
-    cursor: pointer;
 }
 
 .chatbot-body {
@@ -125,6 +119,13 @@
     border-style: solid;
     border-color: transparent transparent transparent #4a90e2;
 }
+
+.chatbot-image {
+    width: 60px; /* 원하는 고정 크기 */
+    height: 60px;
+    object-fit: contain; /* 이미지 비율 유지 */
+}
+
 
 .chatbot-footer {
     display: flex;
@@ -193,9 +194,106 @@
     height: 8px;
     border-radius: 9999px;
     background: #22c55e;
-    box-shadow: 0 0 0 2px rgba(255,255,255,0.6);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.6);
 }
 
 .status-text {
     color: #eef6ff;
+}
+
+.chatbot-window .chatbot-header .chatbot-close {
+    width: 28px !important;
+    height: 28px !important;
+    flex: 0 0 28px;
+    object-fit: contain;
+    display: block;        /* 인라인 간격/줄맞춤 이슈 방지 */
+    margin-left: 12px;
+}
+
+/* ====== Auto Teaser (원 → 타원 → 원) ====== */
+.chatbot-teaser {
+    position: fixed;
+    right: 30px;
+    bottom: 30px;
+    background: #4a90e2;
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .25);
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    z-index: 1003; /* 버튼보다 위 */
+    cursor: pointer;
+}
+
+/* 닫기 버튼 (우상단) */
+.teaser-close {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    width: 22px;
+    height: 22px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .2);
+    color: #fff;
+    font-size: 16px;
+    line-height: 22px;
+    text-align: center;
+    cursor: pointer;
+    opacity: .9;
+}
+
+.teaser-close:hover {
+    background: rgba(255, 255, 255, .35);
+}
+
+/* 아바타 (왼쪽 또는 오른쪽 배치) */
+.teaser-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background-color: #fff; /* 필요 없으면 transparent */
+    margin: 8px 10px 8px 12px;
+    flex-shrink: 0;
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .6);
+}
+
+/* 텍스트 (확장일 때만 보임) */
+.teaser-text {
+    padding: 0 12px 0 6px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: normal;
+    line-height: 1.25;
+}
+
+/* 원 상태에서 중앙 토끼 아이콘 */
+.teaser-icon-collapsed {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 60px;
+    height: 60px;
+    display: block; /* inline gap 방지 */
+    object-fit: contain; /* 혹시 원본 비율 다르면 안전 */
+    pointer-events: none; /* 클릭 이벤트 가로막지 않도록 */
+}
+
+/* 타원 상태의 왼쪽 아바타 */
+.teaser-avatar-img {
+    width: 60px; /* ← 버튼, 원 상태와 동일 크기로 맞춤 */
+    height: 60px;
+    border-radius: 50%;
+    margin: 6px 12px 6px 12px;
+    flex-shrink: 0;
+    display: block;
+    object-fit: contain;
+}
+
+
+@media (max-width: 420px) {
+    .teaser-text {
+        font-size: 13px;
+    }
 }

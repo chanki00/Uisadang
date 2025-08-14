@@ -1,11 +1,10 @@
-import React, {useState, useRef, useEffect} from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import axios from 'axios';
 import chatbotimage from '../../assets/images/chatbotimage.png';
 import ximage from '../../assets/images/Ximage-removebg-preview.png';
 import '../../styles/ChatbotButton.css';
-import {AnimatePresence, motion} from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 
-// 1) 메시지 타입
 interface Message {
     role: 'user' | 'bot' | 'loading';
     content: string;
@@ -16,6 +15,8 @@ const MIN_H = 320;
 const MAX_W = 560;
 const MAX_H = 720;
 
+type TeaserState = 'hidden' | 'collapsed' | 'expanded';
+
 const ChatbotButton: React.FC = () => {
     const [isOpen, setIsOpen] = useState(false);
     const [messages, setMessages] = useState<Message[]>([
@@ -24,54 +25,94 @@ const ChatbotButton: React.FC = () => {
     const [inputMessage, setInputMessage] = useState('');
     const chatBodyRef = useRef<HTMLDivElement>(null);
 
-    // 멀티라인 입력
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const [isComposing, setIsComposing] = useState(false);
 
-    // 창 크기(오른쪽·아래 고정): 왼쪽 상단에서 드래그로 조절
     const [size, setSize] = useState({ w: 300, h: 400 });
     const resizingRef = useRef(false);
     const startRef = useRef({ x: 0, y: 0, w: 300, h: 400 });
 
-    // 2) 자동 스크롤
+    /* ---------- 자동 티저(원→타원→원) ---------- */
+    const [teaserState, setTeaserState] = useState<TeaserState>('hidden');
+    const teaserText = '안녕하세요, 오늘도 좋은 하루 보내세요!!';
+
+    useEffect(() => {
+        if (isOpen) return;
+        if (sessionStorage.getItem('chat_teaser_seen') === '1') return;
+
+        // 처음부터 '원' 상태로 표시
+        setTeaserState('collapsed');
+
+        // 4초 후 '타원'으로 확장
+        const tExpand = setTimeout(() => {
+            setTeaserState('expanded');
+
+            // 5초 유지 후 원으로 축소 → 숨김
+            const tCollapseStart = setTimeout(() => {
+                setTeaserState('collapsed');
+
+                const tHide = setTimeout(() => {
+                    setTeaserState('hidden');
+                    // sessionStorage.setItem('chat_teaser_seen', '1');
+                }, 400); // 축소 애니메이션 시간
+                return () => clearTimeout(tHide);
+            }, 5000);
+
+            return () => clearTimeout(tCollapseStart);
+        }, 4000);
+
+        return () => clearTimeout(tExpand);
+    }, [isOpen]);
+
+    const dismissTeaser = () => {
+        setTeaserState('collapsed');
+        setTimeout(() => {
+            setTeaserState('hidden');
+            sessionStorage.setItem('chat_teaser_seen', '1');
+        }, 300);
+    };
+
+    const openFromTeaser = () => {
+        setIsOpen(true);
+        setTeaserState('hidden');
+        sessionStorage.setItem('chat_teaser_seen', '1');
+    };
+    /* ------------------------------------------- */
+
+    // 자동 스크롤
     useEffect(() => {
         if (chatBodyRef.current) {
             chatBodyRef.current.scrollTop = chatBodyRef.current.scrollHeight;
         }
     }, [messages]);
 
-    // 입력값 바뀔 때 자동 높이 조절 (최소 28px, 최대 100px)
+    // 멀티라인 입력 높이 자동
     useEffect(() => {
         const el = textareaRef.current;
         if (!el) return;
-
-        const MIN = 28;   // 한 줄 높이
-        const MAX = 100;  // 최대 높이 (그 이상은 스크롤)
-
+        const MIN = 28;
+        const MAX = 100;
         el.style.boxSizing = 'border-box';
-        el.style.height = 'auto';                 // 내용 측정을 위해 초기화
+        el.style.height = 'auto';
         const next = Math.max(MIN, Math.min(el.scrollHeight, MAX));
         el.style.height = `${next}px`;
     }, [inputMessage, isOpen]);
 
-    // 3) 챗봇 창 애니메이션 Variant
     const panelVariants = {
         hidden: { y: 40, opacity: 0, scale: 0.98 },
         visible: { y: 0, opacity: 1, scale: 1 },
         exit: { y: 40, opacity: 0, scale: 0.98 },
     };
 
-    // Enter(전송) / Shift+Enter(줄바꿈)
     const handleKeyDown: React.KeyboardEventHandler<HTMLTextAreaElement> = (e) => {
-        if (isComposing) return;               // 한글 조합 중이면 무시
+        if (isComposing) return;
         if (e.key === 'Enter' && !e.shiftKey) {
-            e.preventDefault();                  // textarea 기본 줄바꿈 방지
+            e.preventDefault();
             const form = (e.currentTarget.closest('form') as HTMLFormElement | null);
             form?.requestSubmit();
         }
     };
 
-    // 4) 메시지 전송
     const handleSendMessage = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!inputMessage.trim()) return;
@@ -86,50 +127,45 @@ const ChatbotButton: React.FC = () => {
                 { message: userMessage.content },
                 { withCredentials: true }
             );
-
             const botMessage: Message = { role: 'bot', content: response.data.answer };
-            setMessages((prev) => [...prev.slice(0, -1), botMessage]); // 로딩 → 답변 치환
+            setMessages((prev) => [...prev.slice(0, -1), botMessage]);
         } catch (error) {
             console.error('Chat API error:', error);
             const errorMessage: Message = {
                 role: 'bot',
                 content: '오류가 발생했습니다. \n잠시 후 다시 시도해주세요.',
             };
-            setMessages((prev) => [...prev.slice(0, -1), errorMessage]); // 로딩 → 에러 치환
+            setMessages((prev) => [...prev.slice(0, -1), errorMessage]);
         }
     };
 
-    // 왼쪽 상단 리사이즈 핸들: 드래그 시작
+    // 왼쪽 상단 리사이즈 핸들
     const startResizeTopLeft: React.MouseEventHandler<HTMLDivElement> = (e) => {
         e.preventDefault();
         e.stopPropagation();
         resizingRef.current = true;
         startRef.current = { x: e.clientX, y: e.clientY, w: size.w, h: size.h };
-        // 드래그 중 커서 및 선택 방지
         document.body.style.cursor = 'nwse-resize';
         (document.body.style as any).userSelect = 'none';
     };
 
-    // 드래그 중
     useEffect(() => {
         const onMove = (e: MouseEvent) => {
             if (!resizingRef.current) return;
-            const dx = startRef.current.x - e.clientX; // 핸들을 왼쪽으로 당기면 + (폭 증가)
-            const dy = startRef.current.y - e.clientY; // 핸들을 위로 올리면 + (높이 증가)
+            const dx = startRef.current.x - e.clientX;
+            const dy = startRef.current.y - e.clientY;
             let newW = startRef.current.w + dx;
             let newH = startRef.current.h + dy;
             newW = Math.min(Math.max(newW, MIN_W), MAX_W);
             newH = Math.min(Math.max(newH, MIN_H), MAX_H);
             setSize({ w: newW, h: newH });
         };
-
         const onUp = () => {
             if (!resizingRef.current) return;
             resizingRef.current = false;
             document.body.style.cursor = '';
             (document.body.style as any).userSelect = '';
         };
-
         window.addEventListener('mousemove', onMove);
         window.addEventListener('mouseup', onUp);
         return () => {
@@ -138,13 +174,79 @@ const ChatbotButton: React.FC = () => {
         };
     }, [size.w, size.h]);
 
+    // 티저 모션(원 ↔ 타원)
+    const teaserVariants = {
+        collapsed: {
+            width: 70,
+            height: 70,
+            borderRadius: 35,
+            right: 30,
+            bottom: 30,
+            transition: { duration: 0.35, ease: 'easeOut' }
+        },
+        expanded: {
+            width: 380,
+            height: 72,
+            borderRadius: 36,
+            right: 30,
+            bottom: 30,
+            transition: { duration: 0.45, ease: 'easeOut' }
+        }
+    } as const;
+
     return (
         <>
+            {/* ✨ 자동 티저 배너 (버튼 대신 표시) */}
+            <AnimatePresence>
+                {teaserState !== 'hidden' && !isOpen && (
+                    <motion.div
+                        className="chatbot-teaser"
+                        initial="collapsed"
+                        animate={teaserState}
+                        exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.2 } }}
+                        variants={teaserVariants}
+                        onClick={openFromTeaser}
+                        role="button"
+                        aria-label="챗봇 안내 보기"
+                    >
+
+                        {/* 원 상태 */}
+                        {teaserState === 'collapsed' && (
+                            <img
+                                src={chatbotimage}
+                                alt=""
+                                className="teaser-icon-collapsed"
+                                aria-hidden="true"
+                            />
+                        )}
+
+                        {/* 타원 상태 */}
+                        {teaserState === 'expanded' && (
+                            <>
+                                <img
+                                    src={chatbotimage}
+                                    alt=""
+                                    className="teaser-avatar-img"
+                                    aria-hidden="true"
+                                />
+                                <motion.div
+                                    className="teaser-text"
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    transition={{ duration: 0.25 }}
+                                >
+                                    {teaserText}
+                                </motion.div>
+                            </>
+                        )}
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
             {/* 채팅창 */}
             <AnimatePresence>
                 {isOpen && (
                     <>
-                        {/* 바깥 클릭용 백드롭 */}
                         <motion.div
                             className="chatbot-backdrop"
                             onClick={() => setIsOpen(false)}
@@ -153,9 +255,8 @@ const ChatbotButton: React.FC = () => {
                             exit={{ opacity: 0 }}
                             aria-hidden="true"
                         />
-
-                        {/* 챗봇 창 */}
                         <motion.div
+                            id="chatbot-window"
                             className="chatbot-window"
                             role="dialog"
                             aria-modal="true"
@@ -167,7 +268,6 @@ const ChatbotButton: React.FC = () => {
                             transition={{ type: 'tween', duration: 0.25, ease: 'easeOut' }}
                             style={{ width: size.w, height: size.h, right: 50, bottom: 110 }}
                         >
-                            {/* 왼쪽 상단 리사이즈 핸들 */}
                             <div
                                 className="resize-handle-tl"
                                 onMouseDown={startResizeTopLeft}
@@ -180,13 +280,11 @@ const ChatbotButton: React.FC = () => {
                                     <div className="title-row">
                                         <span className="chatbot-title">토변호사</span>
                                     </div>
-
                                     <div className="status-row">
                                         <span className="status-dot" aria-hidden="true"></span>
                                         <span className="status-text">보통 몇 분 내에 응답합니다.</span>
                                     </div>
                                 </div>
-
                                 <img
                                     src={ximage}
                                     alt="닫기"
@@ -194,7 +292,6 @@ const ChatbotButton: React.FC = () => {
                                     onClick={() => setIsOpen(false)}
                                 />
                             </div>
-
 
                             <div className="chatbot-body" ref={chatBodyRef}>
                                 {messages.map((msg, index) => (
@@ -209,17 +306,17 @@ const ChatbotButton: React.FC = () => {
                                     onSubmit={handleSendMessage}
                                     style={{ display: 'flex', width: '100%', gap: 8, alignItems: 'flex-end' }}
                                 >
-                <textarea
-                    ref={textareaRef}
-                    placeholder="메시지를 입력하세요"
-                    value={inputMessage}
-                    onChange={(e) => setInputMessage(e.target.value)}
-                    onKeyDown={handleKeyDown}
-                    onCompositionStart={() => setIsComposing(true)}
-                    onCompositionEnd={() => setIsComposing(false)}
-                    rows={1}
-                    className="chatbot-textarea"
-                />
+                  <textarea
+                      ref={textareaRef}
+                      placeholder="메시지를 입력하세요"
+                      value={inputMessage}
+                      onChange={(e) => setInputMessage(e.target.value)}
+                      onKeyDown={handleKeyDown}
+                      onCompositionStart={() => setIsComposing(true)}
+                      onCompositionEnd={() => setIsComposing(false)}
+                      rows={1}
+                      className="chatbot-textarea"
+                  />
                                     <button type="submit">전송</button>
                                 </form>
                             </div>
@@ -228,16 +325,18 @@ const ChatbotButton: React.FC = () => {
                 )}
             </AnimatePresence>
 
-            {/* 플로팅 버튼 */}
-            <motion.button
-                className="chatbot-btn"
-                onClick={() => setIsOpen(!isOpen)}
-                whileTap={{ scale: 0.95 }}
-                aria-expanded={isOpen}
-                aria-controls="chatbot-window"
-            >
-                <img src={chatbotimage} alt="챗봇 열기" />
-            </motion.button>
+            {/* 플로팅 버튼: 티저가 없거나(=hidden) 챗봇이 열려 있을 때만 노출 */}
+            {(teaserState === 'hidden' || isOpen) && (
+                <motion.button
+                    className="chatbot-btn"
+                    onClick={() => { setIsOpen(!isOpen); dismissTeaser(); }}
+                    whileTap={{ scale: 0.95 }}
+                    aria-expanded={isOpen}
+                    aria-controls="chatbot-window"
+                >
+                    <img src={chatbotimage} alt="챗봇 열기" />
+                </motion.button>
+            )}
         </>
     );
 };

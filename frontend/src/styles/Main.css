@@ -45,12 +45,13 @@ html, body {
 .section--bottom {
     background-image: linear-gradient(135deg, #97ABFF 10%, #123597 100%);
     color: white;
-    min-height: 100vh;        /* ← 화면 꽉 채우기 */
-    padding: 60px 0 40px;     /* 하단 여백 살짝만 */
+    min-height: 100vh;
+    padding: 80px 0 56px;
+
     display: flex;
     flex-direction: column;
-    justify-content: flex-start; /* 기본값 */
-    lign-items: stretch;   /* ← 섹션 공통의 center 정렬 무효화 */
+    justify-content: center;  /* 가운데 정렬 */
+    align-items: center;      /* 좌우도 중앙 */
 }
 
 .section-title-1 {
@@ -111,8 +112,8 @@ html, body {
     padding: 24px;
     border-radius: 16px;
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
-    width: 280px;
-    height: 220px;
+    width: 350px;
+    height: 250px;
     display: flex;
     flex-direction: column;
     transition: transform 0.3s, box-shadow 0.3s;
@@ -123,8 +124,8 @@ html, body {
     padding: 24px;
     border-radius: 16px;
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
-    width: 280px;
-    height: 120px;
+    width: 350px;
+    height: 200px;
     display: flex;
     flex-direction: column;
     transition: transform 0.3s, box-shadow 0.3s;
@@ -165,10 +166,6 @@ html, body {
     line-height: 1.5;
 }
 
-.card-top {
-    display: flex;
-}
-
 .card-text {
     font-size: 14px;
     color: #666;
@@ -196,14 +193,6 @@ html, body {
     flex-direction: column;
     justify-content: flex-start;
     gap: 12px;
-}
-
-.btn {
-    display: flex;
-    gap: 10px;
-    justify-content: center;
-    margin-top: 24px;
-    margin-bottom: 60px;
 }
 
 .bottom-button1 {
@@ -247,10 +236,6 @@ html, body {
     width: 100%;
     padding-top: 40px;
     padding-bottom: 40px;
-}
-
-.footer-wrapper {
-    width: 100%;
 }
 
 .scroll-indicator {
@@ -299,4 +284,18 @@ html, body {
 .next-button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+}
+
+.cta-buttons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-top: 24px;
+    margin-bottom: 60px;
+}
+
+.cta-buttons .bottom-button1,
+.cta-buttons .bottom-button2 {
+    min-width: 160px;
 }
