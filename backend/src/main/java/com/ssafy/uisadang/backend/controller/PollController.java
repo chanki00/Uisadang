@@ -122,16 +122,16 @@ public class PollController {
         }
     }
 
-    @PostMapping("/end")
-    public ResponseEntity<?> end(@RequestBody Map<String, Long> body) {
+    @PostMapping("/end/{agendaId}")
+    public ResponseEntity<?> end(@PathVariable Long agendaId, @RequestBody Map<String, Long> body) {
         /**
          * Todo: 종료할 때, 출석한 목록과 이해관계자 목록 가져와서 출석주식수에서 이해관계자의 의결권 수 빼야 함
          */
 
-        Long agendaId = body.get("agendaId");
-        if (agendaId == null) {
-            return ResponseEntity.badRequest().body(Map.of("error", "agendaId가 필요합니다."));
-        }
+//        Long agendaId = body.get("agendaId");
+//        if (agendaId == null) {
+//            return ResponseEntity.badRequest().body(Map.of("error", "agendaId가 필요합니다."));
+//        }
 
         Long quorum = body.get("quorum");
         Long attendStocks = body.get("attendStocks");
