@@ -101,50 +101,6 @@ const JujuMyPage: React.FC = () => {
                         axiosInstance.get('/v1/member/meetings'),
                     ]);
 
-                useEffect(() => {
-                    if (!showModal || !selectedMeeting) return;
-
-                    let id: number | null = Number(selectedMeeting.meetingId ?? selectedMeeting.id ?? NaN);
-                    if (isNaN(id)) {
-                        const k = makeKey({
-                            title: selectedMeeting.title,
-                            companyName: selectedMeeting.companyName,
-                            dateTime: selectedMeeting.dateTime,
-                        });
-                        const kl = makeKeyLoose({
-                            title: selectedMeeting.title,
-                            companyName: selectedMeeting.companyName,
-                            dateTime: selectedMeeting.dateTime,
-                        });
-                        id = meetingKeyToId[k] ?? meetingKeyToId[kl] ?? null;
-                    }
-
-                    if (!id) {
-                        setVotesError('회의 ID를 찾을 수 없어요. (회의 전체 목록과 참여이력의 제목/회사/일시가 일치하는지 확인)');
-                        setAgendaVotes([]);
-                        return;
-                    }
-
-                    setVotesLoading(true);
-                    setVotesError(null);
-
-                    axiosInstance
-                        .get<Array<{
-                            title: string;
-                            approval: number;
-                            opposite: number;
-                            abstain: number
-                        }>>(`/v1/vote/myagenda/${id}`)
-                        .then((res) => setAgendaVotes(res.data ?? []))
-                        .catch((err) => {
-                            if (err?.response?.status === 204) {
-                                setAgendaVotes([]); // 집계 전
-                            } else {
-                                setVotesError(err?.response?.data?.message ?? err.message);
-                            }
-                        })
-                        .finally(() => setVotesLoading(false));
-                }, [showModal, selectedMeeting, meetingKeyToId]);
 
 
                 setProxyData(proxyRes.data);
@@ -196,6 +152,54 @@ const JujuMyPage: React.FC = () => {
 
         if (user?.id) fetchData();
     }, [user]);
+
+// ❷ 모달(참여 이력 상세)용 useEffect — 반드시 별도 선언
+    useEffect(() => {
+        if (!showModal || !selectedMeeting) return;
+
+        let id: number | null = Number(
+            (selectedMeeting as any).meetingId ?? (selectedMeeting as any).id ?? NaN
+        );
+        if (isNaN(id)) {
+            const k = makeKey({
+                title: selectedMeeting.title,
+                companyName: selectedMeeting.companyName,
+                dateTime: selectedMeeting.dateTime,
+            });
+            const kl = makeKeyLoose({
+                title: selectedMeeting.title,
+                companyName: selectedMeeting.companyName,
+                dateTime: selectedMeeting.dateTime,
+            });
+            id = (meetingKeyToId[k] ?? meetingKeyToId[kl] ?? null) as number | null;
+        }
+
+        if (!id) {
+            setVotesError('회의 ID를 찾을 수 없어요. (회의 전체 목록과 참여이력의 제목/회사/일시 매칭 확인)');
+            setAgendaVotes([]);
+            return;
+        }
+
+        let ignore = false;
+        setVotesLoading(true);
+        setVotesError(null);
+
+        axiosInstance
+            .get<Array<{ title: string; approval: number; opposite: number; abstain: number }>>(
+                `/v1/vote/myagenda/${id}`
+            )
+            .then((res) => { if (!ignore) setAgendaVotes(res.data ?? []); })
+            .catch((err) => {
+                if (err?.response?.status === 204) {
+                    if (!ignore) setAgendaVotes([]); // 집계 전
+                } else {
+                    if (!ignore) setVotesError(err?.response?.data?.message ?? err.message);
+                }
+            })
+            .finally(() => { if (!ignore) setVotesLoading(false); });
+
+        return () => { ignore = true; };
+    }, [showModal, selectedMeeting, meetingKeyToId]);
 
     // 상세 컴포넌트들 (읽기 전용)
     const MyProxyDetail: React.FC<{ doc: any }> = ({doc}) => {
