@@ -35,7 +35,12 @@ const JujuMyPage: React.FC = () => {
     const [modalContent, setModalContent] = useState<React.ReactNode>(null);
 
     // 총회참여이력상세 기존 state 아래에 추가
-    const [agendaVotes, setAgendaVotes] = useState<Array<{ title: string; approval: number; opposite: number; abstain: number }>>([]);
+    const [agendaVotes, setAgendaVotes] = useState<Array<{
+        title: string;
+        approval: number;
+        opposite: number;
+        abstain: number
+    }>>([]);
     const [votesLoading, setVotesLoading] = useState(false);
     const [votesError, setVotesError] = useState<string | null>(null);
 
@@ -60,7 +65,7 @@ const JujuMyPage: React.FC = () => {
 
     const [meetingKeyToId, setMeetingKeyToId] = useState<Record<string, number>>({});
 
-    
+
     const buildDownloadUrl = (stored?: string) =>
         stored
             ? `${import.meta.env.VITE_BACKEND_BASE_URL}/v1/file/download/${encodeURIComponent(stored)}`
@@ -83,20 +88,6 @@ const JujuMyPage: React.FC = () => {
     };
 
     useEffect(() => {
-        const fetchData = async () => {
-            try {
-                const [proxyRes, splitRes, proposalRes, prequestionRes, meetingRes, agendaRes, participationRes] =
-                    await Promise.all([
-                        axiosInstance.get(`/v1/proxy-file/member/${user?.id}`),
-                        axiosInstance.get('/v1/split-vote-file/me'),
-                        axiosInstance.get('/v1/proposal/me'),
-                        axiosInstance.get('/v1/prequestion/me'),
-                        axiosInstance.get('/v1/meeting/all'),
-                        axiosInstance.get('/v1/agenda/all'),
-                        axiosInstance.get('/v1/member/meetings'),
-                    ]);
-
-    useEffect(() => {
         if (!showModal || !selectedMeeting) return;
 
         let id: number | null = Number(selectedMeeting.meetingId ?? selectedMeeting.id ?? NaN);
@@ -114,17 +105,38 @@ const JujuMyPage: React.FC = () => {
             id = meetingKeyToId[k] ?? meetingKeyToId[kl] ?? null;
         }
 
-        if (!id) {
-            setVotesError('회의 ID를 찾을 수 없어요. (회의 전체 목록과 참여이력의 제목/회사/일시가 일치하는지 확인)');
-            setAgendaVotes([]);
-            return;
-        }
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                const [proxyRes, splitRes, proposalRes, prequestionRes, meetingRes, agendaRes, participationRes] =
+                    await Promise.all([
+                        axiosInstance.get(`/v1/proxy-file/member/${user?.id}`),
+                        axiosInstance.get('/v1/split-vote-file/me'),
+                        axiosInstance.get('/v1/proposal/me'),
+                        axiosInstance.get('/v1/prequestion/me'),
+                        axiosInstance.get('/v1/meeting/all'),
+                        axiosInstance.get('/v1/agenda/all'),
+                        axiosInstance.get('/v1/member/meetings'),
+                    ]);
 
-        setVotesLoading(true);
-        setVotesError(null);
+
+
+                    if (!id) {
+                        setVotesError('회의 ID를 찾을 수 없어요. (회의 전체 목록과 참여이력의 제목/회사/일시가 일치하는지 확인)');
+                        setAgendaVotes([]);
+                        return;
+                    }
+
+                    setVotesLoading(true);
+                    setVotesError(null);
 
                     axiosInstance
-                        .get<Array<{ title: string; approval: number; opposite: number; abstain: number }>>(`/v1/vote/myagenda/${id}`)
+                        .get<Array<{
+                            title: string;
+                            approval: number;
+                            opposite: number;
+                            abstain: number
+                        }>>(`/v1/vote/myagenda/${id}`)
                         .then((res) => setAgendaVotes(res.data ?? []))
                         .catch((err) => {
                             if (err?.response?.status === 204) {
@@ -165,8 +177,8 @@ const JujuMyPage: React.FC = () => {
                     const companyName = m.companyName ?? m.company ?? m.corpName ?? '';
                     const dateTime = m.datetime ?? m.dateTime ?? m.meetingDateTime ?? m.startAt ?? '';
 
-                    const k = makeKey({ title, companyName, dateTime });
-                    const kl = makeKeyLoose({ title, companyName, dateTime });
+                    const k = makeKey({title, companyName, dateTime});
+                    const kl = makeKeyLoose({title, companyName, dateTime});
 
                     if (m.id) {
                         keyToId[k] = Number(m.id);
@@ -174,7 +186,7 @@ const JujuMyPage: React.FC = () => {
                     }
                 });
 
-                setMeetingKeyToId({ ...keyToId, ...keyToIdLoose });
+                setMeetingKeyToId({...keyToId, ...keyToIdLoose});
 
             } catch (err) {
                 console.error('마이페이지 데이터 로딩 오류:', err);
@@ -355,7 +367,7 @@ const JujuMyPage: React.FC = () => {
                         participationData.map((item, idx) => (
                             <tr key={idx}>
                                 <td
-                                    style={{ cursor: 'pointer', textDecoration: 'underline' }}
+                                    style={{cursor: 'pointer', textDecoration: 'underline'}}
                                     onClick={() => {
                                         // 1) 혹시 item에 meetingId가 이미 있으면 사용
                                         let id = Number(item.meetingId ?? item.id ?? NaN);
@@ -374,7 +386,7 @@ const JujuMyPage: React.FC = () => {
                                             id = Number(meetingKeyToId[k] ?? meetingKeyToId[kl] ?? NaN);
                                         }
 
-                                        setSelectedMeeting({ ...item, meetingId: isNaN(id) ? undefined : id });
+                                        setSelectedMeeting({...item, meetingId: isNaN(id) ? undefined : id});
                                         setShowModal(true);
                                     }}
                                 >
@@ -394,7 +406,7 @@ const JujuMyPage: React.FC = () => {
                         <h3>{selectedMeeting.title}</h3>
 
                         {votesLoading && <div>불러오는 중...</div>}
-                        {!votesLoading && votesError && <div style={{ color: 'crimson' }}>불러오기 실패: {votesError}</div>}
+                        {!votesLoading && votesError && <div style={{color: 'crimson'}}>불러오기 실패: {votesError}</div>}
                         {!votesLoading && !votesError && agendaVotes.length === 0 && (
                             <div>표시할 데이터가 없습니다. (집계 전일 수 있어요)</div>
                         )}
@@ -404,18 +416,18 @@ const JujuMyPage: React.FC = () => {
                                 <thead>
                                 <tr>
                                     <th>안건명</th>
-                                    <th style={{ textAlign: 'right' }}>찬성</th>
-                                    <th style={{ textAlign: 'right' }}>반대</th>
-                                    <th style={{ textAlign: 'right' }}>기권</th>
+                                    <th style={{textAlign: 'right'}}>찬성</th>
+                                    <th style={{textAlign: 'right'}}>반대</th>
+                                    <th style={{textAlign: 'right'}}>기권</th>
                                 </tr>
                                 </thead>
                                 <tbody>
                                 {agendaVotes.map((v, idx) => (
                                     <tr key={idx}>
                                         <td>{v.title}</td>
-                                        <td style={{ textAlign: 'right' }}>{v.approval.toLocaleString()}</td>
-                                        <td style={{ textAlign: 'right' }}>{v.opposite.toLocaleString()}</td>
-                                        <td style={{ textAlign: 'right' }}>{v.abstain.toLocaleString()}</td>
+                                        <td style={{textAlign: 'right'}}>{v.approval.toLocaleString()}</td>
+                                        <td style={{textAlign: 'right'}}>{v.opposite.toLocaleString()}</td>
+                                        <td style={{textAlign: 'right'}}>{v.abstain.toLocaleString()}</td>
                                     </tr>
                                 ))}
                                 </tbody>
