@@ -27,14 +27,15 @@ public class PollController {
     @Operation(summary = "투표 시작", description = """
             관리자가 투표 시작 시 투표 시작을 publish함
             """)
-    @PostMapping("/start")
-    public ResponseEntity<?> start(@RequestBody Map<String, Long> body) {
-        Long agendaId = body.get("agendaId");
-        if (agendaId == null) {
-            return ResponseEntity.badRequest().body(Map.of("error", "agendaId가 필요합니다."));
-        }
+    @PostMapping("/start/{agendaId}")
+    public ResponseEntity<?> start(@PathVariable Long agendaId) {
+//        Long agendaId = body.get("agendaId");
+//        if (agendaId == null) {
+//            return ResponseEntity.badRequest().body(Map.of("error", "agendaId가 필요합니다."));
+//        }
 
         pollService.startPoll(agendaId);
+        pollService.loadPreVotesFromDb(agendaId);
 
         StartEvent event = StartEvent.builder()
                 .type("start")
@@ -45,6 +46,23 @@ public class PollController {
 
         return ResponseEntity.ok(Map.of("success", true));
     }
+
+//    @Operation(summary = "사전투표 로드", description = "PostgreSQL 사전투표 데이터를 Redis에 로드")
+//    @PostMapping("/load-pre-votes/{agendaId}")
+//    public ResponseEntity<?> loadPreVotes(@PathVariable Long agendaId) {
+////        Long agendaId = body.get("agendaId");
+////        if (agendaId == null) {
+////            return ResponseEntity.badRequest().body(Map.of("error", "agendaId가 필요합니다."));
+////        }
+//
+//        pollService.loadPreVotesFromDb(agendaId);
+//
+//        return ResponseEntity.ok(Map.of(
+//                "success", true,
+//                "message", "사전투표 데이터가 Redis에 로드되었습니다.",
+//                "agendaId", agendaId
+//        ));
+//    }
 
     /**
      * 현재 상태 조회 - 초기 진입 시 1회 호출

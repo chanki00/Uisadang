@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -46,6 +47,33 @@ public class PollServiceImpl implements PollService {
 
         redis.opsForValue().set(statusKey(agendaId), "started");
     }
+
+    @Transactional
+    @Override
+    public void loadPreVotesFromDb(Long agendaId) {
+        // 예: VoteRepository에 사전투표 목록 조회 메서드 추가
+        List<Map<String, Object>> preVotes = voteRepository.findPreVotesByAgendaId(agendaId);
+
+        // 사전투표 데이터 반영
+        for (Map<String, Object> vote : preVotes) {
+            Long memberId = (Long) vote.get("memberId");
+            Long yes = toLong(vote.get("approval"));
+            Long no = toLong(vote.get("opposite"));
+            Long ab = toLong(vote.get("abstain"));
+
+            System.out.println("yes: " + yes);
+            System.out.println("no: " + no);
+            System.out.println("ab: " + ab);
+
+            // 이미 투표한 사람 등록
+            redis.opsForSet().add(votersKey(agendaId), memberId.toString());
+
+            if (yes > 0) redis.opsForHash().increment(pollKey(agendaId), "찬성", yes);
+            if (no  > 0) redis.opsForHash().increment(pollKey(agendaId), "반대", no);
+            if (ab  > 0) redis.opsForHash().increment(pollKey(agendaId), "기권", ab);
+        }
+    }
+
 
     @Override
     public boolean hasVoted(Long agendaId, Long userId) {
