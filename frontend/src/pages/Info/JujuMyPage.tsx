@@ -50,6 +50,14 @@ const JujuMyPage: React.FC = () => {
         return `${t}|${c}|${dt}`;
     };
 
+    // ✅ makeKey 바로 아래에 추가
+    const makeKeyLoose = (o: { title?: string; companyName?: string; dateTime?: string }) => {
+        const t = (o.title ?? '').trim();
+        const c = (o.companyName ?? '').trim();
+        const d = o.dateTime ? dayjs(o.dateTime).format('YYYY-MM-DD') : '';
+        return `${t}|${c}|${d}`;
+    };
+
     const [meetingKeyToId, setMeetingKeyToId] = useState<Record<string, number>>({});
 
     
@@ -87,32 +95,33 @@ const JujuMyPage: React.FC = () => {
                         axiosInstance.get('/v1/agenda/all'),
                         axiosInstance.get('/v1/member/meetings'),
                     ]);
-                useEffect(() => {
-                    if (!showModal || !selectedMeeting) return;
 
-                    let id: number | null = Number(selectedMeeting.meetingId ?? selectedMeeting.id ?? NaN);
-                    if (isNaN(id)) {
-                        const k = makeKey({
-                            title: selectedMeeting.title,
-                            companyName: selectedMeeting.companyName,
-                            dateTime: selectedMeeting.dateTime,
-                        });
-                        const kl = makeKeyLoose({
-                            title: selectedMeeting.title,
-                            companyName: selectedMeeting.companyName,
-                            dateTime: selectedMeeting.dateTime,
-                        });
-                        id = meetingKeyToId[k] ?? meetingKeyToId[kl] ?? null;
-                    }
+    useEffect(() => {
+        if (!showModal || !selectedMeeting) return;
 
-                    if (!id) {
-                        setVotesError('회의 ID를 찾을 수 없어요. (회의 전체 목록과 참여이력의 제목/회사/일시가 일치하는지 확인)');
-                        setAgendaVotes([]);
-                        return;
-                    }
+        let id: number | null = Number(selectedMeeting.meetingId ?? selectedMeeting.id ?? NaN);
+        if (isNaN(id)) {
+            const k = makeKey({
+                title: selectedMeeting.title,
+                companyName: selectedMeeting.companyName,
+                dateTime: selectedMeeting.dateTime,
+            });
+            const kl = makeKeyLoose({
+                title: selectedMeeting.title,
+                companyName: selectedMeeting.companyName,
+                dateTime: selectedMeeting.dateTime,
+            });
+            id = meetingKeyToId[k] ?? meetingKeyToId[kl] ?? null;
+        }
 
-                    setVotesLoading(true);
-                    setVotesError(null);
+        if (!id) {
+            setVotesError('회의 ID를 찾을 수 없어요. (회의 전체 목록과 참여이력의 제목/회사/일시가 일치하는지 확인)');
+            setAgendaVotes([]);
+            return;
+        }
+
+        setVotesLoading(true);
+        setVotesError(null);
 
                     axiosInstance
                         .get<Array<{ title: string; approval: number; opposite: number; abstain: number }>>(`/v1/vote/myagenda/${id}`)
