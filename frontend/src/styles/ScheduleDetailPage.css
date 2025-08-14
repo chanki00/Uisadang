@@ -28,7 +28,6 @@
 .meeting-header h2 {
     font-size: 1.5rem;
     font-weight: 700;
-    margin-bottom: 0.5rem;
 }
 
 .meeting-header p {
@@ -37,116 +36,58 @@
     margin: 0;
 }
 
-.meeting-description {
-    margin-top: 1rem;
-    margin-bottom: 1.5rem;
-    font-size: 1rem;
+.meeting-details-table th,
+.meeting-details-table td {
+    border-bottom: 1px solid #eaeaea;
+    padding: 12px 10px;
 }
 
-.meeting-details {
-    background-color: #f9fafc;
-    padding: 1rem 1.5rem;
-    border-left: 4px solid #007bff;
-    border-radius: 8px;
+.meeting-details-table th {
+    background-color: #f7f7f7;
+    font-weight: 600;
+    color: #333;
 }
 
-.meeting-details p {
-    margin: 0.4rem 0;
+.basic-info {
+    padding-bottom: 30px;
 }
 
-.meeting-details strong {
-    display: inline-block;
-    width: 120px;
-    color: #0d6efd;
-}
-
-.container {
-    max-width: 900px;
-    margin: 0 auto;
-    padding: 32px 16px;
-    flex-grow: 1;
-}
-
-/* ------- Title Section ------- */
-.page-title {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 20px;
-}
-
-.page-title h2 {
-    font-size: 24px;
-    font-weight: bold;
-}
-
-.badge {
-    background-color: #007bff;
-    color: white;
-    font-size: 14px;
-    padding: 4px 10px;
-    border-radius: 12px;
-}
-
-/*!* ------- Vote Info ------- *!*/
-/*.vote-info {*/
-/*    background-color: #eef6ff;*/
-/*    padding: 12px 16px;*/
-/*    border-left: 4px solid #007bff;*/
-/*    font-size: 14px;*/
-/*    margin-bottom: 24px;*/
-/*}*/
-
-/*!* ------- Basic Info ------- *!*/
-/*.basic-info {*/
-/*    background-color: white;*/
-/*    border-radius: 8px;*/
-/*    padding: 24px;*/
-/*    box-shadow: 0 0 8px rgba(0,0,0,0.05);*/
-/*    margin-bottom: 32px;*/
-/*}*/
-
-.section-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 16px;
-}
 
 .section-header h3 {
     font-size: 18px;
     font-weight: 600;
 }
 
-.action-buttons button {
-    margin-left: 8px;
-    padding: 8px 12px;
-    border: none;
-    background-color: #007bff;
-    color: white;
-    border-radius: 4px;
-    cursor: pointer;
-}
-
 .info-table {
     width: 100%;
     border-collapse: collapse;
     font-size: 14px;
+    table-layout: fixed; /* 긴 내용 줄바꿈에 유리 */
+    border-top: 1px solid #eaeaea;
+}
+
+.info-table th, .info-table td {
+    padding: 12px 10px;
+    vertical-align: top;
+    border-bottom: 1px solid #eaeaea;
 }
 
 .info-table th {
-    background-color: #f1f1f1;
-    text-align: left;
-    padding: 10px;
-    width: 20%;
+    background-color: #f7f7f7;
     color: #333;
+    font-weight: 600;
 }
 
-.info-table td {
-    padding: 10px;
-    background-color: #fff;
-    color: #555;
-    border-bottom: 1px solid #eaeaea;
+.info-table td.value {
+    color: #444;
+    word-break: break-word;   /* 긴 URL/단어 줄바꿈 */
+    white-space: normal;
+    line-height: 1.6;
+}
+
+/* description 같은 멀티라인 텍스트는 줄바꿈 보존 */
+.info-table td.preline {
+    white-space: pre-line; /* \n 유지 */
 }
 
 /* ------- Agenda ------- */
