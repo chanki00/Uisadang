@@ -190,22 +190,28 @@ const DocumentUploadInner: React.FC<{ uploadType: UploadType; meetingId: number 
                     jujuNum,
                     proposalTitle,
                     proposalSummary,
-                    ...(uploaded ?? {}), // 선택 파일만 포함
+                    ...(uploaded ?? {}),
                 });
+
             } else if (uploadType === 'question') {
                 await postPrequestion({
                     meetingId,
                     jujuNum,
                     questionTitle,
                     questionContent,
-                    ...(uploaded ?? {}), // 선택 파일만 포함
+                    ...(uploaded ?? {}),
                 });
+
             } else if (uploadType === 'split_vote') {
                 const now = new Date().toISOString();
                 if (!uploaded) throw new Error('파일 업로드 결과가 없습니다.');
 
                 const agendaIds = Array.from(
-                    new Set(selectedAgendaIds.map((n) => Math.trunc(n)).filter((n) => Number.isFinite(n) && n > 0))
+                    new Set(
+                        selectedAgendaIds
+                            .map((n) => Math.trunc(n))
+                            .filter((n) => Number.isFinite(n) && n > 0)
+                    )
                 );
                 if (agendaIds.length === 0) throw new Error('선택된 안건이 없습니다.');
 
@@ -218,13 +224,30 @@ const DocumentUploadInner: React.FC<{ uploadType: UploadType; meetingId: number 
                     jujuNum,
                     requestedAt: now,
                     stocks: stocksNum,
-                    status: '대기',
+                    status: '대기',                 // ✅ 관리자 초기 필터와 맞춤
                     fileName: uploaded.fileName,
-                    filePath: uploaded.filePath
+                    filePath: uploaded.filePath,
                 };
 
-                await postSplitVote(payload); // as any 불필요
+                await postSplitVote(payload);
+
+            } else if (uploadType === 'proxy' || uploadType === 'notarization') {
+                if (!uploaded) throw new Error('파일 업로드 결과가 없습니다.');  // 위에서 업로드했는지 확인
+                const delegated = Math.trunc(Number(delegatedStocks));
+                if (!delegated || delegated <= 0) throw new Error('위임받은 주식 수가 올바르지 않습니다.');
+
+                await postProxyFile({
+                    meetingId,
+                    jujuNum,
+                    delegatedStocks: delegated,
+                    proxyType: uploadType === 'notarization' ? '공증' : '일반',
+                    status: '대기',
+                    submittedAt: new Date().toISOString(),
+                    nationality: uploadType === 'notarization' ? nationality : undefined,
+                    ...uploaded, // ✅ 이미 업로드한 결과 사용
+                });
             }
+
 
             alert('제출이 완료되었습니다.');
         } catch (err: any) {
