@@ -48,7 +48,7 @@ public class SplitVoteController {
         SplitVoteDto createdDto = new SplitVoteDto();
 
         createdDto.builder().meetingId(dto.getMeetingId())
-                .requesterId(dto.getRequesterId())
+                .requesterId(customUser.getId())
                 .id(dto.getRequesterId())
                 .jujuNum(dto.getJujuNum())
                 .requestedAt(dto.getRequestedAt())
