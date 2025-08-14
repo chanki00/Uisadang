@@ -88,24 +88,6 @@ const JujuMyPage: React.FC = () => {
     };
 
     useEffect(() => {
-        if (!showModal || !selectedMeeting) return;
-
-        let id: number | null = Number(selectedMeeting.meetingId ?? selectedMeeting.id ?? NaN);
-        if (isNaN(id)) {
-            const k = makeKey({
-                title: selectedMeeting.title,
-                companyName: selectedMeeting.companyName,
-                dateTime: selectedMeeting.dateTime,
-            });
-            const kl = makeKeyLoose({
-                title: selectedMeeting.title,
-                companyName: selectedMeeting.companyName,
-                dateTime: selectedMeeting.dateTime,
-            });
-            id = meetingKeyToId[k] ?? meetingKeyToId[kl] ?? null;
-        }
-
-    useEffect(() => {
         const fetchData = async () => {
             try {
                 const [proxyRes, splitRes, proposalRes, prequestionRes, meetingRes, agendaRes, participationRes] =
