@@ -1,174 +1,225 @@
 /* ===== Page ===== */
-.schedule-detail-page{
-    background:#f9f9f9;
-    min-height:100vh;
-    display:flex;
-    flex-direction:column;
+.schedule-detail-page {
+    background: #f9f9f9;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
 }
 
 /* ===== Container ===== */
-.meeting-container{
-    margin:2rem auto 0;
-    padding:2rem;
-    background:#fff;
-    border-radius:12px;
-    box-shadow:0 2px 10px rgba(0,0,0,.05);
-    max-width:800px;           /* ← 사진처럼 폭 축소 */
-    line-height:1.6;
-    font-size:1rem;
-    color:#333;
+.meeting-container {
+    margin: 2rem auto 0;
+    padding: 2rem;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .05);
+    max-width: 800px; /* ← 사진처럼 폭 축소 */
+    line-height: 1.6;
+    font-size: 1rem;
+    color: #333;
 }
 
-.meeting-header{ margin-bottom:30px; }
-.meeting-header h2{ font-size:1.5rem; font-weight:700; }
+.meeting-header {
+    margin-bottom: 30px;
+}
+
+.meeting-header h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
 
 /* ===== Tables ===== */
-.basic-info{ padding-bottom:30px; }
+.basic-info {
+    padding-bottom: 30px;
+}
 
-.info-table{
-    width:100%;
-    border-collapse:collapse;
-    font-size:14px;
-    table-layout:fixed;
-    border-top:1px solid #eaeaea;
+.info-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    table-layout: fixed;
+    border-top: 1px solid #eaeaea;
 }
-.info-table th, .info-table td{
-    padding:12px 10px;
-    vertical-align:top;
-    border-bottom:1px solid #eaeaea;
+
+.info-table th, .info-table td {
+    padding: 12px 10px;
+    vertical-align: top;
+    border-bottom: 1px solid #eaeaea;
 }
-.info-table th{
-    background:#f7f7f7;
-    color:#333;
-    font-weight:600;
+
+.info-table th {
+    background: #f7f7f7;
+    color: #333;
+    font-weight: 600;
 }
-.info-table td.value{
-    color:#444;
-    word-break:break-word;
-    white-space:normal;
-    line-height:1.6;
+
+.info-table td.value {
+    color: #444;
+    word-break: break-word;
+    white-space: normal;
+    line-height: 1.6;
 }
-.info-table td.preline{ white-space:pre-line; }
+
+.info-table td.preline {
+    white-space: pre-line;
+}
 
 /* ===== Actions (사전투표 + 회의장 입장) ===== */
-.meeting-actions{
-    display:grid;
+.meeting-actions {
+    display: grid;
     grid-template-columns:140px 1fr; /* 왼쪽 작게, 오른쪽 꽉 차게 */
-    gap:14px;
-    margin-top:10px;
+    gap: 14px;
+    margin-top: 10px;
 }
 
-.btn-vote{
-    height:48px;
-    border:none;
-    border-radius:10px;
-    background:#1A2A80;
-    color:#fff;
-    font-weight:800;
-    font-size:16px;
-    cursor:pointer;
+.btn-vote {
+    height: 48px;
+    border: none;
+    border-radius: 10px;
+    background: #1A2A80;
+    color: #fff;
+    font-weight: 800;
+    font-size: 16px;
+    cursor: pointer;
 }
-.btn-vote:hover{ background:#132066; }
+
+.btn-vote:hover {
+    background: #132066;
+}
 
 /* JoinButton은 내부에서 .join-btn을 쓰고 있음 */
-.join-btn{
-    display:block;
-    width:100%;
-    padding:14px 18px;
-    font-size:18px;
-    font-weight:700;
-    color:#fff;
-    background:#2F4C80;
-    border:none;
-    border-radius:10px;
-    cursor:pointer;
-    transition:transform .02s ease, background-color .2s ease, box-shadow .2s ease;
-    box-shadow:0 6px 18px rgba(47,76,128,.25);
-    margin:0; /* 상단 컨테이너에서는 여백 제거 */
+.join-btn {
+    display: block;
+    width: 100%;
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    background: #2F4C80;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: transform .02s ease, background-color .2s ease, box-shadow .2s ease;
+    box-shadow: 0 6px 18px rgba(47, 76, 128, .25);
+    margin: 0; /* 상단 컨테이너에서는 여백 제거 */
 }
-.join-btn:hover{ background:#3c5f9f; }
-.join-btn:active{ transform:translateY(1px); }
+
+.join-btn:hover {
+    background: #3c5f9f;
+}
+
+.join-btn:active {
+    transform: translateY(1px);
+}
 
 /* ===== Agenda: Accordion ===== */
-.agenda-accordion{
-    display:flex;
-    flex-direction:column;
-    gap:16px;
-    margin-top:1.5rem;
+.agenda-accordion {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 1.5rem;
 }
 
-.agenda-acc{
-    border:1px solid #e6e8ef;
-    border-radius:12px;
-    background:#fff;
-    box-shadow:0 2px 6px rgba(16,24,40,.06);
-    overflow:hidden;
+.agenda-acc {
+    border: 1px solid #e6e8ef;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(16, 24, 40, .06);
+    overflow: hidden;
 }
 
 /* summary 기본 마커 제거 */
-.agenda-acc > summary{ list-style:none; cursor:pointer; }
-.agenda-acc > summary::-webkit-details-marker{ display:none; }
+.agenda-acc > summary {
+    list-style: none;
+    cursor: pointer;
+}
+
+.agenda-acc > summary::-webkit-details-marker {
+    display: none;
+}
 
 /* 제목 줄 */
-.agenda-acc-toggle{
-    display:grid;
-    grid-template-columns:36px 1fr 16px;  /* 번호 | 제목 | 화살표 */
-    align-items:center;
-    gap:10px;
-    padding:14px 16px;
-    background:#f7f8fb;
-    border-bottom:1px solid #edf0f5;
-    user-select:none;
+.agenda-acc-toggle {
+    display: grid;
+    grid-template-columns:36px 1fr 16px; /* 번호 | 제목 | 화살표 */
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    background: #f7f8fb;
+    border-bottom: 1px solid #edf0f5;
+    user-select: none;
 }
-.agenda-acc-number{
-    width:28px; height:28px;
-    display:flex; align-items:center; justify-content:center;
-    border-radius:9999px;
-    font-weight:800;
-    color:#1A2A80;
-    background:#eef2ff;
+
+.agenda-acc-number {
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    font-weight: 800;
+    color: #1A2A80;
+    background: #eef2ff;
 }
-.agenda-acc-title{ font-size:1.05rem; font-weight:700; color:#222; }
+
+.agenda-acc-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #222;
+}
 
 /* ▶ 기존 보더 화살표 모양 유지, 방향만 아래/위 */
-.agenda-acc-chevron{
-    width:8px; height:8px;
-    border-right:2px solid #868e96;
-    border-bottom:2px solid #868e96;
-    transform:rotate(45deg);             /* 닫힘: ▼ 느낌 */
-    transition:transform .2s ease;
-    justify-self:end;
+.agenda-acc-chevron {
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid #868e96;
+    border-bottom: 2px solid #868e96;
+    transform: rotate(45deg); /* 닫힘: ▼ 느낌 */
+    transition: transform .2s ease;
+    justify-self: end;
 }
-.agenda-acc[open] .agenda-acc-chevron{
-    transform:rotate(-135deg);           /* 펼침: ▲ 느낌 */
+
+.agenda-acc[open] .agenda-acc-chevron {
+    transform: rotate(-135deg); /* 펼침: ▲ 느낌 */
 }
 
 /* 패널 + 표 */
-.agenda-acc-panel{ padding:0; background:#fff; }
-.agenda-table{
-    width:100%;
-    border-collapse:collapse;
-    table-layout:fixed;
-    font-size:14px;
+.agenda-acc-panel {
+    padding: 0;
+    background: #fff;
 }
-.agenda-table th, .agenda-table td{
-    padding:12px 14px;
-    vertical-align:top;
-    border-bottom:1px solid #edf0f5;
+
+.agenda-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 14px;
 }
-.agenda-table th{
-    width:160px;
-    background:#f7f8fc;
-    color:#333;
-    font-weight:700;
+
+.agenda-table th, .agenda-table td {
+    padding: 12px 14px;
+    vertical-align: top;
+    border-bottom: 1px solid #edf0f5;
 }
+
+.agenda-table th {
+    width: 160px;
+    background: #f7f8fc;
+    color: #333;
+    font-weight: 700;
+}
+
 .agenda-table tr:last-child th,
-.agenda-table tr:last-child td{ border-bottom:0; }
-.agenda-acc-panel .preline{ white-space:pre-line; }
+.agenda-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.agenda-acc-panel .preline {
+    white-space: pre-line;
+}
 
 /* 반응형 */
-@media (max-width: 640px){
-    .meeting-actions{
+@media (max-width: 640px) {
+    .meeting-actions {
         grid-template-columns:1fr;
     }
 }
