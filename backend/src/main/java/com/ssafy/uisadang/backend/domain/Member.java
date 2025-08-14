@@ -1,9 +1,10 @@
 package com.ssafy.uisadang.backend.domain;
 
+import com.ssafy.uisadang.backend.constants.UserRole;
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -13,6 +14,8 @@ import java.util.List;
 @Table(name = "members")
 @Getter
 @Setter
+@Builder
+@AllArgsConstructor
 @NoArgsConstructor
 public class Member {
 
@@ -32,6 +35,11 @@ public class Member {
     @Column
     private String provider;
 
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private UserRole role;
+
     @Column
     private LocalDateTime createdAt;
 
@@ -39,6 +47,9 @@ public class Member {
     public void prePersist() {
         if (this.createdAt == null) {
             this.createdAt = LocalDateTime.now();
+        }
+        if (this.role == null) {
+            this.role = UserRole.USER;  // 기본값 USER로 설정
         }
     }
 

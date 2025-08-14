@@ -1,8 +1,11 @@
 import React, {useEffect, useRef, useState} from 'react';
 import '../styles/Main.css';
 import Footer from "../components/Footer";
-import {useUpcomingMeetings} from '../hooks/useUpcomingMeetings';
+import {useUpcomingMeetings10} from '../hooks/useUpcomingMeetings10';
 import dayjs from 'dayjs';
+import {useNavigate} from "react-router-dom";
+import {Meeting} from '../types/Meeting';
+import {motion} from 'framer-motion';
 
 
 interface MainProps {
@@ -13,7 +16,7 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
     const containerRef = useRef<HTMLDivElement | null>(null);
     const [sectionIndex, setSectionIndex] = useState(0);
     const NUM_SECTIONS = 4;
-    const {meetings, loading, error} = useUpcomingMeetings();
+    const {meetings, loading, error} = useUpcomingMeetings10();
 
     const [page, setPage] = useState(0);
     const itemsPerPage = 3;
@@ -23,6 +26,16 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
         page * itemsPerPage,
         page * itemsPerPage + itemsPerPage
     );
+
+    const navigate = useNavigate();
+    const lastCardDelay = 0.6 + (pagedMeetings.length - 1) * 0.1;
+
+    const cardData = [
+        {icon: "📋", title: "실시간 주주총회", text: "온라인으로 안전하고 편리하게 안건에 투표할 수 있습니다."},
+        {icon: "👥", title: "주주 관리", text: "주주명부 확인부터 본인 인증까지 종합적인 주주 서비스를 제공합니다."},
+        {icon: "📅", title: "총회 관리", text: "주주총회 생성부터 관리까지 통합된 솔루션을 제공합니다."},
+    ];
+
 
     const sections = [0, 1, 2, 3];
 
@@ -48,9 +61,34 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
             }, 1000);
         };
 
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (isSidebarOpen) return;
+            if (container.dataset.scrolling === 'true') return;
+
+            if (e.key === 'ArrowDown' && sectionIndex < NUM_SECTIONS - 1) {
+                container.dataset.scrolling = 'true';
+                setSectionIndex((prev) => prev + 1);
+                setTimeout(() => {
+                    container.dataset.scrolling = 'false';
+                }, 1000);
+            } else if (e.key === 'ArrowUp' && sectionIndex > 0) {
+                container.dataset.scrolling = 'true';
+                setSectionIndex((prev) => prev - 1);
+                setTimeout(() => {
+                    container.dataset.scrolling = 'false';
+                }, 1000);
+            }
+        };
+
         window.addEventListener('wheel', handleWheel, {passive: false});
-        return () => window.removeEventListener('wheel', handleWheel);
+        window.addEventListener('keydown', handleKeyDown);
+
+        return () => {
+            window.removeEventListener('wheel', handleWheel);
+            window.removeEventListener('keydown', handleKeyDown);
+        };
     }, [sectionIndex, isSidebarOpen]);
+
 
     useEffect(() => {
         const container = containerRef.current;
@@ -67,17 +105,62 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
             <div ref={containerRef} className="scroll-container">
                 {/* Section 1 */}
                 <div className="section section--light">
-                    <h1 className="section-title-1">전자주주총회의 새로운 시작</h1>
-                    <p className="section-desc">
+                    <motion.h1
+                        className="section-title-1"
+                        initial={{opacity: 0, y: 40}}
+                        whileInView={{opacity: 1, y: 0}}
+                        transition={{duration: 0.6}}
+                        viewport={{once: true}}
+                    >
+                        전자주주총회 시대의 시작
+                    </motion.h1>
+
+                    <motion.p
+                        className="section-desc"
+                        initial={{opacity: 0, y: 40}}
+                        whileInView={{opacity: 1, y: 0}}
+                        transition={{duration: 0.6, delay: 0.2}}
+                        viewport={{once: true}}
+                    >
                         언제 어디서나 안전하고 편리하게 주주총회에 참석하세요
-                    </p>
-                    <button className="hero-button">시작하기</button>
+                    </motion.p>
+
+                    <motion.button
+                        className="hero-button"
+                        onClick={() => navigate('/schedule')}
+                        initial={{opacity: 0, y: 40}}
+                        whileInView={{opacity: 1, y: 0}}
+                        transition={{duration: 0.6, delay: 0.4}}
+                        viewport={{once: true}}
+                    >
+                        시작하기
+                    </motion.button>
                 </div>
+
 
                 {/* Section 2 */}
                 <div className="section section--blue">
-                    <h1 className="section-title-1">예정된 주주총회</h1>
-                    <p className="section-desc">다가오는 주주총회 일정을 확인해보세요</p>
+                    {/* 제목 */}
+                    <motion.h1
+                        className="section-title-1"
+                        initial={{opacity: 0, y: 40}}
+                        whileInView={{opacity: 1, y: 0}}
+                        transition={{duration: 0.6}}
+                        viewport={{once: true}}
+                    >
+                        예정된 주주총회
+                    </motion.h1>
+
+                    {/* 설명 */}
+                    <motion.p
+                        className="section-desc"
+                        initial={{opacity: 0, y: 40}}
+                        whileInView={{opacity: 1, y: 0}}
+                        transition={{duration: 0.6, delay: 0.2}}
+                        viewport={{once: true}}
+                    >
+                        다가오는 주주총회 일정을 확인해보세요
+                    </motion.p>
 
                     {loading ? (
                         <p>불러오는 중...</p>
@@ -85,10 +168,16 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
                         <p>{error}</p>
                     ) : (
                         <>
-                            <div className="card-wrapper">
+                            {/* 카드 목록 */}
+                            <motion.div
+                                className="card-wrapper"
+                                initial={{opacity: 0, y: 40}}
+                                whileInView={{opacity: 1, y: 0}}
+                                transition={{duration: 0.6, delay: 0.4}}
+                                viewport={{once: true}}
+                            >
                                 {pagedMeetings.map((meeting) => (
                                     <div key={meeting.meetingId} className="card1">
-                                        {/* ⬇️ 상단 콘텐츠 래퍼 */}
                                         <div className="card-content">
                                             <div className="card-header">
                                                 <div>{dayjs(meeting.datetime).format('YYYY.MM.DD HH:mm')}</div>
@@ -98,29 +187,40 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
                                             <div className="card-text">{meeting.description}</div>
                                         </div>
 
-                                        {/* ⬇️ 상세보기 버튼은 하단 고정 */}
-                                        <button className="card-button">상세보기</button>
+                                        <button className="card-button"
+                                            onClick={() => navigate(`/schedule/detail/${meeting.meetingId}`)}
+                                        >
+                                            상세보기
+                                        </button>
                                     </div>
                                 ))}
-                            </div>
+                            </motion.div>
 
                             {/* 페이지 네비게이션 */}
-                            <div className="card-pagination">
-                                <button
-                                    className="prev-button"
-                                    onClick={() => setPage((prev) => Math.max(prev - 1, 0))}
-                                    disabled={page === 0}
-                                >
-                                    ◀ 이전
-                                </button>
-                                <button
-                                    className="next-button"
-                                    onClick={() => setPage((prev) => Math.min(prev + 1, totalPages - 1))}
-                                    disabled={page >= totalPages - 1}
-                                >
-                                    다음 ▶
-                                </button>
-                            </div>
+                            <motion.div
+                                className="card-pagination"
+                                initial={{opacity: 0, y: 40}}
+                                whileInView={{opacity: 1, y: 0}}
+                                transition={{duration: 0.6, delay: 0.6}}
+                                viewport={{once: true, amount: 0.3}}
+                            >
+                                <div className="card-pagination">
+                                    <button
+                                        className="prev-button"
+                                        onClick={() => setPage((prev) => Math.max(prev - 1, 0))}
+                                        disabled={page === 0}
+                                    >
+                                        ◀
+                                    </button>
+                                    <button
+                                        className="next-button"
+                                        onClick={() => setPage((prev) => Math.min(prev + 1, totalPages - 1))}
+                                        disabled={page >= totalPages - 1}
+                                    >
+                                         ▶
+                                    </button>
+                                </div>
+                            </motion.div>
                         </>
                     )}
                 </div>
@@ -128,53 +228,97 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
 
                 {/* Section 3 */}
                 <div className="section section--light">
-                    <h2 className="section-title-1">주요 서비스</h2>
-                    <p className="section-desc">의사당이 제공하는 핵심 기능들을 확인해보세요</p>
-                    <div className="card-wrapper">
-                        <div className="card2">
-                            <div className="card-top">
-                                <div className="card-icon">📋</div>
-                                <div className="card-title">실시간 주주총회</div>
+                    {/* 제목 */}
+                    <motion.h2
+                        className="section-title-1"
+                        initial={{opacity: 0, y: 40}}
+                        whileInView={{opacity: 1, y: 0}}
+                        transition={{duration: 0.6}}
+                        viewport={{once: true}}
+                    >
+                        주요 서비스
+                    </motion.h2>
+
+                    {/* 설명 */}
+                    <motion.p
+                        className="section-desc"
+                        initial={{opacity: 0, y: 40}}
+                        whileInView={{opacity: 1, y: 0}}
+                        transition={{duration: 0.6, delay: 0.2}}
+                        viewport={{once: true}}
+                    >
+                        의사당이 제공하는 핵심 기능들을 확인해보세요
+                    </motion.p>
+
+                    {/* 카드 */}
+                    <motion.div
+                        className="card-wrapper"
+                        initial={{opacity: 0, y: 40}}
+                        whileInView={{opacity: 1, y: 0}}
+                        transition={{duration: 0.6, delay: 0.4}}
+                        viewport={{once: true}}
+                    >
+                        {cardData.map((card, index) => (
+                            <div key={index} className="card2">
+                                <div className="card-top">
+                                    <div className="card-icon">{card.icon}</div>
+                                    <div className="card-title">{card.title}</div>
+                                </div>
+                                <div className="card-text">{card.text}</div>
                             </div>
-                            <div className="card-text">
-                                온라인으로 안전하고 편리하게 안건에 투표할 수 있습니다.
-                            </div>
-                        </div>
-                        <div className="card2">
-                            <div className="card-top">
-                                <div className="card-icon">👥</div>
-                                <div className="card-title">주주 관리</div>
-                            </div>
-                            <div className="card-text">
-                                주주명부 확인부터 본인 인증까지 종합적인 주주 서비스를 제공합니다.
-                            </div>
-                        </div>
-                        <div className="card2">
-                            <div className="card-top">
-                                <div className="card-icon">📅</div>
-                                <div className="card-title">총회 관리</div>
-                            </div>
-                            <div className="card-text">
-                                주주총회 생성부터 관리까지 통합된 솔루션을 제공합니다.
-                            </div>
-                        </div>
-                    </div>
+                        ))}
+                    </motion.div>
                 </div>
 
                 {/* Section 4 */}
                 <div className="section section--bottom">
-                    <div className="cta-wrapper">
-                        <h2 className="section-title-2">지금 시작하세요</h2>
-                        <p className="section-desc2">의사당과 함께 더 스마트한 주주총회를 경험해보세요</p>
-                        <div className="btn">
-                            <button className="bottom-button1">무료 체험하기</button>
+                    {/* 위쪽 CTA 콘텐츠 */}
+                    <motion.div
+                        className="cta-wrapper"
+                        initial={{opacity: 0, y: 40}}
+                        whileInView={{opacity: 1, y: 0}}
+                        transition={{duration: 0.6}}
+                        viewport={{once: true, amount: 0.3}}
+                    >
+                        <motion.h2
+                            className="section-title-2"
+                            initial={{opacity: 0, y: 30}}
+                            whileInView={{opacity: 1, y: 0}}
+                            transition={{duration: 0.6}}
+                            viewport={{once: true}}
+                        >
+                            지금 시작하세요
+                        </motion.h2>
+
+                        <motion.p
+                            className="section-desc2"
+                            initial={{opacity: 0, y: 30}}
+                            whileInView={{opacity: 1, y: 0}}
+                            transition={{duration: 0.6, delay: 0.2}}
+                            viewport={{once: true}}
+                        >
+                            의사당과 함께 더 스마트한 주주총회를 시작해보세요
+                        </motion.p>
+
+                        <motion.div
+                            className="btn"
+                            initial={{opacity: 0, y: 30}}
+                            whileInView={{opacity: 1, y: 0}}
+                            transition={{duration: 0.6, delay: 0.4}}
+                            viewport={{once: true}}
+                        >
+                            <button className="bottom-button1" onClick={() => navigate('/createmeeting')}>
+                                총회 생성하기
+                            </button>
                             <button className="bottom-button2">서비스 문의</button>
-                        </div>
-                    </div>
+                        </motion.div>
+                    </motion.div>
                     <div className="footer-wrapper">
-                        <Footer/>
+                        <Footer />
                     </div>
+
                 </div>
+
             </div>
 
             {/* Scroll Indicator */}

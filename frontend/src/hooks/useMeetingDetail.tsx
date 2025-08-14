@@ -11,7 +11,7 @@ export const useMeetingDetail = (id: number) => {
     const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
 
     useEffect(() => {
-        axios.get(`${BASE_URL}/v1/meeting/${id}`)
+        axios.get(`${BASE_URL}/v1/meeting/id/${id}`)
             .then(res => setData(res.data))
             .catch(() => setError('총회 정보를 불러오지 못했습니다.'))
             .finally(() => setLoading(false));

@@ -1,6 +1,6 @@
 // src/types/Meeting.ts
 export interface Meeting {
-    meetingId: number;
+    id: number;                     
     title: string;
     companyName: string;
     description: string;

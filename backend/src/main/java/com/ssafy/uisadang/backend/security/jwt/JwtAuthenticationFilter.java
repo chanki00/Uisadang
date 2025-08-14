@@ -1,7 +1,10 @@
 package com.ssafy.uisadang.backend.security.jwt;
 
-import com.ssafy.uisadang.backend.oauth2.CustomUserDetails;
+import com.ssafy.uisadang.backend.dto.MemberDto;
+import com.ssafy.uisadang.backend.oauth2.CustomOAuth2User;
+import com.ssafy.uisadang.backend.repository.MemberRepository;
 import com.ssafy.uisadang.backend.security.UserAuthentication;
+import com.ssafy.uisadang.backend.service.MemberService;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -24,6 +27,7 @@ import static com.ssafy.uisadang.backend.security.jwt.JwtValidationType.VALID_JW
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtTokenProvider jwtTokenProvider;
+    private final MemberRepository memberRepository;
 
     @Override
     protected void doFilterInternal(@NonNull HttpServletRequest request,
@@ -33,22 +37,20 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             final String token = getJwtFromRequest(request);
             if (jwtTokenProvider.validateToken(token) == VALID_JWT) {
                 Claims claims = jwtTokenProvider.getUserFromJwt(token);
-                // authentication 객체 생성 -> principal에 유저정보를 담는다.
                 Long id = claims.get("member_id", Long.class);
-                String name = claims.get("name", String.class);
-                CustomUserDetails customUserDetails = new CustomUserDetails(id, name);
-                UserAuthentication authentication = new UserAuthentication(id, customUserDetails, null, null);
+
+                // DB에서 회원정보 조회 후, CustomOAuth2User 생성
+                MemberDto memberDto = new MemberDto(memberRepository.findById(id).get());
+                CustomOAuth2User customUser = new CustomOAuth2User(memberDto, null);
+
+                UserAuthentication authentication = new UserAuthentication(id, customUser, null, null);
                 authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             }
         } catch (Exception exception) {
-            try {
-                throw new Exception();
-            } catch (Exception e) {
-                throw new RuntimeException(e);
-            }
+            throw new RuntimeException(exception);
         }
-        // 다음 필터로 요청 전달
+
         filterChain.doFilter(request, response);
     }
 

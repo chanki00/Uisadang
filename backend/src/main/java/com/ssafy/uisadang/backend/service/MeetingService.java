@@ -1,5 +1,6 @@
 package com.ssafy.uisadang.backend.service;
 
+import com.ssafy.uisadang.backend.constants.MeetingStatus;
 import com.ssafy.uisadang.backend.dto.MeetingDto;
 import java.util.List;
 
@@ -20,6 +21,12 @@ public interface MeetingService {
     List<MeetingDto> getAllMeetings();
 
     /**
+     * 상태별 총회 목록 조회 (한글 파라미터 사용)
+     * @param status 조회할 총회의 한글 상태 (예: 예정, 진행중, 완료)
+     * @return 해당 상태의 총회 목록
+     */
+    List<MeetingDto> getMeetingsByStatus(MeetingStatus status);
+    /**
      * 총회 내용 수정
      */
     MeetingDto updateMeeting(MeetingDto dto);
@@ -29,9 +36,4 @@ public interface MeetingService {
      */
     void deleteMeeting(Long meetingId);
 
-    /**
-     * 가까운 시간 순으로 미래 총회 n개 조회 (ex: 10개)
-     * @param count 조회할 개수
-     */
-    List<MeetingDto> getUpcomingMeetings(int count);
 }

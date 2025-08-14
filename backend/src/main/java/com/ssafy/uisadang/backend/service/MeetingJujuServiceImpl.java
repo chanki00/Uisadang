@@ -6,8 +6,9 @@ import com.ssafy.uisadang.backend.domain.MeetingJuju;
 import com.ssafy.uisadang.backend.domain.Member;
 import com.ssafy.uisadang.backend.dto.MeetingJujuCreateRequest;
 import com.ssafy.uisadang.backend.dto.MeetingJujuDto;
+import com.ssafy.uisadang.backend.dto.MeetingJujuUpdateRequest;
 import com.ssafy.uisadang.backend.id.MeetingJujuId;
-import com.ssafy.uisadang.backend.repository.JujuManageRepository;
+import com.ssafy.uisadang.backend.repository.JujuRepository;
 import com.ssafy.uisadang.backend.repository.MeetingJujuRepository;
 import com.ssafy.uisadang.backend.repository.MeetingRepository;
 import com.ssafy.uisadang.backend.repository.MemberRepository;
@@ -25,7 +26,7 @@ public class MeetingJujuServiceImpl implements MeetingJujuService {
     private final MeetingJujuRepository meetingJujuRepository;
     private final MemberRepository memberRepository;
     private final MeetingRepository meetingRepository;
-    private final JujuManageRepository jujuManageRepository;
+    private final JujuRepository jujuRepository;
 
     @Override
     public MeetingJujuDto saveMeetingJuju(MeetingJujuCreateRequest request) {
@@ -33,14 +34,14 @@ public class MeetingJujuServiceImpl implements MeetingJujuService {
         Long meetingId = request.getMeetingId();
         Long memberId = request.getMemberId();
 
-        Optional<Juju> foundJuju = jujuManageRepository.findByJujuNum(request.getJujuNum());
+        Optional<Juju> foundJuju = jujuRepository.findByJujuNum(request.getJujuNum());
         Optional<Meeting> foundMeeting = meetingRepository.findById(meetingId);
         Optional<Member> foundMember = memberRepository.findById(memberId);
         if (!foundJuju.isPresent() || !foundMeeting.isPresent() || !foundMember.isPresent()) {
             return null;
         }
 
-        if (meetingJujuRepository.existsByMeetingIdAndMemberId(meetingId, memberId)) {
+        if (meetingJujuRepository.existsByMeeting_IdAndMember_Id(meetingId, memberId)) {
             System.out.println("이미 존재");
             return null;
         }
@@ -55,6 +56,7 @@ public class MeetingJujuServiceImpl implements MeetingJujuService {
         meetingJuju.setMember(member);
         meetingJuju.setJujuNum(juju.getJujuNum());
         meetingJuju.setStocks(juju.getStocks());
+        meetingJuju.setVoting(juju.getStocks());
         meetingJuju.setName(juju.getJujuName());
 
         MeetingJujuDto ret = new  MeetingJujuDto(meetingJujuRepository.save(meetingJuju));
@@ -64,7 +66,7 @@ public class MeetingJujuServiceImpl implements MeetingJujuService {
     }
 
     @Override
-    public Optional<MeetingJujuDto> findById(Long id) {
+    public Optional<MeetingJujuDto> findById(MeetingJujuId id) {
         MeetingJujuDto ret = new MeetingJujuDto(meetingJujuRepository.findById(id).get());
         return Optional.of(ret);
     }
@@ -80,7 +82,7 @@ public class MeetingJujuServiceImpl implements MeetingJujuService {
     public List<MeetingJujuDto> findAllMeetingJujuByMeetingId(Long meetingId) {
 
         List<MeetingJujuDto> ret = new ArrayList<>();
-        for (MeetingJuju juju : meetingJujuRepository.findAllByMeetingId(meetingId)) {
+        for (MeetingJuju juju : meetingJujuRepository.findAllByMeeting_Id(meetingId)) {
             ret.add(new MeetingJujuDto(juju));
         }
 
@@ -89,18 +91,32 @@ public class MeetingJujuServiceImpl implements MeetingJujuService {
 
     @Override
     public MeetingJujuDto findByMeetingIdAndMemberId(Long meetingId, Long memberId) {
-        MeetingJuju found = meetingJujuRepository.findByMeetingIdAndMemberId(meetingId, memberId);
+        MeetingJuju found = meetingJujuRepository.findByMeeting_IdAndMember_Id(meetingId, memberId);
+
+        if (found == null) {
+            return null;
+        }
+
         MeetingJujuDto ret = new  MeetingJujuDto(found);
         return ret;
     }
 
     @Override
-    public MeetingJujuDto updateMeetingJuju(Long id, MeetingJujuDto juju) {
-        return null;
+    public MeetingJujuDto updateMeetingJujuVoice(MeetingJujuId id, MeetingJujuUpdateRequest request) {
+
+        MeetingJuju meetingJuju = meetingJujuRepository.findById(id).orElse(null);
+        if (meetingJuju == null) {
+            return null;
+        }
+
+        meetingJuju.setVoice(request.getVoice());
+        MeetingJuju updated = meetingJujuRepository.save(meetingJuju);
+
+        return new MeetingJujuDto(updated);
     }
 
     @Override
-    public void deleteMeetingJuju(Long id) {
+    public void deleteMeetingJuju(MeetingJujuId id) {
         meetingJujuRepository.deleteById(id);
     }
 }

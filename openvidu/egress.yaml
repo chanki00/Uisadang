@@ -14,15 +14,16 @@ backup:
     prefix: /home/egress/backup_storage
 
 # Storage for recordings.
+# Storage for recordings.
 storage:
-    s3:
-        access_key: minioadmin
-        secret: minioadmin
-        # Default region for minio
-        region: us-east-1
-        endpoint: http://minio:9000
-        bucket: openvidu-appdata
-        force_path_style: true
+  s3:
+    access_key: <S3_ACCESS_KEY>            # 새로 발급한 키
+    secret: <S3_SECRET_KEY>                # 새로 발급한 시크릿
+    region: ap-southeast-2
+    endpoint: https://s3.ap-southeast-2.amazonaws.com
+    bucket: uisadangservice
+    force_path_style: false                 # AWS면 false 권장 (없어도 기본 false)
+
     #azure:
     #    account_name: your_account_name
     #    account_key: your_account_key

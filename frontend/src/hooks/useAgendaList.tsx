@@ -1,20 +1,19 @@
 import { useEffect, useState } from 'react';
-import axios from 'axios';
-import { AgendaItem } from '../types/AgendaItem';
+import axiosInstance from './axiosInstance';
+import AgendaItem from '../types/AgendaItem';
 
 export const useAgendaList = (meetingId: number) => {
-    const [agendas, setAgendas] = useState<AgendaItem[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+  const [agendas, setAgendas] = useState<AgendaItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-    const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
+  useEffect(() => {
+    setLoading(true);
+    axiosInstance.get(`/v1/agenda/meeting/${meetingId}`, { withCredentials: true })
+      .then(res => setAgendas(res.data))
+      .catch(() => setError('안건 목록을 불러오지 못했습니다.'))
+      .finally(() => setLoading(false));
+  }, [meetingId]);
 
-    useEffect(() => {
-        axios.get(`${BASE_URL}/v1/agenda/meeting/${meetingId}`)
-            .then(res => setAgendas(res.data))
-            .catch(() => setError('안건 목록을 불러오지 못했습니다.'))
-            .finally(() => setLoading(false));
-    }, [meetingId]);
-
-    return { agendas, loading, error };
+  return { agendas, loading, error };
 };

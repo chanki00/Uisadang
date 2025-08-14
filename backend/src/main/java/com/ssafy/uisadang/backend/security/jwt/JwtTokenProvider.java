@@ -1,5 +1,6 @@
 package com.ssafy.uisadang.backend.security.jwt;
 
+import com.ssafy.uisadang.backend.constants.UserRole;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
 import jakarta.annotation.PostConstruct;
@@ -28,11 +29,12 @@ public class JwtTokenProvider {
     }
 
     // 토큰 발급
-    public String generateToken(Long id, String name) {
+    public String generateToken(Long id, String name, UserRole role) {
         return Jwts.builder()
                 .setHeaderParam(Header.TYPE, Header.JWT_TYPE) // Header
                 .claim(MEMBER_ID, id) // Claim
                 .claim("name", name)
+                .claim("role", role.name())
                 .signWith(getSigningKey()) // Signature
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + TOKEN_EXPIRATION_TIME))

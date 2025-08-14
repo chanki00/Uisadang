@@ -1,148 +1,162 @@
-/* 공공기관 스타일 느낌을 위한 DocumentUploadPage 전용 스타일 */
-.document-upload-container {
-    min-height: 100vh;
-    background: #f7fafd;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    padding: 40px 0;
+/* 전체 래퍼: 남은 화면을 넓게 쓰고 사이드바와 균형 맞춤 */
+.document-wrap{
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 28px 24px 96px;
 }
 
-.document-upload-card {
-    background: #fff;
-    border-radius: 10px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
-    width: 600px;
-    max-width: 95vw;
-    padding: 36px 40px 32px 40px;
-    border: 1.5px solid #e3e8ee;
+/* 제목 */
+.document-header{ margin: 4px 0 18px; }
+.document-header h2{
+  font-size: 28px;
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: -.2px;
+  margin: 0;
 }
 
-.form-section {
-    margin-bottom: 28px;
+/* 2열 그리드: 좌측 정보 고정폭, 우측 폼 가변폭(시원하게) */
+.document-grid{
+  display: grid;
+  grid-template-columns: 360px minmax(560px, 1fr);
+  gap: 32px;
+  align-items: start;
 }
 
-.form-label {
-    font-size: 15px;
-    font-weight: 600;
-    color: #1a355b;
-    margin-bottom: 8px;
-    display: block;
+/* 카드 공통 */
+.card{
+  background: #fff;
+  border: 1px solid #e7e9f1;
+  border-radius: 16px;
+  box-shadow: 0 6px 18px rgba(16,24,40,.06);
+  padding: 18px;
 }
 
-.form-select {
-    width: 100%;
-    padding: 10px 12px;
-    border: 1.5px solid #bfc9d9;
-    border-radius: 7px;
-    background: #fafdff;
-    font-size: 15px;
-    color: #1a355b;
+/* 좌측 정보 카드 */
+.info-title{
+  font-weight: 700;
+  font-size: 16px;
+  margin-bottom: 10px;
+}
+.meta{
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  column-gap: 12px;
+  row-gap: 8px;
+  font-size: 14px;
+}
+.meta dt{ color:#6b7280; }
+.meta dd{ margin:0; color:#111827; }
+.meeting-desc{
+  margin-top: 12px;
+  font-size: 14px;
+  color:#374151;
+  line-height: 1.55;
 }
 
-.upload-box {
-    padding: 22px;
-    text-align: center;
-    border: 2px dashed #bfc9d9;
-    border-radius: 7px;
-    background: #fafdff;
-    margin-bottom: 10px;
-    cursor: pointer;
-    transition: border-color 0.2s;
-}
-.upload-box:hover {
-    border-color: #2d8cff;
+/* 안내 배너(좌 카드 내부) */
+.tip{
+  margin-top: 14px;
+  background: #f4f7ff;
+  border: 1px dashed #b9c6ff;
+  border-radius: 12px;
+  padding: 12px 14px;
+  color:#273b7a;
 }
 
-.upload-message {
-    font-weight: 500;
-    color: #1a355b;
-    font-size: 15px;
+/* 우측 폼 카드 */
+.form-card{ padding: 22px; }
+.form-section{ margin-bottom: 18px; }
+.form-label{
+  display:block;
+  font-weight: 700;
+  margin-bottom: 8px;
 }
-.upload-subtext {
-    font-size: 12px;
-    color: #7a8ca3;
-    margin-top: 4px;
+.form-input{
+  width: 100%;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 11px 12px;
+  outline: none;
+  background: #fff;
+  font-size: 14px;
 }
-
-.uploaded-file-row {
-    margin-top: 10px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-.uploaded-filename {
-    font-size: 14px;
-    color: #1a355b;
-}
-.remove-file-button {
-    background: #f5f5f5;
-    border: 1px solid #bfc9d9;
-    border-radius: 6px;
-    padding: 4px 10px;
-    cursor: pointer;
-    color: #888;
-    font-size: 13px;
-    transition: background 0.2s;
-}
-.remove-file-button:hover {
-    background: #e3e8ee;
+.form-input:focus{
+  border-color:#3156ff;
+  box-shadow: 0 0 0 4px rgba(49,86,255,.15);
 }
 
-.submit-button {
-    width: 100%;
-    padding: 13px;
-    background: #2d8cff;
-    color: #fff;
-    border: none;
-    border-radius: 8px;
-    font-size: 17px;
-    font-weight: 700;
-    cursor: pointer;
-    margin-top: 18px;
-    box-shadow: 0 2px 6px rgba(45,140,255,0.07);
-    letter-spacing: 1px;
-    transition: background 0.2s;
+/* 업로드 박스(더 커지고 또렷하게) */
+.upload-box{
+  border: 2px dashed #cfd5e1;
+  border-radius: 14px;
+  height: 180px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease;
 }
-.submit-button:hover {
-    background: #1a355b;
+.upload-box:hover{ background:#f9fbff; border-color:#b9c6ff; }
+.upload-message{ font-weight:700; }
+.upload-subtext{ color:#6b7280; font-size: 12px; margin-top: 6px; }
+.uploaded-file-row{
+  display:flex; align-items:center; justify-content:space-between;
+  margin-top: 10px;
+  font-size: 14px;
 }
-
-.document-upload-card h2 {
-    color: #1a355b;
-    font-size: 22px;
-    font-weight: 700;
-    margin-bottom: 24px;
-    border-left: 5px solid #2d8cff;
-    padding-left: 12px;
-    background: linear-gradient(90deg, #fafdff 80%, #e3e8ee 100%);
+.remove-file-button{
+  border:none; background:#f3f4f6; padding:6px 10px; border-radius:10px; cursor:pointer;
 }
 
-/* 사이드 네비게이션 느낌 (예시) */
-.document-side-nav {
-    position: absolute;
-    left: 0;
-    top: 80px;
-    width: 180px;
-    background: #fafdff;
-    border-right: 1.5px solid #e3e8ee;
-    padding: 30px 0 0 0;
-    min-height: 500px;
+/* 하단 고정 액션바: 카드 안에서 시야 고정 */
+.sticky-actions{
+  position: sticky;
+  bottom: -1px;
+  background: linear-gradient(180deg, rgba(255,255,255,0) 0%, #fff 40%);
+  padding-top: 14px;
+  margin-top: 6px;
+  border-top: 1px solid #eef0f4;
 }
-.document-side-nav ul {
-    list-style: none;
-    padding: 0 0 0 24px;
-    margin: 0;
+.submit-button{
+  width:100%;
+  background:#1f3fb8;
+  color:#fff;
+  border:none;
+  border-radius: 14px;
+  padding: 15px 16px;
+  font-weight:800;
+  letter-spacing:.2px;
+  cursor:pointer;
 }
-.document-side-nav li {
-    font-size: 15px;
-    color: #1a355b;
-    margin-bottom: 18px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: color 0.2s;
+.submit-button[disabled]{ opacity:.55; cursor:not-allowed; }
+
+/* 안건 체크박스 2열 그리드 */
+.agenda-grid{
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap:10px 16px;
 }
-.document-side-nav li.active, .document-side-nav li:hover {
-    color: #2d8cff;
-    font-weight: 700;
+.agenda-item{ display:flex; gap:10px; align-items:center; font-size:14px; }
+
+/* 반응형: 태블릿 이하 1열로 자연스럽게 */
+@media (max-width: 1140px){
+  .document-grid{ grid-template-columns: 1fr; gap: 20px; }
 }
+
+/* --- Meeting Picker (inline) --- */
+.picker-card{ padding: 6px 0; }
+.picker-header{ margin-bottom: 12px; }
+.picker-title{ font-weight: 800; font-size: 18px; }
+.picker-desc{ color:#6b7280; font-size: 13px; margin-top: 4px; }
+.picker-search{ margin: 12px 0; }
+.picker-list{ border:1px solid #eef0f4; border-radius:12px; max-height: 360px; overflow:auto; }
+.picker-item{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:12px 14px; border-bottom:1px solid #f2f3f7;
+}
+.picker-item:last-child{ border-bottom:none; }
+.picker-info .picker-line1{ font-weight:700; }
+.picker-info .picker-line2{ color:#6b7280; font-size:12px; margin-top:2px; }
+.picker-choose{
+  border:none; background:#1f3fb8; color:#fff; padding:8px 12px; border-radius:10px; cursor:pointer;
+}
+.picker-empty{ padding:20px; text-align:center; color:#6b7280; }

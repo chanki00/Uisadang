@@ -1,5 +1,6 @@
 package com.ssafy.uisadang.backend.controller;
 
+import com.ssafy.uisadang.backend.constants.MeetingStatus;
 import com.ssafy.uisadang.backend.dto.MeetingDto;
 import com.ssafy.uisadang.backend.service.MeetingService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -49,7 +50,7 @@ public class MeetingController {
                     content = @Content(schema = @Schema(implementation = MeetingDto.class))),
             @ApiResponse(responseCode = "404", description = "총회를 찾을 수 없음")
     })
-    @GetMapping("/{id}")
+    @GetMapping("/id/{id}")
     public ResponseEntity<MeetingDto> get(
             @Parameter(description = "조회할 총회의 ID", required = true, example = "1")
             @PathVariable("id") Long id) {
@@ -106,17 +107,49 @@ public class MeetingController {
         return ResponseEntity.noContent().build();
     }
 
-    // 6. 가까운 미래 총회 n개 조회 (ex: /general-meetings/upcoming?count=10)
-    @Operation(summary = "가까운 미래 총회 목록 조회", description = "가까운 미래의 총회 N개를 조회합니다. 기본값은 10개입니다.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "조회 성공",
-                    content = @Content(schema = @Schema(implementation = MeetingDto.class)))
-    })
-    @GetMapping("/upcoming")
-    public ResponseEntity<List<MeetingDto>> getUpcoming(
-            @Parameter(description = "조회할 총회 개수 (기본값 10)", example = "10")
-            @RequestParam(defaultValue = "10") int count) {
-        List<MeetingDto> list = meetingService.getUpcomingMeetings(count);
-        return ResponseEntity.ok(list);
+// MeetingController.java
+
+    @Operation(summary = "상태별 총회 목록 조회", description = "영문 상태값(upcoming, ongoing, ended)으로 총회 목록을 조회합니다.")
+    @GetMapping("/status/{statusValue}")
+    public ResponseEntity<List<MeetingDto>> getMeetingsByStatus(
+            @Parameter(description = "조회할 총회 상태 (upcoming, ongoing, ended)", required = true)
+            @PathVariable String statusValue) {
+
+        MeetingStatus status;
+
+        // 1. URL로 들어온 영문 문자열을 MeetingStatus enum으로 변환합니다.
+        switch (statusValue.toLowerCase()) { // 소문자로 변환하여 비교 (대소문자 무시)
+            case "upcoming":
+                status = MeetingStatus.예정;
+                break;
+            case "ongoing":
+                status = MeetingStatus.진행중;
+                break;
+            case "ended":
+                status = MeetingStatus.완료;
+                break;
+            default:
+                // "upcoming", "ongoing", "ended" 외의 다른 값이 들어올 경우 예외 발생
+                throw new IllegalArgumentException("유효하지 않은 상태 값입니다: " + statusValue);
+        }
+
+        // 2. 변환된 enum으로 서비스를 호출합니다.
+        List<MeetingDto> meetings = meetingService.getMeetingsByStatus(status);
+        return ResponseEntity.ok(meetings);
     }
+
+
+//    // 6. 가까운 미래 총회 n개 조회 (ex: /general-meetings/upcoming?count=10)
+//    @Operation(summary = "가까운 미래 총회 목록 조회", description = "가까운 미래의 총회 N개를 조회합니다. 기본값은 10개입니다.")
+//    @ApiResponses({
+//            @ApiResponse(responseCode = "200", description = "조회 성공",
+//                    content = @Content(schema = @Schema(implementation = MeetingDto.class)))
+//    })
+//    @GetMapping("/upcoming")
+//    public ResponseEntity<List<MeetingDto>> getUpcoming(
+//            @Parameter(description = "조회할 총회 개수 (기본값 10)", example = "10")
+//            @RequestParam(defaultValue = "10") int count) {
+//        List<MeetingDto> list = meetingService.getUpcomingMeetings(count);
+//        return ResponseEntity.ok(list);
+//    }
 }

@@ -1,0 +1,137 @@
+/* 플로팅 버튼 */
+.chatbot-btn {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background-color: #4a90e2;
+    color: white;
+    border: none;
+    font-size: 28px;
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+    transition: transform 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+.chatbot-btn:hover {
+    transform: scale(1.05);
+}
+
+.chatbot-window {
+    position: fixed;
+    bottom: 110px;
+    right: 50px;
+    width: 300px;
+    height: 400px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.chatbot-header {
+    background: #4a90e2;
+    color: white;
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-left: 20px;
+}
+
+/* 채팅 내용 */
+.chatbot-body {
+    flex: 1;
+    padding: 10px;
+    overflow-y: auto;
+}
+
+.chat-message {
+    max-width: 80%;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    border-radius: 12px;
+    position: relative;
+    line-height: 1.4;
+}
+
+/* 봇 메시지 (왼쪽) */
+.chat-message.bot {
+    background-color: #f1f1f1;
+    align-self: flex-start;
+}
+.chat-message.bot::after {
+    content: '';
+    position: absolute;
+    left: -8px;
+    top: 10px;
+    border-width: 8px;
+    border-style: solid;
+    border-color: transparent #f1f1f1 transparent transparent;
+}
+
+/* 사용자 메시지 (오른쪽) */
+.chat-message.user {
+    background-color: #4a90e2;
+    color: white;
+    align-self: flex-end;
+}
+.chat-message.user::after {
+    content: '';
+    position: absolute;
+    right: -8px;
+    top: 10px;
+    border-width: 8px;
+    border-style: solid;
+    border-color: transparent transparent transparent #4a90e2;
+}
+
+.chatbot-close {
+    width: 30px;
+    height: 30px;
+    cursor: pointer;
+}
+
+
+/* 채팅 영역 세로 정렬 */
+.chatbot-body {
+    display: flex;
+    flex-direction: column;
+}
+
+
+/* 입력창 */
+.chatbot-footer {
+    display: flex;
+    border-top: 1px solid #ddd;
+}
+
+.chatbot-footer input {
+    flex: 1;
+    border: none;
+    padding: 10px;
+    outline: none;
+}
+
+.chatbot-footer button {
+    background: #4a90e2;
+    color: white;
+    border: none;
+    padding: 0 15px;
+    cursor: pointer;
+}
+
+.chatbot-btn img {
+    width: 60px;
+    height: 60px;
+}
+
+.chatbot-window { will-change: transform, opacity; }

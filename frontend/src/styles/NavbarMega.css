@@ -1,0 +1,280 @@
+/* ===== 공통 ===== */
+.nm-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: saturate(180%) blur(8px);
+  border-bottom: 1px solid #e5e7eb;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+.nm-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  height: 64px;
+  padding: 0 16px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr; /* 좌-중앙-우 */
+  align-items: center;
+}
+
+/* ===== Left ===== */
+.nm-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nm-burger {
+  display: none; /* 모바일에서만 보임 */
+  border: none;
+  background: transparent;
+  font-size: 22px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.nm-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: #111827;
+  font-weight: 800;
+}
+
+.nm-logo-img {
+  height: 64px;
+}
+
+.nm-brand-text {
+  font-size: 18px;
+  font-family: 'Noto Sans KR', sans-serif;
+}
+
+/* ===== Center Nav ===== */
+.nm-center {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+}
+
+.nm-link {
+  background: none;
+  border: none;
+  font-size: 14px;
+  font-weight: 500;
+  color: #374151;
+  cursor: pointer;
+  padding: 8px 10px;
+  border-radius: 6px;
+}
+
+.nm-link:hover,
+.nm-link.active {
+  background: #f3f4f6;
+  color: #111827;
+}
+
+/* 드롭다운 메뉴 */
+.nm-dropdown {
+  position: relative;
+}
+
+.nm-link-caret::after {
+  content: " ▼";
+  font-size: 10px;
+}
+
+.nm-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 6px 0;
+  display: none;
+  min-width: 160px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  z-index: 100;
+}
+
+.nm-menu-right {
+  right: 0;
+  left: auto;
+}
+
+.nm-dropdown.open .nm-menu {
+  display: block;
+}
+
+.nm-item {
+  display: block;
+  width: 100%;
+  background: none;
+  border: none;
+  text-align: left;
+  padding: 8px 14px;
+  font-size: 14px;
+  cursor: pointer;
+  color: #374151;
+}
+
+.nm-item:hover {
+  background: #f3f4f6;
+}
+
+.nm-divider {
+  height: 1px;
+  background: #e5e7eb;
+  margin: 6px 0;
+}
+
+.nm-chip {
+  display: inline-block;
+  background: #e5e7eb;
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 10px;
+  margin-left: 4px;
+}
+
+/* ===== Right ===== */
+.nm-right {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+}
+
+.nm-user {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.nm-avatar {
+  width: 26px;
+  height: 26px;
+  background: #4b5563;
+  color: white;
+  border-radius: 50%;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nm-username {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.nm-cta {
+  background: #2F4C80;
+  color: white;
+  font-size: 14px;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.nm-cta:hover {
+  background: #1d4ed8;
+}
+
+.nm-cta.full {
+  display: block;
+  width: 100%;
+  text-align: center;
+}
+
+/* ===== Danger 버튼 ===== */
+.nm-item.danger {
+  color: #dc2626;
+}
+
+.nm-item.danger:hover {
+  background: #fee2e2;
+}
+
+/* ===== Mobile Flyout ===== */
+.nm-flyout {
+  display: none;
+}
+
+.nm-flyout.open {
+  display: block;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 100;
+}
+
+.nm-flyout-panel {
+  background: white;
+  width: 260px;
+  height: 100%;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.nm-flyout-close {
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  margin-bottom: 10px;
+}
+
+.nm-flyout-section {
+  margin-bottom: 20px;
+}
+
+.nm-flyout-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #6b7280;
+  margin-bottom: 6px;
+}
+
+.nm-userline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+}
+
+.nm-role {
+  font-size: 11px;
+  color: #6b7280;
+}
+
+/* ===== 반응형 ===== */
+@media (max-width: 768px) {
+  .nm-center {
+    display: none;
+  }
+
+  .nm-burger {
+    display: inline-block;
+  }
+}
+
+/* ===== Mobile nested list under flyout (개최기업입장 하위 메뉴) ===== */
+.nm-sublist {
+  padding-left: 10px;   /* 하위 항목 들여쓰기 */
+}
+
+@media (max-width: 768px) {
+  .nm-sublist .nm-item {
+    padding-left: 22px; /* 모바일에서 하위 항목 더 안쪽으로 */
+  }
+}

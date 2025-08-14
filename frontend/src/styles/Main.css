@@ -43,11 +43,14 @@ html, body {
 }
 
 .section--bottom {
-    background-image: linear-gradient( 135deg, #5EFCE8 10%, #736EFE 100%);
+    background-image: linear-gradient(135deg, #97ABFF 10%, #123597 100%);
     color: white;
-    min-height: 100vh;
+    min-height: 100vh;        /* ← 화면 꽉 채우기 */
+    padding: 60px 0 40px;     /* 하단 여백 살짝만 */
     display: flex;
     flex-direction: column;
+    justify-content: flex-start; /* 기본값 */
+    lign-items: stretch;   /* ← 섹션 공통의 center 정렬 무효화 */
 }
 
 .section-title-1 {
@@ -237,18 +240,17 @@ html, body {
 }
 
 .cta-wrapper {
-    flex: 1;
     display: flex;
     flex-direction: column;
-    justify-content: center;
     align-items: center;
-    padding-top: 60px;
-    padding-bottom: 60px;
+    justify-content: center;  /* 세로 가운데 */
+    width: 100%;
+    padding-top: 40px;
+    padding-bottom: 40px;
 }
 
 .footer-wrapper {
     width: 100%;
-    margin-top: 40px;
 }
 
 .scroll-indicator {

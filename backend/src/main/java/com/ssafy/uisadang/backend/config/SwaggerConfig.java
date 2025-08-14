@@ -44,6 +44,18 @@ public class SwaggerConfig {
     }
 
     @Bean
+    public GroupedOpenApi FileApi() {
+        return GroupedOpenApi.builder()
+                .group("0. 파일 API")
+                .pathsToMatch("/v1/file/**")
+                .addOpenApiCustomizer(openApi ->
+                        openApi.addSecurityItem(new SecurityRequirement().addList("bearerAuth"))
+                )
+                .build();
+    }
+        
+
+    @Bean
     public GroupedOpenApi memberApi() {
         return GroupedOpenApi.builder()
                 .group("1. 회원-API")
@@ -78,11 +90,66 @@ public class SwaggerConfig {
                 .build();
     }
 
+    @Bean
+    public GroupedOpenApi ProxyRelationshipApi() {
+        return GroupedOpenApi.builder()
+                .group("5. 위임 관계-API")
+                .pathsToMatch("/v1/proxy/**")
+                .build();
+    }
+    
+    @Bean
+    public GroupedOpenApi SplitVoteRelationshipApi() {
+        return GroupedOpenApi.builder()
+                .group("6. 불통일 행사 관계-API")
+                .pathsToMatch("/v1/split-vote/**")
+                .build();
+    }
+
+    @Bean
+    public GroupedOpenApi AgendaJujuApi() {
+        return GroupedOpenApi.builder()
+                .group("7. 안건 주주-API")
+                .pathsToMatch("/v1/agenda/juju/**")
+                .build();
+    }
+
+    @Bean
+    public GroupedOpenApi JujuApi() {
+        return GroupedOpenApi.builder()
+                .group("8. 주주 목록-API")
+                .pathsToMatch("/v1/juju/**")
+                .build();
+    }
+
+    @Bean
+    public GroupedOpenApi PollApi() {
+        return GroupedOpenApi.builder()
+                .group("9. 투표-API")
+                .pathsToMatch("/v1/poll/**")
+                .build();
+    }
+
+    @Bean
+    public GroupedOpenApi RoomApi() {
+        return GroupedOpenApi.builder()
+                .group("회의 - 주주총회-API")
+                .pathsToMatch("/v1/room/**")
+                .build();
+    }
+
+    @Bean
+    public GroupedOpenApi SpeakingRequestApi() {
+        return GroupedOpenApi.builder()
+                .group("회의 - 발언요청-API")
+                .pathsToMatch("/v1/speaking-request/**")
+                .build();
+    }
 
     @Bean
     public GroupedOpenApi JujuListFileApi() {
         return GroupedOpenApi.builder()
-                .group("5. 주주명부 파일-API")
+                .group("문서 - 주주명부")
                 .pathsToMatch("/v1/juju-list-file/**")
                 .build();
     }
@@ -90,20 +157,49 @@ public class SwaggerConfig {
     @Bean
     public GroupedOpenApi ElectronicProxyApi() {
         return GroupedOpenApi.builder()
-                .group("6. 전자위임장-API")
-                .pathsToMatch("/v1/electronic-proxy/**")
+                .group("문서 - 위임장")
+                .pathsToMatch("/v1/proxy-file/**")
                 .build();
     }
 
     @Bean
-    public GroupedOpenApi SplitVoteApi() {
+    public GroupedOpenApi ProposalApi() {
         return GroupedOpenApi.builder()
-                .group("7. 불통일의결권 행사-API")
-                .pathsToMatch("/v1/split-vote/**")
+                .group("문서 - 주주제안서")
+                .pathsToMatch("/v1/proposal/**")
+                .build();
+    }
+
+    @Bean
+    public GroupedOpenApi PrequestionApi() {
+        return GroupedOpenApi.builder()
+                .group("문서 - 사전질의서")
+                .pathsToMatch("/v1/prequestion/**")
                 .build();
     }
 
 
+    @Bean
+    public GroupedOpenApi SplitVoteApi() {
+        return GroupedOpenApi.builder()
+                .group("문서 - 불통일 행사")
+                .pathsToMatch("/v1/split-vote-file/**")
+                .build();
+    }
 
+    @Bean
+    public GroupedOpenApi RelatedApi() {
+        return GroupedOpenApi.builder()
+                .group("문서 - 이해관계 신고")
+                .pathsToMatch("/v1/related-file/**")
+                .build();
+    }
 
+    @Bean
+    public GroupedOpenApi ChatApi() {
+        return GroupedOpenApi.builder()
+                .group("챗봇 서비스")
+                .pathsToMatch("/v1/chat/**")
+                .build();
+    }
 }

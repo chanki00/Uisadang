@@ -1,0 +1,80 @@
+/* ===== Sidebar Layout ===== */
+.sidebar{
+  position: sticky;
+  top: 64px;                     /* 상단 네비 높이에 맞춰 조정 */
+  height: calc(100vh - 64px);
+  width: 220px;                  /* 사이드바 고정폭 */
+  padding: 14px;
+  background: #ffffff;
+  border-right: 1px solid #eef0f4;
+  overflow-y: auto;
+}
+
+/* 섹션 */
+.sidebar-section + .sidebar-section{ margin-top: 18px; }
+.sidebar-title{
+  font-size: 12px;
+  font-weight: 800;
+  color: #6b7280;
+  letter-spacing: .4px;
+  text-transform: uppercase;
+  padding: 6px 10px;
+}
+
+/* 아이템(버튼) */
+.sidebar-item{
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  margin: 6px 4px;
+  font-size: 14px;
+  color: #1f2937;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+
+.sidebar-item:hover{
+  background: #f5f7ff;
+  border-color: #e7ebff;
+}
+
+.sidebar-item:focus{
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(49,86,255,.18);
+}
+
+/* Active 상태(현재 위치) */
+.sidebar-item.active{
+  color: #1f3fb8;
+  background: #eef2ff;
+  border-color: #d9e0ff;
+  font-weight: 700;
+  position: relative;
+}
+
+/* 좌측 인디케이터 바 */
+.sidebar-item.active::before{
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 2px;
+  background: #3156ff;
+}
+
+/* 작은 화면: 스크롤 여백/너비 최적화 */
+@media (max-width: 1140px){
+  .sidebar{
+    top: 56px;
+    height: calc(100vh - 56px);
+    width: 200px;
+    padding: 10px;
+  }
+  .sidebar-item{ margin: 4px 2px; }
+}
