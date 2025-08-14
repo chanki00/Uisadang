@@ -6,7 +6,7 @@ import {
   LocalAudioTrack,
   RoomEvent,
 } from "livekit-client";
-
+import VoteSseTester from "../molecules/VoteStatusSSE";
 import { ConferenceRoomProps } from "../../../types/openvidutype";
 import VideoComponent from "../molecules/VideoComponent";
 import AudioComponent from "../molecules/AudioComponent";
@@ -420,8 +420,7 @@ function ConferenceRoom({
                   id={ag.id}
                   title={ag.title}
                   description={ag.description}
-                  // status={ag.status}
-                  status="진행중"
+                  status={ag.status}
                   voteType={ag.voteType}
                   isActive={ag.id === activeVotingAgendaId}
                   quorumStatus={0}
@@ -487,6 +486,7 @@ function ConferenceRoom({
             )}
             </div>
           </div>
+          <VoteSseTester />
         </div>
       </div>
 
