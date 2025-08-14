@@ -9,7 +9,7 @@ import java.util.Optional;
 
 @Repository
 public interface JujuRepository extends JpaRepository<Juju, Long> {
-    Optional<Juju> findByJujuNum(String jujuNum);
+    Optional<Juju> findByMeetingIdAndJujuNum(Long meetingId, String jujuNum);
     List<Juju> findAllByMeetingId(Long meetingId);
     void deleteAllByMeetingId(Long meetingId);
 }

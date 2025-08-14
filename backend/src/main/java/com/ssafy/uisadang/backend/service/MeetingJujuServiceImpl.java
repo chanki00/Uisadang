@@ -34,7 +34,7 @@ public class MeetingJujuServiceImpl implements MeetingJujuService {
         Long meetingId = request.getMeetingId();
         Long memberId = request.getMemberId();
 
-        Optional<Juju> foundJuju = jujuRepository.findByJujuNum(request.getJujuNum());
+        Optional<Juju> foundJuju = jujuRepository.findByMeetingIdAndJujuNum(meetingId, request.getJujuNum());
         Optional<Meeting> foundMeeting = meetingRepository.findById(meetingId);
         Optional<Member> foundMember = memberRepository.findById(memberId);
         if (!foundJuju.isPresent() || !foundMeeting.isPresent() || !foundMember.isPresent()) {
