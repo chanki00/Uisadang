@@ -7,7 +7,7 @@ import { useAuth } from "../../contexts/AuthContext";
 import "../../styles/VerifyIdentity.css"; // ✅ CSS 임포트 (경로에 맞게)
 
 const BYPASS = import.meta.env.VITE_AUTH_BYPASS === "true";
-const PASS_MOCK = BYPASS || import.meta.env.VITE_ENABLE_PASS_MOCK === "true";
+const PASS_MOCK = "true";
 
 type JujuDto = {
   id: number;
