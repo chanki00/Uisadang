@@ -103,9 +103,6 @@ public class SwaggerConfig {
         return GroupedOpenApi.builder()
                 .group("6. 불통일 행사 관계-API")
                 .pathsToMatch("/v1/split-vote/**")
-                .addOpenApiCustomizer(openApi ->
-                        openApi.addSecurityItem(new SecurityRequirement().addList("bearerAuth"))
-                )
                 .build();
     }
 
