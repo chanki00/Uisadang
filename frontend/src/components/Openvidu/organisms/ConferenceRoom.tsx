@@ -420,7 +420,8 @@ function ConferenceRoom({
                   id={ag.id}
                   title={ag.title}
                   description={ag.description}
-                  status={ag.status}
+                  // status={ag.status}
+                  status="진행중"
                   voteType={ag.voteType}
                   isActive={ag.id === activeVotingAgendaId}
                   quorumStatus={0}

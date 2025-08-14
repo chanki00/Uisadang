@@ -16,6 +16,7 @@ import VoteModal from "../molecules/VoteModal";
 import VideoComponent from "../molecules/VideoComponent";
 import AudioComponent from "../molecules/AudioComponent";
 import VideoWrapper from "../atoms/VideoWrapper";
+import AttendanceWidget from "../molecules/AttendanceWidget";
 import RecordingList, { Recording } from "../molecules/RecordingList";
 import AgendaCard from "../molecules/AgendaCard";
 import "./AdminDashboard.css";
@@ -528,11 +529,7 @@ function AdminDashboard({
                         <span style={{ marginLeft: 8, opacity: 0.7 }}>[{row.status}]</span>
                       </div>
                       <div className="req-actions">
-                        {!row.requestId ? (
-                          <button disabled>동기화 중…</button>
-                        ) : (
                           <button onClick={() => patchStatus(row.requestId!, "종료")}>발언 종료</button>
-                        )}
                       </div>
                     </div>
                   ))
@@ -592,6 +589,9 @@ function AdminDashboard({
               <button className="admin-start-stream-btn" onClick={startStreaming}>스트리밍 시작</button>
             )}
           </div>
+          <section className="admin-section">
+            <AttendanceWidget meetingId={roomId} />
+          </section>
         </aside>
       </main>
     </div>
