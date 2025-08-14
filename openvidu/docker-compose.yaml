@@ -80,7 +80,7 @@ services:
       openvidu-community:
         ipv4_address: 172.31.0.8
     ports:
-      - "127.0.0.1:27017:27017"
+      - 27017:27017
     volumes:
       - mongo-data:/bitnami/mongodb
     environment:
