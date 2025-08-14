@@ -53,10 +53,12 @@ public class JujuServiceImpl implements JujuService {
     }
 
     @Override
-    public JujuDto findByJujuNum(String jujuNum) {
+    public JujuDto findByMeetingIdAndJujuNum(Long meetingId, String jujuNum) {
 
-        Optional<Juju> found = jujuRepository.findByJujuNum(jujuNum);
+        Optional<Juju> found = jujuRepository.findByMeetingIdAndJujuNum(meetingId, jujuNum);
+        System.out.println("주주넘 찾기");
         if (!found.isPresent()) {
+            System.out.println("없습니다.");
             return null;
         }
 

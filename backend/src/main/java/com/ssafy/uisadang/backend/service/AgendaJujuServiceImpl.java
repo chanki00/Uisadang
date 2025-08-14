@@ -30,7 +30,7 @@ public class AgendaJujuServiceImpl implements AgendaJujuService {
     @Override
     public List<AgendaJujuDto> saveAgendaJuju(AgendaJujuCreateRequest request) {
 
-        Juju juju = jujuRepository.findByJujuNum(request.getJujuNum()).orElse(null);
+        Juju juju = jujuRepository.findByMeetingIdAndJujuNum(request.getMeetingId(), request.getJujuNum()).orElse(null);
         Member member = memberRepository.findById(request.getMemberId()).orElse(null);
         Meeting meeting = meetingRepository.findById(request.getMeetingId()).orElse(null);
 //        Agenda agenda = agendaRepository.findById(request.getAgendaId()).orElse(null);
