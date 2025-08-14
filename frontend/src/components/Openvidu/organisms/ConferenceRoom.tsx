@@ -1,21 +1,19 @@
-// components/Openvidu/organisms/ConferenceRoom.tsx
 import { useEffect, useState } from "react";
-import axios from "axios";
 import {
   createLocalAudioTrack,
   LocalAudioTrack,
   RoomEvent,
 } from "livekit-client";
-import VoteSseTester from "../molecules/VoteStatusSSE";
+
+import axiosInstance from "../../../hooks/axiosInstance";
+import { useMeetingSSE } from "../../../hooks/useMeetingSSE";
 import { ConferenceRoomProps } from "../../../types/openvidutype";
 import VideoComponent from "../molecules/VideoComponent";
 import AudioComponent from "../molecules/AudioComponent";
 import AgendaCard from "../molecules/AgendaCard";
 import VoteModal from "../molecules/VoteModal";
-import VoteResult from "../molecules/VoteResult";
 import FlipVideo from "../atoms/FoldVideo";
 import "./ConferenceRoom.css";
-import { P } from "framer-motion/dist/types.d-Cjd591yU";
 
 const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
 
@@ -72,8 +70,6 @@ function ConferenceRoom({
   const [localAudioTrack, setLocalAudioTrack] = useState<LocalAudioTrack>();
 
   const [isVoteModalOpen, setVoteModalOpen] = useState(false);
-  const [isVoteResultOpen, setVoteResultOpen] = useState(false);
-
   const [selectedAgenda, setSelectedAgenda] = useState<AgendaUI | null>(null);
   const [activeVotingAgendaId, setActiveVotingAgendaId] = useState<number | null>(null);
 
@@ -90,10 +86,7 @@ function ConferenceRoom({
     (async () => {
       try {
         // DB에서 안건 목록
-        const { data } = await axios.get<ApiAgenda[]>(
-          `${BASE_URL}/v1/agenda/meeting/${roomId}`,
-          { withCredentials: true, timeout: 15000 }
-        );
+        const { data } = await axiosInstance.get<ApiAgenda[]>(`/v1/agenda/meeting/${roomId}`);
 
         const agendas: AgendaUI[] = (Array.isArray(data) ? data : []).map((a) => ({
           id: a.id,
@@ -106,20 +99,11 @@ function ConferenceRoom({
         // REDIS의 투표상태 맵 조회(있으면 병합)
         let map: VoteStatusMap | null = null;
         try {
-          const try1 = await axios
-            .get<VoteStatusMap>(`${BASE_URL}/v1/vote/status/meeting/${roomId}`, {
-              withCredentials: true,
-              timeout: 8000,
-            })
+          const try1 = await axiosInstance
+            .get<VoteStatusMap>(`/v1/vote/status/meeting/${roomId}`)
             .catch(() => null);
           const try2 =
-            try1 ??
-            (await axios
-              .get<VoteStatusMap>(`${BASE_URL}/v1/agenda/${roomId}/vote-status`, {
-                withCredentials: true,
-                timeout: 8000,
-              })
-              .catch(() => null));
+            try1 ?? (await axiosInstance.get<VoteStatusMap>(`/v1/agenda/${roomId}/vote-status`).catch(() => null));
           map = try2?.data ?? null;
         } catch {
           map = null;
@@ -141,30 +125,42 @@ function ConferenceRoom({
       alive = false;
     };
   }, [roomId, setAgendaData]);
+
+  // ✅ 회의 단일 SSE 구독: 입장 시 한 번만 연결하여 모든 안건의 상태를 갱신
+  useMeetingSSE(roomId, setAgendaData, {
+    baseUrl: BASE_URL,
+    onEvent: (evt) => {
+      if (typeof evt !== "string") {
+        const t = (evt as any).type ?? (evt as any).event;
+        const ag = (evt as any)?.payload?.agendaId ?? (evt as any)?.agendaId;
+        const st = (evt as any)?.payload?.status ?? (evt as any)?.status;
+        // 활성 안건 표시
+        if (t === "vote_opened" || st === "진행중" || st === "시작") {
+          setActiveVotingAgendaId(Number(ag));
+        }
+        if (t === "vote_closed" || st === "완료" || st === "종료") {
+          setActiveVotingAgendaId(null);
+        }
+      }
+    },
+  });
+
   // 늦게 들어와도 발언 목록 반영
   useEffect(() => {
     let alive = true;
 
     (async () => {
       try {
-        const { data } = await axios.get<SpeakingRequest[]>(
-          `${BASE_URL}/v1/speaking-request/${roomId}`,
-          { withCredentials: true, timeout: 15000 }
-        );
-
+        const { data } = await axiosInstance.get<SpeakingRequest[]>(`/v1/speaking-request/${roomId}`);
         const list = Array.isArray(data) ? data : [];
 
-        // 상태 문자열 방어(서버가 '대기중' 등으로 줄 수도 있어서)
-        const norm = (s?: string) =>
-          String(s ?? "").trim().replace(/\s/g, "");
-
+        const norm = (s?: string) => String(s ?? "").trim().replace(/\s/g, "");
         const queue = list
           .filter(r => {
             const s = norm((r as any).status);
             return s === "대기" || s === "대기중" || s === "WAITING";
           })
           .map(r => {
-            // 이름/ID 키가 응답마다 다를 수 있어 안전하게 매핑
             const name =
               (r as any).shareholderName ??
               (r as any).memberName ??
@@ -182,7 +178,8 @@ function ConferenceRoom({
   }, [roomId, setSpeakingRequests]);
 
   // ─────────────────────────────
-  // 2) LiveKit 데이터 수신 (투표 제어 / 발언 승인·종료)
+  // 2) LiveKit 데이터 수신 (발언 승인·종료)
+  //    *투표 제어는 이제 SSE로도 오므로, 여기선 보조로만 유지*
   // ─────────────────────────────
   useEffect(() => {
     if (!room) return;
@@ -196,6 +193,7 @@ function ConferenceRoom({
             status: "시작" | "완료";
             agendaId: number;
           };
+          // SSE가 먼저 반영하더라도 멱등하게 동작
           setAgendaData((prev: AgendaUI[]) =>
             prev.map((a) =>
               a.id === agendaId
@@ -223,7 +221,6 @@ function ConferenceRoom({
           setApprovedSpeakers(prev => prev.filter(n => n !== participantName));
         }
 
-        // ✅ 누가 종료되었든 모두가 현재 발언자 목록에서 제거
         if (message.type === "speech-ended") {
           const name = message.participant;
           setApprovedSpeakers(prev => prev.filter(n => n !== name));
@@ -246,7 +243,7 @@ function ConferenceRoom({
 
     room.on(RoomEvent.DataReceived, handleData);
     return () => {
-      room.off(RoomEvent.DataReceived, handleData); // cleanup은 void
+      room.off(RoomEvent.DataReceived, handleData);
     };
   }, [room, participantName, setSpeakingRequests, setApprovedSpeakers, setAgendaData]);
 
@@ -255,10 +252,7 @@ function ConferenceRoom({
     let alive = true;
     (async () => {
       try {
-        const { data } = await axios.get<SpeakingRequest[]>(
-          `${BASE_URL}/v1/speaking-request/${roomId}`,
-          { withCredentials: true, timeout: 15000 }
-        );
+        const { data } = await axiosInstance.get<SpeakingRequest[]>(`/v1/speaking-request/${roomId}`);
         const list = Array.isArray(data) ? data : [];
         const norm = (s?: string) => String(s ?? "").trim().replace(/\s/g, "");
 
@@ -325,24 +319,19 @@ function ConferenceRoom({
       time: new Date().toISOString(),
     };
     const encoder = new TextEncoder();
-    await room.localParticipant.publishData(
+    await room?.localParticipant.publishData(
       encoder.encode(JSON.stringify(message)),
-      { reliable: true } // destinationSids 생략 → 전체 방송
+      { reliable: true }
     );
-    console.log("📨 발언 요청 전송:", message);
 
     try {
-      await axios.post<SpeakingRequest>(
-        `${BASE_URL}/v1/speaking-request/${roomId}`,
-        { shareholderId: userId },
-        { withCredentials: true, timeout: 15000 }
-      );
+      await axiosInstance.post<SpeakingRequest>(`/v1/speaking-request/${roomId}`, { shareholderId: userId });
       alert("발언 요청이 접수되었습니다.");
     } catch (e: any) {
       console.error("발언 요청 실패:", e);
       alert(e?.response?.data?.message ?? "발언 요청 중 오류가 발생했습니다.");
     }
-  }; 
+  };
 
   // ─────────────────────────────
   // 5) 모달 핸들러
@@ -352,18 +341,12 @@ function ConferenceRoom({
     setVoteModalOpen(true);
   };
 
-  const openVoteResult = (ag: AgendaUI) => {
-    setSelectedAgenda(ag);
-    setVoteResultOpen(true);
-  };
-
   const submitVote = async (
     agendaId: number,
     voteData: { 찬성: number; 반대: number; 기권: number }
   ) => {
     try {
       // TODO: 실제 투표 제출 API 스펙에 맞게 교체
-      // await axios.post(`/v1/vote/${meetingId}/${agendaId}`, voteData, { withCredentials: true });
     } finally {
       setVoteModalOpen(false);
     }
@@ -424,10 +407,9 @@ function ConferenceRoom({
                   voteType={ag.voteType}
                   isActive={ag.id === activeVotingAgendaId}
                   quorumStatus={0}
-                  mode="user"                 // 정족수 퍼센트가 있으면 매핑
+                  mode="user"
                   handleVote={() => openVoteModal(ag)}
-                  openResultModal={() => openVoteResult(ag)}
-                  isDelegate={false}
+                  // ✅ 결과공개 관련 UI 제거: openResultModal 전달하지 않음
                 />
               ))}
             </div>
@@ -453,10 +435,9 @@ function ConferenceRoom({
                 </>
               )}
             </div>
-            
+
             <div>
               <h4>현재 발언자</h4>
-              {/* 현재 발언자 */}
               {approvedSpeakers.length > 0 ? (
                 <>
                   <ul>
@@ -483,10 +464,9 @@ function ConferenceRoom({
                 </>
               ) : (
                 <p>요청 없음</p>
-            )}
+              )}
             </div>
           </div>
-          <VoteSseTester />
         </div>
       </div>
 
@@ -494,29 +474,12 @@ function ConferenceRoom({
       {isVoteModalOpen && selectedAgenda && (
         <VoteModal
           totalShares={myShares}
-          // 컴포넌트 주석: false=통일, true=불통일 → 필요 시 규칙에 맞춰 조정
           isUninomial={selectedAgenda.voteType === "특별결의"}
           onSubmit={(vote) => submitVote(selectedAgenda.id, vote)}
           onClose={() => setVoteModalOpen(false)}
         />
       )}
-
-      {isVoteResultOpen && selectedAgenda && (
-        <VoteResult
-          title={selectedAgenda.title}
-          voteStats={{ 찬성: 0, 반대: 0, 기권: 0, total: 0 }} // TODO: 결과 API로 교체
-          detail={{
-            totalShares: myShares,
-            participationRate: 0,
-            quorumType: selectedAgenda.voteType,
-            voteEndTime: new Date().toLocaleString(),
-          }}
-          onReportClick={() => {
-            // TODO: 보고서 다운로드/상세 보기
-          }}
-          onClose={() => setVoteResultOpen(false)}
-        />
-      )}
+      {/* ✅ 결과공개 모달 완전 제거 */}
     </div>
   );
 }
