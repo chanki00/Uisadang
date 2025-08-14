@@ -46,13 +46,11 @@ const Login: React.FC = () => {
                     <a href={`${import.meta.env.VITE_BACKEND_BASE_URL}/oauth2/authorization/naver`}>
                         <div className="naverLogin">
                             <img src={naverLogin} alt=""/>
-                            네이버 로그인
                         </div>
                     </a>
                     <a href={`${import.meta.env.VITE_BACKEND_BASE_URL}/oauth2/authorization/google`}>
                         <div className="googleLogin">
                             <img src={googleLogin} alt=""/>
-                            구글로 로그인
                         </div>
                     </a>
                 </div>
