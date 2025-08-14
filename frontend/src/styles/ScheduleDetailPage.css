@@ -103,6 +103,10 @@
     margin: 0; /* 상단 컨테이너에서는 여백 제거 */
 }
 
+.Schedule-header {
+    margin-top: 0;
+}
+
 .join-btn:hover {
     background: #3c5f9f;
 }
