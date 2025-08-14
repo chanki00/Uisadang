@@ -63,10 +63,7 @@ const App: React.FC = () => {
               <Route path="/meeting/room/:meetingId" element={<MeetingRoom />} />
 
             {/* 레거시 경로 대응 */}
-            <Route
-              path="/meeting"
-              element={<Navigate to="/schedule/ongoing" replace />}
-            />
+         
             <Route path="/openvidu" element={<OpenViduRoom />} />
             <Route path="/meetingresult/:meetingId" element={<MeetingResult />} />
 
