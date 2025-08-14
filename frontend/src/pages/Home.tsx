@@ -177,7 +177,7 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
                                 viewport={{once: true}}
                             >
                                 {pagedMeetings.map((meeting) => (
-                                    <div key={meeting.meetingId} className="card1">
+                                    <div key={meeting.id} className="card1">
                                         <div className="card-content">
                                             <div className="card-header">
                                                 <div>{dayjs(meeting.datetime).format('YYYY.MM.DD HH:mm')}</div>
@@ -188,7 +188,7 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
                                         </div>
 
                                         <button className="card-button"
-                                            onClick={() => navigate(`/schedule/detail/${meeting.meetingId}`)}
+                                            onClick={() => navigate(`/schedule/detail/${meeting.id}`)}
                                         >
                                             상세보기
                                         </button>

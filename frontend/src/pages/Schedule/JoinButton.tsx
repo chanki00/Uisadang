@@ -1,12 +1,10 @@
-import { useNavigate, useParams } from "react-router-dom";
-import axios from "axios";
+// src/pages/Schedule/JoinButton.tsx
+import { useNavigate } from "react-router-dom";
 import axiosInstance from '../../hooks/axiosInstance';
 import '../../styles/ScheduleDetailPage.css'
 
-const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
-
 type JoinButtonProps = {
-    meetingIdNum: number; // 상세 페이지에서 넘겨줄 값
+  meetingIdNum: number;
 };
 
 function JoinButton({ meetingIdNum }: JoinButtonProps) {
@@ -15,20 +13,18 @@ function JoinButton({ meetingIdNum }: JoinButtonProps) {
   const handleEnter = async () => {
     try {
       const { data } = await axiosInstance.post(`/v1/room/${meetingIdNum}/join`);
-
-      // 새로고침 대비해서 sessionStorage에 저장
       sessionStorage.setItem("meeting.join", JSON.stringify({
-        roomId: data.roomId,
-        roomName: data.roomName,
-        userId: data.userId,
+        userType: data.userType,
         displayName: data.displayName,
-        userType: data.userType,               
-        livekitToken: data.livekitToken,               // 접속 토큰
+        roomName: data.roomName,
+        roomId: data.roomId,
+        livekitToken: data.livekitToken,
         participantIdentity: data.participantIdentity,
+        jwt: data.jwt,
+        userId: data.userId,
       }));
-
-      // 라우팅 (state도 함께 전달하면 최초 렌더가 쾌적)
-      navigate(`/meeting/${meetingIdNum}`, { state: { join: data } });
+      // ✅ 라우트에 맞춰 수정
+      navigate(`/meeting/room/${meetingIdNum}`, { state: { join: data } });
     } catch (e) {
       console.error(e);
       alert("회의장 입장에 실패했습니다.");
