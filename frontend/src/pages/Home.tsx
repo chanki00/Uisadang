@@ -313,9 +313,6 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
                             <button className="bottom-button2">서비스 문의</button>
                         </motion.div>
                     </motion.div>
-                    <div className="footer-wrapper">
-                        <Footer />
-                    </div>
 
                 </div>
 
