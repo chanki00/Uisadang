@@ -15,6 +15,7 @@ import ConferenceRoom from "../components/Openvidu/organisms/ConferenceRoom";
 const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
 
 let LIVEKIT_URL =  "wss://i13b109.p.ssafy.io/openvidu/"; // 실제 주소로 바꾸세요
+
 // let APPLICATION_SERVER_URL = "https://i13b109.p.ssafy.io/call/"; // 테스트용 dummy
 // let LIVEKIT_URL = ""; // 실제 주소로 바꾸세요
 // let APPLICATION_SERVER_URL = ""; // 테스트용 dummy

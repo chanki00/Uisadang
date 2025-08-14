@@ -190,41 +190,64 @@ const DocumentUploadInner: React.FC<{ uploadType: UploadType; meetingId: number 
                     jujuNum,
                     proposalTitle,
                     proposalSummary,
-                    ...(uploaded ?? {}), // 선택 파일만 포함
+                    ...(uploaded ?? {}),
                 });
+
             } else if (uploadType === 'question') {
                 await postPrequestion({
                     meetingId,
                     jujuNum,
                     questionTitle,
                     questionContent,
-                    ...(uploaded ?? {}), // 선택 파일만 포함
+                    ...(uploaded ?? {}),
                 });
+
             } else if (uploadType === 'split_vote') {
                 const now = new Date().toISOString();
                 if (!uploaded) throw new Error('파일 업로드 결과가 없습니다.');
-                await postSplitVote({
-                        agendaIds: selectedAgendaIds,      // ✅ 배열로 한 번에
-                        meetingId,
-                        jujuNum,
-                        requestedAt: now,
-                        stocks: Number(stocks),
-                        status: '대기',
-                        fileName: uploaded.fileName,
-                        filePath: uploaded.filePath,
-                });
+
+                const agendaIds = Array.from(
+                    new Set(
+                        selectedAgendaIds
+                            .map((n) => Math.trunc(n))
+                            .filter((n) => Number.isFinite(n) && n > 0)
+                    )
+                );
+                if (agendaIds.length === 0) throw new Error('선택된 안건이 없습니다.');
+
+                const stocksNum = Math.trunc(Number(stocks));
+                if (!stocksNum || stocksNum <= 0) throw new Error('행사할 주식 수가 올바르지 않습니다.');
+
+                const payload: Parameters<typeof postSplitVote>[0] = {
+                    agendaIds,
+                    meetingId,
+                    jujuNum,
+                    requestedAt: now,
+                    stocks: stocksNum,
+                    status: '대기',                 // ✅ 관리자 초기 필터와 맞춤
+                    fileName: uploaded.fileName,
+                    filePath: uploaded.filePath,
+                };
+
+                await postSplitVote(payload);
+
             } else if (uploadType === 'proxy' || uploadType === 'notarization') {
+                if (!uploaded) throw new Error('파일 업로드 결과가 없습니다.');  // 위에서 업로드했는지 확인
+                const delegated = Math.trunc(Number(delegatedStocks));
+                if (!delegated || delegated <= 0) throw new Error('위임받은 주식 수가 올바르지 않습니다.');
+
                 await postProxyFile({
                     meetingId,
                     jujuNum,
-                    delegatedStocks: Number(delegatedStocks),
+                    delegatedStocks: delegated,
                     proxyType: uploadType === 'notarization' ? '공증' : '일반',
                     status: '대기',
                     submittedAt: new Date().toISOString(),
                     nationality: uploadType === 'notarization' ? nationality : undefined,
-                    ...(uploaded ?? {}), // 업로드는 필수라 null 아닐 예정
+                    ...uploaded, // ✅ 이미 업로드한 결과 사용
                 });
             }
+
 
             alert('제출이 완료되었습니다.');
         } catch (err: any) {
@@ -330,20 +353,20 @@ const DocumentUploadInner: React.FC<{ uploadType: UploadType; meetingId: number 
                             />
                         )}
 
-                      {uploadType === 'notarization' && (
-                          <NotarizationForm
-                              authenticated={authenticated}
-                              onAuthenticate={() => setAuthenticated(true)}
-                              nationality={nationality}
-                              jujuNum={jujuNum}
-                              delegatedStocks={delegatedStocks}
-                              onChangeNation={setNationality}
-                              onChangeJujuNum={setJujuNum}
-                              onChangeDelegatedStocks={setDelegatedStocks}
-                          />
-                      )}
+                        {uploadType === 'notarization' && (
+                            <NotarizationForm
+                                authenticated={authenticated}
+                                onAuthenticate={() => setAuthenticated(true)}
+                                nationality={nationality}
+                                jujuNum={jujuNum}
+                                delegatedStocks={delegatedStocks}
+                                onChangeNation={setNationality}
+                                onChangeJujuNum={setJujuNum}
+                                onChangeDelegatedStocks={setDelegatedStocks}
+                            />
+                        )}
 
-                      {/* 파일 업로드 공통 */}
+                        {/* 파일 업로드 공통 */}
                         <div className="form-section">
                             <label className="form-label">파일 업로드</label>
                             <div

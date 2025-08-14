@@ -16,7 +16,9 @@ import VoteModal from "../molecules/VoteModal";
 import VideoComponent from "../molecules/VideoComponent";
 import AudioComponent from "../molecules/AudioComponent";
 import VideoWrapper from "../atoms/VideoWrapper";
+import AttendanceWidget from "../molecules/AttendanceWidget";
 import RecordingList, { Recording } from "../molecules/RecordingList";
+import AgendaCard from "../molecules/AgendaCard";
 import "./AdminDashboard.css";
 
 const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
@@ -77,6 +79,8 @@ function AdminDashboard({
   roomId,
   remoteTracks,
 }: Props) {
+  const [activeTab, setActiveTab] =
+    useState<"전체" | VoteStatus>("전체");
   const [isStreaming, setIsStreaming] = useState(false);
   const [localAudioTrack, setLocalAudioTrack] = useState<LocalAudioTrack>();
   const [recordings, setRecordings] = useState<Recording[]>([]);
@@ -178,7 +182,9 @@ function AdminDashboard({
       try {
         const msg = JSON.parse(new TextDecoder().decode(payload));
         const msgRoomId = msg.roomId ?? msg.meetingId;
-        if (msg.type === "speaking-request" && msgRoomId === roomId) {
+        console.log(msgRoomId)
+        console.log(roomId)
+        if (msg.type === "speaking-request") {
           setSpeakingRequests(prev =>
             prev.includes(msg.participant) ? prev : [...prev, msg.participant]
           );
@@ -406,22 +412,29 @@ function AdminDashboard({
   // ─────────────────────────────
   // 6) 렌더
   // ─────────────────────────────
+  const requestRows = speakingRequests.map((name) => {
+    const m = srList.find(r => displayNameOf(r) === name && r.status === "대기");
+    return { name, requestId: m?.speakingRequestId ?? null, status: m?.status ?? "대기" };
+  });
+
+  const approvedRows = approvedSpeakers.map((name) => {
+    const m = srList.find(r => displayNameOf(r) === name && r.status === "승인");
+    return {
+      name,
+      requestId: m?.speakingRequestId ?? null,
+      status: m?.status ?? "승인",
+    };
+  });
+
+  const filteredAgenda = (agendaData as AgendaUI[]).filter((a) => {
+    if (activeTab === "전체") return true;
+    return a.status === activeTab;
+  });
   return (
     <div className="admin-dashboard">
       <header className="admin-header">
         <h2>관리자 대시보드</h2>
-        <div className="admin-actions">
-          {!isStreaming ? (
-            <button onClick={startStreaming}>스트리밍 시작</button>
-          ) : (
-            <button onClick={stopStreaming}>스트리밍 종료</button>
-          )}
-          {!isRecording ? (
-            <button onClick={ensureRecordingRunning}>녹화 시작</button>
-          ) : (
-            <button onClick={stopRecordingIfAny}>녹화 종료</button>
-          )}
-        </div>
+        <button>총회 종료</button>
       </header>
 
       <section className="admin-summary-boxes">
@@ -433,52 +446,94 @@ function AdminDashboard({
       <main className="admin-main">
         {/* {총회 안건 제어} */}
         <section className="admin-left">
-          <h3>안건 관리</h3>
-          <div className="agenda-grid">
-            {(agendaData as AgendaUI[]).map((ag) => (
-              <div key={ag.id} className="agenda-card">
-                <div className="agenda-head">
-                  <strong>{ag.title}</strong>
-                  <span className={`badge ${ag.status}`}>{ag.status}</span>
-                </div>
-                <p className="agenda-desc">{ag.description}</p>
-                <div className="agenda-actions">
-                  {ag.status !== "진행중" && ag.status !== "완료" && (
-                    <button onClick={() => startVote(ag.id)}>투표 시작</button>
-                  )}
-                  {ag.status === "진행중" && (
-                    <button onClick={() => endVote(ag.id)}>투표 종료</button>
-                  )}
-                </div>
+          <div className="agenda-section">
+            <div className="tabRow">
+              <div className="tab-container">
+                {["전체", "대기중", "진행중", "완료"].map((label) => (
+                  <button
+                    key={label}
+                    className={`tab-btn ${activeTab === label ? "active" : ""}`}
+                    onClick={() =>
+                      setActiveTab(label as "전체" | VoteStatus)
+                    }
+                  >
+                    {label}
+                  </button>
+                ))}
               </div>
-            ))}
+            </div>
+            <div className="agenda-list">
+              {(filteredAgenda as AgendaUI[]).map((ag) => (
+                <AgendaCard
+                  key={ag.id}
+                  id={ag.id}
+                  title={ag.title}
+                  description={ag.description}
+                  status={ag.status}
+                  voteType={ag.voteType}
+                  // isActive={ag.id === activeVotingAgendaId}
+                  quorumStatus={0}
+
+                  mode="admin"
+                  // resultRevealed={revealedIds.includes(ag.id)}
+                  onStartVote={() => startVote(ag.id)}
+                  onEndVote={() => endVote(ag.id)}
+                  // onRevealResults={() => revealResults(ag.id)}
+                  // onHideResults={() => hideResults(ag.id)}
+                  // openResultModal={() => openVoteResult(ag)}
+                />
+              ))}
+            </div>
           </div>
 
-          <div className="admin-speaking">
-            <h3>발언 요청 관리</h3>
+            <div className="admin-speaking">
+              <h3>발언 요청 관리</h3>
 
-            {srList.length === 0 && <p>📭 요청 없음</p>}
-
-            {srList.filter(r => r.status === "대기").map((req) => (
-              <div key={req.speakingRequestId} className="admin-request-row">
-                <div className="req-left">
-                  <strong>{req.memberName ?? `#${req.memberId}`}</strong>
-                  <span style={{ marginLeft: 8, opacity: 0.7 }}>[{req.status}]</span>
-                </div>
-                <div className="req-actions">
-                  {req.status === "대기" && (
-                    <>
-                      <button onClick={() => patchStatus(req.speakingRequestId, "승인")}>승인</button>
-                      <button onClick={() => patchStatus(req.speakingRequestId, "거부")}>거절</button>
-                    </>
-                  )}
-                  {req.status === "승인" && (
-                    <button onClick={() => patchStatus(req.speakingRequestId, "종료")}>발언 종료</button>
-                  )}
-                </div>
+              {/* ───────── 대기열 ───────── */}
+              <div className="admin-subsection">
+                <h4>대기열</h4>
+                {requestRows.length === 0 ? (
+                  <p>📭 요청 없음</p>
+                ) : (
+                  requestRows.map((row) => (
+                    <div key={row.requestId ?? row.name} className="admin-request-row">
+                      <div className="req-left">
+                        <strong>{row.name}</strong>
+                        <span style={{ marginLeft: 8, opacity: 0.7 }}>[{row.status}]</span>
+                      </div>
+                      <div className="req-actions">
+                          <>
+                            <button onClick={() => patchStatus(row.requestId!, "승인")}>승인</button>
+                            <button onClick={() => patchStatus(row.requestId!, "거부")}>거절</button>
+                          </>
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
-            ))}
-          </div>
+
+              <hr className="admin-divider" />
+
+              {/* ───────── 현재 발언자 ───────── */}
+              <div className="admin-subsection">
+                <h4>현재 발언자</h4>
+                {approvedRows.length === 0 ? (
+                  <p>🙊 아무도 발언 중이 아닙니다.</p>
+                ) : (
+                  approvedRows.map((row) => (
+                    <div key={`approved-${row.requestId ?? row.name}`} className="admin-request-row">
+                      <div className="req-left">
+                        <strong>🔊 {row.name}</strong>
+                        <span style={{ marginLeft: 8, opacity: 0.7 }}>[{row.status}]</span>
+                      </div>
+                      <div className="req-actions">
+                          <button onClick={() => patchStatus(row.requestId!, "종료")}>발언 종료</button>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
 
           {/* (보조) 기존 이름 기반 큐 표시 */}
           {speakingRequests.length > 0 && (
@@ -505,30 +560,36 @@ function AdminDashboard({
         </section>
 
         <aside className="admin-right">
-          <div className="admin-video">
-            <VideoWrapper>
-              {localTrack ? (
-                <VideoComponent track={localTrack} participantIdentity={participantName} />
-              ) : (
-                <div className="video-placeholder">스트리밍 미시작</div>
-              )}
-            </VideoWrapper>
+          <div className="admin-section">
+            <div className="streaming-header">
+              <h3>스트리밍 제어</h3>
+              <span className={`recording-pill ${isRecording ? "on" : "off"}`}>
+                <span className="dot" />
+                {isRecording ? "녹화중" : "녹화 대기"}
+              </span>
+            </div>
+            {localTrack && (
+              <div className="admin-video-preview">
+                <VideoWrapper>
+                  <VideoComponent track={localTrack} participantIdentity={participantName} local />
+                </VideoWrapper>
+              </div>
+            )}
+            {localAudioTrack && (
+              <AudioComponent track={localAudioTrack} participantIdentity={participantName} local/>
+            )}
+            <div className="admin-stream-box">
+              {isStreaming ? "🟢 실시간 스트리밍 ON" : "🔴 스트리밍 OFF"}
+            </div>
+            {isStreaming ? (
+              <button className="admin-end-stream-btn" onClick={stopStreaming}>스트리밍 종료</button>
+            ) : (
+              <button className="admin-start-stream-btn" onClick={startStreaming}>스트리밍 시작</button>
+            )}
           </div>
-          <div className="admin-remote-audios">
-            {remoteTracks.map(({ trackPublication, participantIdentity }) => {
-              if (trackPublication.kind !== Track.Kind.Audio) return null;
-
-              const t = trackPublication.track;
-              if (!t) return null;
-              return (
-                <AudioComponent
-                  key={trackPublication.trackSid}
-                  track={t as RemoteAudioTrack}
-                  participantIdentity={participantIdentity}
-                />
-              );
-            })}
-          </div>
+          <section className="admin-section">
+            <AttendanceWidget meetingId={roomId} />
+          </section>
         </aside>
       </main>
     </div>

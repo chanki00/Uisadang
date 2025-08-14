@@ -15,6 +15,7 @@ import VoteModal from "../molecules/VoteModal";
 import VoteResult from "../molecules/VoteResult";
 import FlipVideo from "../atoms/FoldVideo";
 import "./ConferenceRoom.css";
+import { P } from "framer-motion/dist/types.d-Cjd591yU";
 
 const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
 
@@ -211,8 +212,21 @@ function ConferenceRoom({
           );
         }
 
+        if (message.type === "speech-approved") {
+          const name = message.participant;
+          setApprovedSpeakers(prev =>
+            prev.includes(name) ? prev : [...prev, name]
+          );
+        }
+
         if (message.type === "speech-ended" && message.participant === participantName) {
           setApprovedSpeakers(prev => prev.filter(n => n !== participantName));
+        }
+
+        // ✅ 누가 종료되었든 모두가 현재 발언자 목록에서 제거
+        if (message.type === "speech-ended") {
+          const name = message.participant;
+          setApprovedSpeakers(prev => prev.filter(n => n !== name));
         }
 
         if (message.type === "speaking-request") {
@@ -235,6 +249,43 @@ function ConferenceRoom({
       room.off(RoomEvent.DataReceived, handleData); // cleanup은 void
     };
   }, [room, participantName, setSpeakingRequests, setApprovedSpeakers, setAgendaData]);
+
+  // ✅ 현재 발언자 초기 로드(늦게 들어와도 보이게)
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const { data } = await axios.get<SpeakingRequest[]>(
+          `${BASE_URL}/v1/speaking-request/${roomId}`,
+          { withCredentials: true, timeout: 15000 }
+        );
+        const list = Array.isArray(data) ? data : [];
+        const norm = (s?: string) => String(s ?? "").trim().replace(/\s/g, "");
+
+        const approvedNames = list
+          .filter(r => {
+            const s = norm((r as any).status);
+            return s === "승인" || s === "APPROVED";
+          })
+          .map(r =>
+            (r as any).shareholderName ??
+            (r as any).memberName ??
+            `#${(r as any).shareholderId ?? (r as any).memberId ?? ""}`
+          );
+
+        if (alive) {
+          setApprovedSpeakers(prev => {
+            const merged = new Set<string>([...prev, ...approvedNames]);
+            return Array.from(merged);
+          });
+        }
+      } catch (e) {
+        console.error("초기 현재 발언자 로드 실패:", e);
+      }
+    })();
+    return () => { alive = false; };
+  }, [roomId, setApprovedSpeakers]);
+
 
   // ─────────────────────────────
   // 3) 발언 승인 상태에 따른 마이크 ON/OFF
@@ -352,28 +403,29 @@ function ConferenceRoom({
                   </button>
                 ))}
               </div>
-
-              <div className="vote-actions">
-                <button onClick={() => selectedAgenda && openVoteModal(selectedAgenda)}>
-                  투표하기
-                </button>
-                <button onClick={() => selectedAgenda && openVoteResult(selectedAgenda)}>
-                  결과 확인
-                </button>
-              </div>
+              <button className="exitBtn"
+                onClick={() => {
+                room?.removeAllListeners();
+                room?.disconnect();
+                setRoom?.(undefined);
+                }}>
+                회의장 나가기
+              </button>
             </div>
 
-            <div className="agenda-grid">
+            <div className="agenda-list">
               {(filteredAgenda as AgendaUI[]).map((ag) => (
                 <AgendaCard
                   key={ag.id}
                   id={ag.id}
                   title={ag.title}
                   description={ag.description}
-                  status={ag.status}
+                  // status={ag.status}
+                  status="진행중"
                   voteType={ag.voteType}
                   isActive={ag.id === activeVotingAgendaId}
-                  quorumStatus={0}                 // 정족수 퍼센트가 있으면 매핑
+                  quorumStatus={0}
+                  mode="user"                 // 정족수 퍼센트가 있으면 매핑
                   handleVote={() => openVoteModal(ag)}
                   openResultModal={() => openVoteResult(ag)}
                   isDelegate={false}
@@ -402,17 +454,38 @@ function ConferenceRoom({
                 </>
               )}
             </div>
+            
+            <div>
+              <h4>현재 발언자</h4>
+              {/* 현재 발언자 */}
+              {approvedSpeakers.length > 0 ? (
+                <>
+                  <ul>
+                    {approvedSpeakers.map((n, i) => (
+                      <li key={`ap-${i}`}>🔊 {n}</li>
+                    ))}
+                  </ul>
+                </>
+              ): (
+                <p>아무도 발언 중이 아닙니다.</p>
+              )}
+            </div>
 
-            {speakingRequests.length > 0 && (
-              <>
-                <h4>대기열</h4>
-                <ul>
-                  {speakingRequests.map((n, i) => (
-                    <li key={i}>{n}</li>
-                  ))}
-                </ul>
-              </>
+            <hr className="admin-divider" />
+            <div>
+              <h4>발언 요청 목록</h4>
+              {speakingRequests.length > 0 ? (
+                <>
+                  <ul>
+                    {speakingRequests.map((n, i) => (
+                      <li key={i}>{n}</li>
+                    ))}
+                  </ul>
+                </>
+              ) : (
+                <p>요청 없음</p>
             )}
+            </div>
           </div>
         </div>
       </div>

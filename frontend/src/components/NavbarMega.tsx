@@ -1,9 +1,9 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import axiosInstance from "../hooks/axiosInstance";
 import "../styles/NavbarMega.css";
+import { useAuth } from "../contexts/AuthContext";
 
-type MemberMe = {
+type NavbarUser = {
   name?: string;
   role?: "USER" | "ADMIN" | string;
   email?: string;
@@ -13,31 +13,14 @@ const NavbarMega: React.FC = () => {
   const nav = useNavigate();
   const { pathname } = useLocation();
 
-  const [me, setMe] = useState<MemberMe | null>(null);
-  const [loading, setLoading] = useState(true);
+  // ✅ AuthContext 사용: 로그인 상태/유저/로그아웃 모두 컨텍스트로 단일화
+  const { user, isLoggedIn, logout } = useAuth();
+  const u = (user as unknown as NavbarUser | null) || null;
+
   const [menuOpen, setMenuOpen] = useState(false);
   const [companyOpen, setCompanyOpen] = useState(false);
   const [docsOpen, setDocsOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
-
-  useEffect(() => {
-    let mounted = true;
-    (async () => {
-      try {
-        const res = await axiosInstance.get("/v1/member/me", {
-          withCredentials: true,
-        });
-        if (mounted) setMe(res?.data ?? null);
-      } catch {
-        if (mounted) setMe(null);
-      } finally {
-        if (mounted) setLoading(false);
-      }
-    })();
-    return () => {
-      mounted = false;
-    };
-  }, []);
 
   // 관리자 인증 때 저장한 회사명(선택 사항)
   const adminCompany = useMemo(
@@ -47,6 +30,7 @@ const NavbarMega: React.FC = () => {
 
   const isActive = (test: (p: string) => boolean) =>
     test(pathname) ? "active" : "";
+
   const go = (to: string) => () => {
     setMenuOpen(false);
     nav(to);
@@ -54,18 +38,16 @@ const NavbarMega: React.FC = () => {
 
   // 개최기업입장 빠른 이동 (기존 기능)
   const handleCompanyEntry = () => {
-    if (me?.role === "ADMIN") nav("/adminmypage");
+    if (u?.role === "ADMIN") nav("/adminmypage");
     else nav("/admin-verify");
     setMenuOpen(false);
   };
 
   const handleLogout = async () => {
-    try {
-      // await axiosInstance.post('/v1/auth/logout', {}, { withCredentials: true });
-    } catch {}
-    setMe(null);
+    // 보조 로컬키 정리(선택)
     localStorage.removeItem("adminCompany");
-    nav("/login");
+    // ✅ 컨텍스트 로그아웃: 서버 세션 종료 + 토큰 제거 + 리다이렉트까지 처리
+    await logout();
   };
 
   return (
@@ -118,7 +100,7 @@ const NavbarMega: React.FC = () => {
               type="button"
             >
               개최기업 메뉴
-              {me?.role === "ADMIN" && adminCompany && (
+              {u?.role === "ADMIN" && adminCompany && (
                 <span className="nm-chip" title={adminCompany}>
                   {adminCompany}
                 </span>
@@ -132,7 +114,7 @@ const NavbarMega: React.FC = () => {
               >
                 총회 생성
               </button>
-              {me?.role !== "ADMIN" ? (
+              {u?.role !== "ADMIN" ? (
                 <button
                   className="nm-item"
                   onClick={go("/admin-verify")}
@@ -211,7 +193,7 @@ const NavbarMega: React.FC = () => {
 
         {/* Right: Auth/User */}
         <div className="nm-right">
-          {loading ? null : me ? (
+          {isLoggedIn && u ? (
             <div
               className={`nm-dropdown ${userOpen ? "open" : ""}`}
               onMouseEnter={() => setUserOpen(true)}
@@ -224,10 +206,8 @@ const NavbarMega: React.FC = () => {
                 aria-expanded={userOpen}
                 type="button"
               >
-                <span className="nm-avatar">
-                  {(me.name || "U").slice(0, 1)}
-                </span>
-                <span className="nm-username">{me.name || "사용자"}</span>
+                <span className="nm-avatar">{(u.name || "U").slice(0, 1)}</span>
+                <span className="nm-username">{u.name || "사용자"}</span>
               </button>
               <div
                 className="nm-menu nm-menu-right"
@@ -241,7 +221,7 @@ const NavbarMega: React.FC = () => {
                 >
                   마이페이지
                 </button>
-                {me.role !== "ADMIN" ? (
+                {u.role !== "ADMIN" ? (
                   <button
                     className="nm-item"
                     onClick={go("/admin-verify")}
@@ -314,7 +294,7 @@ const NavbarMega: React.FC = () => {
               >
                 총회 생성
               </button>
-              {me?.role !== "ADMIN" ? (
+              {u?.role !== "ADMIN" ? (
                 <button
                   className="nm-item"
                   onClick={go("/admin-verify")}
@@ -375,15 +355,15 @@ const NavbarMega: React.FC = () => {
 
           <div className="nm-flyout-section">
             <div className="nm-flyout-title">계정</div>
-            {me ? (
+            {isLoggedIn && u ? (
               <>
                 <div className="nm-userline">
                   <span className="nm-avatar">
-                    {(me.name || "U").slice(0, 1)}
+                    {(u.name || "U").slice(0, 1)}
                   </span>
                   <div>
-                    <div className="nm-username">{me.name || "사용자"}</div>
-                    <div className="nm-role">ROLE: {me.role || "USER"}</div>
+                    <div className="nm-username">{u.name || "사용자"}</div>
+                    <div className="nm-role">ROLE: {u.role || "USER"}</div>
                   </div>
                 </div>
                 <button
@@ -393,7 +373,7 @@ const NavbarMega: React.FC = () => {
                 >
                   마이페이지
                 </button>
-                {me.role !== "ADMIN" ? (
+                {u.role !== "ADMIN" ? (
                   <button
                     className="nm-item"
                     onClick={go("/admin-verify")}
