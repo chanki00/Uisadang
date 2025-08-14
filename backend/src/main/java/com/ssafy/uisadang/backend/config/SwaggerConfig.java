@@ -131,6 +131,14 @@ public class SwaggerConfig {
     }
 
     @Bean
+    public GroupedOpenApi VoteApi() {
+        return GroupedOpenApi.builder()
+                .group("10. 투표 조회-API")
+                .pathsToMatch("/v1/vote/**")
+                .build();
+    }
+
+    @Bean
     public GroupedOpenApi RoomApi() {
         return GroupedOpenApi.builder()
                 .group("회의 - 주주총회-API")
