@@ -45,9 +45,9 @@ const DocumentUploadPage: React.FC = () => {
         return (
             <div className="document-wrap">
                 <div className="document-header"><h2>{pageTitle}</h2></div>
-                <div className="document-grid">
-                    <aside className="card">
-                        <div className="info-title">총회 선택이 필요합니다</div>
+                <div className="document-grid document-grid--stack">
+                    <aside className="card hero">
+                        <div className="info-title">총회 선택을 해주세요</div>
                         <div className="meeting-desc">
                             사이드바에서 문서를 직접 열면 총회 ID가 없을 수 있어요.
                             아래에서 제출할 총회를 선택하면 계속 진행할 수 있습니다.
@@ -287,7 +287,7 @@ const DocumentUploadInner: React.FC<{ uploadType: UploadType; meetingId: number 
 
             <div className="document-grid">
                 {/* 좌측 정보 */}
-                <aside className="card">
+                <aside className="card hero">
                     <div className="info-title">{meeting?.companyName} — {meeting?.title}</div>
                     <dl className="meta">
                         <dt>회사명</dt>

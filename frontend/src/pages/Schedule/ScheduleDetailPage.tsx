@@ -127,7 +127,7 @@ export default function ScheduleDetailPage() {
 
             {/* 하단: 안건 아코디언 */}
             <div className="meeting-container">
-                <h3>안건 목록</h3>
+                <h3 className="Schedule-header">안건 목록</h3>
 
                 <div className="agenda-accordion">
                     {agendas.length === 0 ? (
