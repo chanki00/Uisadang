@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import Modal from '../../Modal_vote';
 import './VoteModal.css';
+import axiosInstance from '../../../hooks/axiosInstance';
 
 
 interface VoteFormData {
@@ -26,6 +27,21 @@ const VoteModal: React.FC<VoteModalProps> = ({
   const [selectedOption, setSelectedOption] = useState<OptionType | null>(null);
   const [manualVotes, setManualVotes] = useState<VoteFormData>({ 찬성: 0, 반대: 0, 기권: 0 });
   const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  // ✅ 공통: meetingId/agendaId/memberId 해석(상위/전역에서 세팅해 둔다고 가정)
+  function resolveIds() {
+    const qs = new URLSearchParams(window.location.search);
+    const meetingId =
+      Number(localStorage.getItem('meetingId') ||
+            sessionStorage.getItem('meetingId') ||
+            qs.get('meetingId') || 0);
+
+    const agendaId = Number(localStorage.getItem('activeAgendaId') || 0);
+    const memberId = Number(localStorage.getItem('memberId') || 0);
+
+    return { meetingId, agendaId, memberId };
+  }
 
   // 🔹 불통일 투표일 때 실시간 유효성 검사
   const handleChange = (field: keyof VoteFormData, value: number) => {
@@ -41,7 +57,17 @@ const VoteModal: React.FC<VoteModalProps> = ({
     setManualVotes(updated);
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
+    setError(null);
+
+    // ✅ 공통 ID 확보
+    const { meetingId, agendaId, memberId } = resolveIds();
+    if (!meetingId || !agendaId || !memberId) {
+      setError('회의/안건/회원 식별값을 확인할 수 없습니다. 잠시 후 다시 시도해주세요.');
+      return;
+    }
+
+    // 통일 투표
     if (!isUninomial) {
       if (!selectedOption) {
         setError('항목을 선택해주세요.');
@@ -54,15 +80,57 @@ const VoteModal: React.FC<VoteModalProps> = ({
         기권: selectedOption === '기권' ? totalShares : 0,
       };
 
-      onSubmit(vote);
+      try {
+        setSubmitting(true);
+        // ✅ 서버로 투표 POST (Redis/Postgres 반영은 서버가 처리)
+        await axiosInstance.post('/v1/poll/vote', {
+          meetingId,
+          agendaId,
+          memberId,
+          votes: vote, // 맵 구조 -> { "찬성": number, "반대": number, "기권": number }
+        });
+
+        onSubmit(vote);   // 기존 동작 유지
+        onClose();        // 필요 시 닫기
+      } catch (err: any) {
+        if (err?.response?.status === 409) {
+          setError('이미 해당 안건에 투표하셨습니다.');
+        } else {
+          setError('투표 제출 중 오류가 발생했습니다.');
+        }
+      } finally {
+        setSubmitting(false);
+      }
+
     } else {
+      // 불통일 투표 유효성 검사
       const total = manualVotes.찬성 + manualVotes.반대 + manualVotes.기권;
       if (total !== totalShares) {
+        // 기존 메시지 톤 유지 (초과 문구)
         setError(`총 투표 수가 보유 주식 수(${totalShares}주)를 초과할 수 없습니다.`);
         return;
       }
 
-      onSubmit(manualVotes);
+      try {
+        setSubmitting(true);
+        await axiosInstance.post('/v1/poll/vote', {
+          meetingId,
+          agendaId,
+          memberId,
+          votes: manualVotes,
+        });
+
+        onSubmit(manualVotes);
+        onClose();
+      } catch (err: any) {
+        if (err?.response?.status === 409) {
+          setError('이미 해당 안건에 투표하셨습니다.');
+        } else {
+          setError('투표 제출 중 오류가 발생했습니다.');
+        }
+      } finally {
+        setSubmitting(false);
+      }
     }
   };
 
