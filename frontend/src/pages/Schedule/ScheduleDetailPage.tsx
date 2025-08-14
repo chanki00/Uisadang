@@ -24,11 +24,20 @@ export default function ScheduleDetailPage() {
     // ✅ 모달 on/off
     const [isVoteOpen, setIsVoteOpen] = useState(false);
 
-    // ✅ 날짜/상태 분기
-    const meetingTime = useMemo(() => (meeting?.datetime ? dayjs(meeting.datetime) : null), [meeting?.datetime]);
-    const isToday = meetingTime ? meetingTime.isSame(dayjs(), 'day') : false;
-    const isFuture = meetingTime ? meetingTime.isAfter(dayjs(), 'day') : false;
-    // const isPast = meetingTime ? meetingTime.isBefore(dayjs(), 'day') : false; // 필요시 사용
+    const meetingTime = useMemo(
+        () => (meeting?.datetime ? dayjs(meeting.datetime) : null),
+        [meeting?.datetime]
+    );
+
+    const daysToMeeting = useMemo(
+        () => (meetingTime ? meetingTime.startOf('day').diff(dayjs().startOf('day'), 'day') : null),
+        [meetingTime]
+    );
+
+// // D-1 ~ D-10(포함)만 사전투표
+//     const isVoteWindow =
+//         daysToMeeting !== null && daysToMeeting >= 1 && daysToMeeting <= 10;
+
 
     if (meetingLoading || agendaLoading) return <div>로딩 중...</div>;
     const formattedDate = meeting?.datetime
@@ -64,13 +73,11 @@ export default function ScheduleDetailPage() {
                 <p><strong>영상:</strong> {meeting?.videoUrl?? '아직 없음'}</p>
 
             </div>
-                {/* ✅ 여기서 버튼 분기 처리 */}
+
+                {/* ✅ 여기서 버튼 분기 처리 (이 블록으로 통째로 교체) */}
                 <div className="meeting-actions" style={{ display: 'flex', gap: 12 }}>
-                    {isToday ? (
-                        // ⭕ 일정 당일: 총회입장 버튼만
-                        <JoinButton meetingIdNum={meetingIdNum} />
-                    ) : (
-                        // ❌ 일정 당일 아님: 투표(사전투표) 버튼
+                    {/*{isVoteWindow ? (*/}
+                    {/*    // D-10 ~ D-1: 사전투표만*/}
                         <button
                             className="btn btn-primary"
                             onClick={() => setIsVoteOpen(true)}
@@ -78,22 +85,14 @@ export default function ScheduleDetailPage() {
                         >
                             사전투표
                         </button>
-                    )}
-
-                    {/* 필요하면 예정 상태에서 회의장 입장 버튼도 보여주기 (요구사항에 '예정 > 회의장입장 > 사전투표' 문구가 있어서 옵션으로 둠) */}
-                    {isFuture && (
-                        <button
-                            className="btn btn-secondary"
-                            onClick={() => setIsVoteOpen(true)}
-                            aria-label="예정 회의 사전투표 열기"
-                            title="예정 회의는 사전투표만 가능합니다"
-                        >
-                            사전투표
-                        </button>
-                    )}
+                    {/*) : (*/}
+                    {/*    // 그 외 모든 기간: 회의장 입장만*/}
+                        <JoinButton meetingIdNum={meetingIdNum} />
+                    {/*)}*/}
                 </div>
 
-            <h3>안건 목록   </h3>
+
+                <h3>안건 목록   </h3>
             <div className="agenda-container">
                 {agendas.map((agenda, index) => (
                     <div key={agenda.id} className="agenda-card">
