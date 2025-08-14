@@ -87,6 +87,24 @@ public class PollServiceImpl implements PollService {
 
     @Override
     @Transactional
+    public void submitPreVote(Long agendaId, Long meetingId, Long userId, Map<String, Long> votes) {
+        long yes = Math.max(0, votes.getOrDefault("찬성", 0L));
+        long no  = Math.max(0, votes.getOrDefault("반대", 0L));
+        long ab  = Math.max(0, votes.getOrDefault("기권", 0L));
+
+        Map<String, Object> record = new HashMap<>();
+        record.put("찬성", yes);
+        record.put("반대", no);
+        record.put("기권", ab);
+        LocalDateTime now = LocalDateTime.now();
+        record.put("at", now);
+
+        // DB upsert
+        voteRepository.upsertMemberVote(meetingId, agendaId, userId, yes, no, ab, now);
+    }
+
+    @Override
+    @Transactional
     public void submitVote(Long agendaId, Long meetingId, Long userId, Map<String, Long> votes) {
         String status = redis.opsForValue().get(statusKey(agendaId));
         if (!"started".equals(status)) {
@@ -120,7 +138,7 @@ public class PollServiceImpl implements PollService {
         }
 
         // DB upsert
-        voteRepository.upsertMemberVote(agendaId, meetingId, userId, yes, no, ab, now);
+        voteRepository.upsertMemberVote(meetingId, agendaId, userId, yes, no, ab, now);
     }
 
     @Override
