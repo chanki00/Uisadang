@@ -1,6 +1,7 @@
 // SseHub.java (SSE 구독자 관리 및 Redis 메시지 브로드캐스트)
 package com.ssafy.uisadang.backend.sse;
 
+import com.ssafy.uisadang.backend.dto.AgendaDto;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -15,7 +16,9 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.IOException;
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Slf4j
@@ -38,17 +41,31 @@ public class SseHub implements MessageListener {
         listenerContainer.addMessageListener(this, new PatternTopic("votes:*"));
     }
 
-    public SseEmitter subscribe(Long agendaId) {
+    /**
+     * 여러 안건을 한 번에 구독하는 subscribe
+     */
+    public SseEmitter subscribe(List<AgendaDto> agendas) {
         SseEmitter emitter = new SseEmitter(SSE_TIMEOUT_MS);
+        String id = UUID.randomUUID().toString();
 
-        String id = java.util.UUID.randomUUID().toString();
-        emittersByAgenda
-                .computeIfAbsent(agendaId, k -> new ConcurrentHashMap<>())
-                .put(id, emitter);
+        // 리스트에 있는 모든 agendaId에 emitter 등록
+        for (AgendaDto agenda : agendas) {
+            Long agendaId = agenda.getId();
+            emittersByAgenda
+                    .computeIfAbsent(agendaId, k -> new ConcurrentHashMap<>())
+                    .put(id, emitter);
+        }
 
-        emitter.onCompletion(() -> remove(agendaId, id));
-        emitter.onTimeout(() -> remove(agendaId, id));
-        emitter.onError((ex) -> remove(agendaId, id));
+        // 연결 종료/타임아웃/에러 시 모든 agendaId에서 emitter 제거
+        Runnable removeAll = () -> {
+            for (AgendaDto agenda : agendas) {
+                Long agendaId = agenda.getId();
+                remove(agendaId, id);
+            }
+        };
+        emitter.onCompletion(removeAll);
+        emitter.onTimeout(removeAll);
+        emitter.onError(ex -> removeAll.run());
 
         // 연결 직후 더미 이벤트(heartbeat 겸) 전송
         try {
@@ -58,8 +75,9 @@ public class SseHub implements MessageListener {
                     .id(id)
                     .reconnectTime(3000));
         } catch (IOException e) {
-            remove(agendaId, id);
+            removeAll.run();
         }
+
         return emitter;
     }
 
@@ -83,7 +101,8 @@ public class SseHub implements MessageListener {
         if (channel.startsWith("votes:")) {
             try {
                 agendaId = Long.parseLong(channel.substring("votes:".length()));
-            } catch (NumberFormatException ignored) {}
+            } catch (NumberFormatException ignored) {
+            }
         }
 
         if (agendaId != null) {

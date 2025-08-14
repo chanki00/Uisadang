@@ -1,11 +1,13 @@
 // PollController.java (SSE 엔드포인트 + 기존 REST, WebSocket 제거)
 package com.ssafy.uisadang.backend.controller;
 
+import com.ssafy.uisadang.backend.dto.AgendaDto;
 import com.ssafy.uisadang.backend.dto.EventPayloads.EndEvent;
 import com.ssafy.uisadang.backend.dto.EventPayloads.StartEvent;
 import com.ssafy.uisadang.backend.dto.EventPayloads.UpdateEvent;
 import com.ssafy.uisadang.backend.dto.VoteRequest;
 import com.ssafy.uisadang.backend.event.RedisEventPublisher;
+import com.ssafy.uisadang.backend.service.AgendaService;
 import com.ssafy.uisadang.backend.service.PollService;
 import com.ssafy.uisadang.backend.sse.SseHub;
 import io.swagger.v3.oas.annotations.Operation;
@@ -17,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 
 @Tag(name = "투표", description = "투표 관련 API")
@@ -27,10 +30,14 @@ public class PollController {
     private final PollService pollService;
     private final RedisEventPublisher publisher;
     private final SseHub sseHub;
+    private final AgendaService agendaService;
 
-    @GetMapping(value = "/stream/{agendaId}", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public SseEmitter stream(@PathVariable Long agendaId) {
-        return sseHub.subscribe(agendaId);
+    @GetMapping(value = "/stream/{meetingId}", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public SseEmitter stream(@PathVariable Long meetingId) {
+
+        List<AgendaDto> agendas = agendaService.getAgendasByMeetingId(meetingId);
+
+        return sseHub.subscribe(agendas);
     }
 
     @Operation(summary = "투표 시작", description = """
@@ -122,16 +129,16 @@ public class PollController {
         }
     }
 
-    @PostMapping("/end")
-    public ResponseEntity<?> end(@RequestBody Map<String, Long> body) {
+    @PostMapping("/end/{agendaId}")
+    public ResponseEntity<?> end(@PathVariable Long agendaId, @RequestBody Map<String, Long> body) {
         /**
          * Todo: 종료할 때, 출석한 목록과 이해관계자 목록 가져와서 출석주식수에서 이해관계자의 의결권 수 빼야 함
          */
 
-        Long agendaId = body.get("agendaId");
-        if (agendaId == null) {
-            return ResponseEntity.badRequest().body(Map.of("error", "agendaId가 필요합니다."));
-        }
+//        Long agendaId = body.get("agendaId");
+//        if (agendaId == null) {
+//            return ResponseEntity.badRequest().body(Map.of("error", "agendaId가 필요합니다."));
+//        }
 
         Long quorum = body.get("quorum");
         Long attendStocks = body.get("attendStocks");
