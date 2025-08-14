@@ -296,7 +296,7 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
                             transition={{duration: 0.6, delay: 0.2}}
                             viewport={{once: true}}
                         >
-                            의사당과 함께 더 스마트한 주주총회를 시작해보세요
+                            의사당과 함께 더 스마트한 주주총회를 경험해보세요
                         </motion.p>
 
                         <motion.div
