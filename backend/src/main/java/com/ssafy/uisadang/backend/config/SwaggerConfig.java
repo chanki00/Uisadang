@@ -133,7 +133,7 @@ public class SwaggerConfig {
     @Bean
     public GroupedOpenApi VoteApi() {
         return GroupedOpenApi.builder()
-                .group("10. 투표 조회-API")
+                .group("9.1. 투표 조회-API")
                 .pathsToMatch("/v1/vote/**")
                 .build();
     }

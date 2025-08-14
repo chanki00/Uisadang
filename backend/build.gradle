@@ -1,6 +1,6 @@
 plugins {
 	id 'java'
-	id 'org.springframework.boot' version '3.5.4'
+	id 'org.springframework.boot' version '3.3.2'
 	id 'io.spring.dependency-management' version '1.1.7'
 }
 
@@ -24,55 +24,41 @@ repositories {
 }
 
 dependencies {
-	implementation 'org.springframework.boot:spring-boot-starter-security'
+	// Spring
 	implementation 'org.springframework.boot:spring-boot-starter-web'
-	implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
+	implementation 'org.springframework.boot:spring-boot-starter-security'
 	implementation 'org.springframework.boot:spring-boot-starter-validation'
-	implementation 'org.springframework:spring-messaging'
-//	implementation 'org.springframework.boot:spring-boot-starter-websocket'
-
-
-	// WebClient
-	implementation("org.springframework.boot:spring-boot-starter-webflux")
-
-	// Openvidu
-	implementation 'io.livekit:livekit-server:0.8.2' // 최신 버전 사용을 권장합니다
-
-	// AWS SDK for S3
-	implementation 'com.amazonaws:aws-java-sdk-s3:1.12.742'
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
+	implementation 'org.springframework.boot:spring-boot-starter-webflux' // for WebClient
 	implementation 'org.springframework.boot:spring-boot-starter-data-redis'
 
-	// JUnit Jupiter (기본 테스트 프레임워크)
-	testImplementation 'org.junit.jupiter:junit-jupiter-api'
-	testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine'
+	// Swagger (OpenAPI) - 버전 업그레이드
+	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.5.0'
 
-	// JUnit Platform Suite (이 부분이 @Suite와 @SelectClasses 등을 제공)
-	testImplementation 'org.junit.platform:junit-platform-suite' // 또는 testImplementation 'org.junit.platform:junit-platform-suite-api'
-	testRuntimeOnly 'org.junit.platform:junit-platform-suite-engine'
-	testImplementation 'com.squareup.okhttp3:mockwebserver:4.12.0'
-
-	// Spring Boot Test (스프링 컨텍스트 테스트용)
-	testImplementation 'org.springframework.boot:spring-boot-starter-test'
-
-	// Swagger
-	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.2.0'
-
-	// Redis
-	implementation 'org.springframework.boot:spring-boot-starter-validation'
-	implementation 'org.springframework:spring-messaging'
-
-	//JWT token
-	implementation group: 'io.jsonwebtoken', name: 'jjwt-api', version: '0.11.5'
-	implementation group: 'io.jsonwebtoken', name: 'jjwt-impl', version: '0.11.5'
-	implementation group: 'io.jsonwebtoken', name: 'jjwt-jackson', version: '0.11.5'
-	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
-	compileOnly 'org.projectlombok:lombok'
-	developmentOnly 'org.springframework.boot:spring-boot-devtools'
+	// Database & JWT
 	runtimeOnly 'org.postgresql:postgresql'
+	implementation 'io.jsonwebtoken:jjwt-api:0.11.5'
+	runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.11.5'
+	runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.11.5'
+
+	// Cloud & External Services
+	implementation 'io.livekit:livekit-server:0.8.2'
+	implementation 'com.amazonaws:aws-java-sdk-s3:1.12.742'
+
+	// Lombok
+	compileOnly 'org.projectlombok:lombok'
 	annotationProcessor 'org.projectlombok:lombok'
+
+	// DevTools
+	developmentOnly 'org.springframework.boot:spring-boot-devtools'
+
+	// Test
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 	testImplementation 'org.springframework.security:spring-security-test'
-	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	testImplementation 'com.squareup.okhttp3:mockwebserver:4.12.0'
+	testImplementation 'org.junit.platform:junit-platform-suite'
+	testRuntimeOnly 'org.junit.platform:junit-platform-suite-engine'
 }
 
 tasks.named('test') {
