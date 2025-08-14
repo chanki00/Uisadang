@@ -19,20 +19,17 @@ export default function ScheduleDetailPage() {
   const { data: meeting, loading: meetingLoading } = useMeetingDetail(meetingIdNum);
   const { agendas, loading: agendaLoading } = useAgendaList(meetingIdNum);
 
-  if (meetingLoading || agendaLoading) return <div>로딩 중...</div>;
 
-  const formattedDate = meeting?.datetime
-    ? dayjs(meeting.datetime).format('YYYY년 M월 D일 dddd A h시')
-    : '';
+
     // ✅ 모달 on/off
-    const [isVoteOpen, setIsVoteOpen] = useState(false);
+  const [isVoteOpen, setIsVoteOpen] = useState(false);
 
-    const meetingTime = useMemo(
+  const meetingTime = useMemo(
         () => (meeting?.datetime ? dayjs(meeting.datetime) : null),
         [meeting?.datetime]
     );
 
-    const daysToMeeting = useMemo(
+  const daysToMeeting = useMemo(
         () => (meetingTime ? meetingTime.startOf('day').diff(dayjs().startOf('day'), 'day') : null),
         [meetingTime]
     );
@@ -41,6 +38,11 @@ export default function ScheduleDetailPage() {
 //     const isVoteWindow =
 //         daysToMeeting !== null && daysToMeeting >= 1 && daysToMeeting <= 10;
 
+    if (meetingLoading || agendaLoading) return <div>로딩 중...</div>;
+    
+    const formattedDate = meeting?.datetime
+        ? dayjs(meeting.datetime).format('YYYY년 M월 D일 dddd A h시')
+        : '';
 
   // ✅ 회의장 입장 버튼 클릭 시 인증 페이지로 이동 (인코딩 X)
   const goVerify = () => {
