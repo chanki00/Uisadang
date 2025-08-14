@@ -139,6 +139,7 @@
     font-weight: 800;
     box-shadow: 0 4px 10px rgba(0, 0, 0, .08), inset 0 0 0 1px #e6e9ff;
     transition: transform .12s ease, filter .12s ease;
+    cursor: pointer;
 }
 
 .dial-cta:hover {

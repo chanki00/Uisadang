@@ -188,7 +188,7 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
                                         </div>
 
                                         <button className="card-button"
-                                            onClick={() => navigate(`/schedule/detail/${meeting.id}`)}
+                                                onClick={() => navigate(`/schedule/detail/${meeting.id}`)}
                                         >
                                             상세보기
                                         </button>
@@ -217,7 +217,7 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
                                         onClick={() => setPage((prev) => Math.min(prev + 1, totalPages - 1))}
                                         disabled={page >= totalPages - 1}
                                     >
-                                         ▶
+                                        ▶
                                     </button>
                                 </div>
                             </motion.div>
@@ -272,7 +272,6 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
 
                 {/* Section 4 */}
                 <div className="section section--bottom">
-                    {/* 위쪽 CTA 콘텐츠 */}
                     <motion.div
                         className="cta-wrapper"
                         initial={{opacity: 0, y: 40}}
@@ -301,7 +300,7 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
                         </motion.p>
 
                         <motion.div
-                            className="btn"
+                            className="cta-buttons"
                             initial={{opacity: 0, y: 30}}
                             whileInView={{opacity: 1, y: 0}}
                             transition={{duration: 0.6, delay: 0.4}}
@@ -310,12 +309,12 @@ const Main: React.FC<MainProps> = ({isSidebarOpen}) => {
                             <button className="bottom-button1" onClick={() => navigate('/createmeeting')}>
                                 총회 생성하기
                             </button>
-                            <button className="bottom-button2">서비스 문의</button>
+                            <button className="bottom-button2" onClick={() => navigate('/contact')}>
+                                서비스 문의
+                            </button>
                         </motion.div>
                     </motion.div>
-
                 </div>
-
             </div>
 
             {/* Scroll Indicator */}
