@@ -29,7 +29,7 @@ public class VoteServiceImpl implements VoteService {
             return null;
         }
 
-        List<Agenda> agendas = agendaRepository.findAllByMeetingId(meetingId);
+        List<Agenda> agendas = agendaRepository.findByMeeting_Id(meetingId);
 
         List<MyAgendaResponse> ret = new ArrayList<>();
         for (Agenda agenda : agendas) {

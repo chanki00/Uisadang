@@ -87,10 +87,7 @@ public class AgendaServiceImpl implements AgendaService {
     @Override
     @Transactional(readOnly = true)
     public List<AgendaDto> getAgendasByMeetingId(Long meetingId) {
-        List<Agenda> agendas = agendaRepository.findAll()
-                .stream()
-                .filter(a -> a.getMeeting() != null && meetingId.equals(a.getMeeting().getId()))
-                .collect(Collectors.toList());
+        List<Agenda> agendas = agendaRepository.findByMeeting_Id(meetingId);
 
         return agendas.stream()
                 .map(this::entityToDto)
