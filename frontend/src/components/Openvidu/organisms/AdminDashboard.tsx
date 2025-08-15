@@ -142,23 +142,28 @@ function AdminDashboard({
       try {
         const msg = JSON.parse(new TextDecoder().decode(payload));
         const msgRoomId = msg.roomId ?? msg.meetingId;
-
         if (msg.type === "speaking-request" && msgRoomId === roomId) {
-          setSpeakingRequests(prev => (prev.includes(msg.participant) ? prev : [...prev, msg.participant]));
+          setSpeakingRequests(prev =>
+            prev.includes(msg.participant) ? prev : [...prev, msg.participant]
+          );
           await fetchSpeakingRequests();
         }
+
         if (msg.type === "queue-remove") {
           setSpeakingRequests(prev => prev.filter(n => n !== msg.participant));
           await fetchSpeakingRequests();
         }
       } catch (e) {
-        console.error("DataReceived 처리 실패:", e);
+        console.error("📛 DataReceived 처리 실패:", e);
       }
     };
 
     room.on(RoomEvent.DataReceived, onData);
-    return () => { room.off(RoomEvent.DataReceived, onData); };
+    return () => {
+      room.off(RoomEvent.DataReceived, onData);
+    };
   }, [room, roomId, setSpeakingRequests, fetchSpeakingRequests]);
+
 
   // 발언 요청 상태 변경
   const patchStatus = useCallback(
