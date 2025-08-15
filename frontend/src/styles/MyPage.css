@@ -115,7 +115,7 @@ input { padding: 8px; border: 1px solid #ccc; border-radius: 6px; background-col
 /* 열 폭 */
 .participation-table .col-title { width: auto; }           /* 제목: 남는 폭 전부 */
 .participation-table .col-date { width: 260px; white-space: nowrap; }
-.participation-table .col-actions { width: 96px; text-align: right; }
+.participation-table .col-actions { width: 96px; text-align: center; }
 
 /* 첫 칸: 원형 이니셜 + 제목 */
 .cell-meeting { display: flex; align-items: center; gap: 12px; text-align: left; }
@@ -185,6 +185,49 @@ input { padding: 8px; border: 1px solid #ccc; border-radius: 6px; background-col
 .button.result-btn:disabled { opacity: .6; cursor: not-allowed; background: #f3f4f6; color: #9ca3af; }
 .button.result-btn.edit-active { background: #111; border-color: #111; color: #fff; }
 .button.result-btn.delete-active { background: #e74c3c; border-color: #e74c3c; color: #fff; }
+
+/* ==== 페이지네이션 ==== */
+.pagenav {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    align-items: center;
+    margin-top: 16px;
+}
+
+.pagenav__meta {
+    font-size: 13px;
+    color: #6b7280;
+}
+
+.pagenav__controls {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.page-btn {
+    min-width: 34px;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.page-btn[aria-current="page"] {
+    border-color: #355fb3;
+    color: #355fb3;
+    box-shadow: inset 0 0 0 1px #355fb3;
+}
+
+.page-btn:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
 
 /* 반응형 */
 @media (max-width: 860px) {

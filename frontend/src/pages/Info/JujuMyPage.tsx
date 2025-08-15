@@ -43,6 +43,34 @@ const JujuMyPage: React.FC = () => {
     const [votesLoading, setVotesLoading] = useState(false);
     const [votesError, setVotesError] = useState<string | null>(null);
 
+    // ===== 페이지네이션 상태 =====
+    const [currentPage, setCurrentPage] = useState(1);
+    const ITEMS_PER_PAGE = 5;
+    const totalPages = Math.max(1, Math.ceil(participationData.length / ITEMS_PER_PAGE));
+    const pagedParticipation = participationData.slice(
+        (currentPage - 1) * ITEMS_PER_PAGE,
+        currentPage * ITEMS_PER_PAGE
+    );
+
+    // 표시 범위와 페이지 번호 윈도우 계산
+    const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
+    const endIdx = Math.min(startIdx + ITEMS_PER_PAGE, participationData.length);
+
+    // (최대 7개만 보여주는) 페이지 번호 배열
+    const pageWindow = Array.from({length: totalPages}, (_, i) => i + 1).filter(n => {
+        if (totalPages <= 7) return true;
+        const min = Math.max(1, currentPage - 3);
+        const max = Math.min(totalPages, currentPage + 3);
+        return n >= min && n <= max;
+    });
+
+
+    // participationData 길이가 변하면 페이지 범위 보정
+    useEffect(() => {
+        setCurrentPage((p) => Math.min(Math.max(1, p), Math.max(1, Math.ceil(participationData.length / ITEMS_PER_PAGE))));
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [participationData.length]);
+
     // 키 생성(회의 매칭)
     const makeKey = (o: { title?: string; companyName?: string; dateTime?: string }) => {
         const t = (o.title ?? '').trim();
@@ -60,9 +88,7 @@ const JujuMyPage: React.FC = () => {
 
     // 유틸: 다운로드 URL
     const buildDownloadUrl = (stored?: string) =>
-        stored
-            ? `${import.meta.env.VITE_BACKEND_BASE_URL}/v1/file/download/${encodeURIComponent(stored)}`
-            : '';
+        stored ? `${import.meta.env.VITE_BACKEND_BASE_URL}/v1/file/download/${encodeURIComponent(stored)}` : '';
 
     // 서류 상세 모달 오픈
     const handleOpenModal = (title: string, content: React.ReactNode) => {
@@ -170,9 +196,12 @@ const JujuMyPage: React.FC = () => {
         setVotesError(null);
 
         axiosInstance
-            .get<Array<{ title: string; approval: number; opposite: number; abstain: number }>>(
-                `/v1/vote/myagenda/${id}`
-            )
+            .get<Array<{
+                title: string;
+                approval: number;
+                opposite: number;
+                abstain: number
+            }>>(`/v1/vote/myagenda/${id}`)
             .then((res) => {
                 if (!ignore) setAgendaVotes(res.data ?? []);
             })
@@ -209,12 +238,8 @@ const JujuMyPage: React.FC = () => {
                 <p>
                     <strong>파일:</strong>{' '}
                     {doc.filePath ? (
-                        <a
-                            href={buildDownloadUrl(doc.filePath)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={(e) => e.stopPropagation()}
-                        >
+                        <a href={buildDownloadUrl(doc.filePath)} target="_blank" rel="noopener noreferrer"
+                           onClick={(e) => e.stopPropagation()}>
                             다운로드
                         </a>
                     ) : (
@@ -251,12 +276,8 @@ const JujuMyPage: React.FC = () => {
                 <p>
                     <strong>파일:</strong>{' '}
                     {doc.filePath ? (
-                        <a
-                            href={buildDownloadUrl(doc.filePath)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={(e) => e.stopPropagation()}
-                        >
+                        <a href={buildDownloadUrl(doc.filePath)} target="_blank" rel="noopener noreferrer"
+                           onClick={(e) => e.stopPropagation()}>
                             다운로드
                         </a>
                     ) : (
@@ -334,40 +355,41 @@ const JujuMyPage: React.FC = () => {
                     <thead>
                     <tr>
                         <th className="col-title">총회명</th>
-                        {/* 원형+제목 */}
                         <th className="col-date">일시</th>
-                        {/* 날짜 */}
                         <th className="col-actions">다시보기</th>
-                        {/* 다시보기 — 라벨 비워도 칼럼 유지 */}
                     </tr>
                     </thead>
                     <tbody>
-                    {participationData.map((m, i) => {
+                    {pagedParticipation.map((m, i) => {
                         const when = m.dateTime ? dayjs(m.dateTime).format('YYYY년 M월 D일(ddd) A h시') : '-';
-                        const title = m.title ?? '';              // 회사명 제거
+                        const title = m.title ?? '';
                         return (
-                            <tr key={i} className="row-click" onClick={() => {
-                                let id = Number(m.meetingId ?? m.id ?? NaN);
-                                if (isNaN(id)) {
-                                    const k = makeKey({
-                                        title: m.title,
-                                        companyName: m.companyName,
-                                        dateTime: m.dateTime
-                                    });
-                                    const kl = makeKeyLoose({
-                                        title: m.title,
-                                        companyName: m.companyName,
-                                        dateTime: m.dateTime
-                                    });
-                                    id = Number(meetingKeyToId[k] ?? meetingKeyToId[kl] ?? NaN);
-                                }
-                                setSelectedMeeting({...m, meetingId: isNaN(id) ? undefined : id});
-                                setShowModal(true);
-                            }}>
+                            <tr
+                                key={`${m.id ?? i}-${currentPage}`}
+                                className="row-click"
+                                onClick={() => {
+                                    let id = Number(m.meetingId ?? m.id ?? NaN);
+                                    if (isNaN(id)) {
+                                        const k = makeKey({
+                                            title: m.title,
+                                            companyName: m.companyName,
+                                            dateTime: m.dateTime
+                                        });
+                                        const kl = makeKeyLoose({
+                                            title: m.title,
+                                            companyName: m.companyName,
+                                            dateTime: m.dateTime
+                                        });
+                                        id = Number(meetingKeyToId[k] ?? meetingKeyToId[kl] ?? NaN);
+                                    }
+                                    setSelectedMeeting({...m, meetingId: isNaN(id) ? undefined : id});
+                                    setShowModal(true);
+                                }}
+                            >
                                 <td className="cell-meeting">
-                                    <span className="avatar-sm" style={{background: toneFromString(m.companyName)}}>
-                                        {initialOf(m.companyName)}
-                                    </span>
+                    <span className="avatar-sm" style={{background: toneFromString(m.companyName)}}>
+                      {initialOf(m.companyName)}
+                    </span>
                                     <span className="cell-title">{title}</span>
                                 </td>
                                 <td className="cell-date">{when}</td>
@@ -378,45 +400,50 @@ const JujuMyPage: React.FC = () => {
                     </tbody>
                 </table>
 
-            </section>
-
-            {/* 참여 이력 상세 모달 */}
-            {showModal && selectedMeeting && (
-                <div className="vote-modal-overlay" onClick={() => setShowModal(false)}>
-                    <div className="vote-modal-content" onClick={(e) => e.stopPropagation()}>
-                        <h3>{selectedMeeting.title}</h3>
-
-                        {votesLoading && <div>불러오는 중...</div>}
-                        {!votesLoading && votesError && <div style={{color: 'crimson'}}>불러오기 실패: {votesError}</div>}
-                        {!votesLoading && !votesError && agendaVotes.length === 0 && (
-                            <div>표시할 데이터가 없습니다. (집계 전일 수 있어요)</div>
-                        )}
-
-                        {!votesLoading && !votesError && agendaVotes.length > 0 && (
-                            <table className="vote-table">
-                                <thead>
-                                <tr>
-                                    <th>안건명</th>
-                                    <th style={{textAlign: 'right'}}>찬성</th>
-                                    <th style={{textAlign: 'right'}}>반대</th>
-                                    <th style={{textAlign: 'right'}}>기권</th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                {agendaVotes.map((v, idx) => (
-                                    <tr key={idx}>
-                                        <td>{v.title}</td>
-                                        <td style={{textAlign: 'right'}}>{v.approval.toLocaleString()}</td>
-                                        <td style={{textAlign: 'right'}}>{v.opposite.toLocaleString()}</td>
-                                        <td style={{textAlign: 'right'}}>{v.abstain.toLocaleString()}</td>
-                                    </tr>
-                                ))}
-                                </tbody>
-                            </table>
-                        )}
+                {/* 페이지네이션 */}
+                <nav className="pagenav" aria-label="참여 이력 페이지네이션">
+                    <div className="pagenav__meta">
+                        총 {participationData.length}건 · {participationData.length === 0 ? 0 : startIdx + 1}
+                        –
+                        {endIdx}
                     </div>
-                </div>
-            )}
+
+                    <div className="pagenav__controls">
+                        <button
+                            type="button"
+                            className="page-btn"
+                            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                            disabled={currentPage === 1}
+                            aria-label="이전 페이지"
+                        >
+                            ‹
+                        </button>
+
+                        {pageWindow.map((n) => (
+                            <button
+                                key={n}
+                                type="button"
+                                className="page-btn"
+                                onClick={() => setCurrentPage(n)}
+                                aria-current={n === currentPage ? 'page' : undefined}
+                            >
+                                {n}
+                            </button>
+                        ))}
+
+                        <button
+                            type="button"
+                            className="page-btn"
+                            onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                            disabled={currentPage === totalPages}
+                            aria-label="다음 페이지"
+                        >
+                            ›
+                        </button>
+                    </div>
+                </nav>
+
+            </section>
 
             {/* 제출한 서류 */}
             <section className="application-history card">
@@ -590,9 +617,7 @@ const JujuMyPage: React.FC = () => {
                                     <th>요약</th>
                                     <th>제출일</th>
                                     <th>상태</th>
-                                    {/* 상태 컬럼 추가 */}
                                     <th>파일</th>
-                                    {/* 파일 유지 */}
                                 </tr>
                                 </thead>
                                 <tbody>
