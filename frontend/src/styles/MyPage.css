@@ -104,7 +104,10 @@ input { padding: 8px; border: 1px solid #ccc; border-radius: 6px; background-col
 .application-table tr:hover { background-color: #f9f9f9; }
 
 /* 행 하단 구분선은 tr 하나에서만 */
-.application-table tbody tr { position: relative; }
+.application-table tbody tr { 
+    position: relative;
+    cursor: pointer;
+}
 .application-table tbody tr::after {
     content: "";
     position: absolute; left: 0; right: 0; bottom: 0;
