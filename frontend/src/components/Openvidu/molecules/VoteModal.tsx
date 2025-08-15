@@ -12,6 +12,7 @@ interface VoteFormData {
 interface VoteModalProps {
   title: string;
   description: string;
+  agendaId:number;
   totalShares: number;
   isUninomial: boolean; // false = 통일, true = 불통일
   onClose: () => void;
@@ -21,6 +22,7 @@ interface VoteModalProps {
 const VoteModal: React.FC<VoteModalProps> = ({
   title,
   description,
+  agendaId,
   totalShares,
   isUninomial,
   onClose,
@@ -33,17 +35,24 @@ const VoteModal: React.FC<VoteModalProps> = ({
   const [submitting, setSubmitting] = useState(false);
   // ✅ 공통: meetingId/agendaId/memberId 해석(상위/전역에서 세팅해 둔다고 가정)
   function resolveIds() {
-    const qs = new URLSearchParams(window.location.search);
-    const meetingId =
-      Number(localStorage.getItem('meetingId') ||
-            sessionStorage.getItem('meetingId') ||
-            qs.get('meetingId') || 0);
+    let meetingId = 0;
+    let memberId = 0;
 
-    const agendaId = Number(localStorage.getItem('activeAgendaId') || 0);
-    const memberId = Number(localStorage.getItem('memberId') || 0);
+    // 1) meeting.join 파싱
+    const raw = sessionStorage.getItem('meeting.join');
+    if (raw) {
+      try {
+        const saved = JSON.parse(raw);
+        // 저장 구조: { roomId, userId, roomName, livekitToken, ... }
+        meetingId = Number(saved.roomId ?? 0);
+        memberId  = Number(saved.userId ?? 0);
+      } catch (e) {
+        console.warn('[resolveIds] invalid meeting.join JSON', e);
+      }
+    }
 
-    return { meetingId, agendaId, memberId };
-  }
+  return { meetingId, memberId };
+}
 
   // 🔹 불통일 투표일 때 실시간 유효성 검사
   const handleChange = (field: keyof VoteFormData, value: number) => {
@@ -63,7 +72,8 @@ const VoteModal: React.FC<VoteModalProps> = ({
     setError(null);
 
     // ✅ 공통 ID 확보
-    const { meetingId, agendaId, memberId } = resolveIds();
+    const { meetingId, memberId} = resolveIds();
+    console.log(meetingId,memberId, agendaId)
     if (!meetingId || !agendaId || !memberId) {
       setError('회의/안건/회원 식별값을 확인할 수 없습니다. 잠시 후 다시 시도해주세요.');
       return;

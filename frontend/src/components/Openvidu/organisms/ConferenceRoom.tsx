@@ -100,30 +100,6 @@ function ConferenceRoom({
     setVoteModalOpen(true);
   };
 
-  // 안건/상태 초기 로드
-  // useEffect(() => {
-  //   if (!roomId) return;
-  //   let alive = true;
-  //   (async () => {
-  //     try {
-  //       const { data } = await axiosInstance.get<ApiAgenda[]>(`/v1/agenda/meeting/${roomId}`);
-  //       const agendas: AgendaUI[] = (Array.isArray(data) ? data : []).map(a => ({
-  //         id: a.id, title: a.title, description: a.description, voteType: a.type, status: "대기중",
-  //       }));
-
-  //       let map: VoteStatusMap | null = null;
-  //       try {
-  //         const try1 = await axiosInstance.get<VoteStatusMap>(`/v1/vote/status/meeting/${roomId}`).catch(() => null);
-  //         const try2 = try1 ?? (await axiosInstance.get<VoteStatusMap>(`/v1/agenda/${roomId}/vote-status`).catch(() => null));
-  //         map = try2?.data ?? null;
-  //       } catch { map = null; }
-
-  //       const merged = agendas.map(ag => ({ ...ag, status: map?.[ag.id] ?? "대기중" }));
-  //       if (alive) setAgendaData(merged);
-  //     } catch (e) { console.error("안건/투표상태 초기화 실패:", e); }
-  //   })();
-  //   return () => { alive = false; };
-  // }, [roomId, setAgendaData]);
 
   // ✅ 총회 단일 SSE 구독 (디버그 on)
   useMeetingSSE(roomId, setAgendaData, {
@@ -333,6 +309,7 @@ function ConferenceRoom({
 
       {isVoteModalOpen && selectedAgenda && (
         <VoteModal
+          agendaId = {selectedAgenda.id}
           title = {selectedAgenda.title}
           description={selectedAgenda.description}
           totalShares={myShares}
