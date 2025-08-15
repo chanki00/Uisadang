@@ -677,6 +677,69 @@ input {
     font-variant-numeric: tabular-nums; /* 숫자 등폭 */
 }
 
+/* === 버튼 공통 개선 (고정폭 제거 + 정렬 보정) === */
+.button {
+    width: auto;                 /* << 기존 width:50px 제거 */
+    min-width: 72px;             /* 라벨 길어도 안정적 */
+    height: 36px;
+    padding: 0 12px;             /* 상하 중앙정렬에 맞춤 */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;         /* 카드 톤과 통일 */
+    font-weight: 600;
+}
+
+/* 버튼 그룹 정렬 보정 */
+.buttonedit {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+}
+
+/* === 결과/수정/삭제 상태톤 정리 === */
+.button.result-btn {
+    border: 1px solid #e5e7eb;
+    background: #f3f4f6;
+    color: #6b7280;
+}
+
+/* 완료 상태에서만 파란 '결과' */
+.button.result-btn.active {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #fff;
+}
+
+/* '수정' 가능 */
+.button.result-btn.edit-active {
+    background: #111;
+    border-color: #111;
+    color: #fff;
+}
+
+/* '삭제' 가능 */
+.button.result-btn.delete-active {
+    background: #e74c3c;
+    border-color: #e74c3c;
+    color: #fff;
+}
+
+/* === 비활성(예정 아닐 때) 톤 개선 === */
+.button:disabled {
+    opacity: 1;                  /* 흐릿함 제거 */
+    filter: none;                /* 회색 필터 제거 */
+    cursor: not-allowed;
+}
+
+.button.result-btn:disabled {
+    background: #eef2f7;         /* 더 밝은 회색 배경 */
+    border-color: #e5e7eb;
+    color: #9ca3af;              /* 명확한 비활성 텍스트 */
+    box-shadow: none;
+}
+
+
 /* 작은 화면에서 폰트 약간 키우기 */
 @media (max-width: 420px) {
     .vote-title {
