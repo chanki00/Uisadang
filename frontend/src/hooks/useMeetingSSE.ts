@@ -1,11 +1,14 @@
 import { useEffect, useRef } from "react";
 
+/** 투표 상태 도메인 */
 export type VoteStatus = "대기중" | "진행중" | "완료";
 
+/** 서버가 보내는 SSE 이벤트(유연하게 수용) */
 export type MeetingSSEEvent = {
-  type?: string;
-  v?: number;
-  status?: string;
+  type?: string;          // ex) "vote_opened" | "vote_closed"
+  event?: string;         // 일부 서버는 event 필드 사용
+  v?: number;             // (옵션) 버전/시퀀스
+  status?: string;        // "진행중" | "완료" 등
   agendaId?: number;
   payload?: {
     meetingId?: number;
@@ -16,18 +19,20 @@ export type MeetingSSEEvent = {
   [k: string]: any;
 };
 
+/** 훅 옵션 */
 export type UseMeetingSSEOptions = {
-  onEvent?: (evt: MeetingSSEEvent | string) => void;
-  mapStatus?: (evt: MeetingSSEEvent) => VoteStatus | null;
-  baseUrl?: string;
-  createIfMissing?: boolean;
-  /** ✅ 디버그 모드 (콘솔 로깅 강화) */
-  debug?: boolean;
-  /** 여러 곳에서 쓸 때 구분용 라벨 */
-  label?: string;
+  onEvent?: (evt: MeetingSSEEvent | string) => void;        // 수신 콜백(로깅/디버그)
+  mapStatus?: (evt: MeetingSSEEvent) => VoteStatus | null;  // 상태 매핑 커스터마이즈
+  baseUrl?: string;                                         // 백엔드 baseURL
+  createIfMissing?: boolean;                                // (미사용: 안전을 위해 기본 false)
+  debug?: boolean;                                          // 콘솔 로그 on/off
+  label?: string;                                           // 로그 라벨
 };
 
-/** 회의 단일 SSE 구독 훅 (제네릭) */
+/**
+ * 회의(총회) 단일 SSE 구독 훅
+ * - 서버 스웨거 기준 경로: GET /v1/poll/stream/{meetingId}
+ */
 export function useMeetingSSE<T extends { id: number; status?: VoteStatus }>(
   meetingId: number,
   setAgendaData: React.Dispatch<React.SetStateAction<T[]>>,
@@ -37,106 +42,76 @@ export function useMeetingSSE<T extends { id: number; status?: VoteStatus }>(
     onEvent,
     mapStatus,
     baseUrl = (import.meta.env.VITE_BACKEND_BASE_URL as string) ?? "",
-    createIfMissing = false,
+    // createIfMissing = false,  // 필요 시 열 수 있음
     debug = false,
     label = "meeting",
   } = opts;
 
-  const versionRef = useRef<number>(0);
+  // 콜백은 ref에 보관해서 effect 재실행을 막는다
+  const onEventRef = useRef<UseMeetingSSEOptions["onEvent"]>(undefined);
+  const mapStatusRef = useRef<UseMeetingSSEOptions["mapStatus"]>(undefined);
+  useEffect(() => { onEventRef.current = onEvent; }, [onEvent]);
+  useEffect(() => { mapStatusRef.current = mapStatus; }, [mapStatus]);
 
   useEffect(() => {
     if (!meetingId) return;
 
-    const base = baseUrl.replace(/\/$/, "");
+    const base = (baseUrl ?? "").replace(/\/$/, "");
     const url = `${base}/v1/poll/stream/${meetingId}`;
     const es = new EventSource(url, { withCredentials: true });
 
-    const log = (...args: any[]) => {
-      if (debug) {
-        // eslint-disable-next-line no-console
-        console.log(`[SSE ${label}:${meetingId}]`, ...args);
-      }
+    const log = (...a: any[]) => { if (debug) console.log(`[SSE ${label}:${meetingId}]`, ...a); };
+
+    const parseJson = (raw: string): MeetingSSEEvent | null => {
+      try { return JSON.parse(raw) as MeetingSSEEvent; } catch { return null; }
+    };
+
+    const defaultMap = (ev: MeetingSSEEvent): VoteStatus | null => {
+      const t = ev.type ?? ev.event;
+      const st = ev.payload?.status ?? ev.status;
+      if (t === "vote_opened" || t === "start" || t === "poll_start" || st === "진행중" || st === "시작") return "진행중";
+      if (t === "vote_closed" || t === "end"   || t === "poll_end"   || st === "완료"   || st === "종료") return "완료";
+      return null;
     };
 
     log("open...", { url });
 
-    const isDup = (v?: number) => {
-      if (typeof v !== "number") return false;
-      if (v <= versionRef.current) {
-        log("drop duplicate/older event", { v, last: versionRef.current });
-        return true;
-      }
-      versionRef.current = v;
-      return false;
-    };
-
     es.addEventListener("connected", () => {
       log("connected event");
-      onEvent?.({ type: "connected", payload: { meetingId } });
+      onEventRef.current?.({ type: "connected", payload: { meetingId } } as any);
     });
 
     es.onmessage = (e) => {
       log("raw message", e.data);
-      let evt: MeetingSSEEvent | string = e.data;
-      try {
-        evt = JSON.parse(e.data) as MeetingSSEEvent;
-      } catch {
-        onEvent?.(e.data);
-        return;
-      }
+      const ev = parseJson(e.data);
+      if (!ev) { onEventRef.current?.(e.data); return; }
 
-      if (isDup((evt as MeetingSSEEvent).v)) return;
+      onEventRef.current?.(ev);
 
-      const aid = Number(
-        (evt as MeetingSSEEvent)?.payload?.agendaId ??
-          (evt as MeetingSSEEvent)?.agendaId ??
-          (evt as any)?.payload?.id ??
-          (evt as any)?.id
-      );
-      const t = (evt as any).type ?? (evt as any).event;
-      const st = (evt as any)?.payload?.status ?? (evt as any)?.status;
-      log("parsed", { t, st, agendaId: aid });
+      const aidRaw =
+        ev.payload?.agendaId ??
+        ev.agendaId ??
+        (ev as any)?.payload?.id ??
+        (ev as any)?.id;
 
-      onEvent?.(evt);
+      const aid = typeof aidRaw === "string" ? Number(aidRaw) : (aidRaw as number | undefined);
+      const mapper = mapStatusRef.current ?? defaultMap;
+      const nextStatus = mapper(ev);
 
-      if (!Number.isFinite(aid)) return;
+      if (!Number.isFinite(aid) || !nextStatus) return;
 
-      const defaultMap = (ev: MeetingSSEEvent): VoteStatus | null => {
-        const tt = (ev.type ?? (ev as any).event) as string | undefined;
-        const ss = (ev.payload?.status ?? ev.status) as string | undefined;
-        if (tt === "vote_opened" || tt === "start" || tt === "poll_start" || ss === "진행중" || ss === "시작") {
-          return "진행중";
-        }
-        if (tt === "vote_closed" || tt === "end" || tt === "poll_end" || ss === "완료" || ss === "종료") {
-          return "완료";
-        }
-        return null;
-      };
-
-      const nextStatus = (mapStatus ?? defaultMap)(evt as MeetingSSEEvent);
-      if (!nextStatus) {
-        log("no status change for event");
-        return;
-      }
-
-      log("apply status", { agendaId: aid, nextStatus });
-
-      setAgendaData((prev) => {
-        const idx = prev.findIndex((x) => x.id === aid);
-        if (idx >= 0) {
-          const next = prev.slice();
-          next[idx] = { ...next[idx], status: nextStatus };
-          return next;
-        }
-        if (!createIfMissing) return prev;
-        const created = { id: aid, status: nextStatus } as T;
-        return [...prev, created];
+      setAgendaData(prev => {
+        const idx = prev.findIndex(x => x.id === (aid as number));
+        if (idx < 0) return prev; // 기본: 없는 항목은 추가하지 않음
+        const next = prev.slice();
+        next[idx] = { ...next[idx], status: nextStatus };
+        return next;
       });
     };
 
     es.onerror = (e) => {
       log("error", { readyState: es.readyState, e });
-      onEvent?.({ type: "error", payload: { meetingId } });
+      onEventRef.current?.({ type: "error", payload: { meetingId } } as any);
       // 브라우저가 자동 재연결
     };
 
@@ -144,5 +119,6 @@ export function useMeetingSSE<T extends { id: number; status?: VoteStatus }>(
       log("close");
       es.close();
     };
-  }, [meetingId, baseUrl, onEvent, mapStatus, setAgendaData, createIfMissing, debug, label]);
+  // onEvent/mapStatus는 ref에 넣었으므로 의존성에서 제외
+  }, [meetingId, baseUrl, debug, label, setAgendaData]);
 }
