@@ -59,7 +59,7 @@ function ConferenceRoom({
 
       const fetchMyShares = async () => {
         try {
-          const res = await axiosInstance.get(`/v1/meeting/juju/${roomId}`);
+          const res = await axiosInstance.get(`/v1/agenda/juju/${roomId}`);
           // API 응답 예시:
           // {
           //   memberId: 0,
