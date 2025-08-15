@@ -142,7 +142,7 @@ function AdminDashboard({
       try {
         const msg = JSON.parse(new TextDecoder().decode(payload));
         const msgRoomId = msg.roomId ?? msg.meetingId;
-        if (msg.type === "speaking-request" && msgRoomId === roomId) {
+        if (msg.type === "speaking-request" && Number(msgRoomId) === Number(roomId)) {
           setSpeakingRequests(prev =>
             prev.includes(msg.participant) ? prev : [...prev, msg.participant]
           );
