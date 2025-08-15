@@ -2,6 +2,8 @@ package com.ssafy.uisadang.backend.repository;
 
 import com.ssafy.uisadang.backend.domain.Related;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -45,4 +47,13 @@ public interface RelatedRepository extends JpaRepository<Related, Long> {
      */
     List<Related> findBySubmitterId(Long submitterId);
 
+    @Query("""
+        select distinct r.agenda.id
+        from Related r
+        join RelatedJuju rj on rj.related = r
+        where r.meeting.id = :meetingId
+          and rj.jujuNum = :jujuNum
+    """)
+    List<Long> findAgendaIdsByMeetingIdAndJujuNum(@Param("meetingId") Long meetingId,
+                                                  @Param("jujuNum") String jujuNum);
 }
