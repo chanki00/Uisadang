@@ -1,5 +1,7 @@
 /* ========== 공통 ========== */
-h3.no-top-margin { margin-top: 0; }
+h3.no-top-margin {
+    margin-top: 0;
+}
 
 .mypage-container {
     max-width: 1000px;
@@ -17,54 +19,169 @@ section {
 }
 
 /* ========== 사용자 카드 공통 ========== */
-.user-info { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
-.user-avatar { width: 80px; height: 80px; background-color: #ccc; border-radius: 50%; }
-.user-meta { flex: 1; }
+.user-info {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    flex-wrap: wrap;
+}
 
-.user-form { flex: 100%; display: flex; flex-wrap: wrap; gap: 20px; }
-.form-group { flex: 1; display: flex; flex-direction: column; }
-input { padding: 8px; border: 1px solid #ccc; border-radius: 6px; background-color: #f9f9f9; }
+.user-avatar {
+    width: 80px;
+    height: 80px;
+    background-color: #ccc;
+    border-radius: 50%;
+}
+
+.user-meta {
+    flex: 1;
+}
+
+.user-form {
+    flex: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.form-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+input {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background-color: #f9f9f9;
+}
 
 .form-buttons {
-    display: flex; justify-content: space-between; align-items: center;
-    width: 100%; border-top: 1px solid #ccc; padding-top: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    border-top: 1px solid #ccc;
+    padding-top: 20px;
 }
 
-.edit-button, .logout-button { padding: 8px 12px; border: none; border-radius: 6px; cursor: pointer; }
-.edit-button { background-color: #222; color: #fff; }
-.logout-button { background-color: #eee; }
+.edit-button, .logout-button {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.edit-button {
+    background-color: #222;
+    color: #fff;
+}
+
+.logout-button {
+    background-color: #eee;
+}
 
 /* 버튼 톤 통일 */
-.btn { padding: 8px 12px; border-radius: 10px; border: 1px solid #e5e7eb; background: #f9fafb; cursor: pointer; }
-.btn.primary { background: #111; border-color: #111; color: #fff; }
-.btn.ghost { background: #fff; }
+.btn {
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+    background: #f9fafb;
+    cursor: pointer;
+}
+
+.btn.primary {
+    background: #111;
+    border-color: #111;
+    color: #fff;
+}
+
+.btn.ghost {
+    background: #fff;
+}
 
 /* ========== 탭 ========== */
-.application-type-tabs { display: flex; border-bottom: 1px solid #ccc; }
-.type-tab {
-    padding: 10px 16px; cursor: pointer; font-size: 14px; color: #888;
-    background: transparent; border: none; border-bottom: 2px solid transparent;
+.application-type-tabs {
+    display: flex;
+    border-bottom: 1px solid #ccc;
 }
-.type-tab + .type-tab { margin-left: -1px; }
-.type-tab.active { color: #000; font-weight: 700; border-bottom-color: #000; }
+
+.type-tab {
+    padding: 10px 16px;
+    cursor: pointer;
+    font-size: 14px;
+    color: #888;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+}
+
+.type-tab + .type-tab {
+    margin-left: -1px;
+}
+
+.type-tab.active {
+    color: #000;
+    font-weight: 700;
+    border-bottom-color: #000;
+}
 
 /* 빨간 점 뱃지 */
-.application-type-tabs .type-tab { position: relative; display: inline-flex; align-items: center; gap: 6px; }
+.application-type-tabs .type-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
 .application-type-tabs .type-tab .dot {
-    width: 8px; height: 8px; background: #ef4444; border-radius: 9999px; box-shadow: 0 0 0 2px #fff;
+    width: 8px;
+    height: 8px;
+    background: #ef4444;
+    border-radius: 9999px;
+    box-shadow: 0 0 0 2px #fff;
 }
 
 /* ========== 상태 뱃지 ========== */
-.badge-status { padding: 4px 10px; border-radius: 16px; font-size: 13px; color: #fff; font-weight: 500; }
-.badge-status.대기 { background-color: #facc15; color: #000; }
-.badge-status.승인 { background-color: #22c55e; }
-.badge-status.반려 { background-color: #ef4444; }
+.badge-status {
+    padding: 4px 10px;
+    border-radius: 16px;
+    font-size: 13px;
+    color: #fff;
+    font-weight: 500;
+}
+
+.badge-status.대기 {
+    background-color: #facc15;
+    color: #000;
+}
+
+.badge-status.승인 {
+    background-color: #22c55e;
+}
+
+.badge-status.반려 {
+    background-color: #ef4444;
+}
 
 /* 외부 프레임워크 .badge-status 덮어쓰기(서류 섹션) */
-.application-history .badge-status { border: 0; }
-.application-history .badge-status.대기 { background-color: #facc15 !important; color: #111 !important; }
-.application-history .badge-status.승인 { background-color: #22c55e !important; }
-.application-history .badge-status.반려 { background-color: #ef4444 !important; }
+.application-history .badge-status {
+    border: 0;
+}
+
+.application-history .badge-status.대기 {
+    background-color: #facc15 !important;
+    color: #111 !important;
+}
+
+.application-history .badge-status.승인 {
+    background-color: #22c55e !important;
+}
+
+.application-history .badge-status.반려 {
+    background-color: #ef4444 !important;
+}
 
 /* ========== 테이블 공통 ========== */
 .meeting-table,
@@ -76,119 +193,317 @@ input { padding: 8px; border: 1px solid #ccc; border-radius: 6px; background-col
 /* 헤더 공통 톤 */
 .meeting-table thead,
 .application-table thead {
-    background-color: #f7f7f7; color: #666; font-weight: 600;
-    border-top: 1px solid #eee; border-bottom: 1px solid #ddd;
+    background-color: #f7f7f7;
+    color: #666;
+    font-weight: 600;
+    border-top: 1px solid #eee;
+    border-bottom: 1px solid #ddd;
 }
 
 /* ========== meeting-table (기존 레이아웃 유지) ========== */
-.meeting-table { border-collapse: collapse; }
-.meeting-table th, .meeting-table td {
-    padding: 12px 16px; text-align: center; border-bottom: 1px solid #eee;
+.meeting-table {
+    border-collapse: collapse;
 }
-.meeting-table tr:hover { background-color: #f9f9f9; }
+
+.meeting-table th, .meeting-table td {
+    padding: 12px 16px;
+    text-align: center;
+    border-bottom: 1px solid #eee;
+}
+
+.meeting-table tr:hover {
+    background-color: #f9f9f9;
+}
 
 /* ========== application-table (행 높이 고정 + tr::after 구분선) ========== */
 /* 보더 합치지 말고 간격 0 */
-.application-table { border-collapse: separate; border-spacing: 0; }
+.application-table {
+    border-collapse: separate;
+    border-spacing: 0;
+}
 
 /* 모든 셀: 동일한 높이 & 가운데 정렬, 셀 보더 제거 */
 .application-table th,
 .application-table td {
     padding: 12px 16px;
-    height: 60px;                 /* ← 행 높이 고정 */
+    height: 60px; /* ← 행 높이 고정 */
     vertical-align: middle;
-    border: 0;                    /* ← 서브픽셀 분배 방지 */
+    border: 0; /* ← 서브픽셀 분배 방지 */
     text-align: center;
 }
 
 /* hover 톤(배경만) */
-.application-table tr:hover { background-color: #f9f9f9; }
+.application-table tr:hover {
+    background-color: #f9f9f9;
+}
 
 /* 행 하단 구분선은 tr 하나에서만 */
 .application-table tbody tr {
     position: relative;
     cursor: pointer;
 }
+
 .application-table tbody tr::after {
     content: "";
-    position: absolute; left: 0; right: 0; bottom: 0;
-    height: 1px; background: #eee; pointer-events: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: #eee;
+    pointer-events: none;
 }
 
 /* ========== 참여 이력 테이블 전용 ========== */
 /* 열 폭 */
-.participation-table .col-title { width: auto; }           /* 제목: 남는 폭 전부 */
-.participation-table .col-date { width: 260px; white-space: nowrap; }
-.participation-table .col-actions { width: 96px; text-align: center; }
+.participation-table .col-title {
+    width: auto;
+}
+
+/* 제목: 남는 폭 전부 */
+.participation-table .col-date {
+    width: 260px;
+    white-space: nowrap;
+}
+
+.participation-table .col-actions {
+    width: 96px;
+    text-align: center;
+}
 
 /* 첫 칸: 원형 이니셜 + 제목 */
-.cell-meeting { display: flex; align-items: center; gap: 12px; text-align: left; }
-.avatar-sm {
-    width: 36px; height: 36px; border-radius: 9999px;
-    display: flex; align-items: center; justify-content: center;
-    color: #fff; font-weight: 800; font-size: 14px;
+.cell-meeting {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
 }
-.cell-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.avatar-sm {
+    width: 36px;
+    height: 36px;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 800;
+    font-size: 14px;
+}
+
+.cell-title {
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
 
 /* 날짜/액션 톤 */
-.cell-date { white-space: nowrap; color: #6b7280; }
-.cell-actions { text-align: right; }
+.cell-date {
+    white-space: nowrap;
+    color: #6b7280;
+}
+
+.cell-actions {
+    text-align: right;
+}
 
 /* 행 전체 클릭인데, 내부 링크는 이벤트 막기 */
-.row-click .btn.link { pointer-events: none; }
+.row-click .btn.link {
+    pointer-events: none;
+}
 
 /* ========== 기타 ========== */
-.application-table td .subtext { font-size: 13px; color: #888; margin-top: 4px; }
-.action-icon { font-size: 14px; color: #555; cursor: pointer; }
-
-.meeting-search-wrapper { position: relative; }
-.meeting-search-wrapper input { padding: 8px; width: 100%; border: 1px solid #ccc; border-radius: 4px; }
-.autocomplete-list {
-    position: absolute; top: 36px; width: 100%;
-    border: 1px solid #ccc; background-color: #fff; list-style: none;
-    padding: 0; margin: 0; max-height: 150px; overflow-y: auto; z-index: 10;
+.application-table td .subtext {
+    font-size: 13px;
+    color: #888;
+    margin-top: 4px;
 }
-.autocomplete-list li { padding: 8px; cursor: pointer; }
-.autocomplete-list li:hover { background-color: #f2f2f2; }
+
+.action-icon {
+    font-size: 14px;
+    color: #555;
+    cursor: pointer;
+}
+
+.meeting-search-wrapper {
+    position: relative;
+}
+
+.meeting-search-wrapper input {
+    padding: 8px;
+    width: 100%;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.autocomplete-list {
+    position: absolute;
+    top: 36px;
+    width: 100%;
+    border: 1px solid #ccc;
+    background-color: #fff;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-height: 150px;
+    overflow-y: auto;
+    z-index: 10;
+}
+
+.autocomplete-list li {
+    padding: 8px;
+    cursor: pointer;
+}
+
+.autocomplete-list li:hover {
+    background-color: #f2f2f2;
+}
 
 /* 페이지네이션 */
-.pagination { margin-top: 16px; text-align: center; }
-.pagination button {
-    margin: 0 4px; padding: 6px 12px; border: 1px solid #ddd; background: #fff; cursor: pointer; border-radius: 4px;
+.pagination {
+    margin-top: 16px;
+    text-align: center;
 }
-.pagination button.active { background-color: #007bff; color: #fff; font-weight: bold; border-color: #007bff; }
+
+.pagination button {
+    margin: 0 4px;
+    padding: 6px 12px;
+    border: 1px solid #ddd;
+    background: #fff;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.pagination button.active {
+    background-color: #007bff;
+    color: #fff;
+    font-weight: bold;
+    border-color: #007bff;
+}
 
 /* 카드/섹션 타이틀 */
 .card {
-    background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 20px;
-    box-shadow: 0 2px 4px rgba(0,0,0,.02); margin-bottom: 24px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, .02);
+    margin-bottom: 24px;
 }
-.section-title { margin: 0 0 12px; font-size: 18px; font-weight: 700; }
 
-.user-card { display: flex; justify-content: space-between; align-items: center; gap: 24px; }
-.user-card-left { display: flex; align-items: center; gap: 16px; }
-.avatar { width: 64px; height: 64px; border-radius: 9999px; display: flex; align-items: center; justify-content: center;
-    color: #fff; font-weight: 800; font-size: 22px; }
-.user-name { font-size: 18px; font-weight: 700; }
-.user-sub { color: #6b7280; font-size: 13px; margin-top: 2px; }
+.section-title {
+    margin: 0 0 12px;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.user-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+}
+
+.user-card-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 800;
+    font-size: 22px;
+}
+
+.user-name {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.user-sub {
+    color: #6b7280;
+    font-size: 13px;
+    margin-top: 2px;
+}
 
 .user-card-right {
-    display: flex; justify-content: flex-end; align-items: center; gap: 12px;
-    width: 60%; min-width: 520px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    width: 60%;
+    min-width: 520px;
 }
 
-.button { padding: 8px 12px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 500; color: #fff; width: 50px; }
-.edit-button { background-color: #222; }
-.delete-button { background-color: #e74c3c; }
-.buttonedit { display: flex; gap: 10px; }
-.button:disabled { opacity: .6; cursor: not-allowed; filter: grayscale(30%); }
+.button {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    color: #fff;
+    width: 50px;
+}
+
+.edit-button {
+    background-color: #222;
+}
+
+.delete-button {
+    background-color: #e74c3c;
+}
+
+.buttonedit {
+    display: flex;
+    gap: 10px;
+}
+
+.button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+    filter: grayscale(30%);
+}
 
 /* 결과/수정/삭제 버튼 상태 */
-.button.result-btn { border: 1px solid #e5e7eb; background: #f3f4f6; color: #6b7280; }
-.button.result-btn.active { background: #2563eb; border-color: #2563eb; color: #fff; }
-.button.result-btn:disabled { opacity: .6; cursor: not-allowed; background: #f3f4f6; color: #9ca3af; }
-.button.result-btn.edit-active { background: #111; border-color: #111; color: #fff; }
-.button.result-btn.delete-active { background: #e74c3c; border-color: #e74c3c; color: #fff; }
+.button.result-btn {
+    border: 1px solid #e5e7eb;
+    background: #f3f4f6;
+    color: #6b7280;
+}
+
+.button.result-btn.active {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #fff;
+}
+
+.button.result-btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+    background: #f3f4f6;
+    color: #9ca3af;
+}
+
+.button.result-btn.edit-active {
+    background: #111;
+    border-color: #111;
+    color: #fff;
+}
+
+.button.result-btn.delete-active {
+    background: #e74c3c;
+    border-color: #e74c3c;
+    color: #fff;
+}
 
 /* ==== 페이지네이션 ==== */
 .pagenav {
@@ -252,7 +567,7 @@ input { padding: 8px; border: 1px solid #ccc; border-radius: 6px; background-col
     color: #6b7280;
     background: #fafafa;
     font-weight: 600;
-    text-align: left;
+    text-align: center;
     border-right: 1px solid #f0f0f0;
 }
 
@@ -262,13 +577,131 @@ input { padding: 8px; border: 1px solid #ccc; border-radius: 6px; background-col
 }
 
 /* 모달 안에서도 총회명 셀 레이아웃 재사용 */
-.detail-table .cell-meeting { display: flex; align-items: center; gap: 12px; }
-.detail-table .avatar-sm { width: 32px; height: 32px; font-size: 13px; }
-.detail-table .cell-title { font-weight: 700; }
+.detail-table .cell-meeting {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
 
+.detail-table .avatar-sm {
+    width: 32px;
+    height: 32px;
+    font-size: 13px;
+}
+
+.detail-table .cell-title {
+    font-weight: 700;
+}
+
+/* ==== 참여 이력 모달 전용 ==== */
+.vote-modal {
+    max-width: 560px; /* 모달 내부 콘텐츠 폭 */
+}
+
+.vote-title {
+    margin: 6px 0 14px;
+    font-size: 20px;
+    font-weight: 800;
+    text-align: center;
+    color: #111827;
+}
+
+/* 상태 메시지 */
+.vote-empty {
+    padding: 12px 6px;
+    text-align: center;
+    color: #6b7280;
+}
+
+.vote-error {
+    padding: 12px 6px;
+    text-align: center;
+    color: #b91c1c;
+    font-weight: 600;
+}
+
+/* 표 레이아웃 */
+.vote-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 6px; /* 줄 사이 간격으로 카드 느낌 */
+    table-layout: fixed; /* ellipsis 효과 위해 고정 레이아웃 */
+    font-size: 14px;
+}
+
+.vote-table thead th {
+    background: transparent;
+    color: #6b7280;
+    font-weight: 700;
+    padding: 6px 10px 8px;
+    border: 0;
+}
+
+/* 바디 행을 카드처럼 */
+.vote-table tbody tr {
+    background: #f8fafc;
+    border-radius: 10px;
+}
+
+.vote-table tbody tr:hover {
+    background: #f3f4f6;
+}
+
+.vote-table tbody td {
+    padding: 12px 10px;
+    border: 0; /* 개별 보더 제거 */
+}
+
+/* 둥근 모서리: 첫/마지막 셀에만 radius */
+.vote-table tbody td:first-child {
+    border-top-left-radius: 10px;
+    border-bottom-left-radius: 10px;
+}
+
+.vote-table tbody td:last-child {
+    border-top-right-radius: 10px;
+    border-bottom-right-radius: 10px;
+}
+
+/* 컬럼 정렬/폭 */
+.vote-table .col-title {
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.vote-table .col-num {
+    width: 64px; /* 숫자 칸 좁게 */
+    text-align: right;
+    font-variant-numeric: tabular-nums; /* 숫자 등폭 */
+}
+
+/* 작은 화면에서 폰트 약간 키우기 */
+@media (max-width: 420px) {
+    .vote-title {
+        font-size: 18px;
+    }
+
+    .vote-table {
+        font-size: 13px;
+    }
+
+    .vote-table .col-num {
+        width: 56px;
+    }
+}
 
 /* 반응형 */
 @media (max-width: 860px) {
-    .user-card { flex-direction: column; align-items: flex-start; }
-    .user-card-right { width: 100%; min-width: 0; grid-template-columns: 1fr; }
+    .user-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .user-card-right {
+        width: 100%;
+        min-width: 0;
+        grid-template-columns: 1fr;
+    }
 }

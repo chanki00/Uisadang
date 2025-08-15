@@ -377,32 +377,43 @@ const JujuMyPage: React.FC = () => {
 
                 {/* 참여 이력 상세 모달 */}
                 {showModal && selectedMeeting && (
-                    <Modal title={selectedMeeting.title} onClose={() => setShowModal(false)}>
-                        {votesLoading && <div>불러오는 중...</div>}
-                        {!votesLoading && votesError && <div style={{ color: 'crimson' }}>불러오기 실패: {votesError}</div>}
-                        {!votesLoading && !votesError && agendaVotes.length === 0 && <div>표시할 데이터가 없습니다. (집계 전일 수 있어요)</div>}
-                        {!votesLoading && !votesError && agendaVotes.length > 0 && (
-                            <table className="vote-table" style={{ width: '100%' }}>
-                                <thead>
-                                <tr>
-                                    <th>안건명</th>
-                                    <th style={{ textAlign: 'right' }}>찬성</th>
-                                    <th style={{ textAlign: 'right' }}>반대</th>
-                                    <th style={{ textAlign: 'right' }}>기권</th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                {agendaVotes.map((v, idx) => (
-                                    <tr key={idx}>
-                                        <td>{v.title}</td>
-                                        <td style={{ textAlign: 'right' }}>{v.approval.toLocaleString()}</td>
-                                        <td style={{ textAlign: 'right' }}>{v.opposite.toLocaleString()}</td>
-                                        <td style={{ textAlign: 'right' }}>{v.abstain.toLocaleString()}</td>
+                    <Modal title="" onClose={() => setShowModal(false)}>
+                        <div className="vote-modal">
+                            <h3 className="vote-title">{selectedMeeting.title}</h3>
+
+                            {votesLoading && <div className="vote-empty">불러오는 중...</div>}
+
+                            {!votesLoading && votesError && (
+                                <div className="vote-error">불러오기 실패: {votesError}</div>
+                            )}
+
+                            {!votesLoading && !votesError && agendaVotes.length === 0 && (
+                                <div className="vote-empty">표시할 데이터가 없습니다. (집계 전일 수 있어요)</div>
+                            )}
+
+                            {!votesLoading && !votesError && agendaVotes.length > 0 && (
+                                <table className="vote-table" role="table">
+                                    <thead>
+                                    <tr>
+                                        <th className="col-title">안건명</th>
+                                        <th className="col-num">찬성</th>
+                                        <th className="col-num">반대</th>
+                                        <th className="col-num">기권</th>
                                     </tr>
-                                ))}
-                                </tbody>
-                            </table>
-                        )}
+                                    </thead>
+                                    <tbody>
+                                    {agendaVotes.map((v, idx) => (
+                                        <tr key={idx}>
+                                            <td className="col-title" title={v.title}>{v.title}</td>
+                                            <td className="col-num">{v.approval.toLocaleString()}</td>
+                                            <td className="col-num">{v.opposite.toLocaleString()}</td>
+                                            <td className="col-num">{v.abstain.toLocaleString()}</td>
+                                        </tr>
+                                    ))}
+                                    </tbody>
+                                </table>
+                            )}
+                        </div>
                     </Modal>
                 )}
             </section>
