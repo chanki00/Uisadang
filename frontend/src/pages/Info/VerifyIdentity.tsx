@@ -36,6 +36,10 @@ const VerifyIdentity: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState("");
 
+  // ✅ 모의 PASS용 상태
+  const [passMockOk, setPassMockOk] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+
   useEffect(() => {
     if (!name && user?.name) setName(user.name as string);
   }, [user?.name]);
@@ -51,7 +55,6 @@ const VerifyIdentity: React.FC = () => {
     const body = { meetingId: mId, memberId, jujuNum: jujuNumVal };
     const headers = { "Content-Type": "application/json" as const };
 
-    // 둘 다 호출. 이미 있으면(409 등) 무시
     await Promise.allSettled([
       axiosInstance.post("/v1/meeting/juju", body, { headers }),
       axiosInstance.post("/v1/agenda/juju", body, { headers }),
@@ -61,7 +64,6 @@ const VerifyIdentity: React.FC = () => {
           const api = idx === 0 ? "/v1/meeting/juju" : "/v1/agenda/juju";
           const status = r.reason?.response?.status;
           if (status && status !== 409) {
-            // 409는 중복 생성으로 간주하고 통과
             console.warn(
               `[verify] ${api} 호출 실패 status=${status}`,
               r.reason?.response?.data
@@ -77,30 +79,47 @@ const VerifyIdentity: React.FC = () => {
     setErr("");
 
     const memberId = (user && (user.id ?? user.memberId)) as number | undefined;
-
     if (!meetingId) return setErr("유효하지 않은 접근입니다. (meetingId 없음)");
     if (!memberId) return setErr("로그인이 필요합니다. (memberId 없음)");
-    if (!name.trim() || !jujuNum.trim())
-      return setErr("성명과 주주번호를 입력해주세요.");
 
     const mIdNum = Number(meetingId);
-    const jujuNumTrim = jujuNum.trim();
 
-    // BYPASS 모드: 생성 API도 같이 쏴줌
-    if (BYPASS) {
+    // ✅ 모의 PASS로 이미 인증 성공한 경우: 명부 조회 생략하고 바로 입장
+    if (PASS_MOCK && passMockOk && !BYPASS) {
+      const displayName = (user?.name as string) || name || "이름 미기재";
+      const num = jujuNum.trim() || "PASS-MOCK";
       try {
-        await createJujuEntries(mIdNum, memberId, jujuNumTrim);
-      } catch (_) {
-        /* 위에서 오류 로깅 처리함 */
-      }
+        await createJujuEntries(mIdNum, memberId, num);
+      } catch (_) {}
       setVerified(meetingId, {
-        bypass: true,
-        jujuNum: jujuNumTrim,
-        jujuName: name.trim(),
+        passMock: true,
+        jujuNum: num,
+        jujuName: displayName,
       });
       nav(redirect);
       return;
     }
+
+    // BYPASS 모드: 생성 API만 호출하고 즉시 입장
+    if (BYPASS) {
+      const jujuNumTrim = jujuNum.trim() || "BYPASS";
+      try {
+        await createJujuEntries(mIdNum, memberId, jujuNumTrim);
+      } catch (_) {}
+      setVerified(meetingId, {
+        bypass: true,
+        jujuNum: jujuNumTrim,
+        jujuName: name.trim() || "BYPASS",
+      });
+      nav(redirect);
+      return;
+    }
+
+    // 일반 인증 플로우
+    if (!name.trim() || !jujuNum.trim())
+      return setErr("성명과 주주번호를 입력해주세요.");
+
+    const jujuNumTrim = jujuNum.trim();
 
     try {
       setLoading(true);
@@ -120,14 +139,12 @@ const VerifyIdentity: React.FC = () => {
         return setErr("해당 총회의 주주 명부에 등록되지 않았습니다.");
       if (!sameName) return setErr("성명이 주주번호와 일치하지 않습니다.");
 
-      // 2) 주주 엔트리 생성 API 2종 호출
+      // 2) 엔트리 2개 생성
       try {
         await createJujuEntries(mIdNum, memberId, jujuNumTrim);
-      } catch (_) {
-        // 이미 존재(409) 등 비치명적 오류는 통과. 심각한 케이스는 콘솔에 경고됨.
-      }
+      } catch (_) {}
 
-      // 3) 로컬 상태 저장 후 이동
+      // 3) 로컬 저장 후 이동
       setVerified(meetingId, {
         jujuId: data.id,
         jujuNum: data.jujuNum,
@@ -153,22 +170,19 @@ const VerifyIdentity: React.FC = () => {
   const handlePassMock = async () => {
     if (!meetingId) return setErr("유효하지 않은 접근입니다. (meetingId 없음)");
     const memberId = (user && (user.id ?? user.memberId)) as number | undefined;
-    const displayName = (user?.name as string) || name || "이름 미기재";
     const num = jujuNum.trim() || "PASS-MOCK";
 
-    // 모의 PASS도 생성 API는 같이 호출해 줌
+    // 개발 편의를 위해 엔트리는 미리 생성 시도하되, 이동은 하지 않음
     if (memberId) {
       try {
         await createJujuEntries(Number(meetingId), memberId, num);
       } catch (_) {}
     }
 
-    setVerified(meetingId, {
-      passMock: true,
-      jujuNum: num,
-      jujuName: displayName,
-    });
-    nav(redirect);
+    // 버튼 활성화 + 토스트만
+    setPassMockOk(true);
+    setToast("모의 PASS 인증이 완료되었습니다.");
+    setTimeout(() => setToast(null), 2000);
   };
 
   const muted: React.CSSProperties = { color: "#6b7280" };
@@ -290,8 +304,12 @@ const VerifyIdentity: React.FC = () => {
             </button>
           )}
 
-          {/* 인증 버튼 */}
-          <button type="submit" className="verify-button" disabled={loading}>
+          {/* 인증 버튼: 모의 PASS 성공 전에는 잠금 */}
+          <button
+            type="submit"
+            className="verify-button"
+            disabled={loading || (PASS_MOCK && !passMockOk && !BYPASS)}
+          >
             {loading ? "확인 중..." : "인증하기"}
           </button>
         </form>
@@ -315,6 +333,29 @@ const VerifyIdentity: React.FC = () => {
           <li>인증 실패 시 일정 시간 후 재시도 가능합니다.</li>
         </ul>
       </div>
+
+      {/* 간단 토스트 */}
+      {toast && (
+        <div
+          style={{
+            position: "fixed",
+            left: "50%",
+            bottom: 24,
+            transform: "translateX(-50%)",
+            background: "#111827",
+            color: "#fff",
+            padding: "10px 16px",
+            borderRadius: 12,
+            boxShadow: "0 6px 20px rgba(0,0,0,.15)",
+            zIndex: 1000,
+            fontWeight: 700,
+          }}
+          role="status"
+          aria-live="polite"
+        >
+          {toast}
+        </div>
+      )}
     </>
   );
 };
