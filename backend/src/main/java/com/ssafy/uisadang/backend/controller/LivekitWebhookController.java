@@ -1,5 +1,8 @@
 package com.ssafy.uisadang.backend.controller;
 
+import com.ssafy.uisadang.backend.dto.LivekitEventDto;
+import com.ssafy.uisadang.backend.service.WebhookLogService;
+import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
@@ -10,19 +13,18 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/livekit")
+@RequiredArgsConstructor
 public class LivekitWebhookController {
 
     private static final Logger logger = LoggerFactory.getLogger(LivekitWebhookController.class);
 
+    // WebhookLogServiceImpl이 아닌 WebhookLogService 인터페이스 타입으로 의존성 주입
+    // Spring이 알아서 @Service가 붙은 WebhookLogServiceImpl을 찾아 주입해줍니다.
+    private final WebhookLogService webhookLogService;
 
     @PostMapping("/webhook")
-    public ResponseEntity<String> handle(@RequestBody String payload) {
-        // TODO: 필요시 시그니처/토큰 검증
-
-        // logger.info("웹훅 페이로드 수신됨: {}", payload); 
-        logger.info("웹훅 페이로드가 성공적으로 수신되었습니다.");
-        logger.debug("수신된 페이로드: {}", payload);
-
+    public ResponseEntity<String> handle(@RequestBody LivekitEventDto payload) {
+        webhookLogService.processAndSaveWebhook(payload);
         return ResponseEntity.ok("ok");
     }
 }

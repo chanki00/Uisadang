@@ -18,6 +18,13 @@ spring:
     password: ${POSTGRES_PASSWORD}
     driver-class-name: org.postgresql.Driver
   data:
+     mongodb:
+      host: i13b109.p.ssafy.io
+      port: 27017
+      database: meetings
+      username: ${MONGO_ADMIN_USERNAME}
+      password: ${MONGO_ADMIN_PASSWORD}
+      authentication-database: admin
     redis:
       host: ${REDIS_HOST}
       port: ${REDIS_PORT}
