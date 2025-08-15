@@ -69,7 +69,7 @@ public class RoomServiceImpl implements RoomService {
 
    // 파라미터의 Meeting 타입은 그대로 유지합니다.
    private boolean isUserAuthorizedForRoom(Member member, Meeting room) {
-       // TODO: 실제 권한 확인 로직 구현
+       // 주주 인증은 다른 서비스에서 작업
        return true;
    }
 }
