@@ -70,8 +70,8 @@ function ConferenceRoom({
           //   voice: true,
           //   name: "string"
           // }
-          if (res.data && typeof res.data.stocks === "number") {
-            setMyShares(res.data.stocks);
+          if (res.data && typeof res.data.voting === "number") {
+            setMyShares(res.data.voting);
           }
         } catch (err) {
           console.error("내 보유 주식 조회 실패:", err);
