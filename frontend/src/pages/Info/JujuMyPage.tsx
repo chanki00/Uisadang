@@ -333,19 +333,23 @@ const JujuMyPage: React.FC = () => {
                 <table className="application-table">
                     <thead>
                     <tr>
-                        <th>총회명</th>
-                        <th>다시보기</th> {/* 일시 헤더 제거 */}
+                        <th>총회명</th>        {/* ← 원형 이니셜 + 제목이 같이 들어감 */}
+                        <th>일시</th>
+                        <th>다시보기</th>
                     </tr>
                     </thead>
                     <tbody>
                     {participationData.length === 0 ? (
                         <tr>
-                            <td colSpan={2}>참여 이력이 없습니다.</td>
+                            <td colSpan={3}>참여 이력이 없습니다.</td>
                         </tr>
                     ) : (
                         participationData.map((m, i) => {
-                            const when = m.dateTime ? dayjs(m.dateTime).format('YYYY년 M월 D일(ddd) A h시') : '-';
+                            const when = m.dateTime
+                                ? dayjs(m.dateTime).format('YYYY년 M월 D일(ddd) A h시')
+                                : '-';
                             const title = `${m.companyName} · ${m.title ?? ''}`;
+
                             return (
                                 <tr
                                     key={i}
@@ -353,7 +357,7 @@ const JujuMyPage: React.FC = () => {
                                     onClick={() => {
                                         let id = Number(m.meetingId ?? m.id ?? NaN);
                                         if (isNaN(id)) {
-                                            const k = makeKey({ title: m.title, companyName: m.companyName, dateTime: m.dateTime });
+                                            const k  = makeKey({ title: m.title, companyName: m.companyName, dateTime: m.dateTime });
                                             const kl = makeKeyLoose({ title: m.title, companyName: m.companyName, dateTime: m.dateTime });
                                             id = Number(meetingKeyToId[k] ?? meetingKeyToId[kl] ?? NaN);
                                         }
@@ -361,17 +365,20 @@ const JujuMyPage: React.FC = () => {
                                         setShowModal(true);
                                     }}
                                 >
+                                    {/* 1) 원형 이니셜 + 총회제목 */}
                                     <td className="cell-meeting">
-                      <span className="avatar-sm" style={{ background: toneFromString(m.companyName) }}>
-                        {initialOf(m.companyName)}
-                      </span>
-                                        <span className="cell-txt">
-                        <span className="cell-title">{title}</span>
-                        <span className="cell-sub">{when}</span>
-                      </span>
+                <span className="avatar-sm" style={{ background: toneFromString(m.companyName) }}>
+                  {initialOf(m.companyName)}
+                </span>
+                                        <span className="cell-title">{title}</span>
                                     </td>
+
+                                    {/* 2) 날짜 */}
+                                    <td className="cell-date">{when}</td>
+
+                                    {/* 3) 다시보기(텍스트 링크 스타일, 행 전체 클릭이므로 pointer 막음) */}
                                     <td className="cell-actions">
-                                        <button className="btn link">상세보기</button>
+                                        <span className="btn link">상세보기</span>
                                     </td>
                                 </tr>
                             );
