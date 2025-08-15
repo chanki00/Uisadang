@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import axiosInstance from "../../hooks/axiosInstance";
 import { setVerified } from "../../hooks/useShareholderAuth";
 import { useAuth } from "../../contexts/AuthContext";
-import "../../styles/VerifyIdentity.css"; // ✅ CSS 임포트 (경로에 맞게)
+import "../../styles/VerifyIdentity.css";
 
 const BYPASS = import.meta.env.VITE_AUTH_BYPASS === "true";
 const PASS_MOCK = true;
@@ -42,18 +42,60 @@ const VerifyIdentity: React.FC = () => {
 
   const norm = (s: string) => s.replace(/\s+/g, "").trim();
 
+  /** 주주 엔트리 생성: /v1/meeting/juju, /v1/agenda/juju */
+  const createJujuEntries = async (
+    mId: number,
+    memberId: number,
+    jujuNumVal: string
+  ) => {
+    const body = { meetingId: mId, memberId, jujuNum: jujuNumVal };
+    const headers = { "Content-Type": "application/json" as const };
+
+    // 둘 다 호출. 이미 있으면(409 등) 무시
+    await Promise.allSettled([
+      axiosInstance.post("/v1/meeting/juju", body, { headers }),
+      axiosInstance.post("/v1/agenda/juju", body, { headers }),
+    ]).then((results) => {
+      results.forEach((r, idx) => {
+        if (r.status === "rejected") {
+          const api = idx === 0 ? "/v1/meeting/juju" : "/v1/agenda/juju";
+          const status = r.reason?.response?.status;
+          if (status && status !== 409) {
+            // 409는 중복 생성으로 간주하고 통과
+            console.warn(
+              `[verify] ${api} 호출 실패 status=${status}`,
+              r.reason?.response?.data
+            );
+          }
+        }
+      });
+    });
+  };
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErr("");
 
+    const memberId = (user && (user.id ?? user.memberId)) as number | undefined;
+
     if (!meetingId) return setErr("유효하지 않은 접근입니다. (meetingId 없음)");
+    if (!memberId) return setErr("로그인이 필요합니다. (memberId 없음)");
     if (!name.trim() || !jujuNum.trim())
       return setErr("성명과 주주번호를 입력해주세요.");
 
+    const mIdNum = Number(meetingId);
+    const jujuNumTrim = jujuNum.trim();
+
+    // BYPASS 모드: 생성 API도 같이 쏴줌
     if (BYPASS) {
+      try {
+        await createJujuEntries(mIdNum, memberId, jujuNumTrim);
+      } catch (_) {
+        /* 위에서 오류 로깅 처리함 */
+      }
       setVerified(meetingId, {
         bypass: true,
-        jujuNum: jujuNum.trim(),
+        jujuNum: jujuNumTrim,
         jujuName: name.trim(),
       });
       nav(redirect);
@@ -62,9 +104,11 @@ const VerifyIdentity: React.FC = () => {
 
     try {
       setLoading(true);
+
+      // 1) 주주번호로 명부 조회/검증
       const { data } = await axiosInstance.post<JujuDto>(
         `/v1/juju/num/${encodeURIComponent(meetingId)}`,
-        { jujuNum: jujuNum.trim() },
+        { jujuNum: jujuNumTrim },
         { headers: { "Content-Type": "application/json" } }
       );
 
@@ -72,9 +116,18 @@ const VerifyIdentity: React.FC = () => {
 
       const sameMeeting = String(data.meetingId) === String(meetingId);
       const sameName = norm(data.jujuName ?? "") === norm(name);
-      if (!sameMeeting) return setErr("해당 총회의 주주 명부에 등록되지 않았습니다.");
+      if (!sameMeeting)
+        return setErr("해당 총회의 주주 명부에 등록되지 않았습니다.");
       if (!sameName) return setErr("성명이 주주번호와 일치하지 않습니다.");
 
+      // 2) 주주 엔트리 생성 API 2종 호출
+      try {
+        await createJujuEntries(mIdNum, memberId, jujuNumTrim);
+      } catch (_) {
+        // 이미 존재(409) 등 비치명적 오류는 통과. 심각한 케이스는 콘솔에 경고됨.
+      }
+
+      // 3) 로컬 상태 저장 후 이동
       setVerified(meetingId, {
         jujuId: data.id,
         jujuNum: data.jujuNum,
@@ -97,11 +150,24 @@ const VerifyIdentity: React.FC = () => {
     }
   };
 
-  const handlePassMock = () => {
+  const handlePassMock = async () => {
     if (!meetingId) return setErr("유효하지 않은 접근입니다. (meetingId 없음)");
+    const memberId = (user && (user.id ?? user.memberId)) as number | undefined;
     const displayName = (user?.name as string) || name || "이름 미기재";
     const num = jujuNum.trim() || "PASS-MOCK";
-    setVerified(meetingId, { passMock: true, jujuNum: num, jujuName: displayName });
+
+    // 모의 PASS도 생성 API는 같이 호출해 줌
+    if (memberId) {
+      try {
+        await createJujuEntries(Number(meetingId), memberId, num);
+      } catch (_) {}
+    }
+
+    setVerified(meetingId, {
+      passMock: true,
+      jujuNum: num,
+      jujuName: displayName,
+    });
     nav(redirect);
   };
 
@@ -120,7 +186,13 @@ const VerifyIdentity: React.FC = () => {
           {/* 주주 유형 */}
           <div className="form-section" style={{ marginBottom: 18 }}>
             <label>주주 유형</label>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "1fr 1fr",
+                gap: 8,
+              }}
+            >
               <button
                 type="button"
                 onClick={() => setHolderType("PERSONAL")}
@@ -170,7 +242,9 @@ const VerifyIdentity: React.FC = () => {
               placeholder="홍길동"
             />
             {user?.name && (
-              <small style={muted}>기본값으로 로그인한 사용자 이름이 적용되었습니다.</small>
+              <small style={muted}>
+                기본값으로 로그인한 사용자 이름이 적용되었습니다.
+              </small>
             )}
           </div>
 
@@ -226,9 +300,18 @@ const VerifyIdentity: React.FC = () => {
       {/* 안내 카드 */}
       <div className="security-info">
         <div style={{ fontWeight: 900, marginBottom: 8 }}>보안 안내</div>
-        <ul style={{ lineHeight: 1.8, color: "#374151", margin: 0, paddingLeft: 18 }}>
+        <ul
+          style={{
+            lineHeight: 1.8,
+            color: "#374151",
+            margin: 0,
+            paddingLeft: 18,
+          }}
+        >
           <li>주주번호는 암호화하여 전송됩니다.</li>
-          <li>인증 정보는 확인 후 즉시 폐기됩니다. (브라우저에는 인증 여부만 저장)</li>
+          <li>
+            인증 정보는 확인 후 즉시 폐기됩니다. (브라우저에는 인증 여부만 저장)
+          </li>
           <li>인증 실패 시 일정 시간 후 재시도 가능합니다.</li>
         </ul>
       </div>
