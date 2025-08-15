@@ -47,8 +47,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 //                CustomOAuth2User customUser = new CustomOAuth2User(memberDto, null);
 
 
-                CustomUserDetails userDetails = new CustomUserDetails(id, name, role);
-                UserAuthentication authentication = new UserAuthentication(id, name, role, userDetails, null, null);
+                CustomUserDetails userDetails = new CustomUserDetails(id, name, role, null);
+                UserAuthentication authentication = new UserAuthentication(id, name, role, userDetails, null, userDetails.getAuthorities());
                 authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             }
