@@ -275,7 +275,7 @@ function AdminDashboard({
       setLocalTrack(undefined);
       setLocalAudioTrack(undefined);
       setIsStreaming(false);
-      stopRecordingSafe();
+      stopRecordingIfAny();
     } catch (err) {
       console.error("스트리밍 종료 실패:", err);
     }
@@ -292,35 +292,15 @@ function AdminDashboard({
     }
   }, [room, roomId, isRecording, setIsRecording]);
 
-// ✅ recording 안전 중지 유틸 (파일 상단 어딘가에 추가)
-// ※ 이 파일엔 이미 공용 axios 인스턴스가 import 되어 있으므로(axiosInstance)
-//    사용자 예시의 `import axios from '@/hooks/axiosInstance'` 대신 axiosInstance 사용
-
-// 상태코드 OK 판정 함수
-const __okRecording = (s: number) => s >= 200 && s < 300;
-
-// 외부에서도 쓸 수 있게 export (원하면 export 제거해도 무방)
-  async function stopRecordingSafe() {
-  // 1) 활성 녹화가 있는지 확인
-  const activeRes = await axios.get(`${RECORDING_BASE}/active`, { validateStatus: () => true });
-
-  // 서버가 {"errorMessage":"Recording not found"} 형태면 없음
-  if (!__okRecording(activeRes.status) || activeRes.data?.errorMessage) {
-    console.debug('[recording] no active recording; skip stop');
-    return { skipped: true as const };
-  }
-
-  // 2) 있으면 stop
-  const stopRes = await axios.post(`${RECORDING_BASE}/stop`, {roomName:room.name}, { validateStatus: () => true });
-  if (stopRes.status === 200) return { stopped: true as const };
-  if (stopRes.status === 409) {
-    console.debug('[recording] already stopped (idempotent)');
-    return { alreadyStopped: true as const };
-  }
-
-  // 필요 시 추가 처리
-  throw new Error(`stop failed: ${stopRes.status}`);
-}
+  const stopRecordingIfAny = useCallback(async () => {
+    if (!room?.name || !isRecording) return;
+    try {
+      await axios.post(`${RECORDING_BASE}/stop`, { roomName: room.name });
+      setIsRecording(false);
+    } catch (e) {
+      console.error("자동 녹화 종료 실패:", e);
+    }
+  }, [room, isRecording, setIsRecording]);
 
   // ── 렌더 ──────────────────────────────────────────────────────
   const requestRows = speakingRequests.map((name) => {
