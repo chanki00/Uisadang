@@ -9,6 +9,7 @@ interface User {
   email: string;
   provider: string;
   createdAt: string;
+  role?: 'USER' | 'ADMIN' | string;
 }
 
 interface AuthContextType {

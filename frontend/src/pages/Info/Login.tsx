@@ -16,29 +16,8 @@ const Login: React.FC = () => {
 
     return (
         <div className="login-section">
-            <h2 className="login-title">로그인</h2>
+            <img src="/logo.png" className="login-img"/>
             <div className="login-box">
-                <form className="form" onSubmit={handleSubmit}>
-                    <input
-                        type="text"
-                        name="username"
-                        placeholder="아이디"
-                        value={username}
-                        onChange={(e) => setUsername(e.target.value)}
-                    />
-                    <input
-                        type="password"
-                        name="password"
-                        placeholder="비밀번호"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                    />
-                    <button type="submit">로그인</button>
-                </form>
-                <div>
-                    <hr/>
-                </div>
-
                 <div className="social-login">
                     <a href={`${import.meta.env.VITE_BACKEND_BASE_URL}/oauth2/authorization/kakao`}>
                         <img src={kakaoLogin} alt="카카오 로그인 버튼" />
@@ -46,13 +25,11 @@ const Login: React.FC = () => {
                     <a href={`${import.meta.env.VITE_BACKEND_BASE_URL}/oauth2/authorization/naver`}>
                         <div className="naverLogin">
                             <img src={naverLogin} alt=""/>
-                            네이버 로그인
                         </div>
                     </a>
                     <a href={`${import.meta.env.VITE_BACKEND_BASE_URL}/oauth2/authorization/google`}>
                         <div className="googleLogin">
                             <img src={googleLogin} alt=""/>
-                            구글로 로그인
                         </div>
                     </a>
                 </div>

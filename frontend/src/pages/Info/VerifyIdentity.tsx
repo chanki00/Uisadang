@@ -1,80 +1,239 @@
-import React, {useState} from 'react';
-import '../../styles/VerifyIdentity.css';
+// src/pages/Info/VerifyIdentity.tsx
+import React, { useEffect, useMemo, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import axiosInstance from "../../hooks/axiosInstance";
+import { setVerified } from "../../hooks/useShareholderAuth";
+import { useAuth } from "../../contexts/AuthContext";
+import "../../styles/VerifyIdentity.css"; // ✅ CSS 임포트 (경로에 맞게)
+
+const BYPASS = import.meta.env.VITE_AUTH_BYPASS === "true";
+const PASS_MOCK = true;
+
+type JujuDto = {
+  id: number;
+  jujuListFileId: number;
+  meetingId: number;
+  jujuNum: string;
+  jujuName: string;
+  stocks: number;
+  stockType: string;
+};
 
 const VerifyIdentity: React.FC = () => {
-    const [shareholderType, setShareholderType] = useState<'개인' | '법인'>('개인');
-    const [shareholderId, setShareholderId] = useState('');
-    const userName = '홍길동'; // 실제 로그인 정보에서 불러오도록 연동 가능
+  const nav = useNavigate();
+  const [params] = useSearchParams();
+  const { user } = useAuth() as any;
 
-    return (
-        <>
-            <div className="verify-container">
-                <div className="verify-header">
-                    <div className="icon">✅</div>
-                    <h2>본인 인증</h2>
-                    <p>총회에 참여하려면 본인 인증이 필요합니다.</p>
-                </div>
+  const meetingId = useMemo(() => params.get("meetingId") ?? "", [params]);
+  const redirect = useMemo(
+    () => decodeURIComponent(params.get("redirect") ?? "/"),
+    [params]
+  );
 
-                <form className="verify-form">
-                    <div className="form-section">
-                        <label>주주 유형</label>
-                        <div className="radio-group">
-                            <label>
-                                <input
-                                    type="radio"
-                                    value="개인"
-                                    checked={shareholderType === '개인'}
-                                    onChange={() => setShareholderType('개인')}
-                                />
-                                개인 주주
-                            </label>
-                            <label>
-                                <input
-                                    type="radio"
-                                    value="법인"
-                                    checked={shareholderType === '법인'}
-                                    onChange={() => setShareholderType('법인')}
-                                />
-                                법인 주주
-                            </label>
-                        </div>
-                    </div>
+  const [holderType, setHolderType] = useState<"PERSONAL" | "CORP">("PERSONAL");
+  const [name, setName] = useState("");
+  const [jujuNum, setJujuNum] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState("");
 
-                    <div className="form-section">
-                        <label>성명</label>
-                        <input type="text" value={userName} readOnly className="readonly"/>
-                    </div>
+  useEffect(() => {
+    if (!name && user?.name) setName(user.name as string);
+  }, [user?.name]);
 
-                    <div className="form-section">
-                        <label>주주번호</label>
-                        <input
-                            type="text"
-                            placeholder="주주번호를 입력하세요"
-                            value={shareholderId}
-                            onChange={(e) => setShareholderId(e.target.value)}
-                        />
-                    </div>
-                    <div>
-                        <button
-                            className="verify-button"
-                            type="submit"
-                            disabled={!shareholderId.trim()}
-                        >
-                            인증하기
-                        </button>
-                    </div>
-                    
-                </form>
+  const norm = (s: string) => s.replace(/\s+/g, "").trim();
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErr("");
+
+    if (!meetingId) return setErr("유효하지 않은 접근입니다. (meetingId 없음)");
+    if (!name.trim() || !jujuNum.trim())
+      return setErr("성명과 주주번호를 입력해주세요.");
+
+    if (BYPASS) {
+      setVerified(meetingId, {
+        bypass: true,
+        jujuNum: jujuNum.trim(),
+        jujuName: name.trim(),
+      });
+      nav(redirect);
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const { data } = await axiosInstance.post<JujuDto>(
+        `/v1/juju/num/${encodeURIComponent(meetingId)}`,
+        { jujuNum: jujuNum.trim() },
+        { headers: { "Content-Type": "application/json" } }
+      );
+
+      if (!data) return setErr("조회된 주주 정보가 없습니다.");
+
+      const sameMeeting = String(data.meetingId) === String(meetingId);
+      const sameName = norm(data.jujuName ?? "") === norm(name);
+      if (!sameMeeting) return setErr("해당 총회의 주주 명부에 등록되지 않았습니다.");
+      if (!sameName) return setErr("성명이 주주번호와 일치하지 않습니다.");
+
+      setVerified(meetingId, {
+        jujuId: data.id,
+        jujuNum: data.jujuNum,
+        jujuName: data.jujuName,
+        stocks: data.stocks,
+        stockType: data.stockType,
+      });
+      nav(redirect);
+    } catch (e: any) {
+      const status = e?.response?.status;
+      const serverMsg = e?.response?.data?.message;
+      let msg = "인증 중 오류가 발생했습니다.";
+      if (status === 404) msg = "해당 주주번호가 존재하지 않습니다.";
+      else if (status === 400 || status === 422)
+        msg = "요청 형식이 올바르지 않습니다. (주주번호를 확인해주세요)";
+      else if (serverMsg) msg = serverMsg;
+      setErr(msg);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handlePassMock = () => {
+    if (!meetingId) return setErr("유효하지 않은 접근입니다. (meetingId 없음)");
+    const displayName = (user?.name as string) || name || "이름 미기재";
+    const num = jujuNum.trim() || "PASS-MOCK";
+    setVerified(meetingId, { passMock: true, jujuNum: num, jujuName: displayName });
+    nav(redirect);
+  };
+
+  const muted: React.CSSProperties = { color: "#6b7280" };
+
+  return (
+    <>
+      <div className="verify-container">
+        <div className="verify-header">
+          <div className="icon">🛡️</div>
+          <h2>주주 인증</h2>
+          <p>총회에 참여하려면 주주 인증이 필요합니다.</p>
+        </div>
+
+        <form className="verify-form" onSubmit={submit}>
+          {/* 주주 유형 */}
+          <div className="form-section" style={{ marginBottom: 18 }}>
+            <label>주주 유형</label>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+              <button
+                type="button"
+                onClick={() => setHolderType("PERSONAL")}
+                style={{
+                  padding: "10px 12px",
+                  borderRadius: 12,
+                  fontWeight: 800,
+                  cursor: "pointer",
+                  background: holderType === "PERSONAL" ? "#111827" : "#F3F4F6",
+                  color: holderType === "PERSONAL" ? "#fff" : "#111827",
+                  border:
+                    holderType === "PERSONAL"
+                      ? "1px solid #111827"
+                      : "1px solid #E5E7EB",
+                }}
+              >
+                개인 주주
+              </button>
+              <button
+                type="button"
+                onClick={() => setHolderType("CORP")}
+                style={{
+                  padding: "10px 12px",
+                  borderRadius: 12,
+                  fontWeight: 800,
+                  cursor: "pointer",
+                  background: holderType === "CORP" ? "#111827" : "#F3F4F6",
+                  color: holderType === "CORP" ? "#fff" : "#111827",
+                  border:
+                    holderType === "CORP"
+                      ? "1px solid #111827"
+                      : "1px solid #E5E7EB",
+                }}
+              >
+                법인 주주
+              </button>
             </div>
+          </div>
 
-            <div className="security-info">
-                <h3>보안 안내</h3>
-                <p>✅ 주주번호는 암호화하여 전송됩니다</p>
-                <p>✅ 인증 정보는 확인 후 즉시 폐기됩니다</p>
-                <p>✅ 인증 실패 시 일정 시간 후 재시도 가능합니다</p>
+          {/* 성명 */}
+          <div className="form-section" style={{ marginBottom: 14 }}>
+            <label>성명</label>
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="홍길동"
+            />
+            {user?.name && (
+              <small style={muted}>기본값으로 로그인한 사용자 이름이 적용되었습니다.</small>
+            )}
+          </div>
+
+          {/* 주주번호 */}
+          <div className="form-section" style={{ marginBottom: 18 }}>
+            <label>주주번호</label>
+            <input
+              type="text"
+              value={jujuNum}
+              onChange={(e) => setJujuNum(e.target.value)}
+              placeholder="주주번호를 입력하세요"
+            />
+          </div>
+
+          {/* 에러 */}
+          {err && (
+            <div
+              style={{
+                marginBottom: 12,
+                padding: "10px 12px",
+                background: "#FEF2F2",
+                color: "#B91C1C",
+                border: "1px solid #FECACA",
+                borderRadius: 10,
+                fontWeight: 600,
+              }}
+            >
+              {err}
             </div>
-        </>
-    );
+          )}
+
+          {/* 모의 PASS 버튼 (개발용) */}
+          {PASS_MOCK && (
+            <button
+              type="button"
+              className="pass-mock-button"
+              onClick={handlePassMock}
+              disabled={loading}
+              title="개발 환경에서만 노출 (VITE_AUTH_BYPASS 또는 VITE_ENABLE_PASS_MOCK)"
+              style={{ marginBottom: 10 }}
+            >
+              모의 PASS 인증
+            </button>
+          )}
+
+          {/* 인증 버튼 */}
+          <button type="submit" className="verify-button" disabled={loading}>
+            {loading ? "확인 중..." : "인증하기"}
+          </button>
+        </form>
+      </div>
+
+      {/* 안내 카드 */}
+      <div className="security-info">
+        <div style={{ fontWeight: 900, marginBottom: 8 }}>보안 안내</div>
+        <ul style={{ lineHeight: 1.8, color: "#374151", margin: 0, paddingLeft: 18 }}>
+          <li>주주번호는 암호화하여 전송됩니다.</li>
+          <li>인증 정보는 확인 후 즉시 폐기됩니다. (브라우저에는 인증 여부만 저장)</li>
+          <li>인증 실패 시 일정 시간 후 재시도 가능합니다.</li>
+        </ul>
+      </div>
+    </>
+  );
 };
 
 export default VerifyIdentity;

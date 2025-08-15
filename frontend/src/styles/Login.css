@@ -40,7 +40,7 @@ html, body, #root {
     justify-content: center;
     gap: 12px;
     width: 300px;
-    height: 45px;
+    height: 48px;
     background-color: #03c75a;
     color: white;
     font-weight: bold;
@@ -50,11 +50,13 @@ html, body, #root {
 }
 
 .naverLogin img {
-    position: absolute;
-    width: 45px;
-    object-fit: contain;
-    padding-right: 245px;
+    display: block;
+    height: 48px;        /* ← 카카오 기준 높이로 통일 */
+    width: auto;         /* 가로는 비율 유지 */
+    margin: 0 auto;      /* 가운데 정렬 */
+    border-radius: 10px; /* 모서리 통일(옵션) */
 }
+
 
 .googleLogin {
     display: flex;
@@ -62,7 +64,7 @@ html, body, #root {
     justify-content: center;
     gap: 12px;
     width: 300px;
-    height: 45px;
+    height: 50px;
     background-color: #F2F2F2;
     color: black;
     font-weight: bold;
@@ -72,10 +74,11 @@ html, body, #root {
 }
 
 .googleLogin img {
-    position: absolute;
-    width: 45px;
-    object-fit: contain;
-    padding-right: 245px;
+    display: block;
+    height: 48px;        /* ← 카카오 기준 높이로 통일 */
+    width: auto;         /* 가로는 비율 유지 */
+    margin: 0 auto;      /* 가운데 정렬 */
+    border-radius: 10px; /* 모서리 통일(옵션) */
 }
 
 .social-login a {
@@ -108,4 +111,8 @@ html, body, #root {
 
 .form button:hover {
     background-color: #365f91;
+}
+
+.login-img {
+    opacity: 0.7;
 }

@@ -68,10 +68,10 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
             member.setProvider(provider);
             MemberDto saved = new MemberDto(mRepo.save(member));
 
-            return new CustomOAuth2User(saved, oAuth2User.getAttributes());
+            return new CustomOAuth2User(saved.getId(), saved.getName(), saved.getRole().code(), oAuth2User.getAttributes());
         }
 
         MemberDto memberDto = new MemberDto(existing.get());
-        return new CustomOAuth2User(memberDto, oAuth2User.getAttributes());
+        return new CustomOAuth2User(memberDto.getId(), memberDto.getName(), memberDto.getRole().code(), oAuth2User.getAttributes());
     }
 }

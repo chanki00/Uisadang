@@ -46,7 +46,7 @@ services:
       --requirepass ${REDIS_PASSWORD:-}
     depends_on:
       setup:
-        condition: service_completed_successfully
+      condition: service_completed_successfully
 
   minio:
     image: docker.io/bitnami/minio:2025.5.24-debian-12-r1
@@ -57,7 +57,7 @@ services:
       openvidu-community:
         ipv4_address: 172.31.0.6
     ports:
-      - 9000:9000
+      - 127.0.0.1:9000:9000
     environment:
       - MINIO_ROOT_USER=${MINIO_ACCESS_KEY:-}
       - MINIO_ROOT_PASSWORD=${MINIO_SECRET_KEY:-}
@@ -80,7 +80,7 @@ services:
       openvidu-community:
         ipv4_address: 172.31.0.8
     ports:
-      - "127.0.0.1:27017:27017"
+      - 27017:27017
     volumes:
       - mongo-data:/bitnami/mongodb
     environment:

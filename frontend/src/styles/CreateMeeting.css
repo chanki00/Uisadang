@@ -1,23 +1,110 @@
+:root {
+    --brand: #1A2A80;
+    --brand-600: #132066;
+    --bg-soft: #f7f9ff;
+    --line: #e6e8ef;
+    --text: #1a1d27;
+    --text-2: #525764;
+    --muted: #6b7280;
+    --danger: #e53935;
+    --radius: 12px;
+    --shadow-1: 0 2px 8px rgba(0, 0, 0, 0.06);
+    --shadow-2: 0 8px 24px rgba(16, 24, 40, 0.08);
+    --ring: 0 0 0 3px rgba(26, 42, 128, 0.15);
+}
+
 .meeting-container {
-    width: 700px;
-    margin: 0 auto;
-    padding: 20px 40px;
+    width: 860px;
+    margin: 24px auto 60px;
+    padding: 28px 36px;
     background-color: white;
-    border-radius: 12px;
-    margin-bottom: 40px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-2);
     font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+}
+
+h2 {
+    font-size: 24px;
+    letter-spacing: -0.01em;
+    margin: 0 0 8px;
+    color: var(--text);
+}
+
+.subtext {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 16px;
+}
+
+.info-box {
+    background: linear-gradient(180deg, #f3f6ff 0%, #fff 100%);
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    font-size: 14px;
+    color: var(--text-2);
+    margin-bottom: 24px;
+    line-height: 1.6;
 }
 
 form {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 30px;
+}
+
+/* 섹션 카드 */
+.section-card {
+    border-radius: 14px;
+    padding: 18px 18px 20px;
+    background: #fff;
+    box-shadow: var(--shadow-2);
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 20px;
+}
+
+.section-hint {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+@media (max-width: 820px) {
+    .grid-2 {
+        grid-template-columns: 1fr;
+    }
+}
+
+.form-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-left: 5px;
 }
 
 label {
-    margin-bottom: 4px;
-    font-weight: 500;
+    margin-bottom: 0;
+    font-weight: 600;
     font-size: 14px;
+    color: var(--text);
+}
+
+.help {
+    font-size: 12px;
+    color: var(--muted);
 }
 
 input[type="text"],
@@ -28,12 +115,13 @@ input[type="file"],
 select,
 textarea {
     background-color: #ffffff;
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
+    padding: 12px 12px;
+    border: 1px solid #d7d9e0;
+    border-radius: 10px;
     font-size: 15px;
     width: 100%;
     box-sizing: border-box;
+    transition: border-color .15s ease, box-shadow .15s ease, transform .02s ease;
 }
 
 input[readonly] {
@@ -42,87 +130,42 @@ input[readonly] {
 
 textarea {
     resize: vertical;
-    min-height: 100px;
+    min-height: 110px;
 }
 
-.form-row {
-    display: flex;
-    flex-direction: column;
-    resize: none;
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--brand);
+    box-shadow: var(--ring);
 }
 
-button.submit-button {
-    width: 100%;
-    background-color: #1A2A80;
-    color: white;
-    border: none;
-    font-weight: bold;
-    font-size: 16px;
-    cursor: pointer;
-    border-radius: 6px;
-}
-
-button.submit-button:hover {
-    background-color: #132066;
-}
-
-.uploaded-file-row {
-    margin-top: 8px;
-    display: flex;
+/* 배지 */
+.badge {
+    display: inline-flex;
     align-items: center;
-    gap: 10px;
-}
-
-.uploaded-filename {
-    font-size: 14px;
-    color: #333;
-}
-
-.remove-file-button {
-    background-color: #ff4d4d;
-    color: white;
-    border: none;
-    padding: 6px 12px;
-    border-radius: 4px;
-    cursor: pointer;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
     font-size: 12px;
-    transition: background-color 0.2s ease;
+    font-weight: 700;
+    color: var(--brand);
+    background: #eef1ff;
+    border: 1px solid #dfe3ff;
 }
 
-.remove-file-button:hover {
-    background-color: #d93636;
-}
-
-.info-box {
-    background-color: #f0f4ff;
-    padding: 10px 20px;
-    border-left: 4px solid #1A2A80;
-    border-radius: 8px;
-    font-size: 14px;
-    color: #333;
-    margin-bottom: 24px;
-    line-height: 1.6;
-}
-
-.agenda-item {
-    border: 1px solid #ccc;
-    border-radius: 6px;
+/* Agenda 카드 */
+.agenda-item-2 {
+    border: 1px solid var(--line);
+    border-radius: 12px;
     padding: 16px;
-    margin-bottom: 16px;
-    background-color: #f9f9f9;
+    background: var(--bg-soft);
     position: relative;
     gap: 12px;
+    transition: box-shadow .2s ease, transform .02s ease;
 }
 
-.agenda-item button {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    background: none;
-    border: none;
-    font-size: 18px;
-    color: #888;
-    cursor: pointer;
+.agenda-item-2:hover {
+    box-shadow: var(--shadow-2);
 }
 
 .agenda-header {
@@ -131,120 +174,111 @@ button.submit-button:hover {
     align-items: center;
     margin-bottom: 12px;
 }
-.agenda-item .form-row {
-    margin-bottom: 16px; /* 각 항목 간 여백 */
-}
-.create {
-    width: 100%;
-    padding: 12px;
-    background-color: white;
-    font-weight: bold;
-    font-size: 16px;
-    cursor: pointer;
-    border-radius: 6px;
-}
+
 .agenda-label {
-    font-weight: bold;
-    margin-bottom: 10px;
-    font-size: 20px;
-}
-
-.stakeholder-section {
-    margin-top: 40px;
-    padding: 20px;
-    border: 1px solid #eee;
-    border-radius: 10px;
-    background-color: #f9f9f9;
-    font-size: 14px;
-}
-
-.stakeholder-section h4 {
+    font-weight: 800;
+    margin-bottom: 0;
     font-size: 16px;
-    margin-bottom: 12px;
 }
 
-.stakeholder-tabs {
-    display: flex;
-    gap: 12px;
-    margin-bottom: 12px;
-}
-
-.stakeholder-tabs .tab {
-    padding: 6px 12px;
-    border: 1px solid #ccc;
-    background-color: white;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 14px;
-}
-
-.stakeholder-tabs .tab.active {
-    background-color: #1A2A80;
-    color: white;
-    border-color: #1A2A80;
-}
-
-.stakeholder-tabs .tab.disabled {
-    background-color: #eee;
-    color: #999;
-    border-color: #ccc;
-    cursor: not-allowed;
-}
-
-.stakeholder-note {
-    margin-bottom: 10px;
-    color: #333;
-}
-
-.csv-upload-box {
-    padding: 20px;
-    border: 1px dashed #ccc;
+.icon-btn {
+    position: relative;
+    background: #fff;
+    border: 1px solid #dadde6;
+    padding: 6px 10px;
     border-radius: 8px;
-    text-align: center;
-    margin-bottom: 10px;
+    color: #6b7280;
+    cursor: pointer;
+    font-size: 13px;
 }
 
-.csv-placeholder {
-    font-size: 14px;
-    color: #555;
-    margin-bottom: 10px;
+.icon-btn:hover {
+    background: #f2f4f8;
 }
 
-.upload-button {
-    padding: 8px 16px;
-    background-color: black;
+/* 버튼 */
+button.submit-button {
+    width: 100%;
+    background-color: var(--brand);
     color: white;
     border: none;
-    border-radius: 6px;
+    font-weight: 800;
+    font-size: 16px;
     cursor: pointer;
-    font-size: 14px;
+    border-radius: 10px;
+    padding: 14px;
+    transition: transform .02s ease, background .2s ease;
 }
 
-.template-download {
-    margin-top: 10px;
-    font-size: 13px;
-    color: #444;
-    text-decoration: underline;
-    cursor: pointer;
-}
-
-.form-date {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-
-.form-date .form-row {
-    flex: 1;
-    min-width: 200px;
+button.submit-button:hover {
+    background-color: var(--brand-600);
 }
 
 button.back-button {
     width: 100%;
     padding: 14px;
-    border: 3px solid #1A2A80;
-    font-weight: bold;
+    border: 2px solid var(--brand);
+    color: var(--brand);
+    background: #fff;
+    font-weight: 800;
     font-size: 16px;
     cursor: pointer;
-    border-radius: 6px;
+    border-radius: 10px;
+}
+
+/* +안건 추가 */
+button.create {
+    width: 100%;
+    margin: 1px 10px;
+    padding: 12px;
+    background-color: white;
+    color: var(--brand);
+    border: 1px dashed var(--brand);
+    font-weight: 800;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 10px;
+    transition: background .15s ease;
+}
+
+button.create2 {
+    margin-left: 10px;
+    padding: 12px;
+    background-color: white;
+    color: var(--brand);
+    border: 1px dashed var(--brand);
+    font-weight: 800;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 10px;
+    transition: background .15s ease;
+}
+
+button.create:hover {
+    background: #f4f6ff;
+}
+
+/* 스티키 액션바 */
+.form-row2.sticky {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.4), #fff 50%);
+    padding-top: 12px;
+    backdrop-filter: blur(6px);
+}
+
+/* 인라인 에러 (필요 시 활용) */
+.error {
+    color: var(--danger);
+    font-size: 12px;
+    margin-top: -4px;
+}
+
+.form-row3 {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-left: 5px;
+    margin-bottom: 30px;
 }

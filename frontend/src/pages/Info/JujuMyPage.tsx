@@ -35,20 +35,37 @@ const JujuMyPage: React.FC = () => {
     const [modalContent, setModalContent] = useState<React.ReactNode>(null);
 
     // 총회참여이력상세 기존 state 아래에 추가
-    const [agendaVotes, setAgendaVotes] = useState<Array<{ title: string; approval: number; opposite: number; abstain: number }>>([]);
+    const [agendaVotes, setAgendaVotes] = useState<Array<{
+        title: string;
+        approval: number;
+        opposite: number;
+        abstain: number
+    }>>([]);
     const [votesLoading, setVotesLoading] = useState(false);
     const [votesError, setVotesError] = useState<string | null>(null);
 
 // 총회참여이력상세 meeting 목록을 그대로도 저장(매칭용)
     const [meetingList, setMeetingList] = useState<any[]>([]);
 
-// 총회참여이력상세 제목/회사/일시로 meetingId 유추(참여이력에 meetingId 없을 때 대비)
-    const makeKey = (o: { title?: string; companyName?: string; dateTime?: string }) =>
-        `${o.title ?? ''}|${o.companyName ?? ''}|${o.dateTime ? dayjs(o.dateTime).toISOString() : ''}`;
+// ✅ 교체: 시간대/필드명 차이를 흡수하기 위한 키 (분 단위까지만 비교)
+    const makeKey = (o: { title?: string; companyName?: string; dateTime?: string }) => {
+        const t = (o.title ?? '').trim();
+        const c = (o.companyName ?? '').trim();
+        const dt = o.dateTime ? dayjs(o.dateTime).format('YYYY-MM-DD HH:mm') : '';
+        return `${t}|${c}|${dt}`;
+    };
+
+    // ✅ makeKey 바로 아래에 추가
+    const makeKeyLoose = (o: { title?: string; companyName?: string; dateTime?: string }) => {
+        const t = (o.title ?? '').trim();
+        const c = (o.companyName ?? '').trim();
+        const d = o.dateTime ? dayjs(o.dateTime).format('YYYY-MM-DD') : '';
+        return `${t}|${c}|${d}`;
+    };
 
     const [meetingKeyToId, setMeetingKeyToId] = useState<Record<string, number>>({});
 
-    
+
     const buildDownloadUrl = (stored?: string) =>
         stored
             ? `${import.meta.env.VITE_BACKEND_BASE_URL}/v1/file/download/${encodeURIComponent(stored)}`
@@ -62,7 +79,7 @@ const JujuMyPage: React.FC = () => {
 
 
     // 총회참여이력 상세보기 모달 더미데이터
-    const dummyVoteDetails: Record<string, Array<{ agendaId: number; agendaTitle: string; voted: string }>> = {
+    const VoteDetails: Record<string, Array<{ agendaId: number; agendaTitle: string; voted: string }>> = {
         '삼성SDI 차세대 배터리 기술 공개 (InterBattery 2026)': [
             {agendaId: 1, agendaTitle: '제1호 의안 - 차세대 배터리 사업 계획 승인', voted: '찬성'},
             {agendaId: 2, agendaTitle: '제2호 의안 - 신규 이사 선임의 건', voted: '반대'},
@@ -84,6 +101,8 @@ const JujuMyPage: React.FC = () => {
                         axiosInstance.get('/v1/member/meetings'),
                     ]);
 
+
+
                 setProxyData(proxyRes.data);
                 setSplitVoteData(splitRes.data);
                 setProposalData(proposalRes.data);
@@ -101,6 +120,28 @@ const JujuMyPage: React.FC = () => {
                     agendaMapObj[a.id] = a.title;
                 });
                 setAgendaMap(agendaMapObj);
+
+                // ✅ meetingKeyToId 매핑 생성 (회의 전체 목록으로부터)
+                const keyToId: Record<string, number> = {};
+                const keyToIdLoose: Record<string, number> = {};
+
+                (meetingRes.data || []).forEach((m: any) => {
+                    // 백엔드 필드명 편차 흡수
+                    const title = m.title ?? m.meetingTitle ?? '';
+                    const companyName = m.companyName ?? m.company ?? m.corpName ?? '';
+                    const dateTime = m.datetime ?? m.dateTime ?? m.meetingDateTime ?? m.startAt ?? '';
+
+                    const k = makeKey({title, companyName, dateTime});
+                    const kl = makeKeyLoose({title, companyName, dateTime});
+
+                    if (m.id) {
+                        keyToId[k] = Number(m.id);
+                        keyToIdLoose[kl] = Number(m.id);
+                    }
+                });
+
+                setMeetingKeyToId({...keyToId, ...keyToIdLoose});
+
             } catch (err) {
                 console.error('마이페이지 데이터 로딩 오류:', err);
                 setError(true);
@@ -111,6 +152,54 @@ const JujuMyPage: React.FC = () => {
 
         if (user?.id) fetchData();
     }, [user]);
+
+// ❷ 모달(참여 이력 상세)용 useEffect — 반드시 별도 선언
+    useEffect(() => {
+        if (!showModal || !selectedMeeting) return;
+
+        let id: number | null = Number(
+            (selectedMeeting as any).meetingId ?? (selectedMeeting as any).id ?? NaN
+        );
+        if (isNaN(id)) {
+            const k = makeKey({
+                title: selectedMeeting.title,
+                companyName: selectedMeeting.companyName,
+                dateTime: selectedMeeting.dateTime,
+            });
+            const kl = makeKeyLoose({
+                title: selectedMeeting.title,
+                companyName: selectedMeeting.companyName,
+                dateTime: selectedMeeting.dateTime,
+            });
+            id = (meetingKeyToId[k] ?? meetingKeyToId[kl] ?? null) as number | null;
+        }
+
+        if (!id) {
+            setVotesError('회의 ID를 찾을 수 없어요. (회의 전체 목록과 참여이력의 제목/회사/일시 매칭 확인)');
+            setAgendaVotes([]);
+            return;
+        }
+
+        let ignore = false;
+        setVotesLoading(true);
+        setVotesError(null);
+
+        axiosInstance
+            .get<Array<{ title: string; approval: number; opposite: number; abstain: number }>>(
+                `/v1/vote/myagenda/${id}`
+            )
+            .then((res) => { if (!ignore) setAgendaVotes(res.data ?? []); })
+            .catch((err) => {
+                if (err?.response?.status === 204) {
+                    if (!ignore) setAgendaVotes([]); // 집계 전
+                } else {
+                    if (!ignore) setVotesError(err?.response?.data?.message ?? err.message);
+                }
+            })
+            .finally(() => { if (!ignore) setVotesLoading(false); });
+
+        return () => { ignore = true; };
+    }, [showModal, selectedMeeting, meetingKeyToId]);
 
     // 상세 컴포넌트들 (읽기 전용)
     const MyProxyDetail: React.FC<{ doc: any }> = ({doc}) => {
@@ -282,22 +371,28 @@ const JujuMyPage: React.FC = () => {
                                 <td
                                     style={{cursor: 'pointer', textDecoration: 'underline'}}
                                     onClick={() => {
-                                        setSelectedMeeting(item);
+                                        // 1) 혹시 item에 meetingId가 이미 있으면 사용
+                                        let id = Number(item.meetingId ?? item.id ?? NaN);
+                                        // 2) 없으면 키 매칭 시도
+                                        if (isNaN(id)) {
+                                            const k = makeKey({
+                                                title: item.title,
+                                                companyName: item.companyName,
+                                                dateTime: item.dateTime,
+                                            });
+                                            const kl = makeKeyLoose({
+                                                title: item.title,
+                                                companyName: item.companyName,
+                                                dateTime: item.dateTime,
+                                            });
+                                            id = Number(meetingKeyToId[k] ?? meetingKeyToId[kl] ?? NaN);
+                                        }
+
+                                        setSelectedMeeting({...item, meetingId: isNaN(id) ? undefined : id});
                                         setShowModal(true);
                                     }}
                                 >
                                     {item.companyName} - {item.title}
-                                </td>
-                                <td>{dayjs(item.dateTime).format('YYYY.MM.DD HH:mm')}</td>
-                                <td>
-                                    {item.videoUrl ? (
-                                        <a href={item.videoUrl} target="_blank" rel="noopener noreferrer"
-                                           onClick={(e) => e.stopPropagation()}>
-                                            ▶️
-                                        </a>
-                                    ) : (
-                                        '없음'
-                                    )}
                                 </td>
                             </tr>
                         ))
@@ -306,27 +401,40 @@ const JujuMyPage: React.FC = () => {
                 </table>
             </section>
 
-            {/* 참여 이력 더미 상세 모달 */}
+            {/* 참여 이력 상세 모달 */}
             {showModal && selectedMeeting && (
                 <div className="vote-modal-overlay" onClick={() => setShowModal(false)}>
                     <div className="vote-modal-content" onClick={(e) => e.stopPropagation()}>
                         <h3>{selectedMeeting.title}</h3>
-                        <table className="vote-table">
-                            <thead>
-                            <tr>
-                                <th>안건명</th>
-                                <th>투표 여부</th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            {(dummyVoteDetails[selectedMeeting.title] || []).map((v, idx) => (
-                                <tr key={idx}>
-                                    <td>{v.agendaTitle}</td>
-                                    <td>{v.voted}</td>
+
+                        {votesLoading && <div>불러오는 중...</div>}
+                        {!votesLoading && votesError && <div style={{color: 'crimson'}}>불러오기 실패: {votesError}</div>}
+                        {!votesLoading && !votesError && agendaVotes.length === 0 && (
+                            <div>표시할 데이터가 없습니다. (집계 전일 수 있어요)</div>
+                        )}
+
+                        {!votesLoading && !votesError && agendaVotes.length > 0 && (
+                            <table className="vote-table">
+                                <thead>
+                                <tr>
+                                    <th>안건명</th>
+                                    <th style={{textAlign: 'right'}}>찬성</th>
+                                    <th style={{textAlign: 'right'}}>반대</th>
+                                    <th style={{textAlign: 'right'}}>기권</th>
                                 </tr>
-                            ))}
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                {agendaVotes.map((v, idx) => (
+                                    <tr key={idx}>
+                                        <td>{v.title}</td>
+                                        <td style={{textAlign: 'right'}}>{v.approval.toLocaleString()}</td>
+                                        <td style={{textAlign: 'right'}}>{v.opposite.toLocaleString()}</td>
+                                        <td style={{textAlign: 'right'}}>{v.abstain.toLocaleString()}</td>
+                                    </tr>
+                                ))}
+                                </tbody>
+                            </table>
+                        )}
                     </div>
                 </div>
             )}

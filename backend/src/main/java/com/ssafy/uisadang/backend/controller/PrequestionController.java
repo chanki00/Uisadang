@@ -4,6 +4,7 @@ import com.ssafy.uisadang.backend.dto.MemberResponse;
 import com.ssafy.uisadang.backend.dto.PrequestionDto;
 import com.ssafy.uisadang.backend.dto.PrequestionStatusUpdateRequestDto;
 import com.ssafy.uisadang.backend.oauth2.CustomOAuth2User;
+import com.ssafy.uisadang.backend.oauth2.CustomUserDetails;
 import com.ssafy.uisadang.backend.service.MemberService; // MemberService 임포트
 import com.ssafy.uisadang.backend.service.PrequestionService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -43,7 +44,7 @@ public class PrequestionController {
     })
     @PostMapping
     public ResponseEntity<PrequestionDto> create(
-            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser,
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomUserDetails customUser,
             @RequestBody PrequestionDto dto
     ) {
         PrequestionDto createdDto = prequestionService.createPrequestion(dto, customUser.getId());
@@ -65,7 +66,7 @@ public class PrequestionController {
     @ApiResponse(responseCode = "200", description = "조회 성공")
     @GetMapping("/me")
     public ResponseEntity<List<PrequestionDto>> getByCurrentSubmitter(
-            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomUserDetails customUser
     ) {
         // [오타 수정] getPquestionsBy... -> getPrequestionsBy...
         List<PrequestionDto> dtoList = prequestionService.getPrequestionsBySubmitterId(customUser.getId());
@@ -93,7 +94,7 @@ public class PrequestionController {
     public ResponseEntity<PrequestionDto> updateStatus(
             @Parameter(description = "상태를 변경할 질문의 ID") @PathVariable Long prequestionId,
             @RequestBody PrequestionStatusUpdateRequestDto requestDto,
-            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomUserDetails customUser
     ) {
         // 관리자 권한 확인
         MemberResponse member = memberService.findById(customUser.getId())
@@ -122,7 +123,7 @@ public class PrequestionController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(
             @PathVariable Long id,
-            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomUserDetails customUser
     ) {
         prequestionService.deletePrequestion(id, customUser.getId());
         return ResponseEntity.noContent().build();

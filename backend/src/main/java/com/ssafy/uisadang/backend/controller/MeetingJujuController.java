@@ -5,6 +5,7 @@ import com.ssafy.uisadang.backend.dto.MeetingJujuDto;
 import com.ssafy.uisadang.backend.dto.MeetingJujuUpdateRequest;
 import com.ssafy.uisadang.backend.id.MeetingJujuId;
 import com.ssafy.uisadang.backend.oauth2.CustomOAuth2User;
+import com.ssafy.uisadang.backend.oauth2.CustomUserDetails;
 import com.ssafy.uisadang.backend.service.MeetingJujuService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -40,7 +41,7 @@ public class MeetingJujuController {
     오른쪽 위 Authorize 누르고 로그인 후 발급 받은 AccessToken 입력 후 사용
     """)
     @GetMapping("/{meetingId}") // 로그인한 상태에서 현재 총회 주주 정보 가져오기
-    public ResponseEntity<MeetingJujuDto> findMeetingJujuById(@AuthenticationPrincipal CustomOAuth2User userDetails,
+    public ResponseEntity<MeetingJujuDto> findMeetingJujuById(@AuthenticationPrincipal CustomUserDetails userDetails,
                                                               @PathVariable Long meetingId){
         System.out.println("멤버: " + userDetails.getId());
         System.out.println("미팅: " + meetingId);
