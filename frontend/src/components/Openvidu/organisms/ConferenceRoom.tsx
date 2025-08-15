@@ -288,6 +288,8 @@ function ConferenceRoom({
 
       {isVoteModalOpen && selectedAgenda && (
         <VoteModal
+          title = {selectedAgenda.title}
+          description={selectedAgenda.description}
           totalShares={myShares}
           isUninomial={selectedAgenda.voteType === "특별결의"}
           onSubmit={(vote) => submitVote(selectedAgenda.id, vote)}
