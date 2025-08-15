@@ -3,6 +3,7 @@ package com.ssafy.uisadang.backend.controller;
 import com.ssafy.uisadang.backend.constants.ProxyStatus;
 import com.ssafy.uisadang.backend.dto.ProxyDto;
 import com.ssafy.uisadang.backend.oauth2.CustomOAuth2User;
+import com.ssafy.uisadang.backend.oauth2.CustomUserDetails;
 import com.ssafy.uisadang.backend.service.ProxyService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -32,7 +33,7 @@ public class ProxyController {
     @PostMapping
     public ResponseEntity<ProxyDto> createProxy(
             // [수정] Long -> CustomOAuth2User 타입으로 변경하고 ID를 직접 추출
-            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser,
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomUserDetails customUser,
             @RequestBody ProxyDto dto) {
         ProxyDto createdProxy = proxyService.createProxy(dto, customUser.getId());
         return ResponseEntity.status(HttpStatus.CREATED).body(createdProxy);
@@ -66,7 +67,7 @@ public class ProxyController {
             @PathVariable Long proxyId,
             @RequestBody UpdateProxyStatusRequest request,
             // [수정] 현재 사용자 정보를 받아 권한 확인에 사용
-            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser) {
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomUserDetails customUser) {
         // [수정] 서비스 호출 시 현재 사용자 ID를 함께 전달
         ProxyDto updatedProxy = proxyService.updateProxyStatus(proxyId, request.getStatus(), request.getRejectionReason(), customUser.getId());
         return ResponseEntity.ok(updatedProxy);
@@ -77,7 +78,7 @@ public class ProxyController {
     public ResponseEntity<Void> deleteProxy(
             @PathVariable Long proxyId,
             // [수정] 현재 사용자 정보를 받아 권한 확인에 사용
-            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser) {
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomUserDetails customUser) {
         // [수정] 서비스 호출 시 현재 사용자 ID를 함께 전달
         proxyService.deleteProxy(proxyId, customUser.getId());
         return ResponseEntity.noContent().build();

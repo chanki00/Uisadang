@@ -5,6 +5,7 @@ import com.ssafy.uisadang.backend.dto.MemberDto;
 import com.ssafy.uisadang.backend.dto.MemberResponse;
 import com.ssafy.uisadang.backend.dto.MemberUpdateRequest;
 import com.ssafy.uisadang.backend.oauth2.CustomOAuth2User;
+import com.ssafy.uisadang.backend.oauth2.CustomUserDetails;
 import com.ssafy.uisadang.backend.service.MemberService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
@@ -46,7 +47,7 @@ public class MemberController {
     @GetMapping("/me")
     public ResponseEntity<MemberResponse> findMemberById(
             @Parameter(description = "인증된 회원의 ID", required = true, hidden = true)
-            @AuthenticationPrincipal CustomOAuth2User userDetails) {
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
         System.out.println("멤버조회");
         Long id =  userDetails.getId();
         Optional<MemberResponse> member = mService.findById(id);
@@ -62,7 +63,7 @@ public class MemberController {
             오른쪽 위 Authorize 누르고 로그인 후 발급 받은 AccessToken 입력 후 사용
             """)
     @GetMapping("/meetings")
-    public ResponseEntity<List<MeetingResponse>> findMeetingByMemberId(@AuthenticationPrincipal CustomOAuth2User userDetails) {
+    public ResponseEntity<List<MeetingResponse>> findMeetingByMemberId(@AuthenticationPrincipal CustomUserDetails userDetails) {
 
         List<MeetingResponse> ret = mService.findMeetingByMemberId(userDetails.getId());
 
@@ -84,7 +85,7 @@ public class MemberController {
     @PatchMapping
     public ResponseEntity<MemberResponse> updateMember(
             @Parameter(description = "인증된 회원의 ID", required = true, hidden = true)
-            @AuthenticationPrincipal CustomOAuth2User userDetails,
+            @AuthenticationPrincipal CustomUserDetails userDetails,
             @io.swagger.v3.oas.annotations.parameters.RequestBody(
                     description = "수정할 회원 정보 요청 데이터",
                     required = true,

@@ -6,6 +6,7 @@ import com.ssafy.uisadang.backend.dto.AgendaJujuRequest;
 import com.ssafy.uisadang.backend.dto.AgendaJujuUpdateRequest;
 import com.ssafy.uisadang.backend.id.AgendaJujuId;
 import com.ssafy.uisadang.backend.oauth2.CustomOAuth2User;
+import com.ssafy.uisadang.backend.oauth2.CustomUserDetails;
 import com.ssafy.uisadang.backend.service.AgendaJujuService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -41,7 +42,7 @@ public class AgendaJujuController {
     """)
     @GetMapping("/{meetingId}")
     public ResponseEntity<List<AgendaJujuDto>> findByMeetingIdAndMemberId(@PathVariable Long meetingId,
-                                                               @AuthenticationPrincipal CustomOAuth2User userDetails) {
+                                                               @AuthenticationPrincipal CustomUserDetails userDetails) {
         List<AgendaJujuDto> ret = agendaJujuService.findByMeetingIdAndMemberId(meetingId, userDetails.getId());
 
         return ResponseEntity.ok(ret);

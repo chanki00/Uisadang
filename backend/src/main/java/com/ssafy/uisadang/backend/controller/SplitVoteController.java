@@ -4,6 +4,7 @@ import com.ssafy.uisadang.backend.constants.SplitVoteStatus;
 import com.ssafy.uisadang.backend.dto.SplitVoteDto;
 import com.ssafy.uisadang.backend.dto.SplitVotesDto;
 import com.ssafy.uisadang.backend.oauth2.CustomOAuth2User;
+import com.ssafy.uisadang.backend.oauth2.CustomUserDetails;
 import com.ssafy.uisadang.backend.service.SplitVoteService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -43,7 +44,7 @@ public class SplitVoteController {
     })
     @PostMapping
     public ResponseEntity<Void> create(
-                                        @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser,
+                                        @Parameter(hidden = true) @AuthenticationPrincipal CustomUserDetails customUser,
                                         @RequestBody SplitVotesDto dto
     ) {
         // 여러 개의 안건 ID(agendaIds)를 순회하며 각각에 대해 SplitVote를 생성합니다.
@@ -84,7 +85,7 @@ public class SplitVoteController {
     @ApiResponse(responseCode = "200", description = "조회 성공")
     @GetMapping("/me")
     public ResponseEntity<List<SplitVoteDto>> getByCurrentUser(
-            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomUserDetails customUser
     ) {
         return ResponseEntity.ok(splitVoteService.getSplitVotesByRequesterId(customUser.getId()));
     }
@@ -106,7 +107,7 @@ public class SplitVoteController {
     public ResponseEntity<SplitVoteDto> updateStatus(
             @Parameter(description = "상태를 변경할 신청의 ID", required = true) @PathVariable Long id,
             @RequestBody StatusUpdateRequest request,
-            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser) { // [추가]
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomUserDetails customUser) { // [추가]
         SplitVoteStatus status = SplitVoteStatus.valueOf(request.getStatus());
         SplitVoteDto updatedDto = splitVoteService.updateSplitVoteStatus(id, status, request.getRejectionReason(), customUser.getId()); // [수정]
         return ResponseEntity.ok(updatedDto);
@@ -120,7 +121,7 @@ public class SplitVoteController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(
             @PathVariable Long id,
-            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser) {
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomUserDetails customUser) {
         splitVoteService.deleteSplitVote(id, customUser.getId());
         return ResponseEntity.noContent().build();
     }
