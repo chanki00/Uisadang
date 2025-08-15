@@ -11,7 +11,7 @@ export async function endVote(
   quorum: number,
   attendstocks: number
 ) {
-  const payload = { agendaId, quorum, attendstocks }; // JSON 본문
-  const { data } = await axiosInstance.post('/v1/poll/end', payload);
+  const payload = {  quorum, attendstocks }; // JSON 본문
+  const { data } = await axiosInstance.post(`/v1/poll/end/${agendaId}`, payload);
   return data as { ok: boolean };
 }
