@@ -21,6 +21,7 @@ import "./AdminDashboard.css";
 
 const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
 const RECORDING_BASE = (import.meta.env.VITE_RECORDING_BASE_URL?.replace(/\/$/, "")) || "/recordings";
+let LIVEKIT_URL =  "wss://i13b109.p.ssafy.io/openvidu/";
 
 type VoteStatus = "대기중" | "진행중" | "완료";
 type VoteType = "보통결의" | "특별결의";
@@ -284,7 +285,7 @@ function AdminDashboard({
     if (!room?.name || isRecording) return;
     try {
       await new Promise((r) => setTimeout(r, 300));
-      await axios.post(`${RECORDING_BASE}/start`, { roomName: room.name, meetingId: roomId });
+      await axios.post('wss://i13b109.p.ssafy.io/openvidu/recordings/start', { roomName: room.name, meetingId: roomId });
       setIsRecording(true);
     } catch (e) {
       console.error("자동 녹화 시작 실패:", e);
@@ -294,7 +295,7 @@ function AdminDashboard({
   const stopRecordingIfAny = useCallback(async () => {
     if (!room?.name || !isRecording) return;
     try {
-      await axios.post(`${RECORDING_BASE}/stop`, { roomName: room.name });
+      await axios.post('wss://i13b109.p.ssafy.io/openvidu/recordings/stop', { roomName: room.name });
       setIsRecording(false);
     } catch (e) {
       console.error("자동 녹화 종료 실패:", e);
