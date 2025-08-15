@@ -4,6 +4,7 @@ import dayjs from 'dayjs';
 import axiosInstance from '../../hooks/axiosInstance';
 import Modal from '../../components/Modal';
 import {useNavigate} from 'react-router-dom';
+import {useAuth} from "../../contexts/AuthContext";
 
 /** 파스텔 원형 아바타 색 */
 const toneFromString = (s?: string) => {
@@ -16,12 +17,20 @@ const toneFromString = (s?: string) => {
 const initialOf = (name?: string) => (name?.trim()?.[0] ?? '총').toUpperCase();
 
 /** 총회 셀: 동그라미 + 제목 */
-const MeetingCell: React.FC<{ title?: string; companyName?: string }> = ({title, companyName}) => {
+const MeetingCell: React.FC<{ title?: string; companyName?: string; hideAvatar?: boolean }> = ({
+                                                                                                   title,
+                                                                                                   companyName,
+                                                                                                   hideAvatar = false
+                                                                                               }) => {
     const text = title || '-';
     const base = companyName || title || '-';
     return (
         <div className="cell-meeting">
-            <span className="avatar-sm" style={{background: toneFromString(base)}}>{initialOf(base)}</span>
+            {!hideAvatar && (
+                <span className="avatar-sm" style={{ background: toneFromString(base) }}>
+                    {initialOf(base)}
+                </span>
+            )}
             <span className="cell-title">{text}</span>
         </div>
     );
@@ -47,6 +56,7 @@ const tdStyle: React.CSSProperties = {
 };
 
 const AdminMypage: React.FC = () => {
+    const {user, logout} = useAuth();
     // 상단 총회 목록
     const [meetings, setMeetings] = useState<any[]>([]);
     const [currentPage, setCurrentPage] = useState(1);
@@ -331,6 +341,22 @@ const AdminMypage: React.FC = () => {
             )}
 
             <h2>관리자 페이지</h2>
+            <p>총회와 제출서류를 관리해보세요</p>
+
+            <section className="card user-card">
+                <div className="user-card-left">
+                    <div className="avatar" style={{background: toneFromString(user?.name)}}>{initialOf(user?.name)}</div>
+                    <div>
+                        <div className="user-name">{user?.name ?? '이름 없음'}</div>
+                        <div className="user-sub">가입일 : {user?.createdAt ? user.createdAt.slice(0, 10) : '-'}</div>
+                    </div>
+                </div>
+                <div className="user-card-right">
+                    <div className="user-actions">
+                        <button className="btn primary" onClick={logout}>로그아웃</button>
+                    </div>
+                </div>
+            </section>
 
             {/* ===== 내가 생성한 총회 ===== */}
             <section className="card">
@@ -509,9 +535,14 @@ const AdminMypage: React.FC = () => {
                                                         <tr>
                                                             <th>총회명</th>
                                                             <td>
-                                                                <MeetingCell title={selectedMeeting?.title} companyName={selectedMeeting?.companyName} />
+                                                                <MeetingCell
+                                                                    title={selectedMeeting?.title}
+                                                                    companyName={selectedMeeting?.companyName}
+                                                                    hideAvatar
+                                                                />
                                                             </td>
                                                         </tr>
+
                                                         <tr>
                                                             <th>주주번호</th>
                                                             <td>{doc.jujuNum || '-'}</td>
@@ -596,8 +627,15 @@ const AdminMypage: React.FC = () => {
                                                         <tbody>
                                                         <tr>
                                                             <th>총회명</th>
-                                                            <td><MeetingCell title={selectedMeeting?.title} companyName={selectedMeeting?.companyName} /></td>
+                                                            <td>
+                                                                <MeetingCell
+                                                                    title={selectedMeeting?.title}
+                                                                    companyName={selectedMeeting?.companyName}
+                                                                    hideAvatar
+                                                                />
+                                                            </td>
                                                         </tr>
+
                                                         <tr>
                                                             <th>공증사무소</th>
                                                             <td>{doc.notaryOffice || '-'}</td>
@@ -687,8 +725,15 @@ const AdminMypage: React.FC = () => {
                                                         <tbody>
                                                         <tr>
                                                             <th>총회명</th>
-                                                            <td><MeetingCell title={selectedMeeting?.title} companyName={selectedMeeting?.companyName} /></td>
+                                                            <td>
+                                                                <MeetingCell
+                                                                    title={selectedMeeting?.title}
+                                                                    companyName={selectedMeeting?.companyName}
+                                                                    hideAvatar
+                                                                />
+                                                            </td>
                                                         </tr>
+
                                                         <tr>
                                                             <th>안건명</th>
                                                             <td>{agendaMap[doc.agendaId] || '-'}</td>
@@ -772,8 +817,15 @@ const AdminMypage: React.FC = () => {
                                                         <tbody>
                                                         <tr>
                                                             <th>총회명</th>
-                                                            <td><MeetingCell title={selectedMeeting?.title} companyName={selectedMeeting?.companyName} /></td>
+                                                            <td>
+                                                                <MeetingCell
+                                                                    title={selectedMeeting?.title}
+                                                                    companyName={selectedMeeting?.companyName}
+                                                                    hideAvatar
+                                                                />
+                                                            </td>
                                                         </tr>
+
                                                         <tr>
                                                             <th>주주번호</th>
                                                             <td>{doc.jujuNum || '-'}</td>
@@ -869,7 +921,13 @@ const AdminMypage: React.FC = () => {
                                                         <tbody>
                                                         <tr>
                                                             <th>총회명</th>
-                                                            <td><MeetingCell title={selectedMeeting?.title} companyName={selectedMeeting?.companyName} /></td>
+                                                            <td>
+                                                                <MeetingCell
+                                                                    title={selectedMeeting?.title}
+                                                                    companyName={selectedMeeting?.companyName}
+                                                                    hideAvatar
+                                                                />
+                                                            </td>
                                                         </tr>
                                                         <tr>
                                                             <th>주주번호</th>
