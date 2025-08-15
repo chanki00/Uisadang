@@ -29,33 +29,39 @@ const NotarizationForm: React.FC<NotarizationFormProps> = ({
                 </button>
             </div>
 
-            <div className="form-section">
-                <label className="form-label">국적 (nationality)</label>
-                <input
-                    className="form-input"
-                    value={nationality}
-                    onChange={(e) => onChangeNation(e.target.value)}
-                    placeholder="예: KOR, USA, JPN ..."
-                />
-            </div>
+            {/* ▼ 세 필드를 한 줄에 */}
+            <div className="form-section inline-fields inline-3">
+                <div className="field">
+                    <label className="form-label">국적 (nationality)</label>
+                    <input
+                        className="form-input"
+                        value={nationality}
+                        onChange={(e) => onChangeNation(e.target.value)}
+                        placeholder="예: KOR, USA, JPN ..."
+                    />
+                </div>
 
-            <div className="form-section">
-                <label className="form-label">위임자의 주주번호</label>
-                <input
-                    className="form-input"
-                    value={jujuNum}
-                    onChange={(e) => onChangeJujuNum(e.target.value)}
-                />
-            </div>
+                <div className="field">
+                    <label className="form-label">위임자의 주주번호</label>
+                    <input
+                        className="form-input"
+                        value={jujuNum}
+                        onChange={(e) => onChangeJujuNum(e.target.value)}
+                        placeholder="주주번호를 입력하세요"
+                        inputMode="numeric"
+                    />
+                </div>
 
-            <div className="form-section">
-                <label className="form-label">위임받은 주식 수</label>
-                <input
-                    className="form-input"
-                    value={delegatedStocks}
-                    onChange={(e) => onChangeDelegatedStocks(e.target.value)}
-                    placeholder="숫자만 입력"
-                />
+                <div className="field">
+                    <label className="form-label">위임받은 주식 수</label>
+                    <input
+                        className="form-input"
+                        value={delegatedStocks}
+                        onChange={(e) => onChangeDelegatedStocks(e.target.value)}
+                        placeholder="숫자만 입력하세요"
+                        inputMode="numeric"
+                    />
+                </div>
             </div>
         </>
     );
