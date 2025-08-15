@@ -1,5 +1,6 @@
 package com.ssafy.uisadang.backend.controller;
 
+import com.ssafy.uisadang.backend.constants.UserRole;
 import com.ssafy.uisadang.backend.dto.MemberResponse;
 import com.ssafy.uisadang.backend.dto.ProposalDto;
 import com.ssafy.uisadang.backend.dto.ProposalStatusUpdateRequestDto;
@@ -104,9 +105,11 @@ public class ProposalController {
 
         // MemberResponse의 Role이 "ADMIN"이 아니면 예외 발생
         // (Role이 Enum 타입이라면 Objects.equals(member.getRole(), Role.ADMIN) 과 같이 비교)
-        if (!Objects.equals(member.getRole(), "ADMIN")) {
+        // 'Role' 부분은 실제 사용하시는 Enum 클래스 이름으로 바꿔주세요. (예: MemberRole)
+        if (member.getRole() != UserRole.ADMIN) {
             throw new AccessDeniedException("이 작업을 수행할 권한이 없습니다.");
         }
+
 
         // 3. 권한이 확인되면 기존 서비스 로직 호출
         ProposalDto updatedDto = proposalService.updateProposalStatus(
