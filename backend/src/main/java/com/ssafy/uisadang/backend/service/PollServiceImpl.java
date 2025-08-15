@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -47,6 +48,33 @@ public class PollServiceImpl implements PollService {
         redis.opsForValue().set(statusKey(agendaId), "started");
     }
 
+    @Transactional
+    @Override
+    public void loadPreVotesFromDb(Long agendaId) {
+        // 예: VoteRepository에 사전투표 목록 조회 메서드 추가
+        List<Map<String, Object>> preVotes = voteRepository.findPreVotesByAgendaId(agendaId);
+
+        // 사전투표 데이터 반영
+        for (Map<String, Object> vote : preVotes) {
+            Long memberId = (Long) vote.get("memberId");
+            Long yes = toLong(vote.get("approval"));
+            Long no = toLong(vote.get("opposite"));
+            Long ab = toLong(vote.get("abstain"));
+
+            System.out.println("yes: " + yes);
+            System.out.println("no: " + no);
+            System.out.println("ab: " + ab);
+
+            // 이미 투표한 사람 등록
+            redis.opsForSet().add(votersKey(agendaId), memberId.toString());
+
+            if (yes > 0) redis.opsForHash().increment(pollKey(agendaId), "찬성", yes);
+            if (no  > 0) redis.opsForHash().increment(pollKey(agendaId), "반대", no);
+            if (ab  > 0) redis.opsForHash().increment(pollKey(agendaId), "기권", ab);
+        }
+    }
+
+
     @Override
     public boolean hasVoted(Long agendaId, Long userId) {
         if (redis.opsForSet().isMember(votersKey(agendaId), userId.toString())) {
@@ -55,6 +83,24 @@ public class PollServiceImpl implements PollService {
         }
 
         return false; // 아직 안 함
+    }
+
+    @Override
+    @Transactional
+    public void submitPreVote(Long agendaId, Long meetingId, Long userId, Map<String, Long> votes) {
+        long yes = Math.max(0, votes.getOrDefault("찬성", 0L));
+        long no  = Math.max(0, votes.getOrDefault("반대", 0L));
+        long ab  = Math.max(0, votes.getOrDefault("기권", 0L));
+
+        Map<String, Object> record = new HashMap<>();
+        record.put("찬성", yes);
+        record.put("반대", no);
+        record.put("기권", ab);
+        LocalDateTime now = LocalDateTime.now();
+        record.put("at", now);
+
+        // DB upsert
+        voteRepository.upsertMemberVote(meetingId, agendaId, userId, yes, no, ab, now);
     }
 
     @Override
@@ -92,7 +138,7 @@ public class PollServiceImpl implements PollService {
         }
 
         // DB upsert
-        voteRepository.upsertMemberVote(agendaId, meetingId, userId, yes, no, ab, now);
+        voteRepository.upsertMemberVote(meetingId, agendaId, userId, yes, no, ab, now);
     }
 
     @Override

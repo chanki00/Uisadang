@@ -14,7 +14,7 @@ export default function AttendanceWidget({ meetingId }: { meetingId: number }) {
         <div className="h-3 bg-blue-500" style={{ width: `${rate}%` }} />
       </div>
       <div className="mt-2 text-sm">
-        합계 {(summary?.total ?? 0).toLocaleString()} / 분모 {meta?.totalIssuedShares.toLocaleString()} ({rate}%)
+        합계 {(summary?.total ?? 0).toLocaleString()} / 분모 {meta?.totalStocks.toLocaleString()} ({rate}%)
       </div>
     </div>
   );

@@ -7,6 +7,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
 
 @Repository
 public interface VoteRepository extends JpaRepository<Vote, Long> {
@@ -25,4 +27,16 @@ public interface VoteRepository extends JpaRepository<Vote, Long> {
                           Long abstain, LocalDateTime createdAt);
 
     Vote findByMemberIdAndAgendaId(Long memberId, Long agendaId);
+
+    @Query(value = """
+    SELECT 
+        member_id AS memberId,
+        approval,
+        opposite,
+        abstain
+    FROM vote
+    WHERE agenda_id = :agendaId
+""", nativeQuery = true)
+    List<Map<String, Object>> findPreVotesByAgendaId(Long agendaId);
+
 }

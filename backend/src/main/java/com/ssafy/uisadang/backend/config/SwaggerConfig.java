@@ -86,7 +86,7 @@ public class SwaggerConfig {
     public GroupedOpenApi MeetingJujuApi() {
         return GroupedOpenApi.builder()
                 .group("4. 총회 주주-api")
-                .pathsToMatch("/v1/juju/**")
+                .pathsToMatch("/v1/meeting/juju/**")
                 .build();
     }
 

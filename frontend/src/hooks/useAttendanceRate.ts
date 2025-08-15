@@ -17,10 +17,10 @@ export function useAttendanceRate(meetingId: number) {
   });
 
   const rate =
-    meta.data?.totalIssuedShares
+    meta.data?.totalStocks
       ? Math.min(
           100,
-          Number(((summary.data?.total ?? 0) / meta.data.totalIssuedShares * 100).toFixed(2))
+          Number(((summary.data?.total ?? 0) / meta.data.totalStocks * 100).toFixed(2))
         )
       : 0;
 
