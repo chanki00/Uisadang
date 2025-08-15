@@ -256,26 +256,29 @@ input {
 .delete-button {
     background-color: #e74c3c;
 }
+
 .buttonedit {
     display: flex;
     gap: 10px;
 }
 
 /* ---- 서류관리 탭 빨간 점 ---- */
-.application-type-tabs .type-tab{
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.application-type-tabs .type-tab .dot{
-  width: 8px; height: 8px;
-  background: #ef4444;          /* 빨간 점 */
-  border-radius: 9999px;
-  box-shadow: 0 0 0 2px #fff;   /* 탭 글자와 안 겹치게 하이라이트 */
+.application-type-tabs .type-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
 }
 
-.button:disabled{
+.application-type-tabs .type-tab .dot {
+    width: 8px;
+    height: 8px;
+    background: #ef4444; /* 빨간 점 */
+    border-radius: 9999px;
+    box-shadow: 0 0 0 2px #fff; /* 탭 글자와 안 겹치게 하이라이트 */
+}
+
+.button:disabled {
     opacity: .6;
     cursor: not-allowed;
     filter: grayscale(30%);
@@ -295,25 +298,29 @@ input {
     background-color: #facc15 !important; /* 노랑 */
     color: #111 !important;
 }
+
 .application-history .badge.승인 {
     background-color: #22c55e !important; /* 초록 */
 }
+
 .application-history .badge.반려 {
     background-color: #ef4444 !important; /* 빨강 */
 }
 
 /* ===== 결과/수정/삭제 버튼 상태 ===== */
-.button.result-btn{
+.button.result-btn {
     border: 1px solid #e5e7eb;
     background: #f3f4f6;
     color: #6b7280;
 }
-.button.result-btn.active{           /* 결과 버튼 '활성' = 파랑 */
+
+.button.result-btn.active { /* 결과 버튼 '활성' = 파랑 */
     background: #2563eb;
     border-color: #2563eb;
     color: #fff;
 }
-.button.result-btn:disabled{
+
+.button.result-btn:disabled {
     opacity: .6;
     cursor: not-allowed;
     background: #f3f4f6;
@@ -321,73 +328,165 @@ input {
 }
 
 /* 수정/삭제 전용 활성 색상 */
-.button.result-btn.edit-active{      /* 예정일 때: 수정 = 검정 */
+.button.result-btn.edit-active { /* 예정일 때: 수정 = 검정 */
     background: #111;
     border-color: #111;
     color: #fff;
 }
-.button.result-btn.delete-active{    /* 예정일 때: 삭제 = 빨강 */
+
+.button.result-btn.delete-active { /* 예정일 때: 삭제 = 빨강 */
     background: #e74c3c;
     border-color: #e74c3c;
     color: #fff;
 }
 
 /* ---- 공통 카드 & 섹션 타이틀 ---- */
-.card{
-    background:#fff;
-    border:1px solid #e5e7eb;
-    border-radius:16px;
-    padding:20px;
-    box-shadow:0 2px 4px rgba(0,0,0,.02);
-    margin-bottom:24px;
+.card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, .02);
+    margin-bottom: 24px;
 }
-.section-title{
-    margin:0 0 12px;
-    font-size:18px;
-    font-weight:700;
+
+.section-title {
+    margin: 0 0 12px;
+    font-size: 18px;
+    font-weight: 700;
 }
 
 /* ---- 상단 유저 카드 (user-card) ---- */
-.user-card{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:24px;
+.user-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
 }
 
 /* 왼쪽: 아바타 + 이름/가입일 */
-.user-card-left{
-    display:flex;
-    align-items:center;
-    gap:16px;
+.user-card-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
 }
-.avatar{
-    width:64px; height:64px;
-    border-radius:9999px;
-    display:flex; align-items:center; justify-content:center;
-    color:#fff; font-weight:800; font-size:22px;
+
+.avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 800;
+    font-size: 22px;
 }
-.user-name{ font-size:18px; font-weight:700; }
-.user-sub{ color:#6b7280; font-size:13px; margin-top:2px; }
+
+.user-name {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.user-sub {
+    color: #6b7280;
+    font-size: 13px;
+    margin-top: 2px;
+}
 
 /* 오른쪽: 입력 필드 + 버튼 */
-.user-card-right{
-    display: flex;                 /* grid → flex */
-    justify-content: flex-end;     /* 오른쪽 끝으로 */
+.user-card-right {
+    display: flex; /* grid → flex */
+    justify-content: flex-end; /* 오른쪽 끝으로 */
     align-items: center;
     gap: 12px;
     width: 60%;
     min-width: 520px;
 }
-.user-field{ display:flex; flex-direction:column; gap:6px; }
+
+.user-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
 
 /* 버튼 톤 통일 */
-.btn{ padding:8px 12px; border-radius:10px; border:1px solid #e5e7eb; background:#f9fafb; cursor:pointer; }
-.btn.primary{ background:#111; border-color:#111; color:#fff; }
-.btn.ghost{ background:#fff; }
+.btn {
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+    background: #f9fafb;
+    cursor: pointer;
+}
+
+.btn.primary {
+    background: #111;
+    border-color: #111;
+    color: #fff;
+}
+
+.btn.ghost {
+    background: #fff;
+}
+
+/* 참여 이력: 첫 칸에 '원형 이니셜 + 제목'을 나란히 */
+.cell-meeting {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left; /* 테이블 기본 가운데 정렬을 덮어쓰기 */
+    min-width: 320px; /* 제목이 너무 좁게 붙는 것 방지(원하면 조정/삭제) */
+}
+
+/* 원형 이니셜 */
+.avatar-sm {
+    width: 36px;
+    height: 36px;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 800;
+    font-size: 14px;
+}
+
+/* 제목 텍스트 */
+.cell-title {
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 날짜는 줄바꿈 없이 회색 톤 */
+.cell-date {
+    white-space: nowrap;
+    color: #6b7280;
+}
+
+/* 우측 '다시보기' 칼럼 */
+.cell-actions {
+    width: 110px;
+    text-align: right;
+}
+
+/* 표 전체 클릭으로 모달을 여니, 링크 자체 클릭 이벤트는 막기 */
+.row-click .btn.link {
+    pointer-events: none;
+}
+
 
 /* 반응형 */
-@media (max-width: 860px){
-    .user-card{ flex-direction:column; align-items:flex-start; }
-    .user-card-right{ width:100%; min-width:0; grid-template-columns:1fr; }
+@media (max-width: 860px) {
+    .user-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .user-card-right {
+        width: 100%;
+        min-width: 0;
+        grid-template-columns:1fr;
+    }
 }
