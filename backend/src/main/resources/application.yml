@@ -1,4 +1,6 @@
 spring:
+  jpa:
+    open-in-view: false
   servlet:
     multipart:
       max-request-size: 20MB
@@ -67,6 +69,14 @@ cloud:
       static: ${AWS_REGION}
     stack:
       auto: false
+
+# application.yml
+
+livekit:
+  api:
+    key: ${LIVEKIT_API_KEY}
+    secret: ${LIVEKIT_API_SECRET}
+
 
 aws:
   s3:
