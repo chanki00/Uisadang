@@ -22,6 +22,7 @@ import "./AdminDashboard.css";
 const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
 const RECORDING_BASE = (import.meta.env.VITE_RECORDING_BASE_URL?.replace(/\/$/, "")) || "/recordings";
 
+
 type VoteStatus = "대기중" | "진행중" | "완료";
 type VoteType = "보통결의" | "특별결의";
 

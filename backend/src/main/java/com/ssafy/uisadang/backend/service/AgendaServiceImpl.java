@@ -6,6 +6,7 @@ import com.ssafy.uisadang.backend.dto.AgendaDto;
 import com.ssafy.uisadang.backend.repository.AgendaRepository;
 import com.ssafy.uisadang.backend.repository.MeetingRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,8 +14,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
-@Transactional
+// @Transactional
 @RequiredArgsConstructor
 public class AgendaServiceImpl implements AgendaService {
 
@@ -27,6 +29,7 @@ public class AgendaServiceImpl implements AgendaService {
      * @return 저장된 안건 DTO
      */
     @Override
+    @Transactional
     public AgendaDto createAgenda(AgendaDto dto) {
         Meeting meeting = null;
 
@@ -58,6 +61,7 @@ public class AgendaServiceImpl implements AgendaService {
      * @return 조회된 안건 DTO
      */
     @Override
+    @Transactional(readOnly = true)
     public AgendaDto getAgenda(Long id) {
         Agenda agenda = agendaRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("해당 ID의 안건을 찾을 수 없습니다: " + id));
@@ -69,6 +73,7 @@ public class AgendaServiceImpl implements AgendaService {
      * @return 안건 DTO 리스트
      */
     @Override
+    @Transactional(readOnly = true)
     public List<AgendaDto> getAllAgendas() {
         List<Agenda> agendas = agendaRepository.findAll();
         return agendas.stream()
@@ -82,12 +87,11 @@ public class AgendaServiceImpl implements AgendaService {
      * @return 해당 총회의 안건 리스트 DTO
      */
     @Override
+    @Transactional(readOnly = true)
     public List<AgendaDto> getAgendasByMeetingId(Long meetingId) {
-        List<Agenda> agendas = agendaRepository.findAll()
-                .stream()
-                .filter(a -> a.getMeeting() != null && meetingId.equals(a.getMeeting().getId()))
-                .collect(Collectors.toList());
+        // log.info("getAgendasByMeetingId 실행"); 확인 완료
 
+        List<Agenda> agendas = agendaRepository.findByMeeting_Id(meetingId);
         return agendas.stream()
                 .map(this::entityToDto)
                 .collect(Collectors.toList());
@@ -99,6 +103,7 @@ public class AgendaServiceImpl implements AgendaService {
      * @return 수정된 안건 DTO
      */
     @Override
+    @Transactional
     public AgendaDto updateAgenda(AgendaDto dto) {
         // 기존 안건 조회
         Agenda agenda = agendaRepository.findById(dto.getId())
@@ -129,6 +134,7 @@ public class AgendaServiceImpl implements AgendaService {
      * @param id 삭제할 안건 ID
      */
     @Override
+    @Transactional
     public void deleteAgenda(Long id) {
         if (!agendaRepository.existsById(id)) {
             throw new IllegalArgumentException("해당 ID의 안건을 찾을 수 없습니다: " + id);

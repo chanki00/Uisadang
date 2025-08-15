@@ -36,8 +36,11 @@ public class PollController {
     public SseEmitter stream(@PathVariable Long meetingId) {
 
         List<AgendaDto> agendas = agendaService.getAgendasByMeetingId(meetingId);
+        Map<Object, Object> snapshot = pollService.getResult(meetingId);
 
-        return sseHub.subscribe(agendas);
+
+
+        return sseHub.subscribe(meetingId, agendas, snapshot);
     }
 
     @Operation(summary = "투표 시작", description = """
@@ -45,10 +48,6 @@ public class PollController {
             """)
     @PostMapping("/start/{agendaId}")
     public ResponseEntity<?> start(@PathVariable Long agendaId) {
-//        Long agendaId = body.get("agendaId");
-//        if (agendaId == null) {
-//            return ResponseEntity.badRequest().body(Map.of("error", "agendaId가 필요합니다."));
-//        }
 
         pollService.startPoll(agendaId);
         pollService.loadPreVotesFromDb(agendaId);
@@ -134,11 +133,6 @@ public class PollController {
         /**
          * Todo: 종료할 때, 출석한 목록과 이해관계자 목록 가져와서 출석주식수에서 이해관계자의 의결권 수 빼야 함
          */
-
-//        Long agendaId = body.get("agendaId");
-//        if (agendaId == null) {
-//            return ResponseEntity.badRequest().body(Map.of("error", "agendaId가 필요합니다."));
-//        }
 
         Long quorum = body.get("quorum");
         Long attendStocks = body.get("attendStocks");

@@ -44,38 +44,47 @@ public class SseHub implements MessageListener {
     /**
      * 여러 안건을 한 번에 구독하는 subscribe
      */
-    public SseEmitter subscribe(List<AgendaDto> agendas) {
+    public SseEmitter subscribe(Long meetingId, List<AgendaDto> agendas, Map<Object, Object> snapshot) {
         SseEmitter emitter = new SseEmitter(SSE_TIMEOUT_MS);
-        String id = UUID.randomUUID().toString();
+        String emitterId = UUID.randomUUID().toString();
 
-        // 리스트에 있는 모든 agendaId에 emitter 등록
+        // 모든 agendaId에 등록
         for (AgendaDto agenda : agendas) {
             Long agendaId = agenda.getId();
             emittersByAgenda
                     .computeIfAbsent(agendaId, k -> new ConcurrentHashMap<>())
-                    .put(id, emitter);
+                    .put(emitterId, emitter);
         }
 
-        // 연결 종료/타임아웃/에러 시 모든 agendaId에서 emitter 제거
-        Runnable removeAll = () -> {
+        Runnable cleanup = () -> {
             for (AgendaDto agenda : agendas) {
                 Long agendaId = agenda.getId();
-                remove(agendaId, id);
+                remove(agendaId, emitterId);
             }
         };
-        emitter.onCompletion(removeAll);
-        emitter.onTimeout(removeAll);
-        emitter.onError(ex -> removeAll.run());
+        emitter.onCompletion(cleanup);
+        emitter.onTimeout(cleanup);
+        emitter.onError(e -> cleanup.run());
 
-        // 연결 직후 더미 이벤트(heartbeat 겸) 전송
         try {
+            // 연결 알림
             emitter.send(SseEmitter.event()
                     .name("connected")
                     .data("ok")
-                    .id(id)
+                    .id(emitterId)
                     .reconnectTime(3000));
+
+            // 초기 스냅샷 전송(클라이언트가 즉시 렌더링 가능)
+            emitter.send(SseEmitter.event()
+                    .name("init")
+                    .data(Map.of(
+                            "meetingId", meetingId,
+                            "agendas", agendas,
+                            "result", snapshot == null ? Map.of() : snapshot
+                    ), MediaType.APPLICATION_JSON));
         } catch (IOException e) {
-            removeAll.run();
+            cleanup.run();
+            emitter.completeWithError(e);
         }
 
         return emitter;
@@ -97,18 +106,16 @@ public class SseHub implements MessageListener {
         String payload = new String(message.getBody());
 
         // votes 또는 votes:{agendaId}
-        Long agendaId = null;
         if (channel.startsWith("votes:")) {
+            Long agendaId = null;
             try {
                 agendaId = Long.parseLong(channel.substring("votes:".length()));
-            } catch (NumberFormatException ignored) {
+            } catch (NumberFormatException ignored) { }
+            if (agendaId != null) {
+                broadcast(agendaId, payload);
             }
-        }
-
-        if (agendaId != null) {
-            broadcast(agendaId, payload);
-        } else {
-            // 전체 채널로 온 경우 모든 agenda 구독자에게 방송
+        } else if ("votes".equals(channel)) {
+            // 전체 채널로 온 경우: 모든 agenda 구독자에게 팬아웃
             emittersByAgenda.keySet().forEach(id -> broadcast(id, payload));
         }
     }
@@ -126,6 +133,7 @@ public class SseHub implements MessageListener {
                         .data(payload, MediaType.APPLICATION_JSON));
             } catch (IOException e) {
                 remove(agendaId, id);
+                emitter.completeWithError(e);
             }
         }
     }

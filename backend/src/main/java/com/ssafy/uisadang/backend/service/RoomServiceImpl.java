@@ -23,10 +23,10 @@ public class RoomServiceImpl implements RoomService {
    private final MeetingRepository meetingRepository;
    private final MemberRepository memberRepository;
 
-   @Value("${LIVEKIT.API.KEY}")
+   @Value("${livekit.api.key}")
    private String livekitApiKey;
 
-   @Value("${LIVEKIT.API.SECRET}")
+   @Value("${livekit.api.secret}")
    private String livekitApiSecret;
 
    @Override
@@ -51,9 +51,6 @@ public class RoomServiceImpl implements RoomService {
        token.setIdentity(participantIdentity);
        token.addGrants(new RoomJoin(true), new RoomName(room.getTitle()));
 
-       String metadata = String.format("{\"app_meeting_id\": %d}", room.getId());
-       token.setMetadata(metadata);
-
        String livekitJwt = token.toJwt();
 
        return JoinInfoResponseDto.builder()
@@ -69,7 +66,7 @@ public class RoomServiceImpl implements RoomService {
 
    // 파라미터의 Meeting 타입은 그대로 유지합니다.
    private boolean isUserAuthorizedForRoom(Member member, Meeting room) {
-       // TODO: 실제 권한 확인 로직 구현
+       // 주주 인증은 다른 서비스에서 작업
        return true;
    }
 }

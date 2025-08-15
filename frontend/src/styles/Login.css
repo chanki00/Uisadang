@@ -5,12 +5,11 @@ html, body, #root {
 }
 
 .login-section {
-    background-color: #f9f7f7;
     display: flex;
     flex-direction: column;
     align-items: center;
-    height: 560px;
 }
+
 .login-title {
     font-size: 24px;
     font-weight: bold;
@@ -23,10 +22,14 @@ html, body, #root {
     background-color: white;
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
     border-radius: 8px;
+    margin-top: 100px;
     display: flex;
     flex-direction: column;
     gap: 12px;
+    align-items: center;
+    justify-content: center;
 }
+
 .social-login {
     display: flex;
     flex-direction: column;
@@ -51,10 +54,10 @@ html, body, #root {
 
 .naverLogin img {
     display: block;
-    height: 48px;        /* ← 카카오 기준 높이로 통일 */
-    width: auto;         /* 가로는 비율 유지 */
-    margin: 0 auto;      /* 가운데 정렬 */
-    border-radius: 10px; /* 모서리 통일(옵션) */
+    height: 48px;
+    width: auto;
+    margin: 0 auto;
+    border-radius: 10px;
 }
 
 
@@ -75,10 +78,10 @@ html, body, #root {
 
 .googleLogin img {
     display: block;
-    height: 48px;        /* ← 카카오 기준 높이로 통일 */
-    width: auto;         /* 가로는 비율 유지 */
-    margin: 0 auto;      /* 가운데 정렬 */
-    border-radius: 10px; /* 모서리 통일(옵션) */
+    height: 48px;
+    width: auto;
+    margin: 0 auto;
+    border-radius: 10px;
 }
 
 .social-login a {
@@ -115,4 +118,7 @@ html, body, #root {
 
 .login-img {
     opacity: 0.7;
+    width: 200px;
+    height: auto;
+    margin-bottom: 20px;
 }

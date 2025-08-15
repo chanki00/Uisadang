@@ -16,8 +16,9 @@ const Login: React.FC = () => {
 
     return (
         <div className="login-section">
-            <img src="/logo.png" className="login-img"/>
+
             <div className="login-box">
+                <img src="/logo.png" className="login-img"/>
                 <div className="social-login">
                     <a href={`${import.meta.env.VITE_BACKEND_BASE_URL}/oauth2/authorization/kakao`}>
                         <img src={kakaoLogin} alt="카카오 로그인 버튼" />
