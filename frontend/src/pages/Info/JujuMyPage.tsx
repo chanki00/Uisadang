@@ -337,7 +337,7 @@ const JujuMyPage: React.FC = () => {
                         {/* 원형+제목 */}
                         <th className="col-date">일시</th>
                         {/* 날짜 */}
-                        <th className="col-actions"></th>
+                        <th className="col-actions">다시보기</th>
                         {/* 다시보기 — 라벨 비워도 칼럼 유지 */}
                     </tr>
                     </thead>
@@ -371,7 +371,7 @@ const JujuMyPage: React.FC = () => {
                                     <span className="cell-title">{title}</span>
                                 </td>
                                 <td className="cell-date">{when}</td>
-                                <td className="cell-actions"><span className="btn link">상세보기</span></td>
+                                <td className="cell-actions">링크</td>
                             </tr>
                         );
                     })}
