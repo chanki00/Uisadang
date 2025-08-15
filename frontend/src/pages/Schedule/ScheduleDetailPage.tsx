@@ -36,6 +36,15 @@ export default function ScheduleDetailPage() {
         ? dayjs(meeting.datetime).format('YYYY년 M월 D일 dddd A h시')
         : '-';
 
+    // 상태 판별 (여유 있게 한국어 문자열 매칭)
+    const statusText = (meeting?.status ?? '').trim();
+    const isUpcoming = /예정/.test(statusText);         // 예정
+    const isOngoing  = /진행중/.test(statusText);         // 진행중
+    const isEnded    = /완료/.test(statusText);    // 완료
+
+    const canVote = isUpcoming;         // 진행중에는 사전투표 불가, 완료도 불가
+    const canEnter = !isEnded;          // 완료 상태에서는 입장 불가
+
     return (
         <>
             {/* 상단: 상세 정보 + 버튼 영역 */}
@@ -118,10 +127,33 @@ export default function ScheduleDetailPage() {
 
                 {/* 버튼 줄: 좌측 작은 사전투표 + 우측 전체폭 입장 버튼 */}
                 <div className="meeting-actions">
-                    <button className="btn-vote" onClick={() => setIsVoteOpen(true)}>
+                    {/* 사전투표: 예정에만 활성화. 진행중·완료는 disabled */}
+                    <button
+                        className="btn-vote"
+                        disabled={!canVote}
+                        aria-disabled={!canVote}
+                        title={
+                            canVote
+                                ? '사전투표를 진행합니다.'
+                                : isOngoing
+                                    ? '진행중인 총회에서는 사전투표를 할 수 없습니다.'
+                                    : '사전투표가 불가능한 상태입니다.'
+                        }
+                        onClick={() => {
+                            if (canVote) setIsVoteOpen(true);
+                        }}
+                    >
                         사전투표
                     </button>
-                    <JoinButton meetingIdNum={meetingIdNum} />
+
+                    {/* 완료 상태일 때 입장 버튼 비활성화 스타일 & 클릭 차단 */}
+                    <div
+                        className={isEnded ? 'disabled-wrap' : undefined}
+                        title={isEnded ? '완료된 총회는 입장할 수 없습니다.' : '회의장에 입장합니다.'}
+                    >
+                        <JoinButton meetingIdNum={meetingIdNum} />
+                    </div>
+
                 </div>
             </div>
 
@@ -164,7 +196,7 @@ export default function ScheduleDetailPage() {
                 </div>
             </div>
 
-            {isVoteOpen && (
+            {isVoteOpen && canVote && (
                 <VoteModal
                     isOpen={true}
                     onClose={() => setIsVoteOpen(false)}
