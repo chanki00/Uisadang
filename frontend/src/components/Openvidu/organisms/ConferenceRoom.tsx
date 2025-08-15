@@ -101,7 +101,9 @@ function ConferenceRoom({
     },
   });
 
-  // LiveKit 데이터 수신(발언 관련)
+  // ─────────────────────────────
+  // 2) LiveKit 데이터 수신 (투표 제어 / 발언 승인·종료)
+  // ─────────────────────────────
   useEffect(() => {
     if (!room) return;
 
@@ -110,39 +112,64 @@ function ConferenceRoom({
         const message = JSON.parse(new TextDecoder().decode(payload));
 
         if (message.type === "vote-control") {
-          const { status, agendaId } = message as { status: "시작" | "완료"; agendaId: number };
-          setAgendaData(prev => prev.map(a => (a.id === agendaId ? { ...a, status: status === "시작" ? "진행중" : "완료" } : a)));
+          const { status, agendaId } = message as {
+            status: "시작" | "완료";
+            agendaId: number;
+          };
+          setAgendaData((prev: AgendaUI[]) =>
+            prev.map((a) =>
+              a.id === agendaId
+                ? { ...a, status: status === "시작" ? "진행중" : "완료" }
+                : a
+            )
+          );
           setActiveVotingAgendaId(status === "시작" ? agendaId : null);
         }
 
         if (message.type === "speech-approved" && message.participant === participantName) {
-          setApprovedSpeakers(prev => (prev.includes(participantName) ? prev : [...prev, participantName]));
+          setApprovedSpeakers(prev =>
+            prev.includes(participantName) ? prev : [...prev, participantName]
+          );
         }
+
         if (message.type === "speech-approved") {
           const name = message.participant;
-          setApprovedSpeakers(prev => (prev.includes(name) ? prev : [...prev, name]));
+          setApprovedSpeakers(prev =>
+            prev.includes(name) ? prev : [...prev, name]
+          );
         }
+
         if (message.type === "speech-ended" && message.participant === participantName) {
           setApprovedSpeakers(prev => prev.filter(n => n !== participantName));
         }
+
+        // ✅ 누가 종료되었든 모두가 현재 발언자 목록에서 제거
         if (message.type === "speech-ended") {
           const name = message.participant;
           setApprovedSpeakers(prev => prev.filter(n => n !== name));
         }
+
         if (message.type === "speaking-request") {
-          setSpeakingRequests(prev => (prev.includes(message.participant) ? prev : [...prev, message.participant]));
+          setSpeakingRequests(prev =>
+            prev.includes(message.participant) ? prev : [...prev, message.participant]
+          );
         }
+
         if (message.type === "queue-remove") {
           setSpeakingRequests(prev => prev.filter(n => n !== message.participant));
         }
+
       } catch (e) {
-        console.error("DataReceived 처리 실패:", e);
+        console.error("📛 DataReceived 처리 실패:", e);
       }
     };
 
     room.on(RoomEvent.DataReceived, handleData);
-    return () => { room.off(RoomEvent.DataReceived, handleData); };
+    return () => {
+      room.off(RoomEvent.DataReceived, handleData); // cleanup은 void
+    };
   }, [room, participantName, setSpeakingRequests, setApprovedSpeakers, setAgendaData]);
+
 
   // 발언 승인에 따른 마이크 ON/OFF
   useEffect(() => {
