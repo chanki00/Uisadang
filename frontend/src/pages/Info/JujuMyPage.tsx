@@ -1,14 +1,14 @@
 // src/pages/My/JujuMyPage.tsx
-import React, { useEffect, useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import '../../styles/MyPage.css';
 import '../../styles/Modal.css';
-import { useAuth } from '../../contexts/AuthContext';
+import {useAuth} from '../../contexts/AuthContext';
 import axiosInstance from '../../hooks/axiosInstance';
 import dayjs from 'dayjs';
 import Modal from '../../components/Modal';
 
 const JujuMyPage: React.FC = () => {
-    const { user, logout } = useAuth();
+    const {user, logout} = useAuth();
 
     const [selectedType, setSelectedType] = useState<
         '일반 위임장' | '공증 위임장' | '불통일 의결권 행사서' | '주주 제안서' | '사전 질의서'
@@ -121,14 +121,14 @@ const JujuMyPage: React.FC = () => {
                     const title = m.title ?? m.meetingTitle ?? '';
                     const companyName = m.companyName ?? m.company ?? m.corpName ?? '';
                     const dateTime = m.datetime ?? m.dateTime ?? m.meetingDateTime ?? m.startAt ?? '';
-                    const k = makeKey({ title, companyName, dateTime });
-                    const kl = makeKeyLoose({ title, companyName, dateTime });
+                    const k = makeKey({title, companyName, dateTime});
+                    const kl = makeKeyLoose({title, companyName, dateTime});
                     if (m.id) {
                         keyToId[k] = Number(m.id);
                         keyToIdLoose[kl] = Number(m.id);
                     }
                 });
-                setMeetingKeyToId({ ...keyToId, ...keyToIdLoose });
+                setMeetingKeyToId({...keyToId, ...keyToIdLoose});
             } catch (err) {
                 console.error('마이페이지 데이터 로딩 오류:', err);
                 setError(true);
@@ -193,7 +193,7 @@ const JujuMyPage: React.FC = () => {
     }, [showModal, selectedMeeting, meetingKeyToId]);
 
     // 서류 상세 컴포넌트들
-    const MyProxyDetail: React.FC<{ doc: any }> = ({ doc }) => {
+    const MyProxyDetail: React.FC<{ doc: any }> = ({doc}) => {
         return (
             <div>
                 <p>
@@ -225,7 +225,7 @@ const JujuMyPage: React.FC = () => {
         );
     };
 
-    const MySplitVoteDetail: React.FC<{ doc: any }> = ({ doc }) => {
+    const MySplitVoteDetail: React.FC<{ doc: any }> = ({doc}) => {
         return (
             <div>
                 <p><strong>총회명:</strong> {meetingMap[doc.meetingId] || '-'}</p>
@@ -239,7 +239,7 @@ const JujuMyPage: React.FC = () => {
         );
     };
 
-    const MyProposalDetail: React.FC<{ doc: any }> = ({ doc }) => {
+    const MyProposalDetail: React.FC<{ doc: any }> = ({doc}) => {
         return (
             <div>
                 <p><strong>총회명:</strong> {meetingMap[doc.meetingId] || '-'}</p>
@@ -267,7 +267,7 @@ const JujuMyPage: React.FC = () => {
         );
     };
 
-    const MyPrequestionDetail: React.FC<{ doc: any }> = ({ doc }) => {
+    const MyPrequestionDetail: React.FC<{ doc: any }> = ({doc}) => {
         const meetingId = (doc as any).meetingId;
         return (
             <div>
@@ -311,7 +311,7 @@ const JujuMyPage: React.FC = () => {
             {/* 상단: 사용자 카드 */}
             <section className="card user-card">
                 <div className="user-card-left">
-                    <div className="avatar" style={{ background: toneFromString(user?.name) }}>
+                    <div className="avatar" style={{background: toneFromString(user?.name)}}>
                         {initialOf(user?.name)}
                     </div>
                     <div>
@@ -330,62 +330,54 @@ const JujuMyPage: React.FC = () => {
             {/* 총회 참여 이력 */}
             <section className="participation-history card">
                 <h3 className="section-title">총회 참여 이력</h3>
-                <table className="application-table">
+                <table className="application-table participation-table">
                     <thead>
                     <tr>
-                        <th>총회명</th>        {/* ← 원형 이니셜 + 제목이 같이 들어감 */}
-                        <th>일시</th>
-                        <th>다시보기</th>
+                        <th className="col-title">총회명</th>
+                        {/* 원형+제목 */}
+                        <th className="col-date">일시</th>
+                        {/* 날짜 */}
+                        <th className="col-actions">다시보기</th>
+                        {/* 다시보기 — 라벨 비워도 칼럼 유지 */}
                     </tr>
                     </thead>
                     <tbody>
-                    {participationData.length === 0 ? (
-                        <tr>
-                            <td colSpan={3}>참여 이력이 없습니다.</td>
-                        </tr>
-                    ) : (
-                        participationData.map((m, i) => {
-                            const when = m.dateTime
-                                ? dayjs(m.dateTime).format('YYYY년 M월 D일(ddd) A h시')
-                                : '-';
-                            const title = `${m.companyName} · ${m.title ?? ''}`;
-
-                            return (
-                                <tr
-                                    key={i}
-                                    className="row-click"
-                                    onClick={() => {
-                                        let id = Number(m.meetingId ?? m.id ?? NaN);
-                                        if (isNaN(id)) {
-                                            const k  = makeKey({ title: m.title, companyName: m.companyName, dateTime: m.dateTime });
-                                            const kl = makeKeyLoose({ title: m.title, companyName: m.companyName, dateTime: m.dateTime });
-                                            id = Number(meetingKeyToId[k] ?? meetingKeyToId[kl] ?? NaN);
-                                        }
-                                        setSelectedMeeting({ ...m, meetingId: isNaN(id) ? undefined : id });
-                                        setShowModal(true);
-                                    }}
-                                >
-                                    {/* 1) 원형 이니셜 + 총회제목 */}
-                                    <td className="cell-meeting">
-                <span className="avatar-sm" style={{ background: toneFromString(m.companyName) }}>
-                  {initialOf(m.companyName)}
-                </span>
-                                        <span className="cell-title">{title}</span>
-                                    </td>
-
-                                    {/* 2) 날짜 */}
-                                    <td className="cell-date">{when}</td>
-
-                                    {/* 3) 다시보기(텍스트 링크 스타일, 행 전체 클릭이므로 pointer 막음) */}
-                                    <td className="cell-actions">
-                                        <span className="btn link">상세보기</span>
-                                    </td>
-                                </tr>
-                            );
-                        })
-                    )}
+                    {participationData.map((m, i) => {
+                        const when = m.dateTime ? dayjs(m.dateTime).format('YYYY년 M월 D일(ddd) A h시') : '-';
+                        const title = m.title ?? '';              // 회사명 제거
+                        return (
+                            <tr key={i} className="row-click" onClick={() => {
+                                let id = Number(m.meetingId ?? m.id ?? NaN);
+                                if (isNaN(id)) {
+                                    const k = makeKey({
+                                        title: m.title,
+                                        companyName: m.companyName,
+                                        dateTime: m.dateTime
+                                    });
+                                    const kl = makeKeyLoose({
+                                        title: m.title,
+                                        companyName: m.companyName,
+                                        dateTime: m.dateTime
+                                    });
+                                    id = Number(meetingKeyToId[k] ?? meetingKeyToId[kl] ?? NaN);
+                                }
+                                setSelectedMeeting({...m, meetingId: isNaN(id) ? undefined : id});
+                                setShowModal(true);
+                            }}>
+                                <td className="cell-meeting">
+                                    <span className="avatar-sm" style={{background: toneFromString(m.companyName)}}>
+                                        {initialOf(m.companyName)}
+                                    </span>
+                                    <span className="cell-title">{title}</span>
+                                </td>
+                                <td className="cell-date">{when}</td>
+                                <td className="cell-actions">링크</td>
+                            </tr>
+                        );
+                    })}
                     </tbody>
                 </table>
+
             </section>
 
             {/* 참여 이력 상세 모달 */}
@@ -395,7 +387,7 @@ const JujuMyPage: React.FC = () => {
                         <h3>{selectedMeeting.title}</h3>
 
                         {votesLoading && <div>불러오는 중...</div>}
-                        {!votesLoading && votesError && <div style={{ color: 'crimson' }}>불러오기 실패: {votesError}</div>}
+                        {!votesLoading && votesError && <div style={{color: 'crimson'}}>불러오기 실패: {votesError}</div>}
                         {!votesLoading && !votesError && agendaVotes.length === 0 && (
                             <div>표시할 데이터가 없습니다. (집계 전일 수 있어요)</div>
                         )}
@@ -405,18 +397,18 @@ const JujuMyPage: React.FC = () => {
                                 <thead>
                                 <tr>
                                     <th>안건명</th>
-                                    <th style={{ textAlign: 'right' }}>찬성</th>
-                                    <th style={{ textAlign: 'right' }}>반대</th>
-                                    <th style={{ textAlign: 'right' }}>기권</th>
+                                    <th style={{textAlign: 'right'}}>찬성</th>
+                                    <th style={{textAlign: 'right'}}>반대</th>
+                                    <th style={{textAlign: 'right'}}>기권</th>
                                 </tr>
                                 </thead>
                                 <tbody>
                                 {agendaVotes.map((v, idx) => (
                                     <tr key={idx}>
                                         <td>{v.title}</td>
-                                        <td style={{ textAlign: 'right' }}>{v.approval.toLocaleString()}</td>
-                                        <td style={{ textAlign: 'right' }}>{v.opposite.toLocaleString()}</td>
-                                        <td style={{ textAlign: 'right' }}>{v.abstain.toLocaleString()}</td>
+                                        <td style={{textAlign: 'right'}}>{v.approval.toLocaleString()}</td>
+                                        <td style={{textAlign: 'right'}}>{v.opposite.toLocaleString()}</td>
+                                        <td style={{textAlign: 'right'}}>{v.abstain.toLocaleString()}</td>
                                     </tr>
                                 ))}
                                 </tbody>
@@ -468,8 +460,8 @@ const JujuMyPage: React.FC = () => {
                                     generalProxies.map((doc) => (
                                         <tr
                                             key={'proxyId' in doc ? doc.proxyId : doc.id}
-                                            onClick={() => handleOpenModal('전자 위임장 상세', <MyProxyDetail doc={doc} />)}
-                                            style={{ cursor: 'pointer' }}
+                                            onClick={() => handleOpenModal('전자 위임장 상세', <MyProxyDetail doc={doc}/>)}
+                                            style={{cursor: 'pointer'}}
                                         >
                                             <td>{meetingMap[doc.meetingId]}</td>
                                             <td>{doc.jujuNum}</td>
@@ -520,8 +512,8 @@ const JujuMyPage: React.FC = () => {
                                     notarizedProxies.map((doc) => (
                                         <tr
                                             key={'proxyId' in doc ? doc.proxyId : doc.id}
-                                            onClick={() => handleOpenModal('공증 위임장 상세', <MyProxyDetail doc={doc} />)}
-                                            style={{ cursor: 'pointer' }}
+                                            onClick={() => handleOpenModal('공증 위임장 상세', <MyProxyDetail doc={doc}/>)}
+                                            style={{cursor: 'pointer'}}
                                         >
                                             <td>{meetingMap[doc.meetingId]}</td>
                                             <td>{doc.jujuNum}</td>
@@ -573,8 +565,9 @@ const JujuMyPage: React.FC = () => {
                                     splitVoteData.map((doc) => (
                                         <tr
                                             key={doc.id}
-                                            onClick={() => handleOpenModal('불통일 의결권 상세', <MySplitVoteDetail doc={doc} />)}
-                                            style={{ cursor: 'pointer' }}
+                                            onClick={() => handleOpenModal('불통일 의결권 상세', <MySplitVoteDetail
+                                                doc={doc}/>)}
+                                            style={{cursor: 'pointer'}}
                                         >
                                             <td>{doc.jujuNum}</td>
                                             <td>{doc.agendaId}</td>
@@ -596,8 +589,10 @@ const JujuMyPage: React.FC = () => {
                                     <th>제안 제목</th>
                                     <th>요약</th>
                                     <th>제출일</th>
-                                    <th>상태</th>   {/* 상태 컬럼 추가 */}
-                                    <th>파일</th>   {/* 파일 유지 */}
+                                    <th>상태</th>
+                                    {/* 상태 컬럼 추가 */}
+                                    <th>파일</th>
+                                    {/* 파일 유지 */}
                                 </tr>
                                 </thead>
                                 <tbody>
@@ -609,8 +604,8 @@ const JujuMyPage: React.FC = () => {
                                     proposalData.map((doc) => (
                                         <tr
                                             key={doc.id}
-                                            onClick={() => handleOpenModal('주주 제안서 상세', <MyProposalDetail doc={doc} />)}
-                                            style={{ cursor: 'pointer' }}
+                                            onClick={() => handleOpenModal('주주 제안서 상세', <MyProposalDetail doc={doc}/>)}
+                                            style={{cursor: 'pointer'}}
                                         >
                                             <td>{doc.proposalTitle}</td>
                                             <td>{doc.proposalSummary}</td>
@@ -659,8 +654,9 @@ const JujuMyPage: React.FC = () => {
                                     prequestionData.map((doc) => (
                                         <tr
                                             key={doc.id}
-                                            onClick={() => handleOpenModal('사전 질의서 상세', <MyPrequestionDetail doc={doc} />)}
-                                            style={{ cursor: 'pointer' }}
+                                            onClick={() => handleOpenModal('사전 질의서 상세', <MyPrequestionDetail
+                                                doc={doc}/>)}
+                                            style={{cursor: 'pointer'}}
                                         >
                                             <td>{doc.questionTitle}</td>
                                             <td>{doc.questionContent}</td>
