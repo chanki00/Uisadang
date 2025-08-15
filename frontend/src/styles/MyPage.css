@@ -790,7 +790,14 @@ input {
     border-radius: 10px; font-weight: 700;
 }
 
-
+/* ===== 모달 승인/반려 패널 ===== */
+.approve-panel { margin-top: 16px; padding-top: 12px; border-top: 1px solid #eee; }
+.approve-label { display:block; margin-bottom: 6px; color:#374151; }
+.approve-textarea {
+    width: 100%; resize: vertical; min-height: 84px;
+    padding: 10px 12px; border: 1px solid #e5e7eb; border-radius: 10px; background:#fafafa;
+}
+.approve-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
 
 /* 작은 화면에서 폰트 약간 키우기 */
 @media (max-width: 420px) {

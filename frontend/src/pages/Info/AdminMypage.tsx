@@ -300,11 +300,12 @@ const AdminMypage: React.FC = () => {
 
         return (
             <div className="approve-panel">
-                <label className="approve-label">반려 사유</label>
+                <label className="approve-label"><strong>반려 사유</strong></label>
                 <textarea
                     className="approve-textarea"
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
+                    rows={3}
                     placeholder="반려 시 사유를 입력하세요"
                 />
                 <div className="approve-actions">
@@ -317,6 +318,7 @@ const AdminMypage: React.FC = () => {
                 </div>
             </div>
         );
+
     };
 
     return (
@@ -506,8 +508,8 @@ const AdminMypage: React.FC = () => {
                                                         <tbody>
                                                         <tr>
                                                             <th>총회명</th>
-                                                            <td><MeetingCell title={selectedMeeting?.title}
-                                                                             companyName={selectedMeeting?.companyName}/>
+                                                            <td>
+                                                                <MeetingCell title={selectedMeeting?.title} companyName={selectedMeeting?.companyName} />
                                                             </td>
                                                         </tr>
                                                         <tr>
@@ -520,14 +522,23 @@ const AdminMypage: React.FC = () => {
                                                         </tr>
                                                         <tr>
                                                             <th>상태</th>
-                                                            <td><span
-                                                                className={`badge-status ${doc.status}`}>{doc.status}</span>
+                                                            <td><span className={`badge-status ${doc.status}`}>{doc.status}</span></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>위임 주식 수</th>
+                                                            <td>{doc.delegatedShares ?? doc.delegatedShareCount ?? '-'}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>파일</th>
+                                                            <td>
+                                                                {doc.filePath ? <a href={buildDownloadUrl(doc.filePath)} target="_blank" rel="noreferrer">다운로드</a> : '없음'}
                                                             </td>
                                                         </tr>
                                                         </tbody>
                                                     </table>
+
                                                     <ApproveReject
-                                                        pending={pending}
+                                                        pending={doc.status === '대기'}
                                                         onApprove={() => patchProxyStatus(doc.proxyId, '승인')}
                                                         onReject={(r) => patchProxyStatus(doc.proxyId, '반려', r)}
                                                         defaultReason={doc.rejectionReason || ''}
@@ -585,17 +596,15 @@ const AdminMypage: React.FC = () => {
                                                         <tbody>
                                                         <tr>
                                                             <th>총회명</th>
-                                                            <td><MeetingCell title={selectedMeeting?.title}
-                                                                             companyName={selectedMeeting?.companyName}/>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <th>주주번호</th>
-                                                            <td>{doc.jujuNum || '-'}</td>
+                                                            <td><MeetingCell title={selectedMeeting?.title} companyName={selectedMeeting?.companyName} /></td>
                                                         </tr>
                                                         <tr>
                                                             <th>공증사무소</th>
                                                             <td>{doc.notaryOffice || '-'}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>주주번호</th>
+                                                            <td>{doc.jujuNum || '-'}</td>
                                                         </tr>
                                                         <tr>
                                                             <th>제출일</th>
@@ -603,14 +612,23 @@ const AdminMypage: React.FC = () => {
                                                         </tr>
                                                         <tr>
                                                             <th>상태</th>
-                                                            <td><span
-                                                                className={`badge-status ${doc.status}`}>{doc.status}</span>
+                                                            <td><span className={`badge-status ${doc.status}`}>{doc.status}</span></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>위임 주식 수</th>
+                                                            <td>{doc.delegatedShares ?? doc.delegatedShareCount ?? '-'}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>파일</th>
+                                                            <td>
+                                                                {doc.filePath ? <a href={buildDownloadUrl(doc.filePath)} target="_blank" rel="noreferrer">다운로드</a> : '없음'}
                                                             </td>
                                                         </tr>
                                                         </tbody>
                                                     </table>
+
                                                     <ApproveReject
-                                                        pending={pending}
+                                                        pending={doc.status === '대기'}
                                                         onApprove={() => patchProxyStatus(doc.proxyId, '승인')}
                                                         onReject={(r) => patchProxyStatus(doc.proxyId, '반려', r)}
                                                         defaultReason={doc.rejectionReason || ''}
@@ -669,9 +687,7 @@ const AdminMypage: React.FC = () => {
                                                         <tbody>
                                                         <tr>
                                                             <th>총회명</th>
-                                                            <td><MeetingCell title={selectedMeeting?.title}
-                                                                             companyName={selectedMeeting?.companyName}/>
-                                                            </td>
+                                                            <td><MeetingCell title={selectedMeeting?.title} companyName={selectedMeeting?.companyName} /></td>
                                                         </tr>
                                                         <tr>
                                                             <th>안건명</th>
@@ -682,25 +698,29 @@ const AdminMypage: React.FC = () => {
                                                             <td>{doc.jujuNum || '-'}</td>
                                                         </tr>
                                                         <tr>
-                                                            <th>제출일</th>
+                                                            <th>신청일</th>
                                                             <td>{dayjs(doc.requestedAt).format('YYYY-MM-DD')}</td>
                                                         </tr>
                                                         <tr>
+                                                            <th>보유 주식 수</th>
+                                                            <td>{doc.holdingShares ?? doc.totalShares ?? '-'}</td>
+                                                        </tr>
+                                                        <tr>
                                                             <th>상태</th>
-                                                            <td><span
-                                                                className={`badge-status ${doc.status}`}>{doc.status}</span>
-                                                            </td>
+                                                            <td><span className={`badge-status ${doc.status}`}>{doc.status}</span></td>
                                                         </tr>
                                                         </tbody>
                                                     </table>
+
                                                     <ApproveReject
-                                                        pending={pending}
+                                                        pending={doc.status === '대기'}
                                                         onApprove={() => patchSplitVoteStatus(doc.id, '승인')}
                                                         onReject={(r) => patchSplitVoteStatus(doc.id, '반려', r)}
                                                         defaultReason={doc.rejectionReason || ''}
                                                     />
                                                 </div>
                                             )
+
                                         }
                                     >
                                         <td><MeetingCell title={selectedMeeting?.title}
@@ -752,17 +772,19 @@ const AdminMypage: React.FC = () => {
                                                         <tbody>
                                                         <tr>
                                                             <th>총회명</th>
-                                                            <td><MeetingCell title={selectedMeeting?.title}
-                                                                             companyName={selectedMeeting?.companyName}/>
-                                                            </td>
+                                                            <td><MeetingCell title={selectedMeeting?.title} companyName={selectedMeeting?.companyName} /></td>
                                                         </tr>
                                                         <tr>
                                                             <th>주주번호</th>
                                                             <td>{doc.jujuNum || '-'}</td>
                                                         </tr>
                                                         <tr>
-                                                            <th>제목</th>
+                                                            <th>제안 제목</th>
                                                             <td>{doc.proposalTitle}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>제안 요약</th>
+                                                            <td>{doc.proposalSummary ?? doc.summary ?? '-'}</td>
                                                         </tr>
                                                         <tr>
                                                             <th>제출일</th>
@@ -770,8 +792,12 @@ const AdminMypage: React.FC = () => {
                                                         </tr>
                                                         <tr>
                                                             <th>상태</th>
-                                                            <td><span
-                                                                className={`badge-status ${doc.status}`}>{doc.status}</span>
+                                                            <td><span className={`badge-status ${doc.status}`}>{doc.status}</span></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>파일</th>
+                                                            <td>
+                                                                {doc.filePath ? <a href={buildDownloadUrl(doc.filePath)} target="_blank" rel="noreferrer">다운로드</a> : '없음'}
                                                             </td>
                                                         </tr>
                                                         {doc.status === '반려' && (
@@ -782,14 +808,16 @@ const AdminMypage: React.FC = () => {
                                                         )}
                                                         </tbody>
                                                     </table>
+
                                                     <ApproveReject
-                                                        pending={pending}
+                                                        pending={doc.status === '대기'}
                                                         onApprove={() => patchProposalStatus(doc.id, '승인')}
                                                         onReject={(r) => patchProposalStatus(doc.id, '반려', r)}
                                                         defaultReason={(doc as any).rejectReason || ''}
                                                     />
                                                 </div>
                                             )
+
                                         }
                                     >
                                         <td><MeetingCell title={selectedMeeting?.title}
@@ -841,17 +869,19 @@ const AdminMypage: React.FC = () => {
                                                         <tbody>
                                                         <tr>
                                                             <th>총회명</th>
-                                                            <td><MeetingCell title={selectedMeeting?.title}
-                                                                             companyName={selectedMeeting?.companyName}/>
-                                                            </td>
+                                                            <td><MeetingCell title={selectedMeeting?.title} companyName={selectedMeeting?.companyName} /></td>
                                                         </tr>
                                                         <tr>
                                                             <th>주주번호</th>
                                                             <td>{doc.jujuNum || '-'}</td>
                                                         </tr>
                                                         <tr>
-                                                            <th>제목</th>
+                                                            <th>질문 제목</th>
                                                             <td>{doc.questionTitle}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>질문 내용</th>
+                                                            <td>{doc.questionContent ?? doc.content ?? '-'}</td>
                                                         </tr>
                                                         <tr>
                                                             <th>제출일</th>
@@ -859,11 +889,15 @@ const AdminMypage: React.FC = () => {
                                                         </tr>
                                                         <tr>
                                                             <th>상태</th>
-                                                            <td><span
-                                                                className={`badge-status ${status}`}>{status}</span>
+                                                            <td><span className={`badge-status ${doc.status ?? '대기'}`}>{doc.status ?? '대기'}</span></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>파일</th>
+                                                            <td>
+                                                                {doc.filePath ? <a href={buildDownloadUrl(doc.filePath)} target="_blank" rel="noreferrer">다운로드</a> : '없음'}
                                                             </td>
                                                         </tr>
-                                                        {status === '반려' && (
+                                                        {(doc.status ?? '대기') === '반려' && (
                                                             <tr>
                                                                 <th>반려 사유</th>
                                                                 <td>{(doc as any).rejectReason || '-'}</td>
@@ -871,14 +905,16 @@ const AdminMypage: React.FC = () => {
                                                         )}
                                                         </tbody>
                                                     </table>
+
                                                     <ApproveReject
-                                                        pending={pending}
+                                                        pending={(doc.status ?? '대기') === '대기'}
                                                         onApprove={() => patchPrequestionStatus(doc.id, '승인')}
                                                         onReject={(r) => patchPrequestionStatus(doc.id, '반려', r)}
                                                         defaultReason={(doc as any).rejectReason || ''}
                                                     />
                                                 </div>
                                             )
+
                                         }
                                     >
                                         <td><MeetingCell title={selectedMeeting?.title}
