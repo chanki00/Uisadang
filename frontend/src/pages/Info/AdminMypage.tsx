@@ -27,6 +27,25 @@ const MeetingCell: React.FC<{ title?: string; companyName?: string }> = ({title,
     );
 };
 
+const tableStyle: React.CSSProperties = {
+    width: '100%',
+    borderCollapse: 'collapse',
+    marginTop: 8,
+};
+const thStyle: React.CSSProperties = {
+    textAlign: 'left',
+    background: '#f9fafb',
+    border: '1px solid #e5e7eb',
+    padding: '8px 10px',
+    width: '160px',
+    whiteSpace: 'nowrap',
+};
+const tdStyle: React.CSSProperties = {
+    border: '1px solid #e5e7eb',
+    padding: '8px 10px',
+    wordBreak: 'break-all',
+};
+
 const AdminMypage: React.FC = () => {
     // 상단 총회 목록
     const [meetings, setMeetings] = useState<any[]>([]);
@@ -222,7 +241,6 @@ const AdminMypage: React.FC = () => {
         return res.data;
     };
 
-
     // ===== 탭의 “대기” 표시 여부 =====
     const generalProxies = proxyData.filter(d => d.proxyType === '일반');
     const notarizedProxies = proxyData.filter(d => d.proxyType === '공증');
@@ -250,6 +268,10 @@ const AdminMypage: React.FC = () => {
     }> = ({pending, onApprove, onReject, defaultReason = ''}) => {
         const [reason, setReason] = useState(defaultReason);
         const [loading, setLoading] = useState(false);
+
+        useEffect(() => {
+            setReason(defaultReason ?? '');
+        }, [defaultReason]);
 
         if (!pending) return null;
 
@@ -325,7 +347,7 @@ const AdminMypage: React.FC = () => {
                                 <th className="col-title">총회명</th>
                                 <th className="col-date">생성일자</th>
                                 <th className="col-date">상태</th>
-                                <th className="col-actions">결과 / 수정 / 삭제</th>
+                                <th className="col-actions"> </th>
                             </tr>
                             </thead>
                             <tbody>
@@ -476,21 +498,46 @@ const AdminMypage: React.FC = () => {
                             generalProxies.map((doc) => {
                                 const pending = doc.status === '대기';
                                 return (
-                                    <tr key={doc.proxyId} style={{cursor: 'pointer'}}
-                                        onClick={() => handleOpenModal('전자 위임장 상세',
-                                            <div>
-                                                <p><strong>총회명:</strong> {selectedMeeting?.title}</p>
-                                                <p><strong>주주번호:</strong> {doc.jujuNum || '-'}</p>
-                                                <p><strong>제출일:</strong> {dayjs(doc.submittedAt).format('YYYY-MM-DD')}
-                                                </p>
-                                                <p><strong>상태:</strong> {doc.status}</p>
-                                                <ApproveReject
-                                                    pending={pending}
-                                                    onApprove={() => patchProxyStatus(doc.proxyId, '승인')}
-                                                    onReject={(r) => patchProxyStatus(doc.proxyId, '반려', r)}
-                                                    defaultReason={doc.rejectionReason || ''}
-                                                />
-                                            </div>)}
+                                    <tr
+                                        key={doc.proxyId}
+                                        style={{cursor: 'pointer'}}
+                                        onClick={() =>
+                                            handleOpenModal(
+                                                '전자 위임장 상세',
+                                                <div>
+                                                    <table className="detail-table">
+                                                        <tbody>
+                                                        <tr>
+                                                            <th>총회명</th>
+                                                            <td><MeetingCell title={selectedMeeting?.title}
+                                                                             companyName={selectedMeeting?.companyName}/>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>주주번호</th>
+                                                            <td>{doc.jujuNum || '-'}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>제출일</th>
+                                                            <td>{dayjs(doc.submittedAt).format('YYYY-MM-DD')}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>상태</th>
+                                                            <td><span
+                                                                className={`badge-status ${doc.status}`}>{doc.status}</span>
+                                                            </td>
+                                                        </tr>
+                                                        </tbody>
+                                                    </table>
+                                                    <ApproveReject
+                                                        pending={pending}
+                                                        onApprove={() => patchProxyStatus(doc.proxyId, '승인')}
+                                                        onReject={(r) => patchProxyStatus(doc.proxyId, '반려', r)}
+                                                        defaultReason={doc.rejectionReason || ''}
+                                                    />
+                                                </div>
+                                            )
+                                        }
                                     >
                                         <td><MeetingCell title={selectedMeeting?.title}
                                                          companyName={selectedMeeting?.companyName}/></td>
@@ -530,22 +577,50 @@ const AdminMypage: React.FC = () => {
                             notarizedProxies.map((doc) => {
                                 const pending = doc.status === '대기';
                                 return (
-                                    <tr key={doc.proxyId} style={{cursor: 'pointer'}}
-                                        onClick={() => handleOpenModal('공증 위임장 상세',
-                                            <div>
-                                                <p><strong>총회명:</strong> {selectedMeeting?.title}</p>
-                                                <p><strong>주주번호:</strong> {doc.jujuNum || '-'}</p>
-                                                <p><strong>공증사무소:</strong> {doc.notaryOffice || '-'}</p>
-                                                <p><strong>제출일:</strong> {dayjs(doc.submittedAt).format('YYYY-MM-DD')}
-                                                </p>
-                                                <p><strong>상태:</strong> {doc.status}</p>
-                                                <ApproveReject
-                                                    pending={pending}
-                                                    onApprove={() => patchProxyStatus(doc.proxyId, '승인')}
-                                                    onReject={(r) => patchProxyStatus(doc.proxyId, '반려', r)}
-                                                    defaultReason={doc.rejectionReason || ''}
-                                                />
-                                            </div>)}
+                                    <tr
+                                        key={doc.proxyId}
+                                        style={{cursor: 'pointer'}}
+                                        onClick={() =>
+                                            handleOpenModal(
+                                                '공증 위임장 상세',
+                                                <div>
+                                                    <table className="detail-table">
+                                                        <tbody>
+                                                        <tr>
+                                                            <th>총회명</th>
+                                                            <td><MeetingCell title={selectedMeeting?.title}
+                                                                             companyName={selectedMeeting?.companyName}/>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>주주번호</th>
+                                                            <td>{doc.jujuNum || '-'}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>공증사무소</th>
+                                                            <td>{doc.notaryOffice || '-'}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>제출일</th>
+                                                            <td>{dayjs(doc.submittedAt).format('YYYY-MM-DD')}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>상태</th>
+                                                            <td><span
+                                                                className={`badge-status ${doc.status}`}>{doc.status}</span>
+                                                            </td>
+                                                        </tr>
+                                                        </tbody>
+                                                    </table>
+                                                    <ApproveReject
+                                                        pending={pending}
+                                                        onApprove={() => patchProxyStatus(doc.proxyId, '승인')}
+                                                        onReject={(r) => patchProxyStatus(doc.proxyId, '반려', r)}
+                                                        defaultReason={doc.rejectionReason || ''}
+                                                    />
+                                                </div>
+                                            )
+                                        }
                                     >
                                         <td><MeetingCell title={selectedMeeting?.title}
                                                          companyName={selectedMeeting?.companyName}/></td>
@@ -586,22 +661,50 @@ const AdminMypage: React.FC = () => {
                             splitVoteData.map((doc) => {
                                 const pending = doc.status === '대기';
                                 return (
-                                    <tr key={doc.id} style={{cursor: 'pointer'}}
-                                        onClick={() => handleOpenModal('불통일 의결권 상세',
-                                            <div>
-                                                <p><strong>총회명:</strong> {selectedMeeting?.title}</p>
-                                                <p><strong>안건명:</strong> {agendaMap[doc.agendaId] || '-'}</p>
-                                                <p><strong>주주번호:</strong> {doc.jujuNum || '-'}</p>
-                                                <p><strong>제출일:</strong> {dayjs(doc.requestedAt).format('YYYY-MM-DD')}
-                                                </p>
-                                                <p><strong>상태:</strong> {doc.status}</p>
-                                                <ApproveReject
-                                                    pending={pending}
-                                                    onApprove={() => patchSplitVoteStatus(doc.id, '승인')}
-                                                    onReject={(r) => patchSplitVoteStatus(doc.id, '반려', r)}
-                                                    defaultReason={doc.rejectionReason || ''}
-                                                />
-                                            </div>)}
+                                    <tr
+                                        key={doc.id}
+                                        style={{cursor: 'pointer'}}
+                                        onClick={() =>
+                                            handleOpenModal(
+                                                '불통일 의결권 상세',
+                                                <div>
+                                                    <table className="detail-table">
+                                                        <tbody>
+                                                        <tr>
+                                                            <th>총회명</th>
+                                                            <td><MeetingCell title={selectedMeeting?.title}
+                                                                             companyName={selectedMeeting?.companyName}/>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>안건명</th>
+                                                            <td>{agendaMap[doc.agendaId] || '-'}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>주주번호</th>
+                                                            <td>{doc.jujuNum || '-'}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>제출일</th>
+                                                            <td>{dayjs(doc.requestedAt).format('YYYY-MM-DD')}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>상태</th>
+                                                            <td><span
+                                                                className={`badge-status ${doc.status}`}>{doc.status}</span>
+                                                            </td>
+                                                        </tr>
+                                                        </tbody>
+                                                    </table>
+                                                    <ApproveReject
+                                                        pending={pending}
+                                                        onApprove={() => patchSplitVoteStatus(doc.id, '승인')}
+                                                        onReject={(r) => patchSplitVoteStatus(doc.id, '반려', r)}
+                                                        defaultReason={doc.rejectionReason || ''}
+                                                    />
+                                                </div>
+                                            )
+                                        }
                                     >
                                         <td><MeetingCell title={selectedMeeting?.title}
                                                          companyName={selectedMeeting?.companyName}/></td>
@@ -630,26 +733,58 @@ const AdminMypage: React.FC = () => {
                         </thead>
                         <tbody>
                         {!selectedMeetingId ? (
-                            <tr><td colSpan={4}>총회를 먼저 선택해주세요.</td></tr>
+                            <tr>
+                                <td colSpan={4}>총회를 먼저 선택해주세요.</td>
+                            </tr>
                         ) : proposalData.length === 0 ? (
-                            <tr><td colSpan={4}>제출 내역 없음</td></tr>
+                            <tr>
+                                <td colSpan={4}>제출 내역 없음</td>
+                            </tr>
                         ) : (
                             proposalData.map((doc) => {
                                 const pending = doc.status === '대기';
                                 return (
                                     <tr
                                         key={doc.id}
-                                        style={{ cursor: 'pointer' }}
+                                        style={{cursor: 'pointer'}}
                                         onClick={() =>
                                             handleOpenModal(
                                                 '주주 제안서 상세',
                                                 <div>
-                                                    <p><strong>총회명:</strong> {selectedMeeting?.title}</p>
-                                                    <p><strong>주주번호:</strong> {doc.jujuNum || '-'}</p>
-                                                    <p><strong>제목:</strong> {doc.proposalTitle}</p>
-                                                    <p><strong>제출일:</strong> {dayjs(doc.createdAt).format('YYYY-MM-DD')}</p>
-                                                    <p><strong>상태:</strong> {doc.status}</p>
-
+                                                    <table className="detail-table">
+                                                        <tbody>
+                                                        <tr>
+                                                            <th>총회명</th>
+                                                            <td><MeetingCell title={selectedMeeting?.title}
+                                                                             companyName={selectedMeeting?.companyName}/>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>주주번호</th>
+                                                            <td>{doc.jujuNum || '-'}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>제목</th>
+                                                            <td>{doc.proposalTitle}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>제출일</th>
+                                                            <td>{dayjs(doc.createdAt).format('YYYY-MM-DD')}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>상태</th>
+                                                            <td><span
+                                                                className={`badge-status ${doc.status}`}>{doc.status}</span>
+                                                            </td>
+                                                        </tr>
+                                                        {doc.status === '반려' && (
+                                                            <tr>
+                                                                <th>반려 사유</th>
+                                                                <td>{(doc as any).rejectReason || '-'}</td>
+                                                            </tr>
+                                                        )}
+                                                        </tbody>
+                                                    </table>
                                                     <ApproveReject
                                                         pending={pending}
                                                         onApprove={() => patchProposalStatus(doc.id, '승인')}
@@ -660,7 +795,8 @@ const AdminMypage: React.FC = () => {
                                             )
                                         }
                                     >
-                                        <td><MeetingCell title={selectedMeeting?.title} companyName={selectedMeeting?.companyName} /></td>
+                                        <td><MeetingCell title={selectedMeeting?.title}
+                                                         companyName={selectedMeeting?.companyName}/></td>
                                         <td>{doc.proposalTitle}</td>
                                         <td>{dayjs(doc.createdAt).format('YYYY-MM-DD')}</td>
                                         <td><span className={`badge-status ${doc.status}`}>{doc.status}</span></td>
@@ -671,7 +807,6 @@ const AdminMypage: React.FC = () => {
                         </tbody>
                     </table>
                 )}
-
 
                 {/* 5) 사전 질의서 */}
                 {selectedType === '사전' && (
@@ -686,9 +821,13 @@ const AdminMypage: React.FC = () => {
                         </thead>
                         <tbody>
                         {!selectedMeetingId ? (
-                            <tr><td colSpan={4}>총회를 먼저 선택해주세요.</td></tr>
+                            <tr>
+                                <td colSpan={4}>총회를 먼저 선택해주세요.</td>
+                            </tr>
                         ) : prequestionData.length === 0 ? (
-                            <tr><td colSpan={4}>제출 내역 없음</td></tr>
+                            <tr>
+                                <td colSpan={4}>제출 내역 없음</td>
+                            </tr>
                         ) : (
                             prequestionData.map((doc) => {
                                 const status = doc.status ?? '대기';
@@ -696,17 +835,45 @@ const AdminMypage: React.FC = () => {
                                 return (
                                     <tr
                                         key={doc.id}
-                                        style={{ cursor: 'pointer' }}
+                                        style={{cursor: 'pointer'}}
                                         onClick={() =>
                                             handleOpenModal(
                                                 '사전 질의서 상세',
                                                 <div>
-                                                    <p><strong>총회명:</strong> {selectedMeeting?.title}</p>
-                                                    <p><strong>주주번호:</strong> {doc.jujuNum || '-'}</p>
-                                                    <p><strong>제목:</strong> {doc.questionTitle}</p>
-                                                    <p><strong>제출일:</strong> {dayjs(doc.createdAt).format('YYYY-MM-DD')}</p>
-                                                    <p><strong>상태:</strong> {status}</p>
-
+                                                    <table className="detail-table">
+                                                        <tbody>
+                                                        <tr>
+                                                            <th>총회명</th>
+                                                            <td><MeetingCell title={selectedMeeting?.title}
+                                                                             companyName={selectedMeeting?.companyName}/>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>주주번호</th>
+                                                            <td>{doc.jujuNum || '-'}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>제목</th>
+                                                            <td>{doc.questionTitle}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>제출일</th>
+                                                            <td>{dayjs(doc.createdAt).format('YYYY-MM-DD')}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>상태</th>
+                                                            <td><span
+                                                                className={`badge-status ${status}`}>{status}</span>
+                                                            </td>
+                                                        </tr>
+                                                        {status === '반려' && (
+                                                            <tr>
+                                                                <th>반려 사유</th>
+                                                                <td>{(doc as any).rejectReason || '-'}</td>
+                                                            </tr>
+                                                        )}
+                                                        </tbody>
+                                                    </table>
                                                     <ApproveReject
                                                         pending={pending}
                                                         onApprove={() => patchPrequestionStatus(doc.id, '승인')}
@@ -717,7 +884,8 @@ const AdminMypage: React.FC = () => {
                                             )
                                         }
                                     >
-                                        <td><MeetingCell title={selectedMeeting?.title} companyName={selectedMeeting?.companyName} /></td>
+                                        <td><MeetingCell title={selectedMeeting?.title}
+                                                         companyName={selectedMeeting?.companyName}/></td>
                                         <td>{doc.questionTitle}</td>
                                         <td>{dayjs(doc.createdAt).format('YYYY-MM-DD')}</td>
                                         <td><span className={`badge-status ${status}`}>{status}</span></td>
@@ -728,7 +896,6 @@ const AdminMypage: React.FC = () => {
                         </tbody>
                     </table>
                 )}
-
 
 
                 {/* 주주명부 탭 */}
