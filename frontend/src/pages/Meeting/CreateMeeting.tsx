@@ -103,190 +103,199 @@ const CreateMeeting: React.FC = () => {
     };
 
     const canSubmit =
-        !!meeting.title && !!meeting.companyName && !!meeting.date && !!meeting.time && !!meeting.mode;
+        !!meeting.title &&
+        !!meeting.companyName &&
+        !!meeting.date &&
+        !!meeting.time &&
+        !!meeting.mode &&
+        !!meeting.location;
 
     return (
-        <div className="meeting-container">
-            <h2>총회 생성</h2>
-            <div className="subtext">필수 항목을 입력하면 하단 버튼이 활성화됩니다.</div>
+        <>
+            <div className="meeting-title">
+                <h2>총회 생성</h2>
+                <div className="subtext">필수 항목을 입력하면 하단 버튼이 활성화됩니다.</div>
+            </div>
+            <div className="meeting-container">
+                <form onSubmit={handleSubmit}>
+                    {/* 기본 정보 */}
+                    <div className="section-card">
+                        <div className="section-title">기본 정보</div>
+                        <div className="grid-2">
+                            <div className="form-row">
+                                <label>총회명 *</label>
+                                <input
+                                    type="text"
+                                    name="title"
+                                    value={meeting.title}
+                                    onChange={handleChange}
+                                    required
+                                />
+                            </div>
+                            <div className="form-row">
+                                <label>회사명 *</label>
+                                <input
+                                    type="text"
+                                    name="companyName"
+                                    value={meeting.companyName}
+                                    onChange={handleChange}
+                                    required
+                                />
+                            </div>
+                        </div>
+                    </div>
 
-            <form onSubmit={handleSubmit}>
-                {/* 기본 정보 */}
-                <div className="section-card">
-                    <div className="section-title">기본 정보</div>
-                    <div className="grid-2">
+                    {/* 일정 */}
+                    <div className="section-card">
+                        <div className="section-title">일정</div>
+                        <div className="grid-2">
+                            <div className="form-row">
+                                <label>총회 날짜 *</label>
+                                <input type="date" name="date" value={meeting.date} onChange={handleChange} required/>
+                            </div>
+                            <div className="form-row">
+                                <label>총회 시간 *</label>
+                                <input type="time" name="time" value={meeting.time} onChange={handleChange} required/>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* 진행/공개/장소 */}
+                    <div className="section-card">
+                        <div className="section-title">진행 및 공개 설정</div>
+                        <div className="grid-2">
+                            <div className="form-row">
+                                <label>진행 방식 *</label>
+                                <select name="mode" value={meeting.mode} onChange={handleChange} required>
+                                    <option value="">방식 선택</option>
+                                    <option value="offline">오프라인</option>
+                                    <option value="online">온라인</option>
+                                </select>
+                                <div className="help"></div>
+                            </div>
+                            <div className="form-row">
+                                <label>장소</label>
+                                <input
+                                    type="text"
+                                    name="location"
+                                    value={meeting.location}
+                                    onChange={handleChange}
+                                    required
+                                    placeholder="장소를 입력하세요"
+                                />
+                            </div>
+                        </div>
+
+                        <div className="form-row" style={{marginTop: 10}}>
+                            <label className="checkbox">
+                                <input
+                                    type="checkbox"
+                                    name="isPublic"
+                                    checked={meeting.isPublic}
+                                    onChange={handleChange}
+                                />
+                                공개 총회 (누구나 시청 가능)
+                            </label>
+                        </div>
+                    </div>
+
+                    {/* 설명 */}
+                    <div className="section-card">
+                        <div className="section-title">설명</div>
                         <div className="form-row">
-                            <label>총회명 *</label>
-                            <input
-                                type="text"
-                                name="title"
-                                value={meeting.title}
+                            <label>총회 설명</label>
+                            <textarea
+                                className="form-input"
+                                name="description"
+                                value={meeting.description}
                                 onChange={handleChange}
-                                required
+                                placeholder="총회의 목적, 주요 내용 등을 입력하세요"
                             />
                         </div>
-                        <div className="form-row">
-                            <label>회사명 *</label>
-                            <input
-                                type="text"
-                                name="companyName"
-                                value={meeting.companyName}
-                                onChange={handleChange}
-                                required
-                            />
-                        </div>
-                    </div>
-                </div>
-
-                {/* 일정 */}
-                <div className="section-card">
-                    <div className="section-title">일정</div>
-                    <div className="grid-2">
-                        <div className="form-row">
-                            <label>총회 날짜 *</label>
-                            <input type="date" name="date" value={meeting.date} onChange={handleChange} required/>
-                        </div>
-                        <div className="form-row">
-                            <label>총회 시간 *</label>
-                            <input type="time" name="time" value={meeting.time} onChange={handleChange} required/>
-                        </div>
-                    </div>
-                </div>
-
-                {/* 진행/공개/장소 */}
-                <div className="section-card">
-                    <div className="section-title">진행 및 공개 설정</div>
-                    <div className="grid-2">
-                        <div className="form-row">
-                            <label>진행 방식 *</label>
-                            <select name="mode" value={meeting.mode} onChange={handleChange} required>
-                                <option value="">방식 선택</option>
-                                <option value="offline">오프라인</option>
-                                <option value="online">온라인</option>
-                            </select>
-                            <div className="help"></div>
-                        </div>
-                        <div className="form-row">
-                            <label>장소</label>
-                            <input
-                                type="text"
-                                name="location"
-                                value={meeting.location}
-                                onChange={handleChange}
-                                required={isOffline}
-                                disabled={!isOffline}
-                                placeholder={"온라인 선택 시 장소는 비활성화됩니다."}
-                            />
-                        </div>
                     </div>
 
-                    <div className="form-row" style={{marginTop: 10}}>
-                        <label className="checkbox">
-                            <input
-                                type="checkbox"
-                                name="isPublic"
-                                checked={meeting.isPublic}
-                                onChange={handleChange}
-                            />
-                            공개 총회 (누구나 시청 가능)
-                        </label>
-                    </div>
-                </div>
+                    {/* 안건 */}
+                    <div className="section-card">
+                        <div className="section-title">안건 등록</div>
 
-                {/* 설명 */}
-                <div className="section-card">
-                    <div className="section-title">설명</div>
-                    <div className="form-row">
-                        <label>총회 설명</label>
-                        <textarea
-                            name="description"
-                            value={meeting.description}
-                            onChange={handleChange}
-                            placeholder="총회의 목적, 주요 내용 등을 입력하세요"
-                        />
-                    </div>
-                </div>
+                        <div className="agenda-plain-list">
+                            {agendas.map((agenda, idx) => (
+                                <div key={idx} className="agenda-plain-item">
 
-                {/* 안건 */}
-                <div className="section-card">
-                    <div className="section-title">안건 등록</div>
+                                    {/* ✅ 배지형 헤더 */}
+                                    <div className="agenda-inline-head">
+                                        <span className="agenda-pill">안건 {idx + 1}</span>
+                                        {agendas.length > 1 && (
+                                            <button
+                                                type="button"
+                                                onClick={() => removeAgenda(idx)}
+                                                className="icon-btn"
+                                                aria-label="안건 삭제"
+                                            >
+                                                삭제
+                                            </button>
+                                        )}
+                                    </div>
 
-                    <div className="agenda-plain-list">
-                        {agendas.map((agenda, idx) => (
-                            <div key={idx} className="agenda-plain-item">
+                                    <div className="grid-2">
+                                        <div className="form-row">
+                                            <label>안건 제목</label>
+                                            <input
+                                                type="text"
+                                                value={agenda.title}
+                                                onChange={(e) => handleAgendaChange(idx, 'title', e.target.value)}
+                                                placeholder="예: 제55기 재무제표 승인"
+                                            />
+                                        </div>
 
-                                {/* ✅ 배지형 헤더 */}
-                                <div className="agenda-inline-head">
-                                    <span className="agenda-pill">안건 {idx + 1}</span>
-                                    {agendas.length > 1 && (
-                                        <button
-                                            type="button"
-                                            onClick={() => removeAgenda(idx)}
-                                            className="icon-btn"
-                                            aria-label="안건 삭제"
-                                        >
-                                            삭제
-                                        </button>
-                                    )}
-                                </div>
+                                        <div className="form-row">
+                                            <label>안건 유형 *</label>
+                                            <select
+                                                value={agenda.type}
+                                                onChange={(e) => handleAgendaChange(idx, 'type', e.target.value)}
+                                                required
+                                            >
+                                                <option value="">유형 선택</option>
+                                                <option value="보통결의">보통결의</option>
+                                                <option value="특별결의">특별결의</option>
+                                            </select>
+                                        </div>
+                                    </div>
 
-                                <div className="grid-2">
-                                    <div className="form-row">
-                                        <label>안건 제목</label>
-                                        <input
-                                            type="text"
-                                            value={agenda.title}
-                                            onChange={(e) => handleAgendaChange(idx, 'title', e.target.value)}
-                                            placeholder="예: 제55기 재무제표 승인"
+                                    <div className="form-row3">
+                                        <label>안건 내용</label>
+                                        <textarea
+                                            className="form-input"
+                                            placeholder="안건에 대한 상세 설명"
+                                            value={agenda.description}
+                                            onChange={(e) => handleAgendaChange(idx, 'description', e.target.value)}
                                         />
                                     </div>
-
-                                    <div className="form-row">
-                                        <label>안건 유형 *</label>
-                                        <select
-                                            value={agenda.type}
-                                            onChange={(e) => handleAgendaChange(idx, 'type', e.target.value)}
-                                            required
-                                        >
-                                            <option value="">유형 선택</option>
-                                            <option value="보통결의">보통결의</option>
-                                            <option value="특별결의">특별결의</option>
-                                        </select>
-                                    </div>
                                 </div>
+                            ))}
 
-                                <div className="form-row3">
-                                    <label>안건 내용</label>
-                                    <textarea
-                                        placeholder="안건에 대한 상세 설명"
-                                        value={agenda.description}
-                                        onChange={(e) => handleAgendaChange(idx, 'description', e.target.value)}
-                                    />
-                                </div>
-                            </div>
-                        ))}
+                            <button className="create2" type="button" onClick={addAgenda}>
+                                + 안건 추가
+                            </button>
+                        </div>
 
-                        <button className="create2" type="button" onClick={addAgenda}>
-                            + 안건 추가
-                        </button>
+
                     </div>
 
 
-                </div>
-
-
-                {/* CTA: 스티키 영역 */}
-                <div className="form-row2 sticky"
-                     style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 12}}>
-                    <button type="button" className="back-button" onClick={handleGoBack}>
-                        뒤로 가기
-                    </button>
-                    <button type="submit" className="submit-button" disabled={loading || !canSubmit}>
-                        {loading ? '처리 중...' : '총회 생성'}
-                    </button>
-                </div>
-            </form>
-        </div>
+                    {/* CTA: 스티키 영역 */}
+                    <div className="form-row2 sticky"
+                         style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 12}}>
+                        <button type="button" className="back-button" onClick={handleGoBack}>
+                            뒤로 가기
+                        </button>
+                        <button type="submit" className="submit-button" disabled={loading || !canSubmit}>
+                            {loading ? '처리 중...' : '총회 생성'}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </>
     );
 };
 

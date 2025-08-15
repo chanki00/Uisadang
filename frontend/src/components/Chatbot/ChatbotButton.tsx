@@ -20,7 +20,7 @@ type TeaserState = 'hidden' | 'collapsed' | 'expanded';
 const ChatbotButton: React.FC = () => {
     const [isOpen, setIsOpen] = useState(false);
     const [messages, setMessages] = useState<Message[]>([
-        { role: 'bot', content: '안녕하세요! \n저는 상법 전문 AI 챗봇입니다. \n궁금한 점을 물어보세요.' },
+        { role: 'bot', content: '안녕하세요! \n저는 상법 전문 토변호사 입니다. \n궁금한 점을 물어보세요!' },
     ]);
     const [inputMessage, setInputMessage] = useState('');
     const chatBodyRef = useRef<HTMLDivElement>(null);
@@ -34,7 +34,7 @@ const ChatbotButton: React.FC = () => {
 
     /* ---------- 자동 티저(원→타원→원) ---------- */
     const [teaserState, setTeaserState] = useState<TeaserState>('hidden');
-    const teaserText = '안녕하세요, 오늘도 좋은 하루 보내세요!!';
+    const teaserText = '안녕하세요! 오늘도 좋은 하루 보내세요!';
 
     useEffect(() => {
         if (isOpen) return;
