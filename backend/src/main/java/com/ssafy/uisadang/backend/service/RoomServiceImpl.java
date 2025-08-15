@@ -51,6 +51,9 @@ public class RoomServiceImpl implements RoomService {
        token.setIdentity(participantIdentity);
        token.addGrants(new RoomJoin(true), new RoomName(room.getTitle()));
 
+       String metadata = String.format("{\"app_meeting_id\": %d}", room.getId());
+       token.setMetadata(metadata);
+
        String livekitJwt = token.toJwt();
 
        return JoinInfoResponseDto.builder()
