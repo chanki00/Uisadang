@@ -1,11 +1,10 @@
-h3.no-top-margin {
-    margin-top: 0;
-}
+/* ========== 공통 ========== */
+h3.no-top-margin { margin-top: 0; }
 
 .mypage-container {
     max-width: 1000px;
     margin: 0 auto;
-    padding: 0px 20px;
+    padding: 0 20px;
     font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
 }
 
@@ -17,522 +16,181 @@ section {
     padding: 20px;
 }
 
-.user-info {
-    display: flex;
-    gap: 20px;
-    align-items: center;
-    flex-wrap: wrap;
-}
+/* ========== 사용자 카드 공통 ========== */
+.user-info { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+.user-avatar { width: 80px; height: 80px; background-color: #ccc; border-radius: 50%; }
+.user-meta { flex: 1; }
 
-.user-avatar {
-    width: 80px;
-    height: 80px;
-    background-color: #ccc;
-    border-radius: 50%;
-}
-
-.user-meta {
-    flex: 1;
-}
-
-.user-form {
-    flex: 100%;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
-}
-
-.form-group {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-}
-
-input {
-    padding: 8px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    background-color: #f9f9f9;
-}
+.user-form { flex: 100%; display: flex; flex-wrap: wrap; gap: 20px; }
+.form-group { flex: 1; display: flex; flex-direction: column; }
+input { padding: 8px; border: 1px solid #ccc; border-radius: 6px; background-color: #f9f9f9; }
 
 .form-buttons {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-    border-top: 1px solid #ccc;
-    padding-top: 20px;
+    display: flex; justify-content: space-between; align-items: center;
+    width: 100%; border-top: 1px solid #ccc; padding-top: 20px;
 }
 
-.edit-button,
-.logout-button {
-    padding: 8px 12px;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-}
+.edit-button, .logout-button { padding: 8px 12px; border: none; border-radius: 6px; cursor: pointer; }
+.edit-button { background-color: #222; color: #fff; }
+.logout-button { background-color: #eee; }
 
-.edit-button {
-    background-color: #222;
-    color: white;
-}
+/* 버튼 톤 통일 */
+.btn { padding: 8px 12px; border-radius: 10px; border: 1px solid #e5e7eb; background: #f9fafb; cursor: pointer; }
+.btn.primary { background: #111; border-color: #111; color: #fff; }
+.btn.ghost { background: #fff; }
 
-.logout-button {
-    background-color: #eee;
-}
-
-.application-type-tabs {
-    display: flex;
-    border-bottom: 1px solid #ccc;
-}
-
+/* ========== 탭 ========== */
+.application-type-tabs { display: flex; border-bottom: 1px solid #ccc; }
 .type-tab {
-    padding: 10px 16px;
-    cursor: pointer;
-    font-size: 14px;
-    color: #888;
-    background-color: transparent;
-    border: none;
-    border-bottom: 2px solid transparent;
+    padding: 10px 16px; cursor: pointer; font-size: 14px; color: #888;
+    background: transparent; border: none; border-bottom: 2px solid transparent;
+}
+.type-tab + .type-tab { margin-left: -1px; }
+.type-tab.active { color: #000; font-weight: 700; border-bottom-color: #000; }
+
+/* 빨간 점 뱃지 */
+.application-type-tabs .type-tab { position: relative; display: inline-flex; align-items: center; gap: 6px; }
+.application-type-tabs .type-tab .dot {
+    width: 8px; height: 8px; background: #ef4444; border-radius: 9999px; box-shadow: 0 0 0 2px #fff;
 }
 
-.type-tab + .type-tab {
-    margin-left: -1px;
-}
+/* ========== 상태 뱃지 ========== */
+.badge { padding: 4px 10px; border-radius: 16px; font-size: 13px; color: #fff; font-weight: 500; }
+.badge.대기 { background-color: #facc15; color: #000; }
+.badge.승인 { background-color: #22c55e; }
+.badge.반려 { background-color: #ef4444; }
+/* 외부 프레임워크 .badge 덮어쓰기(서류 섹션) */
+.application-history .badge { border: 0; }
+.application-history .badge.대기 { background-color: #facc15 !important; color: #111 !important; }
+.application-history .badge.승인 { background-color: #22c55e !important; }
+.application-history .badge.반려 { background-color: #ef4444 !important; }
 
-.type-tab.active {
-    color: #000;
-    font-weight: 700;
-    border-bottom: 2px solid #000;
-}
-
-/* 상태 뱃지 기본 스타일 */
-.badge {
-    padding: 4px 10px;
-    border-radius: 16px;
-    font-size: 13px;
-    color: white;
-    font-weight: 500;
-}
-
-/* 상태별 색상 */
-.badge.대기 {
-    background-color: #facc15; /* 노랑 */
-    color: #000;
-}
-
-.badge.승인 {
-    background-color: #22c55e; /* 초록 */
-}
-
-.badge.반려 {
-    background-color: #ef4444; /* 빨강 */
-}
-
-
-.watch-button {
-    color: #222;
-    font-weight: 500;
-    cursor: pointer;
-}
-
-.dropdown-icon {
-    text-align: center;
-    font-size: 16px;
-    color: #888;
-    cursor: pointer;
-}
-
+/* ========== 테이블 공통 ========== */
 .meeting-table,
 .application-table {
     width: 100%;
-    border-collapse: collapse;
     font-size: 14px;
 }
 
+/* 헤더 공통 톤 */
 .meeting-table thead,
 .application-table thead {
-    background-color: #f7f7f7;
-    color: #666;
-    font-weight: 600;
-    border-top: 1px solid #eee;
-    border-bottom: 1px solid #ddd;
+    background-color: #f7f7f7; color: #666; font-weight: 600;
+    border-top: 1px solid #eee; border-bottom: 1px solid #ddd;
 }
 
-.meeting-table th, .meeting-table td,
-.application-table th, .application-table td {
+/* ========== meeting-table (기존 레이아웃 유지) ========== */
+.meeting-table { border-collapse: collapse; }
+.meeting-table th, .meeting-table td {
+    padding: 12px 16px; text-align: center; border-bottom: 1px solid #eee;
+}
+.meeting-table tr:hover { background-color: #f9f9f9; }
+
+/* ========== application-table (행 높이 고정 + tr::after 구분선) ========== */
+/* 보더 합치지 말고 간격 0 */
+.application-table { border-collapse: separate; border-spacing: 0; }
+
+/* 모든 셀: 동일한 높이 & 가운데 정렬, 셀 보더 제거 */
+.application-table th,
+.application-table td {
     padding: 12px 16px;
-    text-align: center;
-    border-bottom: 1px solid #eee;
-}
-
-.meeting-table tr:hover,
-.application-table tr:hover {
-    background-color: #f9f9f9;
-}
-
-.application-table td .subtext {
-    font-size: 13px;
-    color: #888;
-    margin-top: 4px;
-}
-
-.action-icon {
-    font-size: 14px;
-    color: #555;
-    cursor: pointer;
-}
-
-.meeting-search-wrapper {
-    position: relative;
-}
-
-.meeting-search-wrapper input {
-    padding: 8px;
-    width: 100%;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-}
-
-.autocomplete-list {
-    position: absolute;
-    top: 36px;
-    width: 100%;
-    border: 1px solid #ccc;
-    background-color: white;
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    max-height: 150px;
-    overflow-y: auto;
-    z-index: 10;
-}
-
-.autocomplete-list li {
-    padding: 8px;
-    cursor: pointer;
-}
-
-.autocomplete-list li:hover {
-    background-color: #f2f2f2;
-}
-
-.pagination {
-    margin-top: 16px;
+    height: 60px;                 /* ← 행 높이 고정 */
+    vertical-align: middle;
+    border: 0;                    /* ← 서브픽셀 분배 방지 */
     text-align: center;
 }
 
-.pagination button {
-    margin: 0 4px;
-    padding: 6px 12px;
-    border: 1px solid #ddd;
-    background-color: white;
-    cursor: pointer;
-    border-radius: 4px;
+/* hover 톤(배경만) */
+.application-table tr:hover { background-color: #f9f9f9; }
+
+/* 행 하단 구분선은 tr 하나에서만 */
+.application-table tbody tr { position: relative; }
+.application-table tbody tr::after {
+    content: "";
+    position: absolute; left: 0; right: 0; bottom: 0;
+    height: 1px; background: #eee; pointer-events: none;
 }
 
-.pagination button.active {
-    background-color: #007bff;
-    color: white;
-    font-weight: bold;
-    border-color: #007bff;
-}
+/* ========== 참여 이력 테이블 전용 ========== */
+/* 표 폭 계산 고정 */
+.participation-table { table-layout: fixed; }
 
-.button {
-    padding: 8px 12px;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: 500;
-    color: white;
-    width: 50px;
-}
+/* 열 폭 */
+.participation-table .col-title { width: auto; }           /* 제목: 남는 폭 전부 */
+.participation-table .col-date { width: 260px; white-space: nowrap; }
+.participation-table .col-actions { width: 96px; text-align: right; }
 
-.edit-button {
-    background-color: #222;
-}
-
-.delete-button {
-    background-color: #e74c3c;
-}
-
-.buttonedit {
-    display: flex;
-    gap: 10px;
-}
-
-/* ---- 서류관리 탭 빨간 점 ---- */
-.application-type-tabs .type-tab {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.application-type-tabs .type-tab .dot {
-    width: 8px;
-    height: 8px;
-    background: #ef4444; /* 빨간 점 */
-    border-radius: 9999px;
-    box-shadow: 0 0 0 2px #fff; /* 탭 글자와 안 겹치게 하이라이트 */
-}
-
-.button:disabled {
-    opacity: .6;
-    cursor: not-allowed;
-    filter: grayscale(30%);
-}
-
-/* ===== 상태 뱃지 (외부 프레임워크 .badge 덮어쓰기) ===== */
-.application-history .badge {
-    padding: 4px 10px;
-    border-radius: 16px;
-    font-size: 13px;
-    font-weight: 500;
-    color: #fff;
-    border: 0;
-}
-
-.application-history .badge.대기 {
-    background-color: #facc15 !important; /* 노랑 */
-    color: #111 !important;
-}
-
-.application-history .badge.승인 {
-    background-color: #22c55e !important; /* 초록 */
-}
-
-.application-history .badge.반려 {
-    background-color: #ef4444 !important; /* 빨강 */
-}
-
-/* ===== 결과/수정/삭제 버튼 상태 ===== */
-.button.result-btn {
-    border: 1px solid #e5e7eb;
-    background: #f3f4f6;
-    color: #6b7280;
-}
-
-.button.result-btn.active { /* 결과 버튼 '활성' = 파랑 */
-    background: #2563eb;
-    border-color: #2563eb;
-    color: #fff;
-}
-
-.button.result-btn:disabled {
-    opacity: .6;
-    cursor: not-allowed;
-    background: #f3f4f6;
-    color: #9ca3af;
-}
-
-/* 수정/삭제 전용 활성 색상 */
-.button.result-btn.edit-active { /* 예정일 때: 수정 = 검정 */
-    background: #111;
-    border-color: #111;
-    color: #fff;
-}
-
-.button.result-btn.delete-active { /* 예정일 때: 삭제 = 빨강 */
-    background: #e74c3c;
-    border-color: #e74c3c;
-    color: #fff;
-}
-
-/* ---- 공통 카드 & 섹션 타이틀 ---- */
-.card {
-    background: #fff;
-    border: 1px solid #e5e7eb;
-    border-radius: 16px;
-    padding: 20px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, .02);
-    margin-bottom: 24px;
-}
-
-.section-title {
-    margin: 0 0 12px;
-    font-size: 18px;
-    font-weight: 700;
-}
-
-/* ---- 상단 유저 카드 (user-card) ---- */
-.user-card {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 24px;
-}
-
-/* 왼쪽: 아바타 + 이름/가입일 */
-.user-card-left {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-}
-
-.avatar {
-    width: 64px;
-    height: 64px;
-    border-radius: 9999px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #fff;
-    font-weight: 800;
-    font-size: 22px;
-}
-
-.user-name {
-    font-size: 18px;
-    font-weight: 700;
-}
-
-.user-sub {
-    color: #6b7280;
-    font-size: 13px;
-    margin-top: 2px;
-}
-
-/* 오른쪽: 입력 필드 + 버튼 */
-.user-card-right {
-    display: flex; /* grid → flex */
-    justify-content: flex-end; /* 오른쪽 끝으로 */
-    align-items: center;
-    gap: 12px;
-    width: 60%;
-    min-width: 520px;
-}
-
-.user-field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-/* 버튼 톤 통일 */
-.btn {
-    padding: 8px 12px;
-    border-radius: 10px;
-    border: 1px solid #e5e7eb;
-    background: #f9fafb;
-    cursor: pointer;
-}
-
-.btn.primary {
-    background: #111;
-    border-color: #111;
-    color: #fff;
-}
-
-.btn.ghost {
-    background: #fff;
-}
-
-/* 날짜는 줄바꿈 없이 회색 톤 */
-.cell-date {
-    white-space: nowrap;
-    color: #6b7280;
-}
-
-/* 우측 '다시보기' 칼럼 */
-.cell-actions {
-    width: 110px;
-    text-align: right;
-}
-
-/* 표 전체 클릭으로 모달을 여니, 링크 자체 클릭 이벤트는 막기 */
-.row-click .btn.link {
-    pointer-events: none;
-}
-
-/* 표 폭 계산을 고정 */
-.participation-table {
-    table-layout: fixed;
-}
-
-/* 칼럼 폭(원하면 수치 조정) */
-.col-title {
-    width: auto;
-}
-
-/* 제목은 남은 폭 전부 */
-.col-date {
-    width: 260px;
-}
-
-/* 날짜 고정폭 */
-.col-actions {
-    width: 110px;
-}
-
-/* 다시보기 고정폭 */
-
-/* 첫 칸: 원형 + 제목 나란히 */
-.cell-meeting {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    text-align: left;
-}
-
+/* 첫 칸: 원형 이니셜 + 제목 */
+.cell-meeting { display: flex; align-items: center; gap: 12px; text-align: left; }
 .avatar-sm {
-    width: 36px;
-    height: 36px;
-    border-radius: 9999px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #fff;
-    font-weight: 800;
-    font-size: 14px;
+    width: 36px; height: 36px; border-radius: 9999px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 800; font-size: 14px;
+}
+.cell-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 날짜/액션 톤 */
+.cell-date { white-space: nowrap; color: #6b7280; }
+.cell-actions { text-align: right; }
+
+/* 행 전체 클릭인데, 내부 링크는 이벤트 막기 */
+.row-click .btn.link { pointer-events: none; }
+
+/* ========== 기타 ========== */
+.application-table td .subtext { font-size: 13px; color: #888; margin-top: 4px; }
+.action-icon { font-size: 14px; color: #555; cursor: pointer; }
+
+.meeting-search-wrapper { position: relative; }
+.meeting-search-wrapper input { padding: 8px; width: 100%; border: 1px solid #ccc; border-radius: 4px; }
+.autocomplete-list {
+    position: absolute; top: 36px; width: 100%;
+    border: 1px solid #ccc; background-color: #fff; list-style: none;
+    padding: 0; margin: 0; max-height: 150px; overflow-y: auto; z-index: 10;
+}
+.autocomplete-list li { padding: 8px; cursor: pointer; }
+.autocomplete-list li:hover { background-color: #f2f2f2; }
+
+/* 페이지네이션 */
+.pagination { margin-top: 16px; text-align: center; }
+.pagination button {
+    margin: 0 4px; padding: 6px 12px; border: 1px solid #ddd; background: #fff; cursor: pointer; border-radius: 4px;
+}
+.pagination button.active { background-color: #007bff; color: #fff; font-weight: bold; border-color: #007bff; }
+
+/* 카드/섹션 타이틀 */
+.card {
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,.02); margin-bottom: 24px;
+}
+.section-title { margin: 0 0 12px; font-size: 18px; font-weight: 700; }
+
+.user-card { display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+.user-card-left { display: flex; align-items: center; gap: 16px; }
+.avatar { width: 64px; height: 64px; border-radius: 9999px; display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 800; font-size: 22px; }
+.user-name { font-size: 18px; font-weight: 700; }
+.user-sub { color: #6b7280; font-size: 13px; margin-top: 2px; }
+
+.user-card-right {
+    display: flex; justify-content: flex-end; align-items: center; gap: 12px;
+    width: 60%; min-width: 520px;
 }
 
-.cell-title {
-    font-weight: 700;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
+.button { padding: 8px 12px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 500; color: #fff; width: 50px; }
+.edit-button { background-color: #222; }
+.delete-button { background-color: #e74c3c; }
+.buttonedit { display: flex; gap: 10px; }
+.button:disabled { opacity: .6; cursor: not-allowed; filter: grayscale(30%); }
 
-/* 날짜/액션 */
-.cell-date {
-    white-space: nowrap;
-    color: #6b7280;
-}
-
-.cell-actions {
-    text-align: right;
-}
-
-/* 행 전체 클릭 → 모달 (링크 자체 이벤트는 막기) */
-.row-click .btn.link {
-    pointer-events: none;
-}
-
-
-/* 두 번째 열: 날짜 */
-.participation-table .col-date {
-    width: 260px;
-    white-space: nowrap;
-}
-
-/* 세 번째 열: 버튼 */
-.participation-table .col-actions {
-    width: 96px;
-    text-align: right;
-}
+/* 결과/수정/삭제 버튼 상태 */
+.button.result-btn { border: 1px solid #e5e7eb; background: #f3f4f6; color: #6b7280; }
+.button.result-btn.active { background: #2563eb; border-color: #2563eb; color: #fff; }
+.button.result-btn:disabled { opacity: .6; cursor: not-allowed; background: #f3f4f6; color: #9ca3af; }
+.button.result-btn.edit-active { background: #111; border-color: #111; color: #fff; }
+.button.result-btn.delete-active { background: #e74c3c; border-color: #e74c3c; color: #fff; }
 
 /* 반응형 */
 @media (max-width: 860px) {
-    .user-card {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
-    .user-card-right {
-        width: 100%;
-        min-width: 0;
-        grid-template-columns:1fr;
-    }
+    .user-card { flex-direction: column; align-items: flex-start; }
+    .user-card-right { width: 100%; min-width: 0; grid-template-columns: 1fr; }
 }
