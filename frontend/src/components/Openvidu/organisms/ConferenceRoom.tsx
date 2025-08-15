@@ -53,33 +53,52 @@ function ConferenceRoom({
   const pushLog = (s: string) =>
     setSseLogs((l) => [s, ...l].slice(0, 50)); 
   const [myShares, setMyShares] = useState<number>(0);
+  const [myVoteInfoByAgenda, setMyVoteInfoByAgenda] =
+  useState<Record<number, { voting: number; splitVoteYn: boolean; votedYn: boolean }>>({});
 
   useEffect(() => {
-      if (!roomId) return;
+    if (!roomId) return;
 
-      const fetchMyShares = async () => {
-        try {
-          const res = await axiosInstance.get(`/v1/agenda/juju/${roomId}`);
-          // API 응답 예시:
-          // {
-          //   memberId: 0,
-          //   meetingId: 0,
-          //   jujuNum: "string",
-          //   stocks: 0,
-          //   voting: 0,
-          //   voice: true,
-          //   name: "string"
-          // }
-          if (res.data && typeof res.data.voting === "number") {
-            setMyShares(res.data.voting);
-          }
-        } catch (err) {
-          console.error("내 보유 주식 조회 실패:", err);
+    const fetchMyShares = async () => {
+      try {
+        const res = await axiosInstance.get(`/v1/agenda/juju/${roomId}`);
+        // 응답: [{ agendaId, voting, splitVoteYn, votedYn, ... }, ...]
+        if (Array.isArray(res.data)) {
+          const map = Object.fromEntries(
+            res.data.map((it: any) => [it.agendaId, {
+              voting: Number(it.voting ?? 0),
+              splitVoteYn: Boolean(it.splitVoteYn),
+              votedYn: Boolean(it.votedYn),
+            }])
+          );
+          setMyVoteInfoByAgenda(map);
+
+          // 현재 선택된 안건(또는 진행 중인 안건)이 있으면 바로 반영
+          const key = (selectedAgenda?.id ?? activeVotingAgendaId) || null;
+          if (key) setMyShares(map[key]?.voting ?? 0);
         }
-      };
+      } catch (err) {
+        console.error("내 보유 주식 조회 실패:", err);
+      }
+    };
 
-      fetchMyShares();
-    }, [roomId]);
+    fetchMyShares();
+  }, [roomId]);
+
+  useEffect(() => {
+    const key = selectedAgenda?.id;
+    if (key) {
+      const mine = myVoteInfoByAgenda[key];
+      if (mine) setMyShares(mine.voting);
+    }
+  }, [selectedAgenda, myVoteInfoByAgenda]);
+
+  const openVoteModal = (ag: AgendaUI) => {
+    const mine = myVoteInfoByAgenda[ag.id];
+    setMyShares(mine?.voting ?? 0);
+    setSelectedAgenda(ag);
+    setVoteModalOpen(true);
+  };
 
   // 안건/상태 초기 로드
   // useEffect(() => {
@@ -232,7 +251,6 @@ function ConferenceRoom({
     }
   };
 
-  const openVoteModal = (ag: AgendaUI) => { setSelectedAgenda(ag); setVoteModalOpen(true); };
   const submitVote = async (agendaId: number, voteData: { 찬성: number; 반대: number; 기권: number }) => {
     try {
       // TODO: 실제 투표 제출 API
