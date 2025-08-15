@@ -1,6 +1,6 @@
-// src/pages/OpenviduRoom.tsx
-import { useState, useEffect, useMemo } from "react";
-import { useParams, useLocation, Navigate, useNavigate } from "react-router-dom";
+// OpenviduRoom.tsx
+import { useState, useEffect, useMemo, useCallback } from "react";
+import { useParams, useLocation, Navigate } from "react-router-dom";
 import {
   LocalVideoTrack,
   RemoteVideoTrack,
@@ -8,47 +8,108 @@ import {
   Room,
   RoomEvent,
 } from "livekit-client";
+import axiosInstance from "../hooks/axiosInstance";
 import AdminDashboard from "../components/Openvidu/organisms/AdminDashboard";
 import ConferenceRoom from "../components/Openvidu/organisms/ConferenceRoom";
-import axiosInstance from "../hooks/axiosInstance";
 
 const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
-const BYPASS = import.meta.env.VITE_AUTH_BYPASS === "true";
 
-// .env에 VITE_LIVEKIT_URL이 있으면 우선 사용
-const LIVEKIT_URL: string =
-  (import.meta as any).env?.VITE_LIVEKIT_URL || "wss://i13b109.p.ssafy.io/openvidu/";
+let LIVEKIT_URL =  "wss://i13b109.p.ssafy.io/openvidu/"; // 실제 주소로 바꾸세요
+
+// let APPLICATION_SERVER_URL = "https://i13b109.p.ssafy.io/call/"; // 테스트용 dummy
+// let LIVEKIT_URL = ""; // 실제 주소로 바꾸세요
+// let APPLICATION_SERVER_URL = ""; // 테스트용 dummy
+// configureUrls();
+
+// function configureUrls() {
+//   // If APPLICATION_SERVER_URL is not configured, use default value from OpenVidu Local deployment
+//   if (!APPLICATION_SERVER_URL) {
+//     if (window.location.hostname === "localhost") {
+//       APPLICATION_SERVER_URL = "http://localhost:6080/";
+//     } else {
+//       APPLICATION_SERVER_URL = "https://" + window.location.hostname + ":6443/";
+//     }
+//   }
+
+//   // If LIVEKIT_URL is not configured, use default value from OpenVidu Local deployment
+//   if (!LIVEKIT_URL) {
+//     if (window.location.hostname === "localhost") {
+//       LIVEKIT_URL = "ws://localhost:7880/";
+//     } else {
+//       LIVEKIT_URL = "wss://" + window.location.hostname + ":7443/";
+//     }
+//   }
+// }
 
 type JoinPayload = {
   roomId: number;
   roomName: string;
   userId: number;
   displayName: string;
-  userType: "ADMIN" | "USER" | string;
+  userType: "ADMIN" | "USER";
   livekitToken: string;
-  participantIdentity: string;
+  participantIdentity: string; // "admin" or "user-42"
 };
 
+type VoteStatus = "대기중" | "진행중" | "완료";
+type VoteType = "보통결의" | "특별결의";
+
+
+type ApiAgenda = {
+  id: number;
+  meetingId: number;
+  title: string;
+  description: string;
+  type: VoteType;
+};
+
+type AgendaUI = {
+  id: number;
+  title: string;
+  description: string;
+  voteType: VoteType;
+  status: VoteStatus;
+};
+
+
+
 function OpenViduRoom() {
-  // ===== URL/라우팅 =====
   const params = useParams<Record<string, string | undefined>>();
   const urlRoomId = params.roomId ?? params.meetingId ?? params.meetingIdNum;
   const location = useLocation() as { state?: { join?: JoinPayload } };
-  const navigate = useNavigate();
 
-  // ===== 초기 join 정보 복구 =====
-  const initialSaved = useMemo(() => {
+  // 1) 라우팅 state 우선, 없으면 sessionStorage 백업 복구
+  const saved = useMemo(() => {
     if (location.state?.join) return location.state.join;
     const raw = sessionStorage.getItem("meeting.join");
+
     return raw ? (JSON.parse(raw) as JoinPayload) : undefined;
   }, [location.state]);
 
-  // ===== 모든 훅은 조건부 return 이전에 선언해야 함! =====
-  // join 상태
-  const [savedState, setSavedState] = useState<JoinPayload | undefined>(initialSaved);
-  const [loading, setLoading] = useState(!initialSaved);
+  const toKoStatus = (s?: string): VoteStatus => {
+  switch ((s ?? "").toLowerCase()) {
+    case "idle":     return "대기중";
+    case "started":  return "진행중";
+    case "ended":    return "완료";
+    default:         return "대기중";
+  }
+};
 
-  // 라이브킷/화면 상태
+
+  // 2) 가드: join 정보 없거나, URL meetingId와 불일치 → 상세로 리디렉트
+  if (!saved || String(saved.roomId) !== String(urlRoomId)) {
+    return <Navigate to={`/schedule/detail/${urlRoomId ?? ""}`} replace />;
+  }
+
+  // 3) saved 정보에서 파생
+  const role: "관리자" | "참가자" =
+    saved.userType === "ADMIN" ? "관리자" : "참가자";
+  const participantName = saved.displayName;
+  const roomName = saved.roomName;
+  const roomId = saved.roomId;
+  const userId = saved.userId;
+
+  // 4) 상태
   const [room, setRoom] = useState<Room>();
   const [localTrack, setLocalTrack] = useState<LocalVideoTrack>();
   const [remoteAdminTrack, setRemoteAdminTrack] = useState<RemoteVideoTrack>();
@@ -58,156 +119,104 @@ function OpenViduRoom() {
   const [speakingRequests, setSpeakingRequests] = useState<string[]>([]);
   const [approvedSpeakers, setApprovedSpeakers] = useState<string[]>([]);
   const [isRecording, setIsRecording] = useState(false);
-  const [agendaData, setAgendaData] = useState([
-    {
-      id: 1,
-      title: "제1호 안건: 2024년 재무제표 승인",
-      description: "2024년 사업연도 재무제표를 승인하는 안건입니다.",
-      status: "대기중" as "대기중" | "진행중" | "완료",
-      voteType: "보통결의" as "보통결의" | "특별결의",
-    },
-    {
-      id: 2,
-      title: "제2호 안건: 이사 선임",
-      description: "신규 이사 3명을 선임하는 안건입니다.",
-      status: "대기중" as "대기중" | "진행중" | "완료",
-      voteType: "보통결의" as "보통결의" | "특별결의",
-    },
-    {
-      id: 3,
-      title: "제3호 안건: 정관 변경",
-      description: "회사의 정관 일부를 개정하는 안건입니다.",
-      status: "대기중" as "대기중" | "진행중" | "완료",
-      voteType: "특별결의" as "보통결의" | "특별결의",
-    },
-  ]);
+  const [agendaData, setAgendaData] = useState<AgendaUI[]>([]);
 
-  // ===== 자동 join (BYPASS 지원) =====
-  useEffect(() => {
-    let cancelled = false;
-    if (!urlRoomId) return;
+  const fetchAgendasAndStatus = useCallback(async () => {
+  try {
+    // 1) 안건 목록
+    const { data } = await axiosInstance.get<ApiAgenda[]>(
+      `/v1/agenda/meeting/${roomId}`
+    );
 
-    // BYPASS: 가짜 join 정보로 즉시 통과 (미디어 연결은 다음 useEffect에서 스킵)
-    if (BYPASS) {
-      const mock: JoinPayload = {
-        roomId: Number(urlRoomId),
-        roomName: `DEV-ROOM-${urlRoomId}`,
-        userId: 99999,
-        displayName: "dev-user",
-        userType: "ADMIN", // 필요시 "USER"로 변경하며 테스트 가능
-        livekitToken: "",
-        participantIdentity: "dev-admin",
-      };
-      sessionStorage.setItem("meeting.join", JSON.stringify(mock));
-      if (!cancelled) {
-        setSavedState(mock);
-        setLoading(false);
-      }
-      return () => {
-        cancelled = true;
-      };
-    }
+    const base: AgendaUI[] = (Array.isArray(data) ? data : []).map(a => ({
+      id: a.id,
+      title: a.title,
+      description: a.description,
+      voteType: a.type,
+      status: "대기중", // 우선 기본값
+    }));
 
-    // 운영: 이미 일치하는 join 정보가 있으면 스킵
-    if (savedState && String(savedState.roomId) === String(urlRoomId)) {
-      setLoading(false);
+    if (base.length === 0) {
+      setAgendaData([]);
       return;
     }
 
-    (async () => {
-      try {
-        setLoading(true);
-        const { data } = await axiosInstance.post(`/v1/room/${urlRoomId}/join`);
-        if (cancelled) return;
-        sessionStorage.setItem("meeting.join", JSON.stringify(data));
-        setSavedState(data as JoinPayload);
-      } catch (err: any) {
-        if (cancelled) return;
-        const status = err?.response?.status;
-        if (status === 401) {
-          const redirect = encodeURIComponent(`/meeting/room/${urlRoomId}`);
-          navigate(`/login?redirect=${redirect}`, { replace: true });
-          return;
+    // 2) 각 안건의 현재 상태를 /v1/poll/state/{agendaId} 로 병렬 조회
+    const pairs = await Promise.all(
+      base.map(async (ag) => {
+        try {
+          const { data } = await axiosInstance.get<{ status?: string }>(
+            `/v1/poll/state/${ag.id}`
+          );
+          return [ag.id, toKoStatus(data?.status)] as [number, VoteStatus];
+        } catch {
+          return [ag.id, "대기중"] as [number, VoteStatus];
         }
-        if (status === 403) {
-          const redirect = encodeURIComponent(`/meeting/room/${urlRoomId}`);
-          navigate(`/verifyIdentity?meetingId=${urlRoomId}&redirect=${redirect}`, { replace: true });
-          return;
-        }
-        alert("회의장 입장에 실패했습니다.");
-        navigate(`/schedule/detail/${urlRoomId}`, { replace: true });
-      } finally {
-        setLoading(false);
-      }
-    })();
+      })
+    );
 
-    return () => {
-      cancelled = true;
-    };
-  }, [savedState, urlRoomId, navigate]);
+    const statusMap = Object.fromEntries(pairs) as Record<number, VoteStatus>;
 
-  // ===== LiveKit 연결 =====
+    // 3) 병합
+    setAgendaData(base.map(ag => ({
+      ...ag,
+      status: statusMap[ag.id] ?? "대기중",
+    })));
+  } catch (e) {
+    console.error("[OpenViduRoom] 안건/상태 초기화 실패:", e);
+    setAgendaData([]);
+  }
+}, [roomId]);
+
+useEffect(() => {
+  fetchAgendasAndStatus();
+}, [fetchAgendasAndStatus]);
+
+
+  // 5) 접속: saved.token으로 자동 연결 + 이벤트 리스너
   useEffect(() => {
-    // BYPASS: 실제 미디어 연결 없이 빈 Room만 생성해 UI 구동
-    if (BYPASS) {
-      const r = new Room();
-      setRoom(r);
-      return () => {
-        r.disconnect();
-      };
-    }
-
-    if (!savedState) return;
-
     const r = new Room();
     setRoom(r);
-
-    const onTrackSubscribed = (
-      track: any,
-      publication: RemoteTrackPublication,
-      participant: any
-    ) => {
+    const onTrackSubscribed = (track: any, publication: RemoteTrackPublication, participant: any) => {
+      // dedupe by trackSid
       setRemoteTracks((prev) =>
         prev.some((t) => t.trackPublication.trackSid === publication.trackSid)
           ? prev
-          : [
-              ...prev,
-              {
-                trackPublication: publication,
-                participantIdentity: participant.identity,
-              },
-            ]
+          : [...prev, { trackPublication: publication, participantIdentity: participant.identity }]
       );
-      if (track?.kind === "video" && savedState.userType === "USER") {
+      // 참가자 화면에서 관리자 비디오만 별도 바인딩
+
+   
+
+      if (track?.kind === "video" && saved.userType === "USER") {
         setRemoteAdminTrack(track as RemoteVideoTrack);
       }
     };
 
-    const onTrackUnsubscribed = (
-      _track: any,
-      publication: RemoteTrackPublication
-    ) => {
+    const onTrackUnsubscribed = (_track: any, publication: RemoteTrackPublication, participant: any) => {
       setRemoteTracks((prev) =>
         prev.filter((t) => t.trackPublication.trackSid !== publication.trackSid)
       );
-      if (_track?.kind === "video" && savedState.userType === "USER") {
+      if (_track?.kind === "video" && saved.userType === "USER") {
         setRemoteAdminTrack(undefined);
       }
     };
 
     (async () => {
       try {
+        const url = (import.meta as any).env?.VITE_LIVEKIT_URL || LIVEKIT_URL;
+
         r.on(RoomEvent.TrackSubscribed, onTrackSubscribed);
         r.on(RoomEvent.TrackUnsubscribed, onTrackUnsubscribed);
         r.on(RoomEvent.RecordingStatusChanged, setIsRecording);
 
-        await r.connect(LIVEKIT_URL, savedState.livekitToken);
+        await r.connect(url, saved.livekitToken);
 
         // 초기 스캔: 이미 구독된 관리자 트랙 찾아 연결
         r.remoteParticipants.forEach((p) => {
           p.trackPublications.forEach((pub: RemoteTrackPublication) => {
             const tr = pub.track;
-            if (pub?.kind === "video" && savedState.userType === "USER") {
+            if (pub?.kind === "video" && saved.userType === "USER") {
               setRemoteAdminTrack(tr as RemoteVideoTrack);
             }
           });
@@ -224,27 +233,16 @@ function OpenViduRoom() {
       r.off(RoomEvent.RecordingStatusChanged, setIsRecording);
       r.disconnect();
     };
-  }, [savedState?.livekitToken, savedState?.userType]);
+  // saved.token/role이 바뀔 일은 거의 없지만, 안전하게 의존성 포함
+  }, [saved.livekitToken, role]);
 
-  // ===== 파생 값 =====
-  const role: "관리자" | "참가자" =
-    savedState?.userType === "ADMIN" ? "관리자" : "참가자";
-  const participantName = savedState?.displayName ?? "";
-  const roomName = savedState?.roomName ?? "";
-  const roomId = savedState?.roomId ?? 0;
-  const userId = savedState?.userId ?? 0;
+  // 6) 로딩
+  if (!room) return <div>입장 중…</div>;
 
-  // ===== 가드/로딩 (모든 훅 선언 이후에만 return) =====
-  if (loading) return <div>입장 중…</div>;
-
-  if (!savedState || String(savedState.roomId) !== String(urlRoomId)) {
-    return <Navigate to={`/schedule/detail/${urlRoomId ?? ""}`} replace />;
-  }
-
-  // ===== 역할 분기 렌더 =====
+  // 7) 역할 분기 렌더
   return role === "관리자" ? (
     <AdminDashboard
-      room={room!}
+      room={room}
       participantName={participantName}
       localTrack={localTrack}
       setLocalTrack={setLocalTrack}
@@ -258,11 +256,11 @@ function OpenViduRoom() {
       setAgendaData={setAgendaData}
       isRecording={isRecording}
       setIsRecording={setIsRecording}
-      roomId={roomId}
+      roomId = {roomId}
     />
   ) : (
     <ConferenceRoom
-      room={room!}
+      room={room}
       participantName={participantName}
       remoteAdminTrack={remoteAdminTrack}
       speakingRequests={speakingRequests}
@@ -272,7 +270,7 @@ function OpenViduRoom() {
       setRoom={setRoom}
       agendaData={agendaData}
       setAgendaData={setAgendaData}
-      roomId={roomId}
+      roomId={saved.roomId}   // saved에서 일관되게 사용
       userId={userId}
     />
   );
