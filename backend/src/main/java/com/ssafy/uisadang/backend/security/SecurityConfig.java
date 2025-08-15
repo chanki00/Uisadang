@@ -38,6 +38,7 @@ public class SecurityConfig {
             "/error",
             "/auth/login/kakao",
             "/auth/kakao/callback",
+            "/livekit/webhook",
             // "/**",
             "/swagger-ui/**",
             "/v3/api-docs/**",
