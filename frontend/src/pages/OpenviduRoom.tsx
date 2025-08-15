@@ -209,13 +209,8 @@ useEffect(() => {
         r.on(RoomEvent.TrackSubscribed, onTrackSubscribed);
         r.on(RoomEvent.TrackUnsubscribed, onTrackUnsubscribed);
         r.on(RoomEvent.RecordingStatusChanged, setIsRecording);
-        r.on(RoomEvent.SignalConnected, () => console.log("✅ signal connected"));
-        r.on(RoomEvent.ConnectionStateChanged, (s) => console.log("room state:", s));
-        r.on(RoomEvent.Disconnected, (reason) => console.log("❌ disconnected:", reason));
 
-        await r.connect(url, saved.livekitToken, {
-          rtcConfig: { iceTransportPolicy: "relay" }
-        });
+        await r.connect(url, saved.livekitToken);
 
         // 초기 스캔: 이미 구독된 관리자 트랙 찾아 연결
         r.remoteParticipants.forEach((p) => {
