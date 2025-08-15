@@ -9,6 +9,7 @@ import {
   RoomEvent,
 } from "livekit-client";
 import axiosInstance from "../hooks/axiosInstance";
+import { getMeetingMeta, MeetingMeta } from "../api/meeting";
 import AdminDashboard from "../components/Openvidu/organisms/AdminDashboard";
 import ConferenceRoom from "../components/Openvidu/organisms/ConferenceRoom";
 
@@ -120,6 +121,22 @@ function OpenViduRoom() {
   const [approvedSpeakers, setApprovedSpeakers] = useState<string[]>([]);
   const [isRecording, setIsRecording] = useState(false);
   const [agendaData, setAgendaData] = useState<AgendaUI[]>([]);
+  const [meetingMeta, setMeetingMeta] = useState<MeetingMeta | null>(null);
+
+  // ✅ roomId(=meetingId)로 총회정보 조회
+  useEffect(() => {
+    if (!roomId) return;
+    (async () => {
+      try {
+        const meta = await getMeetingMeta(roomId);
+        console.log(meta);
+        setMeetingMeta(meta);
+      } catch (e) {
+        console.error("회의 메타 조회 실패:", e);
+        // setMeetingMeta({ id: roomId, totalStocks: 0 });
+      }
+    })();
+  }, [roomId]);
 
   const fetchAgendasAndStatus = useCallback(async () => {
   try {
@@ -257,6 +274,7 @@ useEffect(() => {
       isRecording={isRecording}
       setIsRecording={setIsRecording}
       roomId = {roomId}
+      meetingMeta = {meetingMeta}
     />
   ) : (
     <ConferenceRoom
@@ -272,6 +290,7 @@ useEffect(() => {
       setAgendaData={setAgendaData}
       roomId={saved.roomId}   // saved에서 일관되게 사용
       userId={userId}
+      meetingMeta = {meetingMeta}
     />
   );
 }

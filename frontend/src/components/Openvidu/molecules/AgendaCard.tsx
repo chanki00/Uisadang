@@ -26,6 +26,8 @@ interface Props {
   onStartVote?: () => void;
   onEndVote?: () => void;
   controlsDisabled?: boolean;
+  voted?:boolean;
+  voteButtonLabel?:string;
 }
 
 const AgendaCard = ({
@@ -48,7 +50,9 @@ const AgendaCard = ({
   mode,
   onStartVote,
   onEndVote,
-  controlsDisabled
+  controlsDisabled,
+  voted,
+  voteButtonLabel
 }: Props) => {
   const [isOpen, setIsOpen] = useState(false);
   const isWaiting = status === '대기중';
@@ -85,7 +89,9 @@ const AgendaCard = ({
               {status === "진행중" && (
                 <div>
                   <p>정족수 현황: {quorumStatus ?? 0}% 충족</p>
-                  <button onClick={handleVote}>투표하기</button>
+                  <button onClick={handleVote} disabled={!!voted}>
+                    {voteButtonLabel ?? "투표하기"}
+                  </button>
                   {isDelegate && (
                     <button
                       onClick={handleProxyVote}
