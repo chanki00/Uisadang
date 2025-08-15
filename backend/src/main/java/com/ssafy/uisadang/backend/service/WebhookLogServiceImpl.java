@@ -40,14 +40,14 @@ public class WebhookLogServiceImpl implements WebhookLogService {
             case "room_created":
                 // 회의록이 처음 생성될 때 시작 시간과 상태를 기록합니다.
                 logger.info("[회의 시작] 새로운 회의록을 생성하고 시작 시간을 기록합니다. 회의명: '{}'", roomName);
-                meetingLog.setCreatedAt(payload.getCreatedAt());
+                meetingLog.setCreatedAt(payload.getCreatedAt().getSeconds());
                 meetingLog.setStatus("진행중");
                 break;
 
             case "room_finished":
                 // 회의가 종료되면 종료 시간과 상태를 업데이트합니다.
                 logger.info("[회의 종료] 회의가 종료되었습니다. 회의명: '{}'", roomName);
-                meetingLog.setFinishedAt(payload.getCreatedAt());
+                meetingLog.setFinishedAt(payload.getCreatedAt().getSeconds());
                 meetingLog.setStatus("종료");
                 break;
 
@@ -56,7 +56,7 @@ public class WebhookLogServiceImpl implements WebhookLogService {
                 logger.info("[참석자 입장] '{}'님이 '{}' 회의에 입장했습니다.", participantId, roomName);
                 MeetingLog.ParticipantHistory newParticipant = MeetingLog.ParticipantHistory.builder()
                         .identity(participantId)
-                        .joinedAt(payload.getCreatedAt())
+                        .joinedAt(payload.getCreatedAt().getSeconds())
                         .build();
                 meetingLog.getParticipants().add(newParticipant);
                 break;
@@ -68,7 +68,7 @@ public class WebhookLogServiceImpl implements WebhookLogService {
                 meetingLog.getParticipants().stream()
                         .filter(p -> p.getIdentity().equals(participantId) && p.getLeftAt() == null)
                         .findFirst()
-                        .ifPresent(p -> p.setLeftAt(payload.getCreatedAt()));
+                        .ifPresent(p -> p.setLeftAt(payload.getCreatedAt().getSeconds()));
                 break;
 
             case "track_published":
@@ -80,7 +80,7 @@ public class WebhookLogServiceImpl implements WebhookLogService {
                         .event(payload.getEvent())
                         .participantIdentity(participantId)
                         .trackSource(payload.getTrack() != null ? payload.getTrack().getSource() : "UNKNOWN")
-                        .timestamp(payload.getCreatedAt())
+                        .timestamp(payload.getCreatedAt().getSeconds())
                         .build();
                 meetingLog.getEventTimeline().add(event);
                 break;
