@@ -331,3 +331,63 @@ input {
     border-color: #e74c3c;
     color: #fff;
 }
+
+/* ---- 공통 카드 & 섹션 타이틀 ---- */
+.card{
+    background:#fff;
+    border:1px solid #e5e7eb;
+    border-radius:16px;
+    padding:20px;
+    box-shadow:0 2px 4px rgba(0,0,0,.02);
+    margin-bottom:24px;
+}
+.section-title{
+    margin:0 0 12px;
+    font-size:18px;
+    font-weight:700;
+}
+
+/* ---- 상단 유저 카드 (user-card) ---- */
+.user-card{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:24px;
+}
+
+/* 왼쪽: 아바타 + 이름/가입일 */
+.user-card-left{
+    display:flex;
+    align-items:center;
+    gap:16px;
+}
+.avatar{
+    width:64px; height:64px;
+    border-radius:9999px;
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-weight:800; font-size:22px;
+}
+.user-name{ font-size:18px; font-weight:700; }
+.user-sub{ color:#6b7280; font-size:13px; margin-top:2px; }
+
+/* 오른쪽: 입력 필드 + 버튼 */
+.user-card-right{
+    display: flex;                 /* grid → flex */
+    justify-content: flex-end;     /* 오른쪽 끝으로 */
+    align-items: center;
+    gap: 12px;
+    width: 60%;
+    min-width: 520px;
+}
+.user-field{ display:flex; flex-direction:column; gap:6px; }
+
+/* 버튼 톤 통일 */
+.btn{ padding:8px 12px; border-radius:10px; border:1px solid #e5e7eb; background:#f9fafb; cursor:pointer; }
+.btn.primary{ background:#111; border-color:#111; color:#fff; }
+.btn.ghost{ background:#fff; }
+
+/* 반응형 */
+@media (max-width: 860px){
+    .user-card{ flex-direction:column; align-items:flex-start; }
+    .user-card-right{ width:100%; min-width:0; grid-template-columns:1fr; }
+}
