@@ -265,14 +265,11 @@ const AdminMypage: React.FC = () => {
         onApprove: () => Promise<any> | void;
         onReject: (reason: string) => Promise<any> | void;
         defaultReason?: string;
-    }> = ({pending, onApprove, onReject, defaultReason = ''}) => {
+    }> = ({ pending, onApprove, onReject, defaultReason = '' }) => {
         const [reason, setReason] = useState(defaultReason);
         const [loading, setLoading] = useState(false);
 
-        useEffect(() => {
-            setReason(defaultReason ?? '');
-        }, [defaultReason]);
-
+        useEffect(() => setReason(defaultReason ?? ''), [defaultReason]);
         if (!pending) return null;
 
         const doApprove = async () => {
@@ -285,6 +282,7 @@ const AdminMypage: React.FC = () => {
                 setLoading(false);
             }
         };
+
         const doReject = async () => {
             if (loading) return;
             if (!reason.trim()) {
@@ -301,20 +299,19 @@ const AdminMypage: React.FC = () => {
         };
 
         return (
-            <div style={{marginTop: 12}}>
-                <label><strong>반려 사유</strong></label>
+            <div className="approve-panel">
+                <label className="approve-label">반려 사유</label>
                 <textarea
+                    className="approve-textarea"
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
-                    rows={3}
-                    style={{width: '100%', marginTop: 6}}
                     placeholder="반려 시 사유를 입력하세요"
                 />
-                <div style={{display: 'flex', gap: 8, marginTop: 12}}>
-                    <button className="button edit-button" onClick={doApprove} disabled={loading}>
+                <div className="approve-actions">
+                    <button className="button result-btn edit-active" onClick={doApprove} disabled={loading}>
                         {loading ? '처리중...' : '승인'}
                     </button>
-                    <button className="button delete-button" onClick={doReject} disabled={loading}>
+                    <button className="button result-btn delete-active" onClick={doReject} disabled={loading}>
                         {loading ? '처리중...' : '반려'}
                     </button>
                 </div>
