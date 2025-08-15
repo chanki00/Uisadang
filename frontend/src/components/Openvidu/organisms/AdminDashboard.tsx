@@ -150,7 +150,7 @@ function AdminDashboard({
           await fetchSpeakingRequests();
         }
 
-        if (msg.type === "queue-remove" && Number(msgRoomId) === Number(roomId)) {
+        if (msg.type === "queue-remove") {
           setSpeakingRequests(prev => prev.filter(n => n !== msg.participant));
           await fetchSpeakingRequests();
         }
@@ -178,7 +178,7 @@ function AdminDashboard({
 
         if (room && (status === "승인" || status === "종료")) {
           const payload = status === "승인"
-            ? { type: "speech-approved", participant: displayName, meetingId: Number(roomId) }
+            ? { type: "speech-approved", participant: displayName }
             : { type: "speech-ended", participant: displayName };
           await room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify(payload)), { reliable: true });
         }
@@ -188,7 +188,7 @@ function AdminDashboard({
           setSpeakingRequests(prev => prev.filter(n => n !== displayName));
           if (room) {
             await room.localParticipant.publishData(
-              new TextEncoder().encode(JSON.stringify({ type: "queue-remove", participant: displayName, meetingId: Number(roomId) })),
+              new TextEncoder().encode(JSON.stringify({ type: "queue-remove", participant: displayName })),
               { reliable: true }
             );
           }

@@ -7,7 +7,6 @@ import VideoComponent from "../molecules/VideoComponent";
 import AudioComponent from "../molecules/AudioComponent";
 import AgendaCard from "../molecules/AgendaCard";
 import VoteModal from "../molecules/VoteModal";
-import VoteResult from "../molecules/VoteResult";
 import FlipVideo from "../atoms/FoldVideo";
 import "./ConferenceRoom.css";
 
@@ -16,7 +15,9 @@ const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
 type VoteStatus = "대기중" | "진행중" | "완료";
 type VoteType = "보통결의" | "특별결의";
 
+type ApiAgenda = { id: number; roomId: number; title: string; description: string; type: VoteType };
 type AgendaUI = { id: number; title: string; description: string; voteType: VoteType; status: VoteStatus };
+type VoteStatusMap = Record<number, VoteStatus>;
 
 type SpeakingRequest = {
   id: number;
@@ -46,40 +47,12 @@ function ConferenceRoom({
   const [activeTab, setActiveTab] = useState<"전체" | VoteStatus>("전체");
   const [localAudioTrack, setLocalAudioTrack] = useState<LocalAudioTrack>();
   const [isVoteModalOpen, setVoteModalOpen] = useState(false);
-  const [isVoteResultOpen, setVoteResultOpen] = useState(false);
   const [selectedAgenda, setSelectedAgenda] = useState<AgendaUI | null>(null);
   const [activeVotingAgendaId, setActiveVotingAgendaId] = useState<number | null>(null);
+  const myShares = Number(localStorage.getItem("myShares") ?? 0);
   const [sseLogs, setSseLogs] = useState<string[]>([]);
   const pushLog = (s: string) =>
     setSseLogs((l) => [s, ...l].slice(0, 50)); 
-  const [myShares, setMyShares] = useState<number>(0);
-
-  useEffect(() => {
-      if (!roomId) return;
-
-      const fetchMyShares = async () => {
-        try {
-          const res = await axiosInstance.get(`/v1/meeting/juju/${roomId}`);
-          // API 응답 예시:
-          // {
-          //   memberId: 0,
-          //   meetingId: 0,
-          //   jujuNum: "string",
-          //   stocks: 0,
-          //   voting: 0,
-          //   voice: true,
-          //   name: "string"
-          // }
-          if (res.data && typeof res.data.stocks === "number") {
-            setMyShares(res.data.stocks);
-          }
-        } catch (err) {
-          console.error("내 보유 주식 조회 실패:", err);
-        }
-      };
-
-      fetchMyShares();
-    }, [roomId]);
 
   // 안건/상태 초기 로드
   // useEffect(() => {
@@ -220,7 +193,7 @@ function ConferenceRoom({
     if (!roomId) return;
     setSpeakingRequests(prev => (prev.includes(participantName) ? prev : [...prev, participantName]));
     await room?.localParticipant.publishData(
-      new TextEncoder().encode(JSON.stringify({ type: "speaking-request", participant: participantName, time: new Date().toISOString(), roomId })),
+      new TextEncoder().encode(JSON.stringify({ type: "speaking-request", participant: participantName, time: new Date().toISOString() })),
       { reliable: true }
     );
     try {
@@ -315,27 +288,13 @@ function ConferenceRoom({
 
       {isVoteModalOpen && selectedAgenda && (
         <VoteModal
-          title = {selectedAgenda.title}
-          description = {selectedAgenda.description}
           totalShares={myShares}
           isUninomial={selectedAgenda.voteType === "특별결의"}
           onSubmit={(vote) => submitVote(selectedAgenda.id, vote)}
           onClose={() => setVoteModalOpen(false)}
         />
       )}
-      {isVoteResultOpen && selectedAgenda && (
-        <VoteResult
-          title={selectedAgenda.title}
-          voteStats={{ 찬성: 0, 반대: 0, 기권: 0, total: 0 }} // TODO: 결과 API로 교체
-          detail={{
-            totalShares: myShares,
-            participationRate: 0,
-            quorumType: selectedAgenda.voteType,
-            voteEndTime: new Date().toLocaleString(),
-          }}
-          onClose={() => setVoteResultOpen(false)}
-        />
-      )}
+      {/* 결과공개 UI/모달 제거 */}
     </div>
   );
 }

@@ -25,6 +25,8 @@ interface Props {
   resultRevealed?: boolean;
   onStartVote?: () => void;
   onEndVote?: () => void;
+  onRevealResults?: () => void;
+  onHideResults?: () => void;
   controlsDisabled?: boolean;
 }
 
@@ -46,9 +48,12 @@ const AgendaCard = ({
 
   // ⬇️ 관리자용 props를 추가로 구조분해 (기존 동작 변경 없음)
   mode,
+  resultRevealed,
   onStartVote,
   onEndVote,
-  controlsDisabled
+  onRevealResults,
+  onHideResults,
+  controlsDisabled,
 }: Props) => {
   const [isOpen, setIsOpen] = useState(false);
   const isWaiting = status === '대기중';
@@ -133,13 +138,13 @@ const AgendaCard = ({
             >
               <button
                 onClick={onStartVote}
-                disabled={!isWaiting}
+                disabled={!!controlsDisabled || !isWaiting}
               >
                 투표 시작
               </button>
               <button
                 onClick={onEndVote}
-                disabled={!isVoting}
+                disabled={!!controlsDisabled || !isVoting}
               >
                 투표 종료
               </button>
@@ -152,12 +157,24 @@ const AgendaCard = ({
                   alignSelf: "stretch"
                 }}
               />
-              <button 
-                onClick={openResultModal}
-                disabled={!isFinished}
+
+              {resultRevealed ? (
+                <button
+                  onClick={onHideResults}
+                  disabled={!!controlsDisabled}
                 >
-                  결과 보기
+                  결과 숨기기
                 </button>
+              ) : (
+                <button
+                  onClick={onRevealResults}
+                  disabled={!!controlsDisabled || !isFinished}
+                >
+                  결과 공개
+                </button>
+              )}
+
+              <button onClick={openResultModal}>결과 보기</button>
             </div>
           )}
         </>

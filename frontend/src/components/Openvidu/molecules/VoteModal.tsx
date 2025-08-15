@@ -11,29 +11,6 @@ interface VoteFormData {
 }
 
 interface VoteModalProps {
-<<<<<<< HEAD
-  title: string;
-  description: string;
-  totalShares: number;
-  isUninomial: boolean; // false = 통일, true = 불통일
-  onClose: () => void;
-  onSubmit: (voteData: VoteFormData) => void;
-}
-
-const VoteModal: React.FC<VoteModalProps> = ({
-  title,
-  description,
-  totalShares,
-  isUninomial,
-  onClose,
-  onSubmit,
-}) => {
-  type OptionType = '찬성' | '반대' | '기권';
-  const [selectedOption, setSelectedOption] = useState<OptionType | null>(null);
-  const [manualVotes, setManualVotes] = useState<VoteFormData>({ 찬성: 0, 반대: 0, 기권: 0 });
-  const [error, setError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
-=======
     totalShares: number;
     isUninomial: boolean; // false = 통일, true = 불통일
     onClose: () => void;
@@ -51,7 +28,6 @@ const VoteModal: React.FC<VoteModalProps> = ({
     const [manualVotes, setManualVotes] = useState<VoteFormData>({찬성: 0, 반대: 0, 기권: 0});
     const [error, setError] = useState<string | null>(null);
     const [submitting, setSubmitting] = useState(false);
->>>>>>> dev
 
     // ✅ 공통: meetingId/agendaId/memberId 해석(상위/전역에서 세팅해 둔다고 가정)
     function resolveIds() {
@@ -158,46 +134,6 @@ const VoteModal: React.FC<VoteModalProps> = ({
         }
     };
 
-<<<<<<< HEAD
-  return (
-    <Modal onClose={onClose} className="modal-small">
-      <div className="vote-modal-container">
-        <div className="vote-modal-header">
-          <div className="vote-modal-title">{title}</div>
-          <div className="vote-modal-badge">{isUninomial ? '불통일 투표' : '통일 투표'}</div>
-        </div>
-
-        <div className="vote-content-box">
-          {description}
-        </div>
-
-        <div className="vote-shares-box">
-          보유 주식 수 <strong>{totalShares}주</strong>
-        </div>
-
-        {/* 🔽 통일 투표 */}
-        {!isUninomial ? (
-          <>
-            <div className="vote-select-buttons">
-              {(['찬성', '반대', '기권'] as OptionType[]).map((option) => (
-                <button
-                  key={option}
-                  className={`vote-option-btn ${selectedOption === option ? 'selected' : ''}`}
-                  onClick={() => setSelectedOption(option)}
-                  type="button"
-                >
-                  {option}
-                </button>
-              ))}
-            </div>
-
-            {selectedOption && (
-              <div className="vote-row">
-                <label>{selectedOption}</label>
-                <div>
-                  <input type="number" value={totalShares} readOnly />
-                  &nbsp;주
-=======
     return (
         <Modal onClose={onClose} className="modal-small">
             <div className="vote-modal-container">
@@ -276,7 +212,6 @@ const VoteModal: React.FC<VoteModalProps> = ({
                     <button type="submit" className="submit" onClick={handleSubmit}>
                         투표 제출
                     </button>
->>>>>>> dev
                 </div>
             </div>
         </Modal>
@@ -286,8 +221,6 @@ const VoteModal: React.FC<VoteModalProps> = ({
 export default VoteModal;
 
 
-<<<<<<< HEAD
-=======
 // import axios from "axios";
 
 
@@ -351,4 +284,3 @@ export default VoteModal;
 //     }
 //   }
 // };
->>>>>>> dev
