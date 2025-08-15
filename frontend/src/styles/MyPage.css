@@ -55,15 +55,16 @@ input { padding: 8px; border: 1px solid #ccc; border-radius: 6px; background-col
 }
 
 /* ========== 상태 뱃지 ========== */
-.badge { padding: 4px 10px; border-radius: 16px; font-size: 13px; color: #fff; font-weight: 500; }
-.badge.대기 { background-color: #facc15; color: #000; }
-.badge.승인 { background-color: #22c55e; }
-.badge.반려 { background-color: #ef4444; }
-/* 외부 프레임워크 .badge 덮어쓰기(서류 섹션) */
-.application-history .badge { border: 0; }
-.application-history .badge.대기 { background-color: #facc15 !important; color: #111 !important; }
-.application-history .badge.승인 { background-color: #22c55e !important; }
-.application-history .badge.반려 { background-color: #ef4444 !important; }
+.badge-status { padding: 4px 10px; border-radius: 16px; font-size: 13px; color: #fff; font-weight: 500; }
+.badge-status.대기 { background-color: #facc15; color: #000; }
+.badge-status.승인 { background-color: #22c55e; }
+.badge-status.반려 { background-color: #ef4444; }
+
+/* 외부 프레임워크 .badge-status 덮어쓰기(서류 섹션) */
+.application-history .badge-status { border: 0; }
+.application-history .badge-status.대기 { background-color: #facc15 !important; color: #111 !important; }
+.application-history .badge-status.승인 { background-color: #22c55e !important; }
+.application-history .badge-status.반려 { background-color: #ef4444 !important; }
 
 /* ========== 테이블 공통 ========== */
 .meeting-table,
@@ -104,7 +105,7 @@ input { padding: 8px; border: 1px solid #ccc; border-radius: 6px; background-col
 .application-table tr:hover { background-color: #f9f9f9; }
 
 /* 행 하단 구분선은 tr 하나에서만 */
-.application-table tbody tr { 
+.application-table tbody tr {
     position: relative;
     cursor: pointer;
 }
@@ -230,6 +231,40 @@ input { padding: 8px; border: 1px solid #ccc; border-radius: 6px; background-col
     opacity: .5;
     cursor: not-allowed;
 }
+
+/* ===== 모달 상세 표 ===== */
+.detail-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 14px;
+}
+
+.detail-table th,
+.detail-table td {
+    padding: 12px 14px;
+    vertical-align: top;
+    border: 0;
+}
+
+.detail-table th {
+    width: 140px;
+    color: #6b7280;
+    background: #fafafa;
+    font-weight: 600;
+    text-align: left;
+    border-right: 1px solid #f0f0f0;
+}
+
+.detail-table tr + tr th,
+.detail-table tr + tr td {
+    border-top: 1px solid #eee;
+}
+
+/* 모달 안에서도 총회명 셀 레이아웃 재사용 */
+.detail-table .cell-meeting { display: flex; align-items: center; gap: 12px; }
+.detail-table .avatar-sm { width: 32px; height: 32px; font-size: 13px; }
+.detail-table .cell-title { font-weight: 700; }
 
 
 /* 반응형 */
