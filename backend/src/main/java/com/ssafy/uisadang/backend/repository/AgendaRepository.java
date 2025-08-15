@@ -11,8 +11,6 @@ import java.util.List;
 
 @Repository
 public interface AgendaRepository extends JpaRepository<Agenda, Long> {
-    List<Agenda> findAllByMeetingId(Long meetingId);
-
     @Query("""
         select new com.ssafy.uisadang.backend.dto.MyAgendaResponse(
             a.title,
