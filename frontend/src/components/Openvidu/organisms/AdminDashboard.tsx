@@ -81,37 +81,37 @@ function AdminDashboard({
   const getReqId = (r: SpeakingRequest) => r.speakingRequestId;
 
   // ── 안건/상태 초기화 ─────────────────────────────────────────────
-  const fetchAgendasAndStatus = useCallback(async () => {
-    try {
-      const { data } = await axiosInstance.get<
-        Array<{ id: number; meetingId: number; title: string; description: string; type: VoteType }>
-      >(`/v1/agenda/meeting/${roomId}`);
+  // const fetchAgendasAndStatus = useCallback(async () => {
+  //   try {
+  //     const { data } = await axiosInstance.get<
+  //       Array<{ id: number; meetingId: number; title: string; description: string; type: VoteType }>
+  //     >(`/v1/agenda/meeting/${roomId}`);
 
-      const base: AgendaUI[] = (Array.isArray(data) ? data : []).map((a) => ({
-        id: a.id,
-        title: a.title,
-        description: a.description,
-        voteType: a.type,
-        status: "대기중",
-      }));
+  //     const base: AgendaUI[] = (Array.isArray(data) ? data : []).map((a) => ({
+  //       id: a.id,
+  //       title: a.title,
+  //       description: a.description,
+  //       voteType: a.type,
+  //       status: "대기중",
+  //     }));
 
-      let map: VoteStatusMap | null = null;
-      try {
-        const try1 = await axiosInstance.get<VoteStatusMap>(`/v1/vote/status/meeting/${roomId}`).catch(() => null);
-        const try2 = try1 ?? (await axiosInstance.get<VoteStatusMap>(`/v1/agenda/${roomId}/vote-status`).catch(() => null));
-        map = try2?.data ?? null;
-      } catch {
-        map = null;
-      }
+  //     let map: VoteStatusMap | null = null;
+  //     try {
+  //       const try1 = await axiosInstance.get<VoteStatusMap>(`/v1/vote/status/meeting/${roomId}`).catch(() => null);
+  //       const try2 = try1 ?? (await axiosInstance.get<VoteStatusMap>(`/v1/agenda/${roomId}/vote-status`).catch(() => null));
+  //       map = try2?.data ?? null;
+  //     } catch {
+  //       map = null;
+  //     }
 
-      const merged = base.map((ag) => ({ ...ag, status: map?.[ag.id] ?? "대기중" }));
-      setAgendaData(merged);
-    } catch (e) {
-      console.error("안건/투표상태 초기화 실패:", e);
-    }
-  }, [roomId, setAgendaData]);
+  //     const merged = base.map((ag) => ({ ...ag, status: map?.[ag.id] ?? "대기중" }));
+  //     setAgendaData(merged);
+  //   } catch (e) {
+  //     console.error("안건/투표상태 초기화 실패:", e);
+  //   }
+  // }, [roomId, setAgendaData]);
 
-  useEffect(() => { fetchAgendasAndStatus(); }, [fetchAgendasAndStatus]);
+  // useEffect(() => { fetchAgendasAndStatus(); }, [fetchAgendasAndStatus]);
 
   // ── 발언 요청 목록 ─────────────────────────────────────────────
   const displayNameOf = (r: SpeakingRequest) => r.memberName ?? `#${r.memberId}`;
@@ -390,7 +390,7 @@ function AdminDashboard({
           </div>
 
           <section className="admin-section">
-            <AttendanceWidget meetingId={roomId} />
+            {/* <AttendanceWidget meetingId={roomId} /> */}
           </section>
         </aside>
       </main>
