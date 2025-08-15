@@ -1,9 +1,9 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, {useEffect, useMemo, useState} from 'react';
 import '../../styles/MyPage.css';
 import dayjs from 'dayjs';
 import axiosInstance from '../../hooks/axiosInstance';
 import Modal from '../../components/Modal';
-import { useNavigate } from 'react-router-dom';
+import {useNavigate} from 'react-router-dom';
 
 /** 파스텔 원형 아바타 색 */
 const toneFromString = (s?: string) => {
@@ -16,12 +16,12 @@ const toneFromString = (s?: string) => {
 const initialOf = (name?: string) => (name?.trim()?.[0] ?? '총').toUpperCase();
 
 /** 총회 셀: 동그라미 + 제목 */
-const MeetingCell: React.FC<{ title?: string; companyName?: string }> = ({ title, companyName }) => {
+const MeetingCell: React.FC<{ title?: string; companyName?: string }> = ({title, companyName}) => {
     const text = title || '-';
     const base = companyName || title || '-';
     return (
         <div className="cell-meeting">
-            <span className="avatar-sm" style={{ background: toneFromString(base) }}>{initialOf(base)}</span>
+            <span className="avatar-sm" style={{background: toneFromString(base)}}>{initialOf(base)}</span>
             <span className="cell-title">{text}</span>
         </div>
     );
@@ -36,7 +36,7 @@ const AdminMypage: React.FC = () => {
     const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
     const endIdx = Math.min(startIdx + ITEMS_PER_PAGE, meetings.length);
     const pageWindow = useMemo(() => {
-        return Array.from({ length: totalPages }, (_, i) => i + 1).filter(n => {
+        return Array.from({length: totalPages}, (_, i) => i + 1).filter(n => {
             if (totalPages <= 7) return true;
             const min = Math.max(1, currentPage - 3);
             const max = Math.min(totalPages, currentPage + 3);
@@ -114,8 +114,13 @@ const AdminMypage: React.FC = () => {
     // 선택된 총회가 바뀌면 서류/주주명부 로딩
     useEffect(() => {
         if (!selectedMeetingId) {
-            setSplitVoteData([]); setProxyData([]); setProposalData([]); setPrequestionData([]);
-            setJujuFiles([]); setJujuLoading(false); setJujuError(null);
+            setSplitVoteData([]);
+            setProxyData([]);
+            setProposalData([]);
+            setPrequestionData([]);
+            setJujuFiles([]);
+            setJujuLoading(false);
+            setJujuError(null);
             return;
         }
 
@@ -133,19 +138,26 @@ const AdminMypage: React.FC = () => {
                 setPrequestionData(preqRes.data ?? []);
             } catch (e) {
                 console.error('docs load error', e);
-                setSplitVoteData([]); setProxyData([]); setProposalData([]); setPrequestionData([]);
+                setSplitVoteData([]);
+                setProxyData([]);
+                setProposalData([]);
+                setPrequestionData([]);
             }
         };
 
         const fetchJuju = async () => {
-            setJujuLoading(true); setJujuError(null);
+            setJujuLoading(true);
+            setJujuError(null);
             try {
-                const { data } = await axiosInstance.get(`/v1/juju-list-file/meeting/${selectedMeetingId}`);
+                const {data} = await axiosInstance.get(`/v1/juju-list-file/meeting/${selectedMeetingId}`);
                 setJujuFiles(Array.isArray(data) ? data : []);
             } catch (e) {
                 console.error(e);
-                setJujuFiles([]); setJujuError('주주명부 파일을 불러오지 못했습니다.');
-            } finally { setJujuLoading(false); }
+                setJujuFiles([]);
+                setJujuError('주주명부 파일을 불러오지 못했습니다.');
+            } finally {
+                setJujuLoading(false);
+            }
         };
 
         fetchDocs();
@@ -155,7 +167,7 @@ const AdminMypage: React.FC = () => {
     // ===== 삭제(총회 + 안건) =====
     const deleteMeetingWithAgendas = async (meetingId: number) => {
         try {
-            const { data: agendas } = await axiosInstance.get('/v1/agenda/all');
+            const {data: agendas} = await axiosInstance.get('/v1/agenda/all');
             const toDel = (agendas || []).filter((a: any) => a.meetingId === meetingId);
             for (const a of toDel) await axiosInstance.delete(`/v1/agenda/${a.id}`);
             await axiosInstance.delete(`/v1/meeting/${meetingId}`);
@@ -170,20 +182,46 @@ const AdminMypage: React.FC = () => {
 
     // ===== 상태 변경 API(불통일/위임) =====
     const patchSplitVoteStatus = async (id: number, status: '승인' | '반려', rejectionReason?: string) => {
-        const body: any = { status };
+        const body: any = {status};
         if (status === '반려') body.rejectionReason = rejectionReason ?? '';
         const res = await axiosInstance.patch(`/v1/split-vote-file/${id}/status`, body);
-        setSplitVoteData(prev => prev.map((item) => (item.id === id ? { ...item, ...res.data } : item)));
+        setSplitVoteData(prev => prev.map((item) => (item.id === id ? {...item, ...res.data} : item)));
         return res.data;
     };
 
     const patchProxyStatus = async (proxyId: number, status: '승인' | '반려', rejectionReason?: string) => {
-        const body: any = { status };
+        const body: any = {status};
         if (status === '반려') body.rejectionReason = rejectionReason ?? '';
         const res = await axiosInstance.patch(`/v1/proxy-file/${proxyId}/status`, body);
-        setProxyData(prev => prev.map((p) => (p.proxyId === proxyId ? { ...p, ...res.data } : p)));
+        setProxyData(prev => prev.map((p) => (p.proxyId === proxyId ? {...p, ...res.data} : p)));
         return res.data;
     };
+
+    // ===== 상태 변경 API(주주 제안서 / 사전 질의서) =====
+    const patchProposalStatus = async (
+        proposalId: number,
+        status: '승인' | '반려',
+        rejectReason?: string
+    ) => {
+        const body: any = {status};
+        if (status === '반려') body.rejectReason = rejectReason ?? '';
+        const res = await axiosInstance.patch(`/v1/proposal/${proposalId}/status`, body);
+        setProposalData(prev => prev.map(p => (p.id === proposalId ? {...p, ...res.data} : p)));
+        return res.data;
+    };
+
+    const patchPrequestionStatus = async (
+        prequestionId: number,
+        status: '승인' | '반려',
+        rejectReason?: string
+    ) => {
+        const body: any = {status};
+        if (status === '반려') body.rejectReason = rejectReason ?? '';
+        const res = await axiosInstance.patch(`/v1/prequestion/${prequestionId}/status`, body);
+        setPrequestionData(prev => prev.map(q => (q.id === prequestionId ? {...q, ...res.data} : q)));
+        return res.data;
+    };
+
 
     // ===== 탭의 “대기” 표시 여부 =====
     const generalProxies = proxyData.filter(d => d.proxyType === '일반');
@@ -195,12 +233,12 @@ const AdminMypage: React.FC = () => {
     const hasPendingPrequestion = selectedMeetingId ? prequestionData.some((d: any) => d.status === '대기') : false;
 
     const typeTabs = [
-        { key: '위임-일반', label: '일반 위임장', pending: hasPendingGeneral },
-        { key: '위임-공증', label: '공증 위임장', pending: hasPendingNotarized },
-        { key: '불통일',   label: '불통일 의결권 행사서', pending: hasPendingSplit },
-        { key: '주주',     label: '주주 제안서', pending: hasPendingProposal },
-        { key: '사전',     label: '사전 질의서', pending: hasPendingPrequestion },
-        { key: '주주명부', label: '주주명부', pending: false },
+        {key: '위임-일반', label: '일반 위임장', pending: hasPendingGeneral},
+        {key: '위임-공증', label: '공증 위임장', pending: hasPendingNotarized},
+        {key: '불통일', label: '불통일 의결권 행사서', pending: hasPendingSplit},
+        {key: '주주', label: '주주 제안서', pending: hasPendingProposal},
+        {key: '사전', label: '사전 질의서', pending: hasPendingPrequestion},
+        {key: '주주명부', label: '주주명부', pending: false},
     ] as const;
 
     // ===== 공통 승인/반려 UI (모달 내부에서 사용) =====
@@ -209,7 +247,7 @@ const AdminMypage: React.FC = () => {
         onApprove: () => Promise<any> | void;
         onReject: (reason: string) => Promise<any> | void;
         defaultReason?: string;
-    }> = ({ pending, onApprove, onReject, defaultReason = '' }) => {
+    }> = ({pending, onApprove, onReject, defaultReason = ''}) => {
         const [reason, setReason] = useState(defaultReason);
         const [loading, setLoading] = useState(false);
 
@@ -218,26 +256,39 @@ const AdminMypage: React.FC = () => {
         const doApprove = async () => {
             if (loading) return;
             setLoading(true);
-            try { await onApprove(); setModalOpen(false); } finally { setLoading(false); }
+            try {
+                await onApprove();
+                setModalOpen(false);
+            } finally {
+                setLoading(false);
+            }
         };
         const doReject = async () => {
             if (loading) return;
-            if (!reason.trim()) { alert('반려 사유를 입력하세요.'); return; }
+            if (!reason.trim()) {
+                alert('반려 사유를 입력하세요.');
+                return;
+            }
             setLoading(true);
-            try { await onReject(reason.trim()); setModalOpen(false); } finally { setLoading(false); }
+            try {
+                await onReject(reason.trim());
+                setModalOpen(false);
+            } finally {
+                setLoading(false);
+            }
         };
 
         return (
-            <div style={{ marginTop: 12 }}>
+            <div style={{marginTop: 12}}>
                 <label><strong>반려 사유</strong></label>
                 <textarea
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
                     rows={3}
-                    style={{ width: '100%', marginTop: 6 }}
+                    style={{width: '100%', marginTop: 6}}
                     placeholder="반려 시 사유를 입력하세요"
                 />
-                <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+                <div style={{display: 'flex', gap: 8, marginTop: 12}}>
                     <button className="button edit-button" onClick={doApprove} disabled={loading}>
                         {loading ? '처리중...' : '승인'}
                     </button>
@@ -291,17 +342,17 @@ const AdminMypage: React.FC = () => {
                                         onClick={() => {
                                             setSelectedMeetingId(m.id);
                                             const el = document.getElementById('doc-section');
-                                            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                                            if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'});
                                         }}
-                                        style={{ background: selectedMeetingId === m.id ? '#f6f7fb' : undefined }}
+                                        style={{background: selectedMeetingId === m.id ? '#f6f7fb' : undefined}}
                                     >
                                         <td className="cell-meeting">
-                                            <MeetingCell title={m.title} companyName={m.companyName} />
+                                            <MeetingCell title={m.title} companyName={m.companyName}/>
                                         </td>
                                         <td className="cell-date">
                                             {m.datetime ? dayjs(m.datetime).format('YYYY-MM-DD') : '-'}
                                         </td>
-                                        <td className="cell-date" style={{ textTransform: 'none' }}>{status}</td>
+                                        <td className="cell-date" style={{textTransform: 'none'}}>{status}</td>
                                         <td className="cell-actions">
                                             <div className="buttonedit" onClick={(e) => e.stopPropagation()}>
                                                 {/* 규칙: 예정=수정/삭제만 활성, 진행중=모두 비활성, 완료=결과만 활성 */}
@@ -384,19 +435,19 @@ const AdminMypage: React.FC = () => {
             <section id="doc-section" className="application-history card">
                 <h3 className="section-title">서류 관리</h3>
 
-                <div style={{ marginBottom: 10, color: '#6b7280' }}>
+                <div style={{marginBottom: 10, color: '#6b7280'}}>
                     선택된 총회: <b>{selectedMeeting ? selectedMeeting.title : '없음 (위 목록에서 총회를 선택하세요)'}</b>
                 </div>
 
                 <div className="application-type-tabs">
-                    {typeTabs.map(({ key, label, pending }) => (
+                    {typeTabs.map(({key, label, pending}) => (
                         <span
                             key={key}
                             className={`type-tab ${selectedType === key ? 'active' : ''}`}
                             onClick={() => setSelectedType(key as any)}
                         >
               {label}
-                            {pending && <span className="dot" />}
+                            {pending && <span className="dot"/>}
             </span>
                     ))}
                 </div>
@@ -414,19 +465,24 @@ const AdminMypage: React.FC = () => {
                         </thead>
                         <tbody>
                         {!selectedMeetingId ? (
-                            <tr><td colSpan={4}>총회를 먼저 선택해주세요.</td></tr>
+                            <tr>
+                                <td colSpan={4}>총회를 먼저 선택해주세요.</td>
+                            </tr>
                         ) : generalProxies.length === 0 ? (
-                            <tr><td colSpan={4}>제출 내역 없음</td></tr>
+                            <tr>
+                                <td colSpan={4}>제출 내역 없음</td>
+                            </tr>
                         ) : (
                             generalProxies.map((doc) => {
                                 const pending = doc.status === '대기';
                                 return (
-                                    <tr key={doc.proxyId} style={{ cursor: 'pointer' }}
+                                    <tr key={doc.proxyId} style={{cursor: 'pointer'}}
                                         onClick={() => handleOpenModal('전자 위임장 상세',
                                             <div>
                                                 <p><strong>총회명:</strong> {selectedMeeting?.title}</p>
                                                 <p><strong>주주번호:</strong> {doc.jujuNum || '-'}</p>
-                                                <p><strong>제출일:</strong> {dayjs(doc.submittedAt).format('YYYY-MM-DD')}</p>
+                                                <p><strong>제출일:</strong> {dayjs(doc.submittedAt).format('YYYY-MM-DD')}
+                                                </p>
                                                 <p><strong>상태:</strong> {doc.status}</p>
                                                 <ApproveReject
                                                     pending={pending}
@@ -436,7 +492,8 @@ const AdminMypage: React.FC = () => {
                                                 />
                                             </div>)}
                                     >
-                                        <td><MeetingCell title={selectedMeeting?.title} companyName={selectedMeeting?.companyName} /></td>
+                                        <td><MeetingCell title={selectedMeeting?.title}
+                                                         companyName={selectedMeeting?.companyName}/></td>
                                         <td>{doc.jujuNum}</td>
                                         <td>{dayjs(doc.submittedAt).format('YYYY-MM-DD')}</td>
                                         <td><span className={`badge-status ${doc.status}`}>{doc.status}</span></td>
@@ -462,20 +519,25 @@ const AdminMypage: React.FC = () => {
                         </thead>
                         <tbody>
                         {!selectedMeetingId ? (
-                            <tr><td colSpan={5}>총회를 먼저 선택해주세요.</td></tr>
+                            <tr>
+                                <td colSpan={5}>총회를 먼저 선택해주세요.</td>
+                            </tr>
                         ) : notarizedProxies.length === 0 ? (
-                            <tr><td colSpan={5}>제출 내역 없음</td></tr>
+                            <tr>
+                                <td colSpan={5}>제출 내역 없음</td>
+                            </tr>
                         ) : (
                             notarizedProxies.map((doc) => {
                                 const pending = doc.status === '대기';
                                 return (
-                                    <tr key={doc.proxyId} style={{ cursor: 'pointer' }}
+                                    <tr key={doc.proxyId} style={{cursor: 'pointer'}}
                                         onClick={() => handleOpenModal('공증 위임장 상세',
                                             <div>
                                                 <p><strong>총회명:</strong> {selectedMeeting?.title}</p>
                                                 <p><strong>주주번호:</strong> {doc.jujuNum || '-'}</p>
                                                 <p><strong>공증사무소:</strong> {doc.notaryOffice || '-'}</p>
-                                                <p><strong>제출일:</strong> {dayjs(doc.submittedAt).format('YYYY-MM-DD')}</p>
+                                                <p><strong>제출일:</strong> {dayjs(doc.submittedAt).format('YYYY-MM-DD')}
+                                                </p>
                                                 <p><strong>상태:</strong> {doc.status}</p>
                                                 <ApproveReject
                                                     pending={pending}
@@ -485,7 +547,8 @@ const AdminMypage: React.FC = () => {
                                                 />
                                             </div>)}
                                     >
-                                        <td><MeetingCell title={selectedMeeting?.title} companyName={selectedMeeting?.companyName} /></td>
+                                        <td><MeetingCell title={selectedMeeting?.title}
+                                                         companyName={selectedMeeting?.companyName}/></td>
                                         <td>{doc.jujuNum}</td>
                                         <td>{doc.notaryOffice || '-'}</td>
                                         <td>{dayjs(doc.submittedAt).format('YYYY-MM-DD')}</td>
@@ -512,20 +575,25 @@ const AdminMypage: React.FC = () => {
                         </thead>
                         <tbody>
                         {!selectedMeetingId ? (
-                            <tr><td colSpan={5}>총회를 먼저 선택해주세요.</td></tr>
+                            <tr>
+                                <td colSpan={5}>총회를 먼저 선택해주세요.</td>
+                            </tr>
                         ) : splitVoteData.length === 0 ? (
-                            <tr><td colSpan={5}>제출 내역 없음</td></tr>
+                            <tr>
+                                <td colSpan={5}>제출 내역 없음</td>
+                            </tr>
                         ) : (
                             splitVoteData.map((doc) => {
                                 const pending = doc.status === '대기';
                                 return (
-                                    <tr key={doc.id} style={{ cursor: 'pointer' }}
+                                    <tr key={doc.id} style={{cursor: 'pointer'}}
                                         onClick={() => handleOpenModal('불통일 의결권 상세',
                                             <div>
                                                 <p><strong>총회명:</strong> {selectedMeeting?.title}</p>
                                                 <p><strong>안건명:</strong> {agendaMap[doc.agendaId] || '-'}</p>
                                                 <p><strong>주주번호:</strong> {doc.jujuNum || '-'}</p>
-                                                <p><strong>제출일:</strong> {dayjs(doc.requestedAt).format('YYYY-MM-DD')}</p>
+                                                <p><strong>제출일:</strong> {dayjs(doc.requestedAt).format('YYYY-MM-DD')}
+                                                </p>
                                                 <p><strong>상태:</strong> {doc.status}</p>
                                                 <ApproveReject
                                                     pending={pending}
@@ -535,7 +603,8 @@ const AdminMypage: React.FC = () => {
                                                 />
                                             </div>)}
                                     >
-                                        <td><MeetingCell title={selectedMeeting?.title} companyName={selectedMeeting?.companyName} /></td>
+                                        <td><MeetingCell title={selectedMeeting?.title}
+                                                         companyName={selectedMeeting?.companyName}/></td>
                                         <td>{agendaMap[doc.agendaId] || '-'}</td>
                                         <td>{doc.jujuNum}</td>
                                         <td>{dayjs(doc.requestedAt).format('YYYY-MM-DD')}</td>
@@ -561,27 +630,55 @@ const AdminMypage: React.FC = () => {
                         </thead>
                         <tbody>
                         {!selectedMeetingId ? (
-                            <tr><td colSpan={4}>총회를 먼저 선택해주세요.</td></tr>
+                            <tr>
+                                <td colSpan={4}>총회를 먼저 선택해주세요.</td>
+                            </tr>
                         ) : proposalData.length === 0 ? (
-                            <tr><td colSpan={4}>제출 내역 없음</td></tr>
+                            <tr>
+                                <td colSpan={4}>제출 내역 없음</td>
+                            </tr>
                         ) : (
-                            proposalData.map((doc) => (
-                                <tr key={doc.id} style={{ cursor: 'pointer' }}
-                                    onClick={() => handleOpenModal('주주 제안서 상세',
-                                        <div>
-                                            <p><strong>총회명:</strong> {selectedMeeting?.title}</p>
-                                            <p><strong>주주번호:</strong> {doc.jujuNum || '-'}</p>
-                                            <p><strong>제목:</strong> {doc.proposalTitle}</p>
-                                            <p><strong>제출일:</strong> {dayjs(doc.createdAt).format('YYYY-MM-DD')}</p>
-                                            <p><strong>상태:</strong> {doc.status}</p>
-                                        </div>)}
-                                >
-                                    <td><MeetingCell title={selectedMeeting?.title} companyName={selectedMeeting?.companyName} /></td>
-                                    <td>{doc.proposalTitle}</td>
-                                    <td>{dayjs(doc.createdAt).format('YYYY-MM-DD')}</td>
-                                    <td><span className={`badge-status ${doc.status}`}>{doc.status}</span></td>
-                                </tr>
-                            ))
+                            proposalData.map((doc) => {
+                                const pending = doc.status === '대기';
+                                return (
+                                    <tr
+                                        key={doc.id}
+                                        style={{cursor: 'pointer'}}
+                                        onClick={() =>
+                                            handleOpenModal(
+                                                '주주 제안서 상세',
+                                                <div>
+                                                    <p><strong>총회명:</strong> {selectedMeeting?.title}</p>
+                                                    <p><strong>주주번호:</strong> {doc.jujuNum || '-'}</p>
+                                                    <p><strong>제목:</strong> {doc.proposalTitle}</p>
+                                                    <p><strong>제출일:</strong> {dayjs(doc.createdAt).format('YYYY-MM-DD')}
+                                                    </p>
+                                                    <p><strong>상태:</strong> {doc.status}</p>
+
+                                                    <ApproveReject
+                                                        pending={pending}
+                                                        onApprove={() => patchProposalStatus(doc.id, '승인')}
+                                                        onReject={(r) => patchProposalStatus(doc.id, '반려', r)}
+                                                        defaultReason={(doc as any).rejectReason || ''}
+                                                    />
+
+                                                    {doc.status === '반려' && (
+                                                        <p style={{marginTop: 8}}>
+                                                            <strong>반려 사유:</strong> {(doc as any).rejectReason || '-'}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                            )
+                                        }
+                                    >
+                                        <td><MeetingCell title={selectedMeeting?.title}
+                                                         companyName={selectedMeeting?.companyName}/></td>
+                                        <td>{doc.proposalTitle}</td>
+                                        <td>{dayjs(doc.createdAt).format('YYYY-MM-DD')}</td>
+                                        <td><span className={`badge-status ${doc.status}`}>{doc.status}</span></td>
+                                    </tr>
+                                );
+                            })
                         )}
                         </tbody>
                     </table>
@@ -600,31 +697,61 @@ const AdminMypage: React.FC = () => {
                         </thead>
                         <tbody>
                         {!selectedMeetingId ? (
-                            <tr><td colSpan={4}>총회를 먼저 선택해주세요.</td></tr>
+                            <tr>
+                                <td colSpan={4}>총회를 먼저 선택해주세요.</td>
+                            </tr>
                         ) : prequestionData.length === 0 ? (
-                            <tr><td colSpan={4}>제출 내역 없음</td></tr>
+                            <tr>
+                                <td colSpan={4}>제출 내역 없음</td>
+                            </tr>
                         ) : (
-                            prequestionData.map((doc) => (
-                                <tr key={doc.id} style={{ cursor: 'pointer' }}
-                                    onClick={() => handleOpenModal('사전 질의서 상세',
-                                        <div>
-                                            <p><strong>총회명:</strong> {selectedMeeting?.title}</p>
-                                            <p><strong>주주번호:</strong> {doc.jujuNum || '-'}</p>
-                                            <p><strong>제목:</strong> {doc.questionTitle}</p>
-                                            <p><strong>제출일:</strong> {dayjs(doc.createdAt).format('YYYY-MM-DD')}</p>
-                                            <p><strong>상태:</strong> {doc.status ?? '대기'}</p>
-                                        </div>)}
-                                >
-                                    <td><MeetingCell title={selectedMeeting?.title} companyName={selectedMeeting?.companyName} /></td>
-                                    <td>{doc.questionTitle}</td>
-                                    <td>{dayjs(doc.createdAt).format('YYYY-MM-DD')}</td>
-                                    <td><span className={`badge-status ${doc.status ?? '대기'}`}>{doc.status ?? '대기'}</span></td>
-                                </tr>
-                            ))
+                            prequestionData.map((doc) => {
+                                const status = doc.status ?? '대기';
+                                const pending = status === '대기';
+                                return (
+                                    <tr
+                                        key={doc.id}
+                                        style={{cursor: 'pointer'}}
+                                        onClick={() =>
+                                            handleOpenModal(
+                                                '사전 질의서 상세',
+                                                <div>
+                                                    <p><strong>총회명:</strong> {selectedMeeting?.title}</p>
+                                                    <p><strong>주주번호:</strong> {doc.jujuNum || '-'}</p>
+                                                    <p><strong>제목:</strong> {doc.questionTitle}</p>
+                                                    <p><strong>제출일:</strong> {dayjs(doc.createdAt).format('YYYY-MM-DD')}
+                                                    </p>
+                                                    <p><strong>상태:</strong> {status}</p>
+
+                                                    <ApproveReject
+                                                        pending={pending}
+                                                        onApprove={() => patchPrequestionStatus(doc.id, '승인')}
+                                                        onReject={(r) => patchPrequestionStatus(doc.id, '반려', r)}
+                                                        defaultReason={(doc as any).rejectReason || ''}
+                                                    />
+
+                                                    {status === '반려' && (
+                                                        <p style={{marginTop: 8}}>
+                                                            <strong>반려 사유:</strong> {(doc as any).rejectReason || '-'}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                            )
+                                        }
+                                    >
+                                        <td><MeetingCell title={selectedMeeting?.title}
+                                                         companyName={selectedMeeting?.companyName}/></td>
+                                        <td>{doc.questionTitle}</td>
+                                        <td>{dayjs(doc.createdAt).format('YYYY-MM-DD')}</td>
+                                        <td><span className={`badge-status ${status}`}>{status}</span></td>
+                                    </tr>
+                                );
+                            })
                         )}
                         </tbody>
                     </table>
                 )}
+
 
                 {/* 주주명부 탭 */}
                 {selectedType === '주주명부' && (
@@ -637,13 +764,21 @@ const AdminMypage: React.FC = () => {
                         </thead>
                         <tbody>
                         {!selectedMeetingId ? (
-                            <tr><td colSpan={2}>총회를 먼저 선택해주세요.</td></tr>
+                            <tr>
+                                <td colSpan={2}>총회를 먼저 선택해주세요.</td>
+                            </tr>
                         ) : jujuLoading ? (
-                            <tr><td colSpan={2}>불러오는 중...</td></tr>
+                            <tr>
+                                <td colSpan={2}>불러오는 중...</td>
+                            </tr>
                         ) : jujuError ? (
-                            <tr><td colSpan={2} style={{ color: 'crimson' }}>{jujuError}</td></tr>
+                            <tr>
+                                <td colSpan={2} style={{color: 'crimson'}}>{jujuError}</td>
+                            </tr>
                         ) : jujuFiles.length === 0 ? (
-                            <tr><td colSpan={2}>제출된 주주명부 파일이 없습니다.</td></tr>
+                            <tr>
+                                <td colSpan={2}>제출된 주주명부 파일이 없습니다.</td>
+                            </tr>
                         ) : (
                             jujuFiles.map((f: any) => {
                                 const fileName =
@@ -655,7 +790,8 @@ const AdminMypage: React.FC = () => {
                                         <td>{fileName}</td>
                                         <td>
                                             {f.filePath ? (
-                                                <a href={buildDownloadUrl(f.filePath)} target="_blank" rel="noopener noreferrer">
+                                                <a href={buildDownloadUrl(f.filePath)} target="_blank"
+                                                   rel="noopener noreferrer">
                                                     다운로드
                                                 </a>
                                             ) : '-'}
