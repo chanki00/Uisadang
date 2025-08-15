@@ -49,7 +49,7 @@ public class RoomServiceImpl implements RoomService {
        AccessToken token = new AccessToken(livekitApiKey, livekitApiSecret);
        token.setName(member.getName());
        token.setIdentity(participantIdentity);
-       token.addGrants(new RoomJoin(true), new RoomName(room.getTitle() + "_" + room.getId()));
+       token.addGrants(new RoomJoin(true), new RoomName(room.getTitle()));
 
        String livekitJwt = token.toJwt();
 
