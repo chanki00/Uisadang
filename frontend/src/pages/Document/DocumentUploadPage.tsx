@@ -287,19 +287,32 @@ const DocumentUploadInner: React.FC<{ uploadType: UploadType; meetingId: number 
 
             <div className="document-grid">
                 {/* 좌측 정보 */}
-                <aside className="card hero">
-                    <div className="info-title">{meeting?.companyName} — {meeting?.title}</div>
-                    <dl className="meta">
-                        <dt>회사명</dt>
-                        <dd>{meeting?.companyName || '-'}</dd>
-                        <dt>일시</dt>
-                        <dd>{meeting?.datetime || '-'}</dd>
-                        <dt>장소</dt>
-                        <dd>{meeting?.location || '-'}</dd>
-                    </dl>
-                    <div className="meeting-desc">{meeting?.description || ''}</div>
-                    {tipText && <div className="card tip" style={{marginTop: 12}}>{tipText}</div>}
-                </aside>
+                <div className="card info-card meeting-brief">
+                    <h2 className="card-title2">
+                        {meeting?.title || `${meeting?.companyName ?? ''} 총회`}
+                    </h2>
+                    <table className="info-table">
+                        <tbody>
+                        <tr>
+                            <th scope="row">회사명</th>
+                            <td>{meeting?.companyName || '-'}</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">일시</th>
+                            <td>{meeting?.datetime || '-'}</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">장소</th>
+                            <td>{meeting?.location || '-'}</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">안건</th>
+                            <td>{agendas?.length ? agendas.map(a => a.title).join(', ') : '공지 예정'}</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
 
                 {/* 우측 폼 */}
                 <main>
