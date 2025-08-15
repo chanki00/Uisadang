@@ -356,9 +356,78 @@ function AdminDashboard({
               ))}
             </div>
           </div>
+            <div className="admin-speaking">
+              <h3>발언 요청 관리</h3>
 
-          {/* 발언요청 관리 (기존 그대로) */}
-          {/* ... 생략: 위에서 만든 requestRows/approvedRows 렌더 ... */}
+              {/* ───────── 대기열 ───────── */}
+              <div className="admin-subsection">
+                <h4>대기열</h4>
+                {requestRows.length === 0 ? (
+                  <p>📭 요청 없음</p>
+                ) : (
+                  requestRows.map((row) => (
+                    <div key={row.requestId ?? row.name} className="admin-request-row">
+                      <div className="req-left">
+                        <strong>{row.name}</strong>
+                        <span style={{ marginLeft: 8, opacity: 0.7 }}>[{row.status}]</span>
+                      </div>
+                      <div className="req-actions">
+                          <>
+                            <button onClick={() => patchStatus(row.requestId!, "승인")}>승인</button>
+                            <button onClick={() => patchStatus(row.requestId!, "거부")}>거절</button>
+                          </>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              <hr className="admin-divider" />
+
+              {/* ───────── 현재 발언자 ───────── */}
+              <div className="admin-subsection">
+                <h4>현재 발언자</h4>
+                {approvedRows.length === 0 ? (
+                  <p>🙊 아무도 발언 중이 아닙니다.</p>
+                ) : (
+                  approvedRows.map((row) => (
+                    <div key={`approved-${row.requestId ?? row.name}`} className="admin-request-row">
+                      <div className="req-left">
+                        <strong>🔊 {row.name}</strong>
+                        <span style={{ marginLeft: 8, opacity: 0.7 }}>[{row.status}]</span>
+                      </div>
+                      <div className="req-actions">
+                          <button onClick={() => patchStatus(row.requestId!, "종료")}>발언 종료</button>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+
+          {/* (보조) 기존 이름 기반 큐 표시 */}
+          {speakingRequests.length > 0 && (
+            <div className="admin-section">
+              <h4>대기열(이름기반)</h4>
+              <ul className="admin-wait-list">
+                {speakingRequests.map((n, i) => (
+                  <li key={i}>{n}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {approvedSpeakers.length > 0 && (
+            <div className="admin-section">
+              <h4>현재 발언자</h4>
+              <ul className="admin-approved-list">
+                {approvedSpeakers.map((n, i) => (
+                  <li key={i}>🔊 {n}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
         </section>
 
         <aside className="admin-right">
