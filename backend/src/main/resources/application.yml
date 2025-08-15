@@ -1,4 +1,6 @@
 spring:
+  jpa:
+    open-in-view: false
   servlet:
     multipart:
       max-request-size: 20MB
