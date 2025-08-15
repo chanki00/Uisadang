@@ -61,6 +61,17 @@ form {
     box-shadow: var(--shadow-2);
 }
 
+textarea.form-input {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px; /* 필요시 크기 변경 */
+    line-height: 1.5;
+    resize: none;
+}
+.meeting-title {
+    width: 860px;
+    margin: 24px auto 0;   /* 컨테이너와 동일 center 정렬 */
+    padding: 0 36px;       /* 컨테이너 내부 패딩과 맞춤 */
+}
 .section-title {
     display: flex;
     align-items: center;
