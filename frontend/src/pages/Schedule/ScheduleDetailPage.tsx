@@ -1,22 +1,22 @@
-import { useParams } from 'react-router-dom';
-import { useMeetingDetail } from '../../hooks/useMeetingDetail';
-import { useAgendaList } from '../../hooks/useAgendaList';
+import {useParams} from 'react-router-dom';
+import {useMeetingDetail} from '../../hooks/useMeetingDetail';
+import {useAgendaList} from '../../hooks/useAgendaList';
 import VoteModal from '../../components/Openvidu/molecules/VoteModal';
 import JoinButton from './JoinButton';
 import '../../styles/ScheduleDetailPage.css';
 
 import dayjs from 'dayjs';
 import 'dayjs/locale/ko';
-import React, { useMemo, useState } from 'react';
+import React, {useMemo, useState} from 'react';
 
 dayjs.locale('ko');
 
 export default function ScheduleDetailPage() {
-    const { meetingId } = useParams<{ meetingId: string }>();
+    const {meetingId} = useParams<{ meetingId: string }>();
     const meetingIdNum = Number(meetingId);
 
-    const { data: meeting, loading: meetingLoading } = useMeetingDetail(meetingIdNum);
-    const { agendas = [], loading: agendaLoading } = useAgendaList(meetingIdNum);
+    const {data: meeting, loading: meetingLoading} = useMeetingDetail(meetingIdNum);
+    const {agendas = [], loading: agendaLoading} = useAgendaList(meetingIdNum);
 
     const [isVoteOpen, setIsVoteOpen] = useState(false);
 
@@ -39,8 +39,8 @@ export default function ScheduleDetailPage() {
     // 상태 판별 (여유 있게 한국어 문자열 매칭)
     const statusText = (meeting?.status ?? '').trim();
     const isUpcoming = /예정/.test(statusText);         // 예정
-    const isOngoing  = /진행중/.test(statusText);         // 진행중
-    const isEnded    = /완료/.test(statusText);    // 완료
+    const isOngoing = /진행중/.test(statusText);         // 진행중
+    const isEnded = /완료/.test(statusText);    // 완료
 
     const canVote = isUpcoming;         // 진행중에는 사전투표 불가, 완료도 불가
     const canEnter = !isEnded;          // 완료 상태에서는 입장 불가
@@ -57,8 +57,8 @@ export default function ScheduleDetailPage() {
                 <div className="basic-info">
                     <table className="info-table">
                         <colgroup>
-                            <col style={{ width: '20%' }} />
-                            <col style={{ width: '80%' }} />
+                            <col style={{width: '20%'}}/>
+                            <col style={{width: '80%'}}/>
                         </colgroup>
                         <tbody>
                         <tr>
@@ -85,8 +85,8 @@ export default function ScheduleDetailPage() {
                 <div className="basic-info">
                     <table className="info-table">
                         <colgroup>
-                            <col style={{ width: '20%' }} />
-                            <col style={{ width: '80%' }} />
+                            <col style={{width: '20%'}}/>
+                            <col style={{width: '80%'}}/>
                         </colgroup>
                         <tbody>
                         <tr>
@@ -151,7 +151,7 @@ export default function ScheduleDetailPage() {
                         className={isEnded ? 'disabled-wrap' : undefined}
                         title={isEnded ? '완료된 총회는 입장할 수 없습니다.' : '회의장에 입장합니다.'}
                     >
-                        <JoinButton meetingIdNum={meetingIdNum} />
+                        <JoinButton meetingIdNum={meetingIdNum}/>
                     </div>
 
                 </div>
@@ -173,7 +173,7 @@ export default function ScheduleDetailPage() {
                                 <summary className="agenda-acc-toggle">
                                     <span className="agenda-acc-number">{index + 1}</span>
                                     <span className="agenda-acc-title">{agenda.title}</span>
-                                    <span className="agenda-acc-chevron" aria-hidden="true" />
+                                    <span className="agenda-acc-chevron" aria-hidden="true"/>
                                 </summary>
 
                                 <div className="agenda-acc-panel">

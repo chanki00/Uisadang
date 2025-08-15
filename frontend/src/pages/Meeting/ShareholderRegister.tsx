@@ -181,9 +181,9 @@ const ShareholderRegister: React.FC = () => {
             <h2>주주명부 등록</h2>
 
             <div className="info-box">
-                <p>주주명부를 업로드하면 자동으로 주주 정보를 파싱합니다.</p>
+                <p>주주명부를 업로드하면 자동으로 주주 정보를 인식합니다.</p>
                 <p>
-                    파일에는 <strong>주주명, 주식종류, 주식수, 주주번호</strong> 헤더가 포함되어야 합니다.
+                    파일에는 <strong>주주명, 주식종류, 주식수, 주주번호</strong>가 포함되어야 합니다.
                 </p>
             </div>
 
@@ -362,10 +362,6 @@ const ShareholderRegister: React.FC = () => {
                     </strong>주
                     </p>
 
-                </div>
-
-                <div className="form-row2">
-                    <p> ⚠️ 총회 시작 전까지만 주주명부를 삭제하거나 다시 업로드할 수 있습니다.</p>
                 </div>
 
                 <div className="form-row">
