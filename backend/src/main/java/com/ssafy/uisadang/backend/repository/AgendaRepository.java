@@ -11,7 +11,6 @@ import java.util.List;
 
 @Repository
 public interface AgendaRepository extends JpaRepository<Agenda, Long> {
-
     List<Agenda> findAllByMeetingId(Long meetingId);
 
     @Query("""
@@ -30,4 +29,5 @@ public interface AgendaRepository extends JpaRepository<Agenda, Long> {
     """)
     List<MyAgendaResponse> findMyAgendaResponses(@Param("memberId") Long memberId,
                                                  @Param("meetingId") Long meetingId);
+    List<Agenda> findByMeeting_Id(Long meetingId);
 }
