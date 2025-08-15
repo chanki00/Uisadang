@@ -41,9 +41,7 @@ services:
       - SPRING_DATA_REDIS_PASSWORD=${REDIS_PASSWORD}
 
     restart: unless-stopped
-    networks:
-      - default
-      - openvidu-community
+    
 
   postgres:
     image: postgres:15
