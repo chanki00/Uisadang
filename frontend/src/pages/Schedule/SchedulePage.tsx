@@ -51,7 +51,7 @@ export const avatarBgFromString = (s?: string) => {
     return `hsl(${hue}deg ${saturation}% ${lightness}%)`;
 };
 
-const ITEMS_PER_PAGE = 10; // ← 2열 × 5행
+const ITEMS_PER_PAGE = 8; // ← 2열 × 4행
 
 const SchedulePage: React.FC<Props> = ({status}) => {
     const nav = useNavigate();

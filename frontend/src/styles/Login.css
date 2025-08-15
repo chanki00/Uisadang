@@ -117,4 +117,7 @@ html, body, #root {
     width: 200px;       /* 원하는 가로 크기 */
     height: auto;       /* 비율 유지 */
     margin-bottom: 20px; /* 버튼과 간격 */
+    align-items: center;
+    display: flex;
+    justify-content: center;
 }
