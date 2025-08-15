@@ -31,7 +31,7 @@ const JujuMyPage: React.FC = () => {
     const generalProxies = proxyData.filter((d) => d.proxyType === '일반');
     const notarizedProxies = proxyData.filter((d) => d.proxyType === '공증');
 
-    // 공용 상세 모달(서류 상세)
+    // 공용 상세 모달(서류 상세) — 현재는 보류
     const [modalOpen, setModalOpen] = useState(false);
     const [modalTitle, setModalTitle] = useState('');
     const [modalContent, setModalContent] = useState<React.ReactNode>(null);
@@ -43,7 +43,7 @@ const JujuMyPage: React.FC = () => {
     const [votesLoading, setVotesLoading] = useState(false);
     const [votesError, setVotesError] = useState<string | null>(null);
 
-    // ===== 페이지네이션 상태 =====
+    // ===== 페이지네이션(참여 이력) =====
     const [currentPage, setCurrentPage] = useState(1);
     const ITEMS_PER_PAGE = 5;
     const totalPages = Math.max(1, Math.ceil(participationData.length / ITEMS_PER_PAGE));
@@ -52,11 +52,9 @@ const JujuMyPage: React.FC = () => {
         currentPage * ITEMS_PER_PAGE
     );
 
-    // 표시 범위와 페이지 번호 윈도우 계산
+    // 표시 범위와 페이지 번호 윈도우
     const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
     const endIdx = Math.min(startIdx + ITEMS_PER_PAGE, participationData.length);
-
-    // (최대 7개만 보여주는) 페이지 번호 배열
     const pageWindow = Array.from({length: totalPages}, (_, i) => i + 1).filter(n => {
         if (totalPages <= 7) return true;
         const min = Math.max(1, currentPage - 3);
@@ -64,10 +62,10 @@ const JujuMyPage: React.FC = () => {
         return n >= min && n <= max;
     });
 
-
-    // participationData 길이가 변하면 페이지 범위 보정
     useEffect(() => {
-        setCurrentPage((p) => Math.min(Math.max(1, p), Math.max(1, Math.ceil(participationData.length / ITEMS_PER_PAGE))));
+        setCurrentPage((p) =>
+            Math.min(Math.max(1, p), Math.max(1, Math.ceil(participationData.length / ITEMS_PER_PAGE)))
+        );
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [participationData.length]);
 
@@ -86,11 +84,11 @@ const JujuMyPage: React.FC = () => {
     };
     const [meetingKeyToId, setMeetingKeyToId] = useState<Record<string, number>>({});
 
-    // 유틸: 다운로드 URL
+    // 유틸: 다운로드 URL(상세 모달에서 나중에 사용)
     const buildDownloadUrl = (stored?: string) =>
         stored ? `${import.meta.env.VITE_BACKEND_BASE_URL}/v1/file/download/${encodeURIComponent(stored)}` : '';
 
-    // 서류 상세 모달 오픈
+    // 서류 상세 모달 오픈(보류)
     const handleOpenModal = (title: string, content: React.ReactNode) => {
         setModalTitle(title);
         setModalContent(content);
@@ -221,73 +219,46 @@ const JujuMyPage: React.FC = () => {
         };
     }, [showModal, selectedMeeting, meetingKeyToId]);
 
-    // 서류 상세 컴포넌트들
-    const MyProxyDetail: React.FC<{ doc: any }> = ({doc}) => {
-        return (
-            <div>
-                <p>
-                    <strong>총회명:</strong> {meetingMap[doc.meetingId] || '-'}
-                </p>
-                {'notaryOffice' in doc && <p><strong>공증사무소:</strong> {doc.notaryOffice || '-'}</p>}
-                <p><strong>주주번호:</strong> {doc.jujuNum || '-'}</p>
-                <p><strong>제출일:</strong> {dayjs(doc.submittedAt).format('YYYY-MM-DD')}</p>
-                <p><strong>상태:</strong> {doc.status}</p>
-                <p><strong>위임 주식 수:</strong> {doc.delegatedStocks?.toLocaleString() || 0}주</p>
-                {doc.approvedAt && <p><strong>승인일:</strong> {dayjs(doc.approvedAt).format('YYYY-MM-DD')}</p>}
-                {doc.status === '반려' && doc.rejectionReason && <p><strong>반려 사유:</strong> {doc.rejectionReason}</p>}
-                <p>
-                    <strong>파일:</strong>{' '}
-                    {doc.filePath ? (
-                        <a href={buildDownloadUrl(doc.filePath)} target="_blank" rel="noopener noreferrer"
-                           onClick={(e) => e.stopPropagation()}>
-                            다운로드
-                        </a>
-                    ) : (
-                        '없음'
-                    )}
-                </p>
-            </div>
-        );
-    };
-
-    const MySplitVoteDetail: React.FC<{ doc: any }> = ({doc}) => {
-        return (
-            <div>
-                <p><strong>총회명:</strong> {meetingMap[doc.meetingId] || '-'}</p>
-                <p><strong>안건명:</strong> {agendaMap[doc.agendaId] || '-'}</p>
-                <p><strong>주주번호:</strong> {doc.jujuNum || '-'}</p>
-                <p><strong>신청일:</strong> {dayjs(doc.requestedAt).format('YYYY-MM-DD')}</p>
-                <p><strong>보유 주식 수:</strong> {doc.stocks?.toLocaleString() || 0}주</p>
-                <p><strong>상태:</strong> {doc.status}</p>
-                {doc.status === '반려' && <p><strong>반려 사유:</strong> {doc.rejectionReason || '-'}</p>}
-            </div>
-        );
-    };
-
-    const MyProposalDetail: React.FC<{ doc: any }> = ({doc}) => {
-        return (
-            <div>
-                <p><strong>총회명:</strong> {meetingMap[doc.meetingId] || '-'}</p>
-                <p><strong>주주번호:</strong> {doc.jujuNum || '-'}</p>
-                <p><strong>제안 제목:</strong> {doc.proposalTitle}</p>
-                <p><strong>제안 요약:</strong> {doc.proposalSummary || '-'}</p>
-                <p><strong>제출일:</strong> {dayjs(doc.createdAt).format('YYYY-MM-DD')}</p>
-                <p><strong>상태:</strong> {doc.status}</p>
-                <p>
-                    <strong>파일:</strong>{' '}
-                    {doc.filePath ? (
-                        <a href={buildDownloadUrl(doc.filePath)} target="_blank" rel="noopener noreferrer"
-                           onClick={(e) => e.stopPropagation()}>
-                            다운로드
-                        </a>
-                    ) : (
-                        '없음'
-                    )}
-                </p>
-            </div>
-        );
-    };
-
+    // ====== 상세 컴포넌트(보류) ======
+    const MyProxyDetail: React.FC<{ doc: any }> = ({doc}) => (
+        <div>
+            <p><strong>총회명:</strong> {meetingMap[doc.meetingId] || '-'}</p>
+            {'notaryOffice' in doc && <p><strong>공증사무소:</strong> {doc.notaryOffice || '-'}</p>}
+            <p><strong>주주번호:</strong> {doc.jujuNum || '-'}</p>
+            <p><strong>제출일:</strong> {dayjs(doc.submittedAt).format('YYYY-MM-DD')}</p>
+            <p><strong>상태:</strong> {doc.status}</p>
+            <p><strong>위임 주식 수:</strong> {doc.delegatedStocks?.toLocaleString() || 0}주</p>
+            {doc.approvedAt && <p><strong>승인일:</strong> {dayjs(doc.approvedAt).format('YYYY-MM-DD')}</p>}
+            {doc.status === '반려' && doc.rejectionReason && <p><strong>반려 사유:</strong> {doc.rejectionReason}</p>}
+            <p><strong>파일:</strong> {doc.filePath ?
+                <a href={buildDownloadUrl(doc.filePath)} target="_blank" rel="noopener noreferrer"
+                   onClick={(e) => e.stopPropagation()}>다운로드</a> : '없음'}</p>
+        </div>
+    );
+    const MySplitVoteDetail: React.FC<{ doc: any }> = ({doc}) => (
+        <div>
+            <p><strong>총회명:</strong> {meetingMap[doc.meetingId] || '-'}</p>
+            <p><strong>안건명:</strong> {agendaMap[doc.agendaId] || '-'}</p>
+            <p><strong>주주번호:</strong> {doc.jujuNum || '-'}</p>
+            <p><strong>신청일:</strong> {dayjs(doc.requestedAt).format('YYYY-MM-DD')}</p>
+            <p><strong>보유 주식 수:</strong> {doc.stocks?.toLocaleString() || 0}주</p>
+            <p><strong>상태:</strong> {doc.status}</p>
+            {doc.status === '반려' && <p><strong>반려 사유:</strong> {doc.rejectionReason || '-'}</p>}
+        </div>
+    );
+    const MyProposalDetail: React.FC<{ doc: any }> = ({doc}) => (
+        <div>
+            <p><strong>총회명:</strong> {meetingMap[doc.meetingId] || '-'}</p>
+            <p><strong>주주번호:</strong> {doc.jujuNum || '-'}</p>
+            <p><strong>제안 제목:</strong> {doc.proposalTitle}</p>
+            <p><strong>제안 요약:</strong> {doc.proposalSummary || '-'}</p>
+            <p><strong>제출일:</strong> {dayjs(doc.createdAt).format('YYYY-MM-DD')}</p>
+            <p><strong>상태:</strong> {doc.status}</p>
+            <p><strong>파일:</strong> {doc.filePath ?
+                <a href={buildDownloadUrl(doc.filePath)} target="_blank" rel="noopener noreferrer"
+                   onClick={(e) => e.stopPropagation()}>다운로드</a> : '없음'}</p>
+        </div>
+    );
     const MyPrequestionDetail: React.FC<{ doc: any }> = ({doc}) => {
         const meetingId = (doc as any).meetingId;
         return (
@@ -297,29 +268,33 @@ const JujuMyPage: React.FC = () => {
                 <p><strong>질문 제목:</strong> {doc.questionTitle}</p>
                 <p><strong>질문 내용:</strong> {doc.questionContent}</p>
                 <p><strong>제출일:</strong> {dayjs(doc.createdAt).format('YYYY-MM-DD')}</p>
-                <p>
-                    <strong>파일:</strong>{' '}
-                    {doc.filePath ? (
-                        <a
-                            className="btn link sm"
-                            href={buildDownloadUrl(doc.filePath)}
-                            onClick={(e) => e.stopPropagation()}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            다운로드
-                        </a>
-                    ) : (
-                        '없음'
-                    )}
-                </p>
+                <p><strong>파일:</strong> {doc.filePath ? <a className="btn link sm" href={buildDownloadUrl(doc.filePath)}
+                                                           onClick={(e) => e.stopPropagation()} target="_blank"
+                                                           rel="noopener noreferrer">다운로드</a> : '없음'}</p>
+            </div>
+        );
+    };
+
+    // ===== 총회명 셀(원형 이니셜 + 제목) =====
+    const MeetingCell: React.FC<{ meetingId?: number; fallbackTitle?: string; companyName?: string }> = ({
+                                                                                                             meetingId,
+                                                                                                             fallbackTitle,
+                                                                                                             companyName
+                                                                                                         }) => {
+        const title = (meetingId ? meetingMap[meetingId] : fallbackTitle) || '-';
+        return (
+            <div className="cell-meeting">
+        <span className="avatar-sm" style={{background: toneFromString(companyName ?? title)}}>
+          {initialOf(companyName ?? title)}
+        </span>
+                <span className="cell-title">{title}</span>
             </div>
         );
     };
 
     return (
         <div className="mypage-container">
-            {/* 공용 상세 모달 */}
+            {/* 공용 상세 모달(보류) */}
             {modalOpen && (
                 <Modal title={modalTitle} onClose={() => setModalOpen(false)}>
                     {modalContent}
@@ -332,15 +307,13 @@ const JujuMyPage: React.FC = () => {
             {/* 상단: 사용자 카드 */}
             <section className="card user-card">
                 <div className="user-card-left">
-                    <div className="avatar" style={{background: toneFromString(user?.name)}}>
-                        {initialOf(user?.name)}
-                    </div>
+                    <div className="avatar"
+                         style={{background: toneFromString(user?.name)}}>{initialOf(user?.name)}</div>
                     <div>
                         <div className="user-name">{user?.name ?? '이름 없음'}</div>
                         <div className="user-sub">가입일 : {user?.createdAt ? user.createdAt.slice(0, 10) : '-'}</div>
                     </div>
                 </div>
-
                 <div className="user-card-right">
                     <div className="user-actions">
                         <button className="btn primary" onClick={logout}>로그아웃</button>
@@ -387,9 +360,8 @@ const JujuMyPage: React.FC = () => {
                                 }}
                             >
                                 <td className="cell-meeting">
-                    <span className="avatar-sm" style={{background: toneFromString(m.companyName)}}>
-                      {initialOf(m.companyName)}
-                    </span>
+                                    <span className="avatar-sm"
+                                          style={{background: toneFromString(m.companyName)}}>{initialOf(m.companyName)}</span>
                                     <span className="cell-title">{title}</span>
                                 </td>
                                 <td className="cell-date">{when}</td>
@@ -403,72 +375,48 @@ const JujuMyPage: React.FC = () => {
                 {/* 페이지네이션 */}
                 <nav className="pagenav" aria-label="참여 이력 페이지네이션">
                     <div className="pagenav__meta">
-                        총 {participationData.length}건 · {participationData.length === 0 ? 0 : startIdx + 1}
-                        –
-                        {endIdx}
+                        총 {participationData.length}건 · {participationData.length === 0 ? 0 : startIdx + 1}–{endIdx}
                     </div>
-
                     <div className="pagenav__controls">
-                        <button
-                            type="button"
-                            className="page-btn"
-                            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                            disabled={currentPage === 1}
-                            aria-label="이전 페이지"
-                        >
-                            ‹
+                        <button type="button" className="page-btn"
+                                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))} disabled={currentPage === 1}
+                                aria-label="이전 페이지">‹
                         </button>
-
                         {pageWindow.map((n) => (
-                            <button
-                                key={n}
-                                type="button"
-                                className="page-btn"
-                                onClick={() => setCurrentPage(n)}
-                                aria-current={n === currentPage ? 'page' : undefined}
-                            >
-                                {n}
-                            </button>
+                            <button key={n} type="button" className="page-btn" onClick={() => setCurrentPage(n)}
+                                    aria-current={n === currentPage ? 'page' : undefined}>{n}</button>
                         ))}
-
-                        <button
-                            type="button"
-                            className="page-btn"
-                            onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                            disabled={currentPage === totalPages}
-                            aria-label="다음 페이지"
-                        >
-                            ›
+                        <button type="button" className="page-btn"
+                                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                                disabled={currentPage === totalPages} aria-label="다음 페이지">›
                         </button>
                     </div>
                 </nav>
+
+                {/* 참여 이력 상세 모달 */}
                 {showModal && selectedMeeting && (
                     <Modal title={selectedMeeting.title} onClose={() => setShowModal(false)}>
                         {votesLoading && <div>불러오는 중...</div>}
-                        {!votesLoading && votesError && (
-                            <div style={{ color: 'crimson' }}>불러오기 실패: {votesError}</div>
-                        )}
-                        {!votesLoading && !votesError && agendaVotes.length === 0 && (
-                            <div>표시할 데이터가 없습니다. (집계 전일 수 있어요)</div>
-                        )}
-
+                        {!votesLoading && votesError && <div style={{color: 'crimson'}}>불러오기 실패: {votesError}</div>}
+                        {!votesLoading && !votesError && agendaVotes.length === 0 &&
+                            <div>표시할 데이터가 없습니다. (집계 전일 수 있어요)</div>}
                         {!votesLoading && !votesError && agendaVotes.length > 0 && (
-                            <table className="vote-table" style={{ width: '100%' }}>
+                            <table className="vote-table" style={{width: '100%'}}>
                                 <thead>
                                 <tr>
                                     <th>안건명</th>
-                                    <th style={{ textAlign: 'right' }}>찬성</th>
-                                    <th style={{ textAlign: 'right' }}>반대</th>
-                                    <th style={{ textAlign: 'right' }}>기권</th>
+                                    <th style={{textAlign: 'right'}}>찬성</th>
+                                    <th style={{textAlign: 'right'}}>반대</th>
+                                    <th style={{textAlign: 'right'}}>기권</th>
                                 </tr>
                                 </thead>
                                 <tbody>
                                 {agendaVotes.map((v, idx) => (
                                     <tr key={idx}>
                                         <td>{v.title}</td>
-                                        <td style={{ textAlign: 'right' }}>{v.approval.toLocaleString()}</td>
-                                        <td style={{ textAlign: 'right' }}>{v.opposite.toLocaleString()}</td>
-                                        <td style={{ textAlign: 'right' }}>{v.abstain.toLocaleString()}</td>
+                                        <td style={{textAlign: 'right'}}>{v.approval.toLocaleString()}</td>
+                                        <td style={{textAlign: 'right'}}>{v.opposite.toLocaleString()}</td>
+                                        <td style={{textAlign: 'right'}}>{v.abstain.toLocaleString()}</td>
                                     </tr>
                                 ))}
                                 </tbody>
@@ -500,6 +448,7 @@ const JujuMyPage: React.FC = () => {
                     <p>서류 조회 중 오류가 발생했습니다.</p>
                 ) : (
                     <>
+                        {/* 1) 일반 위임장: 총회명(원+제목), 주주번호, 제출일, 상태 */}
                         {selectedType === '일반 위임장' && (
                             <table className="application-table">
                                 <thead>
@@ -508,42 +457,20 @@ const JujuMyPage: React.FC = () => {
                                     <th>주주번호</th>
                                     <th>제출일</th>
                                     <th>상태</th>
-                                    <th>파일</th>
                                 </tr>
                                 </thead>
                                 <tbody>
                                 {generalProxies.length === 0 ? (
                                     <tr>
-                                        <td colSpan={5}>제출 내역 없음</td>
+                                        <td colSpan={4}>제출 내역 없음</td>
                                     </tr>
                                 ) : (
                                     generalProxies.map((doc) => (
-                                        <tr
-                                            key={'proxyId' in doc ? doc.proxyId : doc.id}
-                                            onClick={() => handleOpenModal('전자 위임장 상세', <MyProxyDetail doc={doc}/>)}
-                                            style={{cursor: 'pointer'}}
-                                        >
-                                            <td>{meetingMap[doc.meetingId]}</td>
+                                        <tr key={'proxyId' in doc ? doc.proxyId : doc.id} style={{cursor: 'pointer'}}>
+                                            <td><MeetingCell meetingId={doc.meetingId}/></td>
                                             <td>{doc.jujuNum}</td>
                                             <td>{dayjs(doc.submittedAt).format('YYYY-MM-DD')}</td>
-                                            <td>
-                                                <span className={`badge ${doc.status}`}>{doc.status}</span>
-                                            </td>
-                                            <td>
-                                                {doc.filePath ? (
-                                                    <a
-                                                        className="btn link sm"
-                                                        href={buildDownloadUrl(doc.filePath)}
-                                                        onClick={(e) => e.stopPropagation()}
-                                                        target="_blank"
-                                                        rel="noreferrer"
-                                                    >
-                                                        다운로드
-                                                    </a>
-                                                ) : (
-                                                    '없음'
-                                                )}
-                                            </td>
+                                            <td><span className={`badge ${doc.status}`}>{doc.status}</span></td>
                                         </tr>
                                     ))
                                 )}
@@ -551,6 +478,7 @@ const JujuMyPage: React.FC = () => {
                             </table>
                         )}
 
+                        {/* 2) 공증 위임장: 총회명(원+제목), 주주번호, 공증사무소, 제출일, 상태 */}
                         {selectedType === '공증 위임장' && (
                             <table className="application-table">
                                 <thead>
@@ -560,43 +488,21 @@ const JujuMyPage: React.FC = () => {
                                     <th>공증사무소</th>
                                     <th>제출일</th>
                                     <th>상태</th>
-                                    <th>파일</th>
                                 </tr>
                                 </thead>
                                 <tbody>
                                 {notarizedProxies.length === 0 ? (
                                     <tr>
-                                        <td colSpan={6}>제출 내역 없음</td>
+                                        <td colSpan={5}>제출 내역 없음</td>
                                     </tr>
                                 ) : (
                                     notarizedProxies.map((doc) => (
-                                        <tr
-                                            key={'proxyId' in doc ? doc.proxyId : doc.id}
-                                            onClick={() => handleOpenModal('공증 위임장 상세', <MyProxyDetail doc={doc}/>)}
-                                            style={{cursor: 'pointer'}}
-                                        >
-                                            <td>{meetingMap[doc.meetingId]}</td>
+                                        <tr key={'proxyId' in doc ? doc.proxyId : doc.id} style={{cursor: 'pointer'}}>
+                                            <td><MeetingCell meetingId={doc.meetingId}/></td>
                                             <td>{doc.jujuNum}</td>
                                             <td>{doc.notaryOffice || '-'}</td>
                                             <td>{dayjs(doc.submittedAt).format('YYYY-MM-DD')}</td>
-                                            <td>
-                                                <span className={`badge ${doc.status}`}>{doc.status}</span>
-                                            </td>
-                                            <td>
-                                                {doc.filePath ? (
-                                                    <a
-                                                        className="btn link sm"
-                                                        href={buildDownloadUrl(doc.filePath)}
-                                                        onClick={(e) => e.stopPropagation()}
-                                                        target="_blank"
-                                                        rel="noreferrer"
-                                                    >
-                                                        다운로드
-                                                    </a>
-                                                ) : (
-                                                    '없음'
-                                                )}
-                                            </td>
+                                            <td><span className={`badge ${doc.status}`}>{doc.status}</span></td>
                                         </tr>
                                     ))
                                 )}
@@ -604,37 +510,31 @@ const JujuMyPage: React.FC = () => {
                             </table>
                         )}
 
+                        {/* 3) 불통일 의결권 행사서: 총회명(원+제목), 안건명, 주주번호, 제출일, 상태 */}
                         {selectedType === '불통일 의결권 행사서' && (
                             <table className="application-table">
                                 <thead>
                                 <tr>
+                                    <th>총회명</th>
+                                    <th>안건명</th>
                                     <th>주주번호</th>
-                                    <th>안건ID</th>
-                                    <th>신청일</th>
-                                    <th>주식수</th>
+                                    <th>제출일</th>
                                     <th>상태</th>
-                                    <th>반려사유</th>
                                 </tr>
                                 </thead>
                                 <tbody>
                                 {splitVoteData.length === 0 ? (
                                     <tr>
-                                        <td colSpan={6}>제출 내역 없음</td>
+                                        <td colSpan={5}>제출 내역 없음</td>
                                     </tr>
                                 ) : (
                                     splitVoteData.map((doc) => (
-                                        <tr
-                                            key={doc.id}
-                                            onClick={() => handleOpenModal('불통일 의결권 상세', <MySplitVoteDetail
-                                                doc={doc}/>)}
-                                            style={{cursor: 'pointer'}}
-                                        >
+                                        <tr key={doc.id} style={{cursor: 'pointer'}}>
+                                            <td><MeetingCell meetingId={doc.meetingId}/></td>
+                                            <td>{agendaMap[doc.agendaId] || '-'}</td>
                                             <td>{doc.jujuNum}</td>
-                                            <td>{doc.agendaId}</td>
                                             <td>{dayjs(doc.requestedAt).format('YYYY-MM-DD')}</td>
-                                            <td>{doc.stocks.toLocaleString()}</td>
-                                            <td>{doc.status}</td>
-                                            <td>{doc.rejectionReason || '-'}</td>
+                                            <td><span className={`badge ${doc.status}`}>{doc.status}</span></td>
                                         </tr>
                                     ))
                                 )}
@@ -642,50 +542,29 @@ const JujuMyPage: React.FC = () => {
                             </table>
                         )}
 
+                        {/* 4) 주주 제안서: 총회명(원+제목), 제목, 제출일, 상태 */}
                         {selectedType === '주주 제안서' && (
                             <table className="application-table">
                                 <thead>
                                 <tr>
-                                    <th>제안 제목</th>
-                                    <th>요약</th>
+                                    <th>총회명</th>
+                                    <th>제목</th>
                                     <th>제출일</th>
                                     <th>상태</th>
-                                    <th>파일</th>
                                 </tr>
                                 </thead>
                                 <tbody>
                                 {proposalData.length === 0 ? (
                                     <tr>
-                                        <td colSpan={5}>제출 내역 없음</td>
+                                        <td colSpan={4}>제출 내역 없음</td>
                                     </tr>
                                 ) : (
                                     proposalData.map((doc) => (
-                                        <tr
-                                            key={doc.id}
-                                            onClick={() => handleOpenModal('주주 제안서 상세', <MyProposalDetail doc={doc}/>)}
-                                            style={{cursor: 'pointer'}}
-                                        >
+                                        <tr key={doc.id} style={{cursor: 'pointer'}}>
+                                            <td><MeetingCell meetingId={doc.meetingId}/></td>
                                             <td>{doc.proposalTitle}</td>
-                                            <td>{doc.proposalSummary}</td>
                                             <td>{dayjs(doc.createdAt).format('YYYY-MM-DD')}</td>
-                                            <td>
-                                                <span className={`badge ${doc.status}`}>{doc.status}</span>
-                                            </td>
-                                            <td>
-                                                {doc.filePath ? (
-                                                    <a
-                                                        className="btn link sm"
-                                                        href={buildDownloadUrl(doc.filePath)}
-                                                        onClick={(e) => e.stopPropagation()}
-                                                        target="_blank"
-                                                        rel="noreferrer"
-                                                    >
-                                                        다운로드
-                                                    </a>
-                                                ) : (
-                                                    '없음'
-                                                )}
-                                            </td>
+                                            <td><span className={`badge ${doc.status}`}>{doc.status}</span></td>
                                         </tr>
                                     ))
                                 )}
@@ -693,14 +572,15 @@ const JujuMyPage: React.FC = () => {
                             </table>
                         )}
 
+                        {/* 5) 사전 질의서: 총회명(원+제목), 제목, 제출일, 상태 */}
                         {selectedType === '사전 질의서' && (
                             <table className="application-table">
                                 <thead>
                                 <tr>
-                                    <th>질문 제목</th>
-                                    <th>내용</th>
+                                    <th>총회명</th>
+                                    <th>제목</th>
                                     <th>제출일</th>
-                                    <th>파일</th>
+                                    <th>상태</th>
                                 </tr>
                                 </thead>
                                 <tbody>
@@ -710,29 +590,12 @@ const JujuMyPage: React.FC = () => {
                                     </tr>
                                 ) : (
                                     prequestionData.map((doc) => (
-                                        <tr
-                                            key={doc.id}
-                                            onClick={() => handleOpenModal('사전 질의서 상세', <MyPrequestionDetail
-                                                doc={doc}/>)}
-                                            style={{cursor: 'pointer'}}
-                                        >
+                                        <tr key={doc.id} style={{cursor: 'pointer'}}>
+                                            <td><MeetingCell meetingId={(doc as any).meetingId}/></td>
                                             <td>{doc.questionTitle}</td>
-                                            <td>{doc.questionContent}</td>
                                             <td>{dayjs(doc.createdAt).format('YYYY-MM-DD')}</td>
-                                            <td>
-                                                {doc.filePath ? (
-                                                    <a
-                                                        className="btn link sm"
-                                                        href={buildDownloadUrl(doc.filePath)}
-                                                        onClick={(e) => e.stopPropagation()}
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                    >
-                                                        다운로드
-                                                    </a>
-                                                ) : (
-                                                    '없음'
-                                                )}
+                                            <td><span
+                                                className={`badge ${doc.status ?? '대기'}`}>{doc.status ?? '대기'}</span>
                                             </td>
                                         </tr>
                                     ))
