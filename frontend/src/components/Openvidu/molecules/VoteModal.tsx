@@ -11,6 +11,8 @@ interface VoteFormData {
 }
 
 interface VoteModalProps {
+  title: string;
+  description: string;
   totalShares: number;
   isUninomial: boolean; // false = 통일, true = 불통일
   onClose: () => void;
@@ -18,6 +20,8 @@ interface VoteModalProps {
 }
 
 const VoteModal: React.FC<VoteModalProps> = ({
+  title,
+  description,
   totalShares,
   isUninomial,
   onClose,
@@ -138,12 +142,12 @@ const VoteModal: React.FC<VoteModalProps> = ({
     <Modal onClose={onClose} className="modal-small">
       <div className="vote-modal-container">
         <div className="vote-modal-header">
-          <div className="vote-modal-title">제1호 안건 투표</div>
+          <div className="vote-modal-title">{title}</div>
           <div className="vote-modal-badge">{isUninomial ? '불통일 투표' : '통일 투표'}</div>
         </div>
 
         <div className="vote-content-box">
-          제34기(2024년 1월 1일부터 2024년 12월 31일까지) 재무제표를 승인하는 안건입니다.
+          {description}
         </div>
 
         <div className="vote-shares-box">
@@ -221,67 +225,3 @@ const VoteModal: React.FC<VoteModalProps> = ({
 export default VoteModal;
 
 
-// import axios from "axios";
-
-
-
-// const handleSubmit = async () => {
-//   setError(null);
-
-//   // 통일 투표
-//   if (!isUninomial) {
-//     if (!selectedOption) {
-//       setError("항목을 선택해주세요.");
-//       return;
-//     }
-
-//     const vote: VoteFormData = {
-//       찬성: selectedOption === "찬성" ? totalShares : 0,
-//       반대: selectedOption === "반대" ? totalShares : 0,
-//       기권: selectedOption === "기권" ? totalShares : 0,
-//     };
-
-//     try {
-//       await axios.post("/api/votes", {
-//         userId: 1,        // 실제 사용자 ID로 대체
-//         agendaId: 3,      // 실제 안건 ID로 대체
-//         ...vote
-//       });
-
-//       alert("투표가 정상적으로 제출되었습니다.");
-//       onSubmit(vote);  // 상태 업데이트 및 모달 닫기 등
-//     } catch (err: any) {
-//       if (err.response?.status === 409) {
-//         setError("이미 해당 안건에 투표하셨습니다.");
-//       } else {
-//         setError("투표 제출 중 오류가 발생했습니다.");
-//       }
-//     }
-
-//   } else {
-//     // 불통일 투표 유효성 검사
-//     const total = manualVotes.찬성 + manualVotes.반대 + manualVotes.기권;
-
-//     if (total > totalShares) {
-//       setError(`총 투표 수가 보유 주식 수(${totalShares}주)를 초과할 수 없습니다.`);
-//       return;
-//     }
-
-//     try {
-//       await axios.post("/api/votes", {
-//         userId: 1,
-//         agendaId: 3,
-//         ...manualVotes
-//       });
-
-//       alert("투표가 정상적으로 제출되었습니다.");
-//       onSubmit(manualVotes);
-//     } catch (err: any) {
-//       if (err.response?.status === 409) {
-//         setError("이미 해당 안건에 투표하셨습니다.");
-//       } else {
-//         setError("투표 제출 중 오류가 발생했습니다.");
-//       }
-//     }
-//   }
-// };
