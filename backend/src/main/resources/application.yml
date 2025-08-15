@@ -68,6 +68,14 @@ cloud:
     stack:
       auto: false
 
+# application.yml
+
+livekit:
+  api:
+    key: ${LIVEKIT_API_KEY}
+    secret: ${LIVEKIT_API_SECRET}
+
+
 aws:
   s3:
     bucket: ${AWS_BUCKET}
