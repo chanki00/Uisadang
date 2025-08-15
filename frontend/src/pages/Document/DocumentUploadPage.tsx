@@ -444,17 +444,21 @@ const DocumentUploadInner: React.FC<{ uploadType: UploadType; meetingId: number 
 
 const UpcomingMeetingPicker: React.FC<{
     onPick: (meetingId: number) => void;
-}> = ({onPick}) => {
+}> = ({ onPick }) => {
     const [meetings, setMeetings] = useState<MeetingLite[]>([]);
     const [loading, setLoading] = useState(true);
     const [q, setQ] = useState('');
     const [sortKey, setSortKey] = useState<'datetime' | 'companyName'>('datetime');
 
+    // ✅ 페이지네이션: 2×4
+    const ITEMS_PER_PAGE = 8;
+    const [currentPage, setCurrentPage] = useState(1);
+
     useEffect(() => {
         let mounted = true;
         setLoading(true);
         axiosInstance
-            .get('/v1/meeting/status/upcoming', {withCredentials: true})
+            .get('/v1/meeting/status/upcoming', { withCredentials: true })
             .then((res) => mounted && setMeetings(res.data ?? []))
             .finally(() => mounted && setLoading(false));
         return () => {
@@ -483,17 +487,39 @@ const UpcomingMeetingPicker: React.FC<{
         return arr;
     }, [meetings, q, sortKey]);
 
+    // 필터/정렬/데이터 변경 시 1페이지로 리셋
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [q, sortKey, meetings.length]);
+
+    const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
+    const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
+    const pageItems = filtered.slice(startIdx, startIdx + ITEMS_PER_PAGE);
+
+    const handlePrev = () => setCurrentPage((p) => Math.max(1, p - 1));
+    const handleNext = () => setCurrentPage((p) => Math.min(totalPages, p + 1));
+    const handleGoto = (n: number) => setCurrentPage(n);
+
     return (
         <>
-            {/* ✅ 검색/정렬 바: 페이지 상단 툴바처럼 보임 */}
-            <div className="schedule-toolbar schedule-toolbar--stack" style={{margin: 0}}>
+            {/* 상단 검색/정렬 바 */}
+            <div className="schedule-toolbar schedule-toolbar--stack" style={{ margin: 0 }}>
                 <form className="sb-bar" onSubmit={(e) => e.preventDefault()}>
-                    <input className="sb-input" type="text" placeholder="회사명 또는 주총명 검색"
-                           value={q} onChange={(e) => setQ(e.target.value)} aria-label="검색어"/>
+                    <input
+                        className="sb-input"
+                        type="text"
+                        placeholder="회사명 또는 주총명 검색"
+                        value={q}
+                        onChange={(e) => setQ(e.target.value)}
+                        aria-label="검색어"
+                    />
                     <button className="sb-button" type="submit">검색</button>
-                    <select className="sb-select" value={sortKey}
-                            onChange={(e) => setSortKey(e.target.value as 'datetime' | 'companyName')}
-                            aria-label="정렬 기준">
+                    <select
+                        className="sb-select"
+                        value={sortKey}
+                        onChange={(e) => setSortKey(e.target.value as 'datetime' | 'companyName')}
+                        aria-label="정렬 기준"
+                    >
                         <option value="datetime">일시</option>
                         <option value="companyName">회사명</option>
                     </select>
@@ -502,46 +528,112 @@ const UpcomingMeetingPicker: React.FC<{
 
             {loading ? (
                 <div className="schedule-loading">목록을 불러오는 중...</div>
-            ) : filtered.length === 0 ? (
+            ) : pageItems.length === 0 ? (
                 <div className="schedule-empty">표시할 예정된 주주총회가 없습니다.</div>
             ) : (
-                // ✅ 카드 그리드만 별도 래퍼 없이 바로
-                <div className="schedule-list two-col">
-                    {filtered.map((m) => {
-                        const mid = (m.meetingId ?? m.id)!;
-                        const initial = (m.title?.trim()?.[0] || m.companyName?.trim()?.[0] || '주').toUpperCase();
-                        const d = new Date(m.datetime);
-                        const dateText = d.toLocaleDateString('ko-KR', {
-                            year: 'numeric',
-                            month: 'long',
-                            day: 'numeric',
-                            weekday: 'long'
-                        });
-                        const timeText = d.toLocaleTimeString('ko-KR', {hour: 'numeric', minute: '2-digit'});
+                <>
+                    {/* 카드 그리드 (2열) */}
+                    <div className="schedule-list two-col">
+                        {pageItems.map((m) => {
+                            const mid = (m.meetingId ?? m.id)!;
+                            const initial = (m.title?.trim()?.[0] || m.companyName?.trim()?.[0] || '주').toUpperCase();
+                            const d = new Date(m.datetime);
+                            const dateText = d.toLocaleDateString('ko-KR', {
+                                year: 'numeric',
+                                month: 'long',
+                                day: 'numeric',
+                                weekday: 'long',
+                            });
+                            const timeText = d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
 
-                        return (
-                            <div key={mid} className="dial-card" role="button" tabIndex={0}
-                                 onClick={() => onPick(mid)} onKeyDown={(e) => e.key === 'Enter' && onPick(mid)}>
-                                <div className="dial-avatar"
-                                     style={{backgroundColor: avatarBgFromString(m.title || m.companyName)}}>{initial}</div>
-                                <div className="dial-body">
-                                    <div className="dial-title" title={m.title}>{m.title}</div>
-                                    <div className="dial-sub"
-                                         title={m.location || '온라인/미정'}>{m.location || '온라인/미정'}</div>
-                                    <div className="dial-time"><span>{dateText}</span><br/><span>{timeText}</span></div>
+                            return (
+                                <div
+                                    key={mid}
+                                    className="dial-card"
+                                    role="button"
+                                    tabIndex={0}
+                                    onClick={() => onPick(mid)}
+                                    onKeyDown={(e) => e.key === 'Enter' && onPick(mid)}
+                                >
+                                    <div
+                                        className="dial-avatar"
+                                        style={{ backgroundColor: avatarBgFromString(m.title || m.companyName) }}
+                                    >
+                                        {initial}
+                                    </div>
+                                    <div className="dial-body">
+                                        <div className="dial-title" title={m.title}>{m.title}</div>
+                                        <div className="dial-sub" title={m.location || '온라인/미정'}>
+                                            {m.location || '온라인/미정'}
+                                        </div>
+                                        <div className="dial-time">
+                                            <span>{dateText}</span><br />
+                                            <span>{timeText}</span>
+                                        </div>
+                                    </div>
+                                    <button
+                                        className="dial-cta"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            onPick(mid);
+                                        }}
+                                    >
+                                        선택
+                                    </button>
                                 </div>
-                                <button className="dial-cta" onClick={(e) => {
-                                    e.stopPropagation();
-                                    onPick(mid);
-                                }}>선택
-                                </button>
-                            </div>
-                        );
-                    })}
-                </div>
+                            );
+                        })}
+                    </div>
+
+                    {/* 페이지네이션 바 */}
+                    <nav className="pagenav" aria-label="목록 페이지네이션">
+                        <div className="pagenav__meta">
+                            총 {filtered.length}건 · {startIdx + 1}–{Math.min(startIdx + ITEMS_PER_PAGE, filtered.length)}
+                        </div>
+                        <div className="pagenav__controls">
+                            <button
+                                type="button"
+                                className="page-btn"
+                                onClick={handlePrev}
+                                disabled={currentPage === 1}
+                                aria-label="이전 페이지"
+                            >
+                                ‹
+                            </button>
+
+                            {Array.from({ length: totalPages }, (_, i) => i + 1)
+                                .filter((n) => {
+                                    if (totalPages <= 7) return true;
+                                    const min = Math.max(1, currentPage - 3);
+                                    const max = Math.min(totalPages, currentPage + 3);
+                                    return n >= min && n <= max;
+                                })
+                                .map((n) => (
+                                    <button
+                                        key={n}
+                                        type="button"
+                                        className="page-btn"
+                                        onClick={() => handleGoto(n)}
+                                        aria-current={n === currentPage ? 'page' : undefined}
+                                    >
+                                        {n}
+                                    </button>
+                                ))}
+
+                            <button
+                                type="button"
+                                className="page-btn"
+                                onClick={handleNext}
+                                disabled={currentPage === totalPages}
+                                aria-label="다음 페이지"
+                            >
+                                ›
+                            </button>
+                        </div>
+                    </nav>
+                </>
             )}
         </>
-
     );
-
 };
+
