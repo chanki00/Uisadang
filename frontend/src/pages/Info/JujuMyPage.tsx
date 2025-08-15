@@ -442,7 +442,40 @@ const JujuMyPage: React.FC = () => {
                         </button>
                     </div>
                 </nav>
+                {showModal && selectedMeeting && (
+                    <Modal title={selectedMeeting.title} onClose={() => setShowModal(false)}>
+                        {votesLoading && <div>불러오는 중...</div>}
+                        {!votesLoading && votesError && (
+                            <div style={{ color: 'crimson' }}>불러오기 실패: {votesError}</div>
+                        )}
+                        {!votesLoading && !votesError && agendaVotes.length === 0 && (
+                            <div>표시할 데이터가 없습니다. (집계 전일 수 있어요)</div>
+                        )}
 
+                        {!votesLoading && !votesError && agendaVotes.length > 0 && (
+                            <table className="vote-table" style={{ width: '100%' }}>
+                                <thead>
+                                <tr>
+                                    <th>안건명</th>
+                                    <th style={{ textAlign: 'right' }}>찬성</th>
+                                    <th style={{ textAlign: 'right' }}>반대</th>
+                                    <th style={{ textAlign: 'right' }}>기권</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {agendaVotes.map((v, idx) => (
+                                    <tr key={idx}>
+                                        <td>{v.title}</td>
+                                        <td style={{ textAlign: 'right' }}>{v.approval.toLocaleString()}</td>
+                                        <td style={{ textAlign: 'right' }}>{v.opposite.toLocaleString()}</td>
+                                        <td style={{ textAlign: 'right' }}>{v.abstain.toLocaleString()}</td>
+                                    </tr>
+                                ))}
+                                </tbody>
+                            </table>
+                        )}
+                    </Modal>
+                )}
             </section>
 
             {/* 제출한 서류 */}
