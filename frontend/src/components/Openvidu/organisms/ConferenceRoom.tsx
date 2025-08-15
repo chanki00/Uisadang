@@ -268,32 +268,6 @@ function ConferenceRoom({
         />
       )}
       {/* 결과공개 UI/모달 제거 */}
-      <div
-        style={{
-          position: "fixed",
-          right: 12,
-          bottom: 12,
-          width: 360,
-          maxHeight: 220,
-          overflow: "auto",
-          background: "rgba(0,0,0,.85)",
-          color: "#eee",
-          fontSize: 12,
-          padding: 8,
-          borderRadius: 8,
-          zIndex: 9999,
-        }}
-      >
-        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-          <b>SSE Debug</b>
-          <button onClick={() => setSseLogs([])} style={{background:"#333",color:"#eee",border:"1px solid #555",borderRadius:4}}>
-            clear
-          </button>
-        </div>
-        <pre style={{ whiteSpace: "pre-wrap" }}>
-          {sseLogs.map((l, i) => `• ${l}`).join("\n")}
-        </pre>
-      </div>
     </div>
   );
 }
