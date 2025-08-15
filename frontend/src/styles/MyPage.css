@@ -112,9 +112,6 @@ input { padding: 8px; border: 1px solid #ccc; border-radius: 6px; background-col
 }
 
 /* ========== 참여 이력 테이블 전용 ========== */
-/* 표 폭 계산 고정 */
-.participation-table { table-layout: fixed; }
-
 /* 열 폭 */
 .participation-table .col-title { width: auto; }           /* 제목: 남는 폭 전부 */
 .participation-table .col-date { width: 260px; white-space: nowrap; }
