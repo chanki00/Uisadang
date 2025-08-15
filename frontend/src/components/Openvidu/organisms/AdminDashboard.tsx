@@ -302,7 +302,7 @@ const __okRecording = (s: number) => s >= 200 && s < 300;
 // 외부에서도 쓸 수 있게 export (원하면 export 제거해도 무방)
   async function stopRecordingSafe() {
   // 1) 활성 녹화가 있는지 확인
-  const activeRes = await axiosInstance.get(`${RECORDING_BASE}/active`, { validateStatus: () => true });
+  const activeRes = await axios.get(`${RECORDING_BASE}/active`, { validateStatus: () => true });
 
   // 서버가 {"errorMessage":"Recording not found"} 형태면 없음
   if (!__okRecording(activeRes.status) || activeRes.data?.errorMessage) {
@@ -311,7 +311,7 @@ const __okRecording = (s: number) => s >= 200 && s < 300;
   }
 
   // 2) 있으면 stop
-  const stopRes = await axiosInstance.post(`${RECORDING_BASE}/stop`, {}, { validateStatus: () => true });
+  const stopRes = await axios.post(`${RECORDING_BASE}/stop`, {roomName:room.name}, { validateStatus: () => true });
   if (stopRes.status === 200) return { stopped: true as const };
   if (stopRes.status === 409) {
     console.debug('[recording] already stopped (idempotent)');
