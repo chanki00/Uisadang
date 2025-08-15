@@ -36,12 +36,7 @@ spring:
 
   data:
     mongodb:
-      host: i13b109.p.ssafy.io
-      port: 27017
-      database: meetings
-      username: ${MONGO_ADMIN_USERNAME}
-      password: ${MONGO_ADMIN_PASSWORD}
-      authentication-database: admin
+      uri: mongodb://${MONGO_ADMIN_USERNAME}:${MONGO_ADMIN_PASSWORD}@i13b109.p.ssafy.io:27017/meetings?replicaSet=rs0
 
     redis:
       host: ${REDIS_HOST}
