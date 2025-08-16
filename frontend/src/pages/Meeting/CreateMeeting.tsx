@@ -5,6 +5,7 @@ import { useCreateMeeting } from '../../hooks/useCreateMeeting';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCreateAgenda } from '../../hooks/useCreateAgenda';
 import { useNavigate } from 'react-router-dom';
+import { postAdditionalDocument } from '../../api/additionalDocument';
 import axiosInstance from '../../hooks/axiosInstance';
 
 type Agenda = {
@@ -139,9 +140,6 @@ const CreateMeeting: React.FC = () => {
         return Promise.all(jobs);
     };
 
-    // ─────────────────────────────────────────
-    // 제출: ①파일 업로드 → ②총회 생성(첨부값 포함) → ③안건 생성
-    // ─────────────────────────────────────────
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!user) {
@@ -152,16 +150,10 @@ const CreateMeeting: React.FC = () => {
         const datetime = new Date(`${meeting.date}T${meeting.time}`);
 
         try {
-            // ① 파일 먼저 업로드
-            const uploaded: UploadedFile[] = await uploadAllFiles();
-            // 필요한 경우 filePath만 뽑아서 쓰기
-            const filePaths = uploaded.map((u) => u.filePath);
+            // ① 파일 먼저 업로드 (S3)
+            const uploaded: UploadedFile[] = await uploadAllFiles(); // [{fileName, filePath}, ...]
 
-            // ② 총회 생성 (업로드 결과 포함)
-            // ⚠️ 백엔드 스키마에 맞춰 아래 두 필드 중 하나를 쓰세요.
-            //    - attachments: 업로드 메타 전체
-            //    - filePaths: 경로만
-            //    실제 스키마와 다르면 이름만 바꾸면 됩니다.
+            // ② 총회 생성
             const payload = {
                 title: meeting.title,
                 companyName: meeting.companyName,
@@ -174,15 +166,30 @@ const CreateMeeting: React.FC = () => {
                 videoUrl: '',
                 hostId: (user as any).id,
                 datetime: datetime.toISOString(),
-                // ↓↓ 업로드 결과 포함
-                attachments: uploaded,    // {fileName, filePath} 배열
-                filePaths,                // string[] (선호 스키마에 맞게 선택)
+                // 아래 두 줄은 백엔드 스키마에 맞게 유지/제거
+                attachments: uploaded,                 // 메타 전체가 필요하면 사용
+                filePaths: uploaded.map(u => u.filePath),
             };
 
             const created = await createMeeting(payload as any);
             const meetingId = (created as any).id;
 
-            // ③ 안건 생성
+            // ③ 업로드했던 파일들을 "추가 서류"로 백엔드에 등록
+            if (uploaded.length > 0) {
+                const memberId = (user as any).id; // AuthContext의 user.id
+                await Promise.all(
+                    uploaded.map(u =>
+                        postAdditionalDocument({
+                            meetingId,
+                            memberId,
+                            fileName: u.fileName,
+                            filePath: u.filePath,
+                        })
+                    )
+                );
+            }
+
+            // ④ 안건 생성
             for (const agenda of agendas) {
                 await createAgenda({
                     meetingId,
