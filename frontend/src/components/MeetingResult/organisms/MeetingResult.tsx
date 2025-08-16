@@ -1,80 +1,69 @@
-import React, {useState, useEffect} from "react";
+// components/MeetingResult/organisms/MeetingResult.tsx
+import React, { useState, useEffect } from "react";
 import axios from "axios";
-import {useParams} from "react-router-dom";
+import { useParams } from "react-router-dom";
 import axiosInstance from "../../../hooks/axiosInstance";
-import dayjs from "dayjs"; // ✅ 시간 포맷용
+import dayjs from "dayjs";
 import TabNavigation from "../molecules/TabNavigation";
 import SummaryCard from "../molecules/SummaryCard";
-import VoteResultSummary, {VoteSummary} from "../molecules/VoteResultSummary";
-import VoteParticipationList, {
-    Agenda,
-    VoteHistory,
-} from "../molecules/VoteParticipationList";
+import VoteResultSummary, { VoteSummary } from "../molecules/VoteResultSummary";
+import VoteParticipationList, { type Agenda, type VoteHistory } from "../molecules/VoteParticipationList";
 import GenerateSummaryAI from "../molecules/GenerateSummaryAI";
 import ReportOptionsAI from "../molecules/ReportOptionsAI";
-import SpeechLog, {type SpeechEntry} from "../molecules/SpeechLog"; // ✅ 타입 임포트
+import SpeechLog, { type SpeechEntry } from "../molecules/SpeechLog";
 import "./MeetingResult.css";
 
-// ✅ API 레이어에서 추가한 함수/타입 임포트
-import {
-    getSpeakingRequests,
-    type SpeakingRequestDto,
-} from "../../../api/meetingResult";
+import { getSpeakingRequests, type SpeakingRequestDto } from "../../../api/meetingResult";
 
 const tabs = [
-    {label: "투표 결과", value: "result"},
-    {label: "투표 내역", value: "participation"},
-    {label: "발언 로그", value: "log"},
+    { label: "투표 결과", value: "result" },
+    { label: "투표 내역", value: "participation" },
+    { label: "발언 로그", value: "log" },
 ];
 
 type MeetingDetail = {
     id: number;
     title: string;
     datetime: string;
-    status: string; // upcoming | ongoing | ended
+    status: string;
     companyName?: string;
     description?: string;
     videoUrl?: string;
 };
+
 const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
 
 const MeetingResult = () => {
-    const {meetingId} = useParams<{ meetingId: string }>();
+    const { meetingId } = useParams<{ meetingId: string }>();
     const [activeTab, setActiveTab] = useState("result");
 
     const [summary, setSummary] = useState<MeetingDetail | null>(null);
 
-    // 전달용 데이터(아직 API 미정 → undefined면 컴포넌트에서 더미 사용)
-    const [voteResult, setVoteResult] = useState<VoteSummary[] | undefined>(
-        undefined
-    );
+    // 아직 미정인 데이터는 undefined 유지
+    const [voteResult, setVoteResult] = useState<VoteSummary[] | undefined>(undefined);
     const [agendas, setAgendas] = useState<Agenda[] | undefined>(undefined);
-    const [participationMap, setParticipationMap] = useState<
-        Record<string, VoteHistory[]> | undefined
-    >(undefined);
+    const [participationMap, setParticipationMap] = useState<Record<string, VoteHistory[]> | undefined>(undefined);
 
-    // ✅ SpeechLog가 기대하는 형태로 타입 지정
+    // 총 안건수만 별도 관리(타입 충돌 방지)
+    const [agendaCount, setAgendaCount] = useState<number | undefined>(undefined);
+
+    // 발언 로그
     const [speechLog, setSpeechLog] = useState<SpeechEntry[]>([]);
 
     const handleDownload = async () => {
         try {
             const storedFileName = `recordings/${meetingId}.mp4`;
-            const url = `${BASE_URL}/v1/file/download?storedFileName=${encodeURIComponent(
-                storedFileName
-            )}`;
+            const url = `${BASE_URL}/v1/file/download?storedFileName=${encodeURIComponent(storedFileName)}`;
 
-            // 파일 스트림을 blob으로 받기
             const res = await axios.get(url, {
                 responseType: "blob",
-                withCredentials: true, // 쿠키 인증 사용하는 경우 필수
+                withCredentials: true,
             });
 
-            // blob → 임시 URL → 다운로드 트리거
             const blobUrl = window.URL.createObjectURL(new Blob([res.data]));
-            let filename = `recordings/${meetingId}.mp4`;
             const a = document.createElement("a");
             a.href = blobUrl;
-            a.download = filename;
+            a.download = `recordings/${meetingId}.mp4`;
             document.body.appendChild(a);
             a.click();
             a.remove();
@@ -91,18 +80,15 @@ const MeetingResult = () => {
         const fetchAll = async () => {
             try {
                 // 1) 총회 기본 정보
-                const { data: meetingRes } = await axiosInstance.get(`/v1/meeting/id/${meetingId}`);
+                const { data: meetingRes } = await axiosInstance.get<MeetingDetail>(`/v1/meeting/id/${meetingId}`);
                 setSummary(meetingRes);
 
-                // ✅ 1-1) 안건 목록 조회 (개수 표시용)
-                const { data: agendaRes } = await axiosInstance.get(
-                    `/v1/agenda/meeting/${meetingId}`
-                );
-                setAgendas(agendaRes); // <-- 이 줄 추가!
+                // 1-1) 안건 목록 개수만 조회 (Response 예: [{id,...}, ...])
+                const { data: agendaRes } = await axiosInstance.get<Array<unknown>>(`/v1/agenda/meeting/${meetingId}`);
+                setAgendaCount(Array.isArray(agendaRes) ? agendaRes.length : 0);
 
-                // 2) 발언 로그 조회 + 포맷팅
+                // 2) 발언 로그 조회 + 포맷
                 const speakingRes: SpeakingRequestDto[] = await getSpeakingRequests(Number(meetingId));
-
                 const fmt = (ts: string | null | undefined) => (ts ? dayjs(ts).format("HH:mm") : "—");
 
                 const logs: SpeechEntry[] = (speakingRes || []).map((r) => {
@@ -137,7 +123,6 @@ const MeetingResult = () => {
         fetchAll();
     }, [meetingId]);
 
-
     return (
         <div className="result-page">
             <div className="page-header">
@@ -157,41 +142,35 @@ const MeetingResult = () => {
                 <SummaryCard
                     title="총회 개요"
                     items={[
-                        {label: "총회명", value: summary?.title ?? "-"},
-                        {label: "개최일시", value: summary?.datetime ?? "-"},
-                        {label: "상태", value: summary?.status ?? "-"},
-                        {label: "총 안건수", value: (agendas?.length ?? "-") as any},
+                        { label: "총회명", value: summary?.title ?? "-" },
+                        { label: "개최일시", value: summary?.datetime ?? "-" },
+                        { label: "상태", value: summary?.status ?? "-" },
+                        // 문자열로 넘겨 타입 경고 방지
+                        { label: "총 안건수", value: agendaCount != null ? String(agendaCount) : "-" },
                     ]}
                 />
                 <SummaryCard
                     title="참여 현황"
                     items={[
-                        {label: "총 주주수", value: "-"},
-                        {label: "참여 주주수", value: "-"},
-                        {label: "참여율", value: "-"},
-                        {label: "정족수 충족", value: "-"},
+                        { label: "총 주주수", value: "-" },
+                        { label: "참여 주주수", value: "-" },
+                        { label: "참여율", value: "-" },
+                        { label: "정족수 충족", value: "-" },
                     ]}
                 />
             </div>
 
             <div className="resultsave-section">
-                <TabNavigation
-                    tabs={tabs}
-                    activeTab={activeTab}
-                    onTabChange={setActiveTab}
-                />
-                {activeTab === "result" && <VoteResultSummary data={voteResult}/>}
+                <TabNavigation tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} />
+                {activeTab === "result" && <VoteResultSummary data={voteResult} />}
                 {activeTab === "participation" && (
-                    <VoteParticipationList
-                        agendas={agendas}
-                        itemsByAgenda={participationMap}
-                    />
+                    <VoteParticipationList agendas={agendas} itemsByAgenda={participationMap} />
                 )}
-                {activeTab === "log" && <SpeechLog data={speechLog}/>}
+                {activeTab === "log" && <SpeechLog data={speechLog} />}
             </div>
 
             <div className="ai-report-section">
-                <GenerateSummaryAI/>
+                <GenerateSummaryAI />
                 {/* <ReportOptionsAI /> */}
             </div>
         </div>
