@@ -193,21 +193,47 @@ const AdminMypage: React.FC = () => {
         fetchJuju();
     }, [selectedMeetingId]);
 
+    // 추가 서류 목록 조회 + 일괄 삭제
+    const deleteAdditionalDocsByMeeting = async (meetingId: number) => {
+        try {
+            const { data } = await axiosInstance.get(`/v1/additional-document/meeting/${meetingId}`);
+            const list: any[] = Array.isArray(data) ? data : [];
+            for (const d of list) {
+                await axiosInstance.delete(`/v1/additional-document/${d.id}`); // 204 기대
+            }
+        } catch (e: any) {
+            // 왜 막혔는지 보이게
+            const msg = e?.response?.data?.message || e?.message || '추가 서류 삭제 중 오류';
+            console.error('additional docs delete error:', msg);
+            throw new Error(msg);
+        }
+    };
+
+
     // ===== 삭제(총회 + 안건) =====
     const deleteMeetingWithAgendas = async (meetingId: number) => {
         try {
-            const {data: agendas} = await axiosInstance.get('/v1/agenda/all');
+            // 1) 추가 서류 먼저 제거 (최근 생성 회의가 이 부분에 걸려 409가 났던 것)
+            await deleteAdditionalDocsByMeeting(meetingId);
+
+            // 2) 안건 제거
+            const { data: agendas } = await axiosInstance.get('/v1/agenda/all');
             const toDel = (agendas || []).filter((a: any) => a.meetingId === meetingId);
             for (const a of toDel) await axiosInstance.delete(`/v1/agenda/${a.id}`);
+
+            // 3) 회의 삭제
             await axiosInstance.delete(`/v1/meeting/${meetingId}`);
+
             setMeetings(prev => prev.filter(m => m.id !== meetingId));
             if (selectedMeetingId === meetingId) setSelectedMeetingId(null);
-            alert('총회와 해당 안건들이 모두 삭제되었습니다.');
-        } catch (e) {
+            alert('총회와 해당 안건/추가 서류가 모두 삭제되었습니다.');
+        } catch (e: any) {
             console.error(e);
-            alert('총회 삭제 중 오류가 발생했습니다.');
+            const msg = e?.response?.data?.message || e?.message || '총회 삭제 중 오류가 발생했습니다.';
+            alert(msg); // 서버가 주는 상세 사유 노출
         }
     };
+
 
     // ===== 상태 변경 API(불통일/위임) =====
     const patchSplitVoteStatus = async (id: number, status: '승인' | '반려', rejectionReason?: string) => {
