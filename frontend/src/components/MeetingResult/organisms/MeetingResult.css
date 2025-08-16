@@ -1,18 +1,18 @@
 /* 페이지 레이아웃 */
 .result-page {
-    max-width: 1100px;
+    max-width: 900px;
     margin: 0 auto;
     padding: 16px 0 64px;
     color: #0f172a;
     box-sizing: border-box;
 }
 
-/* 상단 카드 */
+/* 상단 카드: 2열 */
 .result-page .meeting-summary-section {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr)); /* ← 3 → 2 */
     gap: 16px;
-    align-items: stretch; /* 세 카드 동일 높이 */
+    align-items: stretch;
 }
 
 @media (max-width: 1024px) {
@@ -93,9 +93,8 @@
 
 /* AI 보고서 카드 묶음 */
 .result-page .ai-report-section {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
+    display: block;             /* ← grid 제거 */
+    margin-top: 16px;           /* (선택) 위와 간격 */
 }
 
 /* 버튼 코드는 그대로, 스타일만 적용 */
@@ -112,8 +111,9 @@
     margin-bottom: 10px;
 }
 
-.page-header-left {
-    flex: 1;
+.page-header-right {
+    display: flex;
+    gap: 12px; /* 버튼 사이 간격 */
 }
 
 .page-title {
@@ -151,9 +151,7 @@
 
 
 @media (max-width: 1024px) {
-    .result-page .ai-report-section {
-        grid-template-columns: 1fr;
-    }
+    .result-page .ai-report-section { display: block; }
 }
 
 /* 테이블 공통: 가로 스크롤 래퍼 */
