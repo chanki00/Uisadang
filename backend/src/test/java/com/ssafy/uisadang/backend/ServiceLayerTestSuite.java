@@ -15,7 +15,8 @@ import org.junit.platform.suite.api.Suite;
         ProxyRelationshipTest.class,
         ProxyTest.class,
         JujuListFileTest.class,
-        SpeakingRequestTest.class
+        SpeakingRequestTest.class,
+        AdditionalDocumentTest.class
 })
 public class ServiceLayerTestSuite {
 }
