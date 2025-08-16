@@ -78,7 +78,7 @@ const JujuMyPage: React.FC = () => {
 
     // 유틸: 다운로드 URL
     const buildDownloadUrl = (stored?: string) =>
-        stored ? `${import.meta.env.VITE_BACKEND_BASE_URL}/v1/file/download/fileName=${encodeURIComponent(stored)}` : '';
+        stored ? `${import.meta.env.VITE_BACKEND_BASE_URL}/v1/file/download?fileName=${encodeURIComponent(stored)}` : '';
 
     // 공용 상세 모달 오픈
     const handleOpenModal = (title: string, content: React.ReactNode) => {

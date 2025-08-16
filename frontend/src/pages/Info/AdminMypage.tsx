@@ -105,7 +105,7 @@ const AdminMypage: React.FC = () => {
 
     // ===== 공통 =====
     const buildDownloadUrl = (stored?: string) =>
-        stored ? `${import.meta.env.VITE_BACKEND_BASE_URL}/v1/file/download/fileName=${encodeURIComponent(stored)}` : '';
+        stored ? `${import.meta.env.VITE_BACKEND_BASE_URL}/v1/file/download?fileName=${encodeURIComponent(stored)}` : '';
 
     const handleOpenModal = (title: string, content: React.ReactNode) => {
         setModalTitle(title);
