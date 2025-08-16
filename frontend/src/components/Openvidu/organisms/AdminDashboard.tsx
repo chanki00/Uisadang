@@ -395,6 +395,7 @@ function AdminDashboard({
                 <AgendaCard
                   key={ag.id}
                   id={ag.id}
+                  roomid={roomId}
                   title={ag.title}
                   description={ag.description}
                   status={liveSnap(ag.id)?.status ?? ag.status}
