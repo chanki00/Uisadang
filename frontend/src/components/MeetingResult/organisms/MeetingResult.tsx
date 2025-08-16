@@ -129,12 +129,12 @@ const MeetingResult = () => {
                 <div className="page-header-left">
                     <h1 className="page-title">총회 결과</h1>
                     <p className="page-description">
-                        해당 총회의 결과를 확인할 수 있습니다.
+                        해당 총회의 결과를 확인할 수 있습니다
                     </p>
                 </div>
                 <div className="page-header-right">
                     <button className="download-btn" onClick={handleDownload}>
-                        다운로드
+                        영상 다운로드
                     </button>
                 </div>
             </div>
@@ -145,25 +145,25 @@ const MeetingResult = () => {
                         { label: "총회명", value: summary?.title ?? "-" },
                         { label: "개최일시", value: summary?.datetime ?? "-" },
                         { label: "상태", value: summary?.status ?? "-" },
-                        { label: "총 안건수", value: (agendas?.length ?? "—") as any },
+                        { label: "총 안건수", value: (agendas?.length ?? "-") as any },
                     ]}
                 />
                 <SummaryCard
                     title="참여 현황"
                     items={[
-                        { label: "총 주주수", value: "—" },
-                        { label: "참여 주주수", value: "—" },
-                        { label: "참여율", value: "—" },
-                        { label: "정족수 충족", value: "—" },
+                        { label: "총 주주수", value: "-" },
+                        { label: "참여 주주수", value: "-" },
+                        { label: "참여율", value: "-" },
+                        { label: "정족수 충족", value: "-" },
                     ]}
                 />
                 <SummaryCard
                     title="저장 상태"
                     items={[
-                        { label: "자동 저장", value: "—" },
-                        { label: "저장 시간", value: "—" },
-                        { label: "보존 기간", value: "—" },
-                        { label: "데이터 크기", value: "—" },
+                        { label: "자동 저장", value: "-" },
+                        { label: "저장 시간", value: "-" },
+                        { label: "보존 기간", value: "-" },
+                        { label: "데이터 크기", value: "-" },
                     ]}
                 />
 
