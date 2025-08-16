@@ -244,7 +244,7 @@ const RelatedPartyReport: React.FC = () => {
             alert(
                 `등록 완료! (차감합계: ${minusTotal.toLocaleString()} → 업데이트된 totalStocks: ${remainingTotal.toLocaleString()})`
             );
-            navigate(`/schedule/${selectedMeetingId}`, {
+            navigate(`/schedule/detail/${selectedMeetingId}`, {
                 state: {
                     from: 'related-party-report',
                     agendaId: selectedAgendaId,
