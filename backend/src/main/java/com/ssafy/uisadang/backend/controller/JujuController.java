@@ -29,8 +29,6 @@ public class JujuController {
     public ResponseEntity<List<JujuDto>> saveJujuList(@PathVariable Long fileId,
                                                       @PathVariable Long meetingId,
                                                       @RequestBody List<JujuCreateRequest> jujuList) {
-        // 디버깅용 로그
-        System.out.println("주주 목록 저장 요청: " + jujuList);
 
         List<JujuDto> savedList = jujuService.saveJujuList(fileId, meetingId, jujuList);
         return ResponseEntity.ok(savedList);
