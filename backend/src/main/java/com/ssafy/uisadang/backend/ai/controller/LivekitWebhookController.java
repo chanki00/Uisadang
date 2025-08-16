@@ -1,7 +1,7 @@
 package com.ssafy.uisadang.backend.ai.controller;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ssafy.uisadang.backend.ai.dto.WebhookPayloadDto;
-import com.ssafy.uisadang.backend.ai.service.WebhookLogService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -14,21 +14,29 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class LivekitWebhookController {
 
-    // WebhookLogServiceImpl이 아닌 WebhookLogService 인터페이스 타입으로 의존성 주입
-    // Spring이 알아서 @Service가 붙은 WebhookLogServiceImpl을 찾아 주입해줍니다.
-    private final WebhookLogService webhookLogService;
+    // private final WebhookLogService webhookLogService;
+    private final ObjectMapper objectMapper; // Jackson ObjectMapper 주입
 
     @PostMapping("/webhook")
     public ResponseEntity<String> handle(@RequestBody String payload) {
 
-          System.out.println(payload);
+        System.out.println("Received payload (raw JSON): " + payload);
 
-//        if (payload == null || payload.getWebhook() == null) {
-//            return ResponseEntity.badRequest().body("Invalid payload");
-//        }
-//        // 실제 이벤트 정보는 한 단계 안으로 들어가서 꺼내야 합니다.
-//        webhookLogService.processAndSaveWebhook(payload.getWebhook());
+        try {
+            WebhookPayloadDto dto = objectMapper.readValue(payload, WebhookPayloadDto.class);
+            // 파싱된 DTO 출력 (디버깅용)
+            System.out.println("Parsed event: " + dto.getEvent());
+            System.out.println("Parsed room name: " + (dto.getRoom() != null ? dto.getRoom().getName() : "null"));
+
+            // TODO: 웹훅 처리 서비스 호출 (구현 후 주석 해제)
+            // webhookLogService.processAndSaveWebhook(dto);
+
+        } catch (Exception e) {
+            System.err.println("Failed to parse webhook payload:");
+            e.printStackTrace();
+            return ResponseEntity.badRequest().body("Invalid JSON payload");
+        }
+
         return ResponseEntity.ok("ok");
     }
-
 }
