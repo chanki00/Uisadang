@@ -51,14 +51,28 @@ public class FileServiceImpl implements FileService {
        return new FileUploadResultDto(originalFileName, storedFileName);
    }
 
-   @Override
-   public ResponseEntity<Resource> downloadFile(String storedFileName) throws IOException {
-       S3Object s3Object = amazonS3Client.getObject(bucket, storedFileName);
-       S3ObjectInputStream inputStream = s3Object.getObjectContent();
+    // 이전 질문에서 제공해주셨던 올바른 코드
+    @Override
+    public ResponseEntity<Resource> downloadFile(String storedFileName) throws IOException {
+        S3Object s3Object = amazonS3Client.getObject(bucket, storedFileName);
+        S3ObjectInputStream inputStream = s3Object.getObjectContent();
 
-       Resource resource = new InputStreamResource(inputStream);
-       return ResponseEntity.ok().body(resource);
-   }
+        // 1. 메타데이터에서 '인코딩된' 파일명을 가져옵니다.
+        String encodedFileName = s3Object.getObjectMetadata().getUserMetaDataOf("originalFileName");
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.parseMediaType(s3Object.getObjectMetadata().getContentType()));
+
+        // 3. [개선] 디코딩된 원본 파일명을 ContentDisposition 빌더에 전달하여 안전하게 헤더를 생성합니다.
+        ContentDisposition contentDisposition = ContentDisposition.builder("attachment")
+                .filename(encodedFileName, StandardCharsets.UTF_8)
+                .build();
+        headers.setContentDisposition(contentDisposition);
+
+        Resource resource = new InputStreamResource(inputStream);
+        return ResponseEntity.ok().headers(headers).body(resource);
+    }
+
 
    @Override
    public void deleteFile(String storedFileName) {
