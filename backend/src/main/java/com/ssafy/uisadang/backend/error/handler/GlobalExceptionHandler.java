@@ -166,11 +166,11 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
     }
 
-   @ExceptionHandler(Exception.class)
-   public ResponseEntity<ErrorResponse> handleGeneralException(Exception ex) {
-       ErrorResponse response = new ErrorResponse(
-               "내부 서버 오류", 500, "INTERNAL_SERVER_ERROR"
-       );
-       return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
-   }
+//    @ExceptionHandler(Exception.class)
+//    public ResponseEntity<ErrorResponse> handleGeneralException(Exception ex) {
+//        ErrorResponse response = new ErrorResponse(
+//                "내부 서버 오류", 500, "INTERNAL_SERVER_ERROR"
+//        );
+//        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+//    }
 }
