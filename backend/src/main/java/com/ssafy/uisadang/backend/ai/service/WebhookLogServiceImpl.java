@@ -1,8 +1,8 @@
-package com.ssafy.uisadang.backend.service;
+package com.ssafy.uisadang.backend.ai.service;
 
 import com.ssafy.uisadang.backend.domain.MeetingLog;
-import com.ssafy.uisadang.backend.dto.LivekitEventDto;
-import com.ssafy.uisadang.backend.repository.MeetingLogRepository;
+import com.ssafy.uisadang.backend.ai.dto.LivekitEventDto;
+import com.ssafy.uisadang.backend.ai.repository.MeetingLogRepository;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

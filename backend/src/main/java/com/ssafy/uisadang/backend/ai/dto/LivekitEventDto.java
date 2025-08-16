@@ -1,4 +1,4 @@
-package com.ssafy.uisadang.backend.dto;
+package com.ssafy.uisadang.backend.ai.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;

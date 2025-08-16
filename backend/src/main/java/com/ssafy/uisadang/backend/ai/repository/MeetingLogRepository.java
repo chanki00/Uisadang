@@ -1,4 +1,4 @@
-package com.ssafy.uisadang.backend.repository;
+package com.ssafy.uisadang.backend.ai.repository;
 
 import com.ssafy.uisadang.backend.domain.MeetingLog;
 import org.springframework.data.mongodb.repository.MongoRepository;
