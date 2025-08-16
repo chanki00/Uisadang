@@ -9,9 +9,15 @@
 
 *,
 *::before,
-*::after { box-sizing: border-box; }
+*::after { box-sizing: border-box;  overflow-x: clip; }
 
 html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
+
+/* 폰에서 과도한 텍스트 인플레이션 방지 */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* 기본 글자 크기: 14px ~ 16px 사이에서 뷰포트에 맞게 스케일 */
+html { font-size: clamp(14px, 0.9rem + 0.5vw, 16px); }
 
 img, video, canvas, iframe { max-width: 100%; height: auto; }
 
@@ -20,6 +26,22 @@ body { word-break: keep-all; overflow-wrap: anywhere; line-height: 1.5; }
 
 /* Kill fixed min-widths if any slip in */
 :where([style*="min-width"], [class*="min-w"]) { min-width: 0 !important; }
+
+/* 컬럼 방향 + 요소가 늘어나지 않게(=문단/버튼이 쭉 늘어나는 현상 방지) */
+.hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;      /* 가운데 정렬이 과하면 start로 */
+    align-items: flex-start;
+    gap: clamp(8px, 3vw, 16px);
+    padding-inline: clamp(16px, 4vw, 24px);
+}
+
+/* 자식들이 flex:1로 커지지 않도록 고정 */
+.hero > * { flex: 0 0 auto; min-width: 0; }
+
+/* 점 네비/뱃지 같은 절대요소 때문에 줄 바꿈 깨짐 방지 */
+.hero :where(.badge, .chip, .pill){ white-space: nowrap; }
 
 /* ====================== 1024px and down ====================== */
 @media (max-width: 1024px) {
@@ -153,3 +175,5 @@ body { word-break: keep-all; overflow-wrap: anywhere; line-height: 1.5; }
     .badge-status { font-size: 12px; padding: 2px 8px; border-radius: 10px; }
     .footer-right a { font-size: 12px; }
 }
+
+
