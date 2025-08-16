@@ -31,8 +31,6 @@ public class JujuServiceImpl implements JujuService {
         JujuListFile file  = jujuListFileRepository.findById(fileId).orElse(null);
         Meeting meeting = meetingRepository.findById(meetingId).orElse(null);
 
-        System.out.println(file + " " + meeting);
-
         for (JujuCreateRequest jujuDto : jujuList) {
             Juju juju = new Juju();
 
