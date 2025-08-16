@@ -60,7 +60,7 @@ const GenerateSummaryAI = () => {
         <section className="ai-summary-card">
             <header className="ai-summary-header">
                 <div className="ai-summary-title">
-                    <h3>AI 요약 보고서</h3>
+                    <h3>AI 요약</h3>
                 </div>
 
                 <button className="btn primary" onClick={handleRegenerate} disabled={loading}>

@@ -1,32 +1,102 @@
 /* 상단 타이틀 + 버튼 */
-.speech-log .speech-header-row{
-  display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;
+.speech-log .speech-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
 }
-.speech-log .button-group{ display:flex; gap:8px; }
-.speech-log .download-btn{
-  border:1px solid #e5e7eb; background:#fff; border-radius:8px;
-  padding:8px 10px; font-size:13px; cursor:pointer;
+.speech-log .button-group { display: flex; gap: 8px; }
+.speech-log .download-btn {
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background .15s ease, box-shadow .15s ease;
 }
-.speech-log .download-btn:hover{ background:#f9fafb; }
+.speech-log .download-btn:hover {
+  background: #f9fafb;
+  box-shadow: 0 1px 0 rgba(16,24,40,.04);
+}
 
-/* 표 */
-.speech-log .speech-table{
-  width:100%; border-collapse:collapse; table-layout:fixed; font-size:14px;
+/* 표 래퍼: 작은 화면에서 가로 스크롤 허용 */
+.speech-log .table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fff;
 }
-.speech-log .speech-table thead th{
-  text-align:left; font-weight:600; color:#111827;
-  background:#f5f6f8; border-bottom:1px solid #e5e7eb; padding:10px 8px;
-}
-.speech-log .speech-table tbody td{
-  padding:10px 8px; border-bottom:1px solid #f3f4f6; color:#111827;
-  white-space:nowrap; word-break:keep-all; vertical-align:middle;
-}
-.speech-log .speech-table tbody tr:hover{ background:#fafafa; }
 
-/* 열 폭/정렬 */
+/* 표 기본 */
+.speech-log .speech-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed; /* 열 너비 고정 */
+  font-size: 14px;
+  min-width: 640px; /* 4열 가독성 확보 */
+}
+
+/* 헤더 */
+.speech-log .speech-table thead th {
+  text-align: left;
+  font-weight: 700;
+  color: #0f172a;
+  background: #f5f7fb;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 12px 10px;
+  white-space: nowrap;
+}
+
+/* 바디 */
+.speech-log .speech-table tbody td {
+  padding: 12px 10px;
+  border-bottom: 1px solid #f3f4f6;
+  color: #111827;
+  vertical-align: middle;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.speech-log .speech-table tbody tr:hover { background: #fafafa; }
+
+/* 열 폭/정렬 (4열: 발언자 | 역할 | 시간 | 상태) */
 .speech-log .speech-table th:nth-child(1),
-.speech-log .speech-table td:nth-child(1){ width:40%; white-space:normal; }
+.speech-log .speech-table td:nth-child(1) {
+  width: 40%;
+  white-space: normal;      /* 긴 이름도 줄바꿈 허용 */
+  word-break: keep-all;
+}
 .speech-log .speech-table th:nth-child(2),
-.speech-log .speech-table td:nth-child(2){ width:20%; text-align:center; }
+.speech-log .speech-table td:nth-child(2) {
+  width: 15%;
+  text-align: center;
+}
 .speech-log .speech-table th:nth-child(3),
-.speech-log .speech-table td:nth-child(3){ width:40%; text-align:center; }
+.speech-log .speech-table td:nth-child(3) {
+  width: 25%;
+  text-align: center;
+  font-variant-numeric: tabular-nums; /* 시간 정렬 안정화 */
+}
+.speech-log .speech-table th:nth-child(4),
+.speech-log .speech-table td:nth-child(4) {
+  width: 20%;
+  text-align: center;
+}
+
+/* 상태 배지(기본 스타일) - JSX 수정 없이 써도 무난 */
+.speech-log .speech-table td:nth-child(4) {
+  font-weight: 600;
+  color: #334155;
+}
+
+/* 행 간격/시각적 안정화 */
+.speech-log .speech-table tbody tr:last-child td { border-bottom: none; }
+
+/* 작은 화면에서 폰트/패딩 살짝 줄이기 */
+@media (max-width: 768px) {
+  .speech-log .speech-table { font-size: 13px; }
+  .speech-log .speech-table thead th,
+  .speech-log .speech-table tbody td { padding: 10px 8px; }
+}

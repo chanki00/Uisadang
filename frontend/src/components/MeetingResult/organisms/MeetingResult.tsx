@@ -1,4 +1,3 @@
-// components/MeetingResult/organisms/MeetingResult.tsx
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useParams } from "react-router-dom";
@@ -24,7 +23,7 @@ import {
 
 const tabs = [
     { label: "투표 결과", value: "result" },
-    { label: "참여 내역", value: "participation" },
+    { label: "투표 내역", value: "participation" },
     { label: "발언 로그", value: "log" },
 ];
 
@@ -60,7 +59,9 @@ const MeetingResult = () => {
     const handleDownload = async () => {
         try {
             const storedFileName = `recordings/${meetingId}.mp4`;
-            const url = `${BASE_URL}/v1/file/download?storedFileName=${encodeURIComponent(storedFileName)}`;
+            const url = `${BASE_URL}/v1/file/download?storedFileName=${encodeURIComponent(
+                storedFileName
+            )}`;
 
             // 파일 스트림을 blob으로 받기
             const res = await axios.get(url, {
@@ -101,16 +102,33 @@ const MeetingResult = () => {
                     Number(meetingId)
                 );
 
-                // 시간 포맷터 (null 안전)
+                // ✅ speakingRes → SpeechEntry[] (시간/상태 분리)
                 const fmt = (ts: string | null | undefined) =>
                     ts ? dayjs(ts).format("HH:mm") : "—";
 
-                // API 응답을 SpeechLog가 쓰는 형태(SpeechEntry)로 변환
-                const logs: SpeechEntry[] = (speakingRes || []).map((r) => ({
-                    speaker: r.memberName || `회원#${r.memberId}`,
-                    role: "주주", // 스펙상 역할 필드는 없으므로 기본값
-                    time: `${fmt(r.approvedAt || r.requestedAt)} ~ ${fmt(r.finishedAt)}`,
-                }));
+                const logs: SpeechEntry[] = (speakingRes || []).map((r) => {
+                    let time = "";
+                    let status = r.status ?? "요청";
+
+                    if (r.status === "거부") {
+                        time = fmt(r.requestedAt);
+                    } else if (r.status === "승인") {
+                        time = fmt(r.approvedAt);
+                    } else if (r.status === "종료") {
+                        time = `${fmt(r.approvedAt)} ~ ${fmt(r.finishedAt)}`;
+                    } else {
+                        // 기타/대기
+                        time = fmt(r.requestedAt);
+                        status = "요청";
+                    }
+
+                    return {
+                        speaker: r.memberName || `회원#${r.memberId}`,
+                        role: "주주", // 스펙상 역할 필드는 없으므로 기본값
+                        time,
+                        status,
+                    };
+                });
 
                 setSpeechLog(logs);
 
@@ -128,16 +146,16 @@ const MeetingResult = () => {
             <div className="page-header">
                 <div className="page-header-left">
                     <h1 className="page-title">총회 결과</h1>
-                    <p className="page-description">
-                        해당 총회의 결과를 확인할 수 있습니다
-                    </p>
+                    <p className="page-description">해당 총회의 결과를 확인할 수 있습니다</p>
                 </div>
                 <div className="page-header-right">
+                    <button className="btn primary">보고서 생성</button>
                     <button className="download-btn" onClick={handleDownload}>
                         영상 다운로드
                     </button>
                 </div>
             </div>
+
             <div className="meeting-summary-section">
                 <SummaryCard
                     title="총회 개요"
@@ -157,16 +175,6 @@ const MeetingResult = () => {
                         { label: "정족수 충족", value: "-" },
                     ]}
                 />
-                <SummaryCard
-                    title="저장 상태"
-                    items={[
-                        { label: "자동 저장", value: "-" },
-                        { label: "저장 시간", value: "-" },
-                        { label: "보존 기간", value: "-" },
-                        { label: "데이터 크기", value: "-" },
-                    ]}
-                />
-
             </div>
 
             <div className="resultsave-section">
@@ -182,13 +190,12 @@ const MeetingResult = () => {
                         itemsByAgenda={participationMap}
                     />
                 )}
-                {/* ✅ 여기서 실제 API 데이터 사용 */}
                 {activeTab === "log" && <SpeechLog data={speechLog} />}
             </div>
 
             <div className="ai-report-section">
                 <GenerateSummaryAI />
-                <ReportOptionsAI />
+                {/* <ReportOptionsAI /> */}
             </div>
         </div>
     );
