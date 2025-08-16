@@ -5,6 +5,7 @@ import {useUpcomingMeetings} from '../../hooks/useUpcomingMeetings';
 import {useLocation} from 'react-router-dom';
 import {useAuth} from '../../contexts/AuthContext';
 import axiosInstance from '../../hooks/axiosInstance';
+import { useNavigate } from "react-router-dom";
 
 // CSV 파일 한 줄에 해당하는 주주 데이터 타입 정의
 interface Shareholder {
@@ -16,6 +17,7 @@ interface Shareholder {
 
 const ShareholderRegister: React.FC = () => {
     const {meetings} = useUpcomingMeetings();
+    const navigate = useNavigate();
 
     // 업로드할 CSV 파일 상태
     const [file, setFile] = useState<File | null>(null);
@@ -222,6 +224,13 @@ const ShareholderRegister: React.FC = () => {
                         await saveShareholders(meta.id, selectedMeetingId, shareholders);
 
                         alert('주주명부가 저장되었습니다.');
+                        // ✅ 이해관계자 신고 페이지로 이동
+                        navigate("/related/report", {
+                            state: {
+                                meetingId: selectedMeetingId,
+                                meetingTitle: selectedMeetingTitle
+                            }
+                        });
                     } catch (err: any) {
                         alert(`저장 중 오류가 발생했습니다.\n${err?.response?.data?.message ?? err.message}`);
                     } finally {
