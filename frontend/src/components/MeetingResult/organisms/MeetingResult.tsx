@@ -1,18 +1,18 @@
-import React, { useState, useEffect } from "react";
+import React, {useState, useEffect} from "react";
 import axios from "axios";
-import { useParams } from "react-router-dom";
+import {useParams} from "react-router-dom";
 import axiosInstance from "../../../hooks/axiosInstance";
 import dayjs from "dayjs"; // ✅ 시간 포맷용
 import TabNavigation from "../molecules/TabNavigation";
 import SummaryCard from "../molecules/SummaryCard";
-import VoteResultSummary, { VoteSummary } from "../molecules/VoteResultSummary";
+import VoteResultSummary, {VoteSummary} from "../molecules/VoteResultSummary";
 import VoteParticipationList, {
     Agenda,
     VoteHistory,
 } from "../molecules/VoteParticipationList";
 import GenerateSummaryAI from "../molecules/GenerateSummaryAI";
 import ReportOptionsAI from "../molecules/ReportOptionsAI";
-import SpeechLog, { type SpeechEntry } from "../molecules/SpeechLog"; // ✅ 타입 임포트
+import SpeechLog, {type SpeechEntry} from "../molecules/SpeechLog"; // ✅ 타입 임포트
 import "./MeetingResult.css";
 
 // ✅ API 레이어에서 추가한 함수/타입 임포트
@@ -22,9 +22,9 @@ import {
 } from "../../../api/meetingResult";
 
 const tabs = [
-    { label: "투표 결과", value: "result" },
-    { label: "투표 내역", value: "participation" },
-    { label: "발언 로그", value: "log" },
+    {label: "투표 결과", value: "result"},
+    {label: "투표 내역", value: "participation"},
+    {label: "발언 로그", value: "log"},
 ];
 
 type MeetingDetail = {
@@ -39,7 +39,7 @@ type MeetingDetail = {
 const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
 
 const MeetingResult = () => {
-    const { meetingId } = useParams<{ meetingId: string }>();
+    const {meetingId} = useParams<{ meetingId: string }>();
     const [activeTab, setActiveTab] = useState("result");
 
     const [summary, setSummary] = useState<MeetingDetail | null>(null);
@@ -91,7 +91,7 @@ const MeetingResult = () => {
         const fetchAll = async () => {
             try {
                 // 1) 총회 기본 정보
-                const { data: meetingRes } = await axiosInstance.get(
+                const {data: meetingRes} = await axiosInstance.get(
                     `/v1/meeting/id/${meetingId}`
                 );
                 setSummary(meetingRes);
@@ -160,19 +160,19 @@ const MeetingResult = () => {
                 <SummaryCard
                     title="총회 개요"
                     items={[
-                        { label: "총회명", value: summary?.title ?? "-" },
-                        { label: "개최일시", value: summary?.datetime ?? "-" },
-                        { label: "상태", value: summary?.status ?? "-" },
-                        { label: "총 안건수", value: (agendas?.length ?? "-") as any },
+                        {label: "총회명", value: summary?.title ?? "-"},
+                        {label: "개최일시", value: summary?.datetime ?? "-"},
+                        {label: "상태", value: summary?.status ?? "-"},
+                        {label: "총 안건수", value: (agendas?.length ?? "-") as any},
                     ]}
                 />
                 <SummaryCard
                     title="참여 현황"
                     items={[
-                        { label: "총 주주수", value: "-" },
-                        { label: "참여 주주수", value: "-" },
-                        { label: "참여율", value: "-" },
-                        { label: "정족수 충족", value: "-" },
+                        {label: "총 주주수", value: "-"},
+                        {label: "참여 주주수", value: "-"},
+                        {label: "참여율", value: "-"},
+                        {label: "정족수 충족", value: "-"},
                     ]}
                 />
             </div>
@@ -183,18 +183,18 @@ const MeetingResult = () => {
                     activeTab={activeTab}
                     onTabChange={setActiveTab}
                 />
-                {activeTab === "result" && <VoteResultSummary data={voteResult} />}
+                {activeTab === "result" && <VoteResultSummary data={voteResult}/>}
                 {activeTab === "participation" && (
                     <VoteParticipationList
                         agendas={agendas}
                         itemsByAgenda={participationMap}
                     />
                 )}
-                {activeTab === "log" && <SpeechLog data={speechLog} />}
+                {activeTab === "log" && <SpeechLog data={speechLog}/>}
             </div>
 
             <div className="ai-report-section">
-                <GenerateSummaryAI />
+                <GenerateSummaryAI/>
                 {/* <ReportOptionsAI /> */}
             </div>
         </div>

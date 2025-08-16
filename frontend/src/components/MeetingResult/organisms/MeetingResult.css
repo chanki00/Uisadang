@@ -93,8 +93,8 @@
 
 /* AI 보고서 카드 묶음 */
 .result-page .ai-report-section {
-    display: block;             /* ← grid 제거 */
-    margin-top: 16px;           /* (선택) 위와 간격 */
+    display: block; /* ← grid 제거 */
+    margin-top: 16px; /* (선택) 위와 간격 */
 }
 
 /* 버튼 코드는 그대로, 스타일만 적용 */
@@ -149,9 +149,10 @@
 }
 
 
-
 @media (max-width: 1024px) {
-    .result-page .ai-report-section { display: block; }
+    .result-page .ai-report-section {
+        display: block;
+    }
 }
 
 /* 테이블 공통: 가로 스크롤 래퍼 */
