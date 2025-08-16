@@ -10,13 +10,13 @@ h3.no-top-margin {
     font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
 }
 
-section {
-    background-color: #fff;
-    border: 1px solid #ddd;
-    border-radius: 10px;
-    margin-bottom: 30px;
-    padding: 20px;
-}
+/*section {*/
+/*    background-color: #fff;*/
+/*    border: 1px solid #ddd;*/
+/*    border-radius: 10px;*/
+/*    margin-bottom: 30px;*/
+/*    padding: 20px;*/
+/*}*/
 
 /* ========== 사용자 카드 공통 ========== */
 input {
