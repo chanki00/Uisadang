@@ -1,9 +1,10 @@
 // src/pages/Document/RelatedPartyReport.tsx
 import React, { useEffect, useMemo, useState } from 'react';
-import '../../styles/ShareholderRegister.css'; // 기존 업로드 페이지 스타일 재사용
+import '../../styles/ShareholderRegister.css'; // 업로드 공용 스타일 재사용
 import { useAuth } from '../../contexts/AuthContext';
 import axiosInstance from '../../hooks/axiosInstance';
 import { useAgendaList } from '../../hooks/useAgendaList';
+import { useLocation } from 'react-router-dom';
 
 /** /v1/file/upload 응답 (filePath/filepath 혼용 대비) */
 type UploadResp = { fileName: string; filePath?: string; filepath?: string };
@@ -14,26 +15,18 @@ type RelatedFileCreateReq = {
     meetingId: number;
     reason: string;
     fileName: string;
-    filepath: string; // ⚠️ 소문자 key
+    filepath: string;   // ⚠️ 소문자
+    jujuNUM: string;    // ⚠️ 대문자 NUM
 };
 
-/** /v1/related-file 생성 응답 */
-type RelatedFile = {
-    id: number;
-    agendaId: number;
-    meetingId: number;
-    submitterId: number;
-    jujuNum?: string;
-    reason: string;
-    fileName: string;
-    filepath: string;
-};
-
-/** 자동완성용 총회 타입 */
+/** 간단한 총회 타입 */
 type MeetingLite = { id: number; title: string; hostId?: number };
 
 const RelatedPartyReport: React.FC = () => {
     const { user } = useAuth();
+    const location = useLocation();
+    const { meetingId: prefMeetingId, meetingTitle: prefMeetingTitle } =
+        (location.state || {}) as { meetingId?: number; meetingTitle?: string };
 
     // ─────────────────────────────────────────────
     // 상태
@@ -44,12 +37,12 @@ const RelatedPartyReport: React.FC = () => {
     const [filteredMeetings, setFilteredMeetings] = useState<MeetingLite[]>([]);
     const [selectedMeetingId, setSelectedMeetingId] = useState<number | null>(null);
 
-    // meeting이 선택되면 agenda 목록
+    // meeting 선택 시 해당 meeting의 agenda 목록
     const { agendas = [] } = useAgendaList(selectedMeetingId ?? 0);
     const [selectedAgendaId, setSelectedAgendaId] = useState<number | null>(null);
 
-    // 본문 필드
-    const [jujuNum, setJujuNum] = useState(''); // POST /v1/related/juju/{relatedId} 에서 사용 (⚠️ body key: jujuNUM)
+    // 신고 본문 필드
+    const [jujuNum, setJujuNum] = useState('');
     const [reason, setReason] = useState('');
 
     // 파일
@@ -57,7 +50,7 @@ const RelatedPartyReport: React.FC = () => {
     const [submitting, setSubmitting] = useState(false);
 
     // ─────────────────────────────────────────────
-    // 내 총회 불러오기
+    // 내 총회 불러오기 & 프리필
     // ─────────────────────────────────────────────
     useEffect(() => {
         const fetchMyMeetings = async () => {
@@ -80,6 +73,14 @@ const RelatedPartyReport: React.FC = () => {
         setMeetingMap(map);
     }, [myMeetings]);
 
+    // 프리필: 이전 페이지에서 넘어온 값 적용
+    useEffect(() => {
+        if (typeof prefMeetingId === 'number') {
+            setSelectedMeetingId(prefMeetingId);
+        }
+        if (prefMeetingTitle) setSearchTerm(prefMeetingTitle);
+    }, [prefMeetingId, prefMeetingTitle]);
+
     // meeting이 바뀌면 agenda 초기화
     useEffect(() => {
         setSelectedAgendaId(null);
@@ -97,24 +98,16 @@ const RelatedPartyReport: React.FC = () => {
         const fd = new FormData();
         fd.append('file', f);
         const { data } = await axiosInstance.post<UploadResp>('/v1/file/upload', fd);
-        const filepath = data.filepath ?? data.filePath; // 서버 혼용 대응
+        const filepath = data.filepath ?? data.filePath; // 혼용 대응
         if (!filepath) throw new Error('Upload response missing filepath');
         return { fileName: data.fileName, filepath };
     };
 
-    const createRelatedFile = async (req: RelatedFileCreateReq): Promise<RelatedFile> => {
-        const { data } = await axiosInstance.post<RelatedFile>('/v1/related-file', req, {
+    const createRelatedFile = async (req: RelatedFileCreateReq) => {
+        const { data } = await axiosInstance.post('/v1/related-file', req, {
             headers: { 'Content-Type': 'application/json' },
         });
         return data;
-    };
-
-    const attachJujuToRelated = async (relatedId: number, jujuNUM: string) => {
-        await axiosInstance.post(
-            `/v1/related/juju/${relatedId}`,
-            { jujuNUM }, // ⚠️ 대문자 NUM
-            { headers: { 'Content-Type': 'application/json' } }
-        );
     };
 
     // ─────────────────────────────────────────────
@@ -141,17 +134,15 @@ const RelatedPartyReport: React.FC = () => {
             // 1) 파일 업로드
             const { fileName, filepath } = await uploadFile(file);
 
-            // 2) 이해관계 신고 생성
-            const related = await createRelatedFile({
+            // 2) 이해관계자 신고 생성 (jujuNUM 포함)
+            await createRelatedFile({
                 meetingId: selectedMeetingId,
                 agendaId: selectedAgendaId,
                 reason: reason.trim(),
                 fileName,
-                filepath, // ⚠️ 소문자 key
+                filepath,                 // ⚠️ 소문자 key
+                jujuNUM: jujuNum.trim(),  // ⚠️ 대문자 NUM
             });
-
-            // 3) 주주번호 연결
-            await attachJujuToRelated(related.id, jujuNum.trim());
 
             alert('이해관계자 신고가 등록되었습니다.');
             // 초기화
