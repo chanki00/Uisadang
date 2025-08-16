@@ -6,6 +6,7 @@ import {useAuth} from '../../contexts/AuthContext';
 import axiosInstance from '../../hooks/axiosInstance';
 import dayjs from 'dayjs';
 import Modal from '../../components/Modal';
+import { downloadFile } from '../../api/files';
 
 const JujuMyPage: React.FC = () => {
     const {user, logout} = useAuth();
@@ -77,8 +78,19 @@ const JujuMyPage: React.FC = () => {
     const [meetingKeyToId, setMeetingKeyToId] = useState<Record<string, number>>({});
 
     // 유틸: 다운로드 URL
-    const buildDownloadUrl = (stored?: string) =>
-        stored ? `${import.meta.env.VITE_BACKEND_BASE_URL}/v1/file/download/${encodeURIComponent(stored)}` : '';
+    const handleDownload =
+        (s3Key?: string, fallbackName?: string) =>
+            async (e?: React.MouseEvent) => {
+                e?.stopPropagation?.();               // ✅ 행 클릭과 충돌 방지
+                if (!s3Key) return alert('파일 경로가 없습니다.');
+                try {
+                    await downloadFile(s3Key, fallbackName);
+                } catch (err) {
+                    console.error(err);
+                    alert('다운로드에 실패했습니다.');
+                }
+            };
+
 
     // 공용 상세 모달 오픈
     const handleOpenModal = (title: string, content: React.ReactNode) => {
@@ -221,15 +233,15 @@ const JujuMyPage: React.FC = () => {
             {doc.status === '반려' && doc.rejectionReason && <Row label="반려 사유">{doc.rejectionReason}</Row>}
             <Row label="파일">
                 {doc.filePath ? (
-                    <a
+                    <button
                         className="btn link sm"
-                        href={buildDownloadUrl(doc.filePath)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                    >다운로드</a>
+                        onClick={handleDownload(doc.filePath, doc.originalFilename || doc.fileName)}
+                    >
+                        다운로드
+                    </button>
                 ) : '없음'}
             </Row>
+
         </DetailTable>
     );
 
@@ -255,15 +267,15 @@ const JujuMyPage: React.FC = () => {
             <Row label="상태"><span className={`badge-status ${doc.status}`}>{doc.status}</span></Row>
             <Row label="파일">
                 {doc.filePath ? (
-                    <a
+                    <button
                         className="btn link sm"
-                        href={buildDownloadUrl(doc.filePath)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                    >다운로드</a>
+                        onClick={handleDownload(doc.filePath, doc.originalFilename || doc.fileName)}
+                    >
+                        다운로드
+                    </button>
                 ) : '없음'}
             </Row>
+
         </DetailTable>
     );
 
@@ -279,15 +291,15 @@ const JujuMyPage: React.FC = () => {
                 <Row label="상태"><span className={`badge-status ${doc.status ?? '대기'}`}>{doc.status ?? '대기'}</span></Row>
                 <Row label="파일">
                     {doc.filePath ? (
-                        <a
+                        <button
                             className="btn link sm"
-                            href={buildDownloadUrl(doc.filePath)}
-                            onClick={(e) => e.stopPropagation()}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >다운로드</a>
+                            onClick={handleDownload(doc.filePath, doc.originalFilename || doc.fileName)}
+                        >
+                            다운로드
+                        </button>
                     ) : '없음'}
                 </Row>
+
             </DetailTable>
         );
     };
