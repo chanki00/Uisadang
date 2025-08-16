@@ -17,6 +17,7 @@ public class EventPayloads {
     public static class StartEvent {
         private String type; // "start"
         private Long agendaId;
+        private Map<Object, Object> result;
         private long at;
     }
 
