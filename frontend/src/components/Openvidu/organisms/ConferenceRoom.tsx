@@ -13,6 +13,20 @@ import VoteResult from "../molecules/VoteResult";
 import FlipVideo from "../atoms/FoldVideo";
 import "./ConferenceRoom.css";
 
+function injectStateToSSE(agendaId: number, status: string, result: any) {
+  const evt = {
+    type: "bootstrap",              // 자유로운 라벨 (mapStatus가 status로 판단)
+    payload: {
+      agendaId,                     // 숫자/문자 모두 허용
+      status,                       // "started" | "ended" | "시작" | "종료" 등
+      result,                       // { 찬성/반대/기권 ... } 형태
+    },
+  };
+  window.dispatchEvent(
+    new MessageEvent("message", { data: JSON.stringify(evt) })
+  );
+}
+
 const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
 
 type VoteStatus = "대기중" | "진행중" | "완료";
@@ -82,6 +96,35 @@ function ConferenceRoom({
     const total  = toNum(meetingMeta?.totalStocks ?? 0);
     return total > 0 && attend > 0 ? Math.round((attend / total) * 100) : undefined;
   };
+
+  useEffect(() => {
+    const list = (agendaData as AgendaUI[]) ?? [];
+    if (!list.length) return;
+
+    let cancelled = false;
+    (async () => {
+      try {
+        await Promise.all(
+          list.map(async (ag) => {
+            try {
+              const { data } = await axiosInstance.get(`/v1/poll/state/${ag.id}`);
+              // 예시 응답: { agendaId: 35, status: "started", result: { "찬성": "180000", ... } }
+              if (!cancelled) {
+                injectStateToSSE(ag.id, data?.status, data?.result);
+              }
+            } catch (e) {
+              console.warn("[bootstrap] state fetch failed for", ag.id, e);
+            }
+          })
+        );
+      } catch {}
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+    // meetingMeta.id, agendaData(배열) 변경 시에만
+  }, [meetingMeta?.id, agendaData]);
 
   useEffect(() => {
     if (!roomId) return;

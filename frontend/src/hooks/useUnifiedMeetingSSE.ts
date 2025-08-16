@@ -42,7 +42,21 @@ export function useUnifiedMeetingSSE(
     const [connectionStatus, setConnectionStatus] = useState<SSEStatus>("idle");
     const versionRef = useRef<number>(0);
     const esRef = useRef<EventSource | null>(null);
-
+    const toKoStatus = (s?: string): VoteStatus => {
+        switch ((s ?? "").toLowerCase()) {
+        case "idle":
+        case "대기중":
+            return "대기중";
+        case "started":
+        case "진행중":
+            return "진행중";
+        case "ended":
+        case "완료":
+            return "완료";
+        default:
+            return "대기중";
+        }
+    };
     useEffect(() => {
         if (!meetingId) return;
 
@@ -81,6 +95,8 @@ export function useUnifiedMeetingSSE(
             const t = (evt.type ?? evt.event ?? "").toLowerCase();
             const st = (evt.payload?.status ?? evt.status ?? "").toLowerCase();
 
+            console.log("[mapStatus] evt.type =", evt.type, "evt.status =", evt.status, "payload.status =", evt.payload?.status);
+            
             if (t === "start" || t === "vote_opened" || t === "poll_start") return "진행중";
             if (t === "end" || t === "vote_closed" || t === "poll_end") return "완료";
 
@@ -91,14 +107,18 @@ export function useUnifiedMeetingSSE(
         };
 
         const updateAgenda = (evt: MeetingSSEEvent) => {
+            console.log("[updateAgenda] incoming evt =", evt);
             const idRaw = evt.payload?.agendaId ?? evt.agendaId;
+            console.log("[updateAgenda] idRaw =", idRaw);
             const agendaId = typeof idRaw === "string" ? Number(idRaw) : (idRaw as number | undefined);
-            if (!Number.isFinite(agendaId)) return;
-
+            if (!Number.isFinite(agendaId)) {
+                console.warn("[updateAgenda] invalid agendaId, skip");
+                return;
+            }
             setAgendaData((prev) => {
                 const current = prev[agendaId!] ?? { id: agendaId!, status: "대기중", result: {} };
                 const nextStatus = mapStatus(evt, current.status);
-
+                console.log("[updateAgenda] before:", current, " → after status:", nextStatus);
                 // payload.result 우선, 없으면 루트 result 사용
                 const hasPayloadResult = evt.payload && "result" in evt.payload;
                 const rawResult = hasPayloadResult ? evt.payload?.result : evt.result ? evt.result : undefined;
@@ -125,25 +145,30 @@ export function useUnifiedMeetingSSE(
         // 3) 초기 스냅샷(name: "init")
         // data: { meetingId, agendas: [{id, ...}], results: { [agendaId]: {.. 집계 ..} } }
         es.addEventListener("init", (e: MessageEvent) => {
+            console.log("[SSE:init] raw data =", e.data);
             const data = safeParseDeep(e.data);
+            console.log("[SSE:init] parsed =", data);
             if (!data) return;
 
-            const agendas = (data as any).agendas as Array<{ id: number }>;
+            const agendas = (data as any).agendas as Array<{ id: number , status?: string}>;
             const results = (data as any).results as Record<string, Record<string, number | string>> | undefined;
 
             setAgendaData((prev) => {
                 const next: Record<number, AgendaData> = { ...prev };
                 for (const ag of agendas || []) {
                     const snap = results ? results[String(ag.id)] : undefined;
+                    // init에도 상태 매핑
+                    const evt: MeetingSSEEvent = { type: "init", status: ag.status, agendaId: ag.id };
+                    const base = next[ag.id] ?? { id: ag.id, status: "대기중", result: {} };
+                    const status = mapStatus(evt, base.status);
+
                     next[ag.id] = {
                         id: ag.id,
-                        status: next[ag.id]?.status ?? "대기중",
-                        result: snap
-                            ? normalizeResult(snap)
-                            : next[ag.id]?.result ?? {},
-                    };
-                }
-                return next;
+                        status: toKoStatus((ag as any).status) ?? "대기중", // 👈 status 반영
+                        result: snap ? normalizeResult(snap) : base.result,
+                            };
+                        }
+                        return next;
             });
         });
 
@@ -178,6 +203,10 @@ export function useUnifiedMeetingSSE(
             window.removeEventListener("message", onBootstrap as any);
         };
     }, [meetingId]);
+
+    useEffect(() => {
+    console.log("[agendaData changed]", agendaData);
+    }, [agendaData]);
 
     return { agendaData, connectionStatus };
 }
