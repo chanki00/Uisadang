@@ -36,7 +36,7 @@ spring:
 
   data:
     mongodb:
-      uri: mongodb://${MONGO_ADMIN_USERNAME}:${MONGO_ADMIN_PASSWORD}@i13b109.p.ssafy.io:27017/meetings?authSource=admin
+      uri: mongodb://${MONGO_ADMIN_USERNAME}:${MONGO_ADMIN_PASSWORD}@i13b109.p.ssafy.io:27017/meetings?authSource=admin&authMechanism=SCRAM-SHA-256
 #     host: i13b109.p.ssafy.io
 #     port: 27017
 #     database: meetings
