@@ -1,5 +1,5 @@
 import React from "react";
-import "../../styles/SpeechLog.css";
+import "./SpeechLog.css";
 
 interface SpeechLogEntry {
     speaker: string;
