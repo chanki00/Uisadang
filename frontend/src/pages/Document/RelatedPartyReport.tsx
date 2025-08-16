@@ -5,7 +5,7 @@ import '../../styles/ShareholderRegister.css'; // 업로드 공용 스타일 재
 import { useAuth } from '../../contexts/AuthContext';
 import axiosInstance from '../../hooks/axiosInstance';
 import { useAgendaList } from '../../hooks/useAgendaList';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 /** /v1/file/upload 응답 (filePath/filepath 혼용 대비) */
 type UploadResp = { fileName: string; filePath?: string; filepath?: string };
@@ -33,6 +33,7 @@ type RelatedCsvRow = {
 type MeetingLite = { id: number; title: string; hostId?: number };
 
 const RelatedPartyReport: React.FC = () => {
+    const navigate = useNavigate();
     const { user } = useAuth();
     const location = useLocation();
     const { meetingId: prefMeetingId, meetingTitle: prefMeetingTitle } =
@@ -243,6 +244,13 @@ const RelatedPartyReport: React.FC = () => {
             alert(
                 `등록 완료! (차감합계: ${minusTotal.toLocaleString()} → 업데이트된 totalStocks: ${remainingTotal.toLocaleString()})`
             );
+            navigate(`/schedule/${selectedMeetingId}`, {
+                state: {
+                    from: 'related-party-report',
+                    agendaId: selectedAgendaId,
+                    updatedTotalStocks: remainingTotal,
+                },
+            });
             setEvidenceFile(null);
             setCsvFile(null);
             setCsvRows([]);
