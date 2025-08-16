@@ -32,7 +32,7 @@ import ChatbotButton from "./components/Chatbot/ChatbotButton";
 import RequireShareholderAuth from "./components/RequireShareholderAuth";
 
 import "../src/App.css";
-
+import "../src/styles/Mobile.css"
 const App: React.FC = () => {
   const [isSidebarOpen] = useState(false);
   const location = useLocation();

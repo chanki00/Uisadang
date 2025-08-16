@@ -1,0 +1,155 @@
+
+/* ==========================================================================
+   Global Mobile Overrides (<= 1024px / 768px / 480px)
+   Project: UISADANG (Vite + React)
+   Purpose: Make existing desktop-first UI usable on small screens WITHOUT
+            rewriting components. All rules are additive/overrides.
+   How to use: imported globally in main.tsx after other CSS files.
+   ========================================================================== */
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
+
+img, video, canvas, iframe { max-width: 100%; height: auto; }
+
+/* Better wrapping for Korean/English mixed strings */
+body { word-break: keep-all; overflow-wrap: anywhere; line-height: 1.5; }
+
+/* Kill fixed min-widths if any slip in */
+:where([style*="min-width"], [class*="min-w"]) { min-width: 0 !important; }
+
+/* ====================== 1024px and down ====================== */
+@media (max-width: 1024px) {
+    /* Top nav */
+    .nm-inner { height: 56px; }
+    .nm-brand-text { font-size: 18px; }
+    .nm-logo-img { height: 22px; }
+}
+
+/* ====================== 768px and down (phones) ====================== */
+@media (max-width: 768px) {
+
+    /* Layout containers */
+    .app-with-sidebar { display: block; }
+    .main-content.with-margin { margin-left: 0 !important; }
+    .full-width { width: 100%; }
+
+    /* Generic page containers */
+    .schedule-page,
+    .schedule-wrap,
+    .schedule-container,
+    .mypage-container,
+    .meeting-container,
+    .document-upload-page,
+    .verify-container,
+    .admin-verify-container {
+        max-width: 100% !important;
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+    }
+
+    /* Navbar paddings */
+    .navbar,
+    .nm-inner { padding-left: 12px !important; padding-right: 12px !important; }
+
+    /* Sidebar: convert to overlay/hidden */
+    .sidebar { position: fixed; left: 0; top: 56px; height: calc(100vh - 56px); transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+
+    /* Footer: stack vertically */
+    .footer {
+        padding: 20px 16px !important;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    .footer-left, .footer-right { width: 100%; }
+    .footer-right { justify-content: flex-start; gap: 16px; flex-wrap: wrap; }
+
+    /* Login */
+    .login-section { padding: 24px 0; }
+    .login-box { width: 100% !important; padding: 16px !important; border-radius: 12px; }
+    .login-title { font-size: 20px; }
+    .form input { width: 100% !important; }
+    .social-login { gap: 8px !important; flex-wrap: wrap; }
+    .social-login img { height: 40px; }
+    .login-footer { padding: 16px 0; }
+
+    /* Schedule list */
+    .schedule-toolbar { grid-template-columns: 1fr !important; gap: 8px !important; }
+    .schedule-grid { grid-template-columns: 1fr !important; }
+    .schedule-card { padding: 16px !important; }
+    .schedule-item { flex-direction: column !important; align-items: stretch !important; }
+    .schedule-actions { width: 100%; display: flex; gap: 8px; }
+    .schedule-actions .btn { flex: 1 1 0; }
+
+    /* Schedule detail */
+    .meeting-container { padding: 16px !important; border-radius: 12px; }
+    .meeting-header h1 { font-size: 20px !important; margin-bottom: 8px; }
+    .meeting-meta { display: grid; grid-template-columns: 1fr; gap: 6px; }
+    .agenda-accordion { gap: 10px !important; }
+
+    /* My Page / Admin tables → scroll instead of squishing */
+    table { width: 100% !important; }
+    table,
+    .table,
+    .detail-table {
+        display: block;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border-collapse: collapse;
+    }
+    .detail-table tr { display: grid; grid-template-columns: 120px 1fr; }
+    .detail-table th { text-align: left; padding-right: 10px; white-space: nowrap; }
+    .detail-table td { min-width: 0; }
+
+    /* If tables are too narrow on very small devices, stack label/value */
+    @media (max-width: 420px) {
+        .detail-table tr { grid-template-columns: 1fr; }
+        .detail-table th { padding-bottom: 4px; }
+    }
+
+    /* Forms and inputs */
+    input[type="text"],
+    input[type="password"],
+    input[type="email"],
+    input[type="number"],
+    select, textarea {
+        font-size: 16px; /* prevent iOS zoom */
+        width: 100%;
+    }
+
+    /* Buttons */
+    .btn, button, .button {
+        min-height: 40px;
+        padding: 8px 12px;
+        border-radius: 10px;
+    }
+
+    /* Modal: fit screen */
+    .modal-backdrop { padding: 12px; }
+    .modal-box {
+        width: 100% !important;
+        max-width: 560px !important;
+        margin: 0 auto;
+        border-radius: 12px;
+    }
+    .modal-content { max-height: calc(80vh - 120px); overflow-y: auto; }
+
+    /* Utility helpers */
+    .hide-on-mobile { display: none !important; }
+    .stack-on-mobile { display: grid !important; grid-template-columns: 1fr !important; gap: 8px !important; }
+    .full-on-mobile { width: 100% !important; }
+}
+
+/* ====================== 480px and down (small phones) ====================== */
+@media (max-width: 480px) {
+    .nm-brand-text { display: none; } /* keep logo only */
+    .login-title,
+    .meeting-header h1 { font-size: 18px !important; }
+    .badge-status { font-size: 12px; padding: 2px 8px; border-radius: 10px; }
+    .footer-right a { font-size: 12px; }
+}
