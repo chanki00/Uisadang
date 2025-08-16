@@ -15,8 +15,8 @@ type RelatedFileCreateReq = {
     meetingId: number;
     reason: string;
     fileName: string;
-    filepath: string;   // ⚠️ 소문자
-    jujuNUM: string;    // ⚠️ 대문자 NUM
+    filePath: string;
+    jujuNum: string;
 };
 
 /** 간단한 총회 타입 */
