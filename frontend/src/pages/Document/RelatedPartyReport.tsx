@@ -248,7 +248,7 @@ const RelatedPartyReport: React.FC = () => {
 
             // ✅ 2차 확인: 추가 신고 여부
             const more = window.confirm(
-                '추가로 신고 할 이해관계자 서류가 남아있습니까?\n\n'
+                '추가로 신고 할 이해관계자 서류가 남아있습니까?'
             );
 
             if (more) {
