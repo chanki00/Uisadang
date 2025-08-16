@@ -39,8 +39,8 @@ spring:
      host: i13b109.p.ssafy.io
      port: 27017
      database: meetings
-     username: ${MONGO_ADMIN_USERNAME}
-     password: ${MONGO_ADMIN_PASSWORD}
+     username: mongoadmin
+     password: mongoadmin
      authentication-database: admin
 
     redis:
