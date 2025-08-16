@@ -194,20 +194,37 @@ const AdminMypage: React.FC = () => {
     }, [selectedMeetingId]);
 
     // 추가 서류 목록 조회 + 일괄 삭제
+    // ✅ 총회별 추가 서류 목록 조회 + 일괄 삭제 (경로 수정 + 404 무시)
     const deleteAdditionalDocsByMeeting = async (meetingId: number) => {
         try {
-            const { data } = await axiosInstance.get(`/v1/additional-document/meeting/${meetingId}`);
-            const list: any[] = Array.isArray(data) ? data : [];
+            const { data } = await axiosInstance.get(
+                `/v1/additional-document/by-meeting/${meetingId}`
+            );
+
+            // 응답이 배열이든 {items: []}든 대응
+            const list: any[] = Array.isArray(data) ? data : (data?.items ?? []);
             for (const d of list) {
-                await axiosInstance.delete(`/v1/additional-document/${d.id}`); // 204 기대
+                const id = d?.id ?? d?.documentId;
+                if (!id) continue;
+                try {
+                    await axiosInstance.delete(`/v1/additional-document/${id}`); // 204 기대
+                } catch (e: any) {
+                    console.error(`additional-doc ${id} delete error:`,
+                        e?.response?.data?.message || e?.message);
+                }
             }
         } catch (e: any) {
-            // 왜 막혔는지 보이게
+            // 목록 자체가 없으면 404가 올 수 있음 → 그냥 지나가고 회의 삭제 진행
+            if (e?.response?.status === 404) {
+                console.warn('no additional-docs for meeting', meetingId);
+                return;
+            }
             const msg = e?.response?.data?.message || e?.message || '추가 서류 삭제 중 오류';
             console.error('additional docs delete error:', msg);
             throw new Error(msg);
         }
     };
+
 
 
     // ===== 삭제(총회 + 안건) =====
