@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { createLocalAudioTrack, LocalAudioTrack, RoomEvent } from "livekit-client";
+import { MeetingMeta } from "../../../api/meeting";
 import axiosInstance from "../../../hooks/axiosInstance";
 import { useMeetingSSE } from "../../../hooks/useMeetingSSE"; // 단일 SSE 구독 훅
+import { usePollState } from "../../../hooks/useAttendanceRate";
 import { ConferenceRoomProps } from "../../../types/openvidutype";
 import VideoComponent from "../molecules/VideoComponent";
 import AudioComponent from "../molecules/AudioComponent";
@@ -42,20 +44,24 @@ function ConferenceRoom({
   setAgendaData,
   roomId,
   userId,
-}: ConferenceRoomProps & { roomId: number; userId: number }) {
+  meetingMeta 
+}: ConferenceRoomProps & { roomId: number; userId: number; meetingMeta: MeetingMeta | null; }) {
   const [activeTab, setActiveTab] = useState<"전체" | VoteStatus>("전체");
   const [localAudioTrack, setLocalAudioTrack] = useState<LocalAudioTrack>();
   const [isVoteModalOpen, setVoteModalOpen] = useState(false);
   const [isVoteResultOpen, setVoteResultOpen] = useState(false);
   const [selectedAgenda, setSelectedAgenda] = useState<AgendaUI | null>(null);
   const [activeVotingAgendaId, setActiveVotingAgendaId] = useState<number | null>(null);
+  const [resultTarget, setResultTarget] = useState<AgendaUI | null>(null);
+  const [resultData, setResultData] = useState<{ 찬성: number; 반대: number; 기권: number } | null>(null);
   const [sseLogs, setSseLogs] = useState<string[]>([]);
   const pushLog = (s: string) =>
     setSseLogs((l) => [s, ...l].slice(0, 50)); 
   const [myShares, setMyShares] = useState<number>(0);
   const [myVoteInfoByAgenda, setMyVoteInfoByAgenda] =
   useState<Record<number, { voting: number; splitVoteYn: boolean; votedYn: boolean }>>({});
-
+  
+  
   useEffect(() => {
     if (!roomId) return;
 
@@ -100,6 +106,21 @@ function ConferenceRoom({
     setVoteModalOpen(true);
   };
 
+  // 결과 모달 열기
+  const openResultModal = async (ag: AgendaUI) => {
+    setResultTarget(ag);
+    setVoteResultOpen(true);
+
+    // ✅ 필요하면 서버에서 최신 결과 가져오기 (엔드포인트 맞게 조정)
+    // try {
+    //   const { data } = await axiosInstance.get(`/v1/poll/result/${ag.id}`);
+    //   // 백엔드 응답 형태에 따라 data 혹은 data.result 사용
+    //   setResultData(data.result ?? data);
+    // } catch (e) {
+    //   console.error("결과 조회 실패:", e);
+    //   setResultData(null); // 실패해도 모달은 열어두고 안내 가능
+    // }
+  };
 
   // ✅ 총회 단일 SSE 구독 (디버그 on)
   useMeetingSSE(roomId, setAgendaData, {
@@ -227,16 +248,27 @@ function ConferenceRoom({
     }
   };
 
-  const submitVote = async (agendaId: number, voteData: { 찬성: number; 반대: number; 기권: number }) => {
+  const submitVote = async (
+    agendaId: number,
+    voteData: { 찬성: number; 반대: number; 기권: number }
+  ) => {
     try {
-      // TODO: 실제 투표 제출 API
+      // ✅ 서버 제출은 이미 VoteModal에서 끝났으므로 여기서는 상태만 즉시 반영
+      setMyVoteInfoByAgenda((prev) => ({
+        ...prev,
+        [agendaId]: {
+          ...(prev[agendaId] ?? { voting: myShares, splitVoteYn: false }),
+          votedYn: true, // ← 버튼 라벨/비활성화에 쓰일 값
+        },
+      }));
     } finally {
-      setVoteModalOpen(false);
+      // 모달은 VoteModal에서 onClose로 닫으니, 아래는 선택(중복 닫힘 방지 위해 제거 권장)
+      // setVoteModalOpen(false);
     }
   };
 
   const filteredAgenda = (agendaData as AgendaUI[]).filter((a) => (activeTab === "전체" ? true : a.status === activeTab));
-
+  const { data: poll } = usePollState(resultTarget?.id);
   return (
     <div className="conf-container">
       <div id="room" style={{ display: "flex", gap: "2rem" }}>
@@ -269,7 +301,15 @@ function ConferenceRoom({
                   isActive={ag.id === activeVotingAgendaId}
                   quorumStatus={0}
                   mode="user"
-                  handleVote={() => openVoteModal(ag)}
+                  handleVote={() => {
+                    if (myVoteInfoByAgenda[ag.id]?.votedYn) return;
+                    openVoteModal(ag);
+                  }}
+                  voted={!!myVoteInfoByAgenda[ag.id]?.votedYn}
+                  voteButtonLabel={
+                    myVoteInfoByAgenda[ag.id]?.votedYn ? "투표 완료" : "투표하기"
+                  }
+                  openResultModal={() => openResultModal(ag)}
                 />
               ))}
             </div>
@@ -318,14 +358,20 @@ function ConferenceRoom({
           onClose={() => setVoteModalOpen(false)}
         />
       )}
-      {isVoteResultOpen && selectedAgenda && (
+      {isVoteResultOpen && resultTarget && (
         <VoteResult
-          title={selectedAgenda.title}
-          voteStats={{ 찬성: 0, 반대: 0, 기권: 0, total: 0 }} // TODO: 결과 API로 교체
+          title={resultTarget.title}
+          voteStats={{
+            찬성: poll?.counts.agree ?? 0,
+            반대: poll?.counts.disagree ?? 0,
+            기권: poll?.counts.abstain ?? 0,
+            total: poll?.total ?? 0,
+          }} //다른 결과 api 쓸수도 
           detail={{
-            totalShares: myShares,
+            //총발행주식수
+            totalShares: meetingMeta?.totalStocks ?? 0,
             participationRate: 0,
-            quorumType: selectedAgenda.voteType,
+            quorumType: resultTarget.voteType,
             voteEndTime: new Date().toLocaleString(),
           }}
           onClose={() => setVoteResultOpen(false)}

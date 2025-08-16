@@ -7,7 +7,7 @@ import {
   RemoteTrackPublication,
   RoomEvent,
 } from "livekit-client";
-
+import { MeetingMeta } from "../../../api/meeting";
 import axiosInstance from "../../../hooks/axiosInstance";
 import { startVote as apiStartVote, endVote as apiEndVote } from "../../../api/vote"; // ✅ vote.ts 래퍼 사용
 import { AdminDashboardProps } from "../../../types/openvidutype";
@@ -16,6 +16,7 @@ import AudioComponent from "../molecules/AudioComponent";
 import VideoWrapper from "../atoms/VideoWrapper";
 import AttendanceWidget from "../molecules/AttendanceWidget";
 import RecordingList, { Recording } from "../molecules/RecordingList";
+import VoteResult from "../molecules/VoteResult";
 import AgendaCard from "../molecules/AgendaCard";
 import "./AdminDashboard.css";
 
@@ -55,6 +56,7 @@ type RemoteItem = {
 type Props = AdminDashboardProps & {
   roomId: number;
   remoteTracks: RemoteItem[];
+  meetingMeta: MeetingMeta | null;
 };
 
 function AdminDashboard({
@@ -73,6 +75,7 @@ function AdminDashboard({
   setIsRecording,
   roomId,
   remoteTracks,
+  meetingMeta
 }: Props) {
   const [activeTab, setActiveTab] = useState<"전체" | VoteStatus>("전체");
   const [isStreaming, setIsStreaming] = useState(false);
@@ -80,6 +83,9 @@ function AdminDashboard({
   const [recordings, setRecordings] = useState<Recording[]>([]);
   const [srList, setSrList] = useState<SpeakingRequest[]>([]);
   const getReqId = (r: SpeakingRequest) => r.speakingRequestId;
+  const [isVoteResultOpen, setVoteResultOpen] = useState(false);
+  const [resultTarget, setResultTarget] = useState<AgendaUI | null>(null);
+  const [resultData, setResultData] = useState<{ 찬성: number; 반대: number; 기권: number } | null>(null);
 
   // ── 안건/상태 초기화 ─────────────────────────────────────────────
   // const fetchAgendasAndStatus = useCallback(async () => {
@@ -248,6 +254,22 @@ function AdminDashboard({
         { reliable: true }
       );
     }
+  };
+
+  // 결과 모달 열기
+  const openResultModal = async (ag: AgendaUI) => {
+    setResultTarget(ag);
+    setVoteResultOpen(true);
+
+    // ✅ 필요하면 서버에서 최신 결과 가져오기 (엔드포인트 맞게 조정)
+    // try {
+    //   const { data } = await axiosInstance.get(`/v1/poll/result/${ag.id}`);
+    //   // 백엔드 응답 형태에 따라 data 혹은 data.result 사용
+    //   setResultData(data.result ?? data);
+    // } catch (e) {
+    //   console.error("결과 조회 실패:", e);
+    //   setResultData(null); // 실패해도 모달은 열어두고 안내 가능
+    // }
   };
 
   // ── 스트리밍 제어(생략: 기존 그대로) ───────────────────────────
@@ -466,6 +488,20 @@ function AdminDashboard({
           </section>
         </aside>
       </main>
+      {isVoteResultOpen && resultTarget && (
+        <VoteResult
+          title={resultTarget.title}
+          voteStats={{ 찬성: 0, 반대: 0, 기권: 0, total: 0 }} // TODO: 결과 API로 교체
+          detail={{
+            //총발행주식수 알아야함 
+            totalShares: 5000,
+            participationRate: 0,
+            quorumType: resultTarget.voteType,
+            voteEndTime: new Date().toLocaleString(),
+          }}
+          onClose={() => setVoteResultOpen(false)}
+        />
+      )}
     </div>
   );
 }
