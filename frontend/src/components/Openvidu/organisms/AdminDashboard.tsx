@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback } from "react";
 import axios from "axios";
 import {
   createLocalAudioTrack,
@@ -25,7 +25,7 @@ import "./AdminDashboard.css";
 
 const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
 const RECORDING_BASE =
-  import.meta.env.VITE_RECORDING_BASE_URL?.replace(/\/$/, "") || "/recordings";
+    import.meta.env.VITE_RECORDING_BASE_URL?.replace(/\/$/, "") || "/recordings";
 
 type VoteStatus = "대기중" | "진행중" | "완료";
 type VoteType = "보통결의" | "특별결의";
@@ -62,22 +62,22 @@ type Props = AdminDashboardProps & {
 };
 
 function AdminDashboard({
-  room,
-  participantName,
-  localTrack,
-  setLocalTrack,
-  speakingRequests,
-  setSpeakingRequests,
-  approvedSpeakers,
-  setApprovedSpeakers,
-  setRoom,
-  agendaData,
-  setAgendaData,
-  isRecording,
-  setIsRecording,
-  roomId,
-  remoteTracks,
-}: Props) {
+                          room,
+                          participantName,
+                          localTrack,
+                          setLocalTrack,
+                          speakingRequests,
+                          setSpeakingRequests,
+                          approvedSpeakers,
+                          setApprovedSpeakers,
+                          setRoom,
+                          agendaData,
+                          setAgendaData,
+                          isRecording,
+                          setIsRecording,
+                          roomId,
+                          remoteTracks,
+                        }: Props) {
   const [activeTab, setActiveTab] = useState<"전체" | VoteStatus>("전체");
   const [isStreaming, setIsStreaming] = useState(false);
   const [localAudioTrack, setLocalAudioTrack] = useState<LocalAudioTrack>();
@@ -99,16 +99,16 @@ function AdminDashboard({
       // 최신 SDK: getTrackPublications(), 구버전: tracks(Map). 둘 다 없으면 빈 배열.
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const pubs: any[] =
-        typeof (room.localParticipant as any).getTrackPublications ===
-        "function"
-          ? (room.localParticipant as any).getTrackPublications()
-          : Array.from((room.localParticipant as any).tracks?.values?.() ?? []);
+          typeof (room.localParticipant as any).getTrackPublications ===
+          "function"
+              ? (room.localParticipant as any).getTrackPublications()
+              : Array.from((room.localParticipant as any).tracks?.values?.() ?? []);
 
       const hasLocal =
-        !!localTrack ||
-        !!localAudioTrack ||
-        // pubs 가 배열이면 track 있는지 확인 (구/신버전 호환)
-        (Array.isArray(pubs) ? pubs.some((p) => !!p?.track) : false);
+          !!localTrack ||
+          !!localAudioTrack ||
+          // pubs 가 배열이면 track 있는지 확인 (구/신버전 호환)
+          (Array.isArray(pubs) ? pubs.some((p) => !!p?.track) : false);
 
       if (connected && hasLocal) break;
       await sleep(150);
@@ -120,12 +120,12 @@ function AdminDashboard({
 
   // ── 발언 요청 목록 ─────────────────────────────────────────────
   const displayNameOf = (r: SpeakingRequest) =>
-    r.memberName ?? `#${r.memberId}`;
+      r.memberName ?? `#${r.memberId}`;
 
   const fetchSpeakingRequests = useCallback(async () => {
     try {
       const { data } = await axiosInstance.get<SpeakingRequest[]>(
-        `/v1/speaking-request/${roomId}`
+          `/v1/speaking-request/${roomId}`
       );
       const list = Array.isArray(data) ? data : [];
       setSrList(list);
@@ -154,18 +154,18 @@ function AdminDashboard({
         const msg = JSON.parse(new TextDecoder().decode(payload));
         const msgRoomId = msg.roomId ?? msg.meetingId;
         if (
-          msg.type === "speaking-request" &&
-          Number(msgRoomId) === Number(roomId)
+            msg.type === "speaking-request" &&
+            Number(msgRoomId) === Number(roomId)
         ) {
           setSpeakingRequests((prev) =>
-            prev.includes(msg.participant) ? prev : [...prev, msg.participant]
+              prev.includes(msg.participant) ? prev : [...prev, msg.participant]
           );
           await fetchSpeakingRequests();
         }
 
         if (msg.type === "queue-remove") {
           setSpeakingRequests((prev) =>
-            prev.filter((n) => n !== msg.participant)
+              prev.filter((n) => n !== msg.participant)
           );
           await fetchSpeakingRequests();
         }
@@ -182,77 +182,77 @@ function AdminDashboard({
 
   // 발언 요청 상태 변경
   const patchStatus = useCallback(
-    async (requestId: number, status: "승인" | "거부" | "종료") => {
-      try {
-        await axiosInstance.patch(`/v1/speaking-request/${requestId}/status`, {
-          status,
-        });
-        await fetchSpeakingRequests();
+      async (requestId: number, status: "승인" | "거부" | "종료") => {
+        try {
+          await axiosInstance.patch(`/v1/speaking-request/${requestId}/status`, {
+            status,
+          });
+          await fetchSpeakingRequests();
 
-        const req = srList.find((r) => r.speakingRequestId === requestId);
-        const displayName = req?.memberName ?? `#${req?.memberId ?? ""}`;
+          const req = srList.find((r) => r.speakingRequestId === requestId);
+          const displayName = req?.memberName ?? `#${req?.memberId ?? ""}`;
 
-        if (room && (status === "승인" || status === "종료")) {
-          const payload =
-            status === "승인"
-              ? { type: "speech-approved", participant: displayName }
-              : { type: "speech-ended", participant: displayName };
-          await room.localParticipant.publishData(
-            new TextEncoder().encode(JSON.stringify(payload)),
-            { reliable: true }
-          );
-        }
-
-        if (status === "승인" && displayName) {
-          setApprovedSpeakers((prev) =>
-            prev.includes(displayName) ? prev : [...prev, displayName]
-          );
-          setSpeakingRequests((prev) => prev.filter((n) => n !== displayName));
-          if (room) {
+          if (room && (status === "승인" || status === "종료")) {
+            const payload =
+                status === "승인"
+                    ? { type: "speech-approved", participant: displayName }
+                    : { type: "speech-ended", participant: displayName };
             await room.localParticipant.publishData(
-              new TextEncoder().encode(
-                JSON.stringify({
-                  type: "queue-remove",
-                  participant: displayName,
-                })
-              ),
-              { reliable: true }
+                new TextEncoder().encode(JSON.stringify(payload)),
+                { reliable: true }
             );
           }
-        }
 
-        if (status === "거부" && displayName) {
-          setSpeakingRequests((prev) => prev.filter((n) => n !== displayName));
-          if (room) {
-            await room.localParticipant.publishData(
-              new TextEncoder().encode(
-                JSON.stringify({
-                  type: "queue-remove",
-                  participant: displayName,
-                })
-              ),
-              { reliable: true }
+          if (status === "승인" && displayName) {
+            setApprovedSpeakers((prev) =>
+                prev.includes(displayName) ? prev : [...prev, displayName]
             );
+            setSpeakingRequests((prev) => prev.filter((n) => n !== displayName));
+            if (room) {
+              await room.localParticipant.publishData(
+                  new TextEncoder().encode(
+                      JSON.stringify({
+                        type: "queue-remove",
+                        participant: displayName,
+                      })
+                  ),
+                  { reliable: true }
+              );
+            }
           }
-        }
 
-        if (status === "종료" && displayName) {
-          setApprovedSpeakers((prev) => prev.filter((n) => n !== displayName));
+          if (status === "거부" && displayName) {
+            setSpeakingRequests((prev) => prev.filter((n) => n !== displayName));
+            if (room) {
+              await room.localParticipant.publishData(
+                  new TextEncoder().encode(
+                      JSON.stringify({
+                        type: "queue-remove",
+                        participant: displayName,
+                      })
+                  ),
+                  { reliable: true }
+              );
+            }
+          }
+
+          if (status === "종료" && displayName) {
+            setApprovedSpeakers((prev) => prev.filter((n) => n !== displayName));
+          }
+        } catch (e: any) {
+          console.error("상태 변경 실패:", e);
+          alert(
+              e?.response?.data?.message ?? "상태 변경 중 오류가 발생했습니다."
+          );
         }
-      } catch (e: any) {
-        console.error("상태 변경 실패:", e);
-        alert(
-          e?.response?.data?.message ?? "상태 변경 중 오류가 발생했습니다."
-        );
-      }
-    },
-    [
-      room,
-      srList,
-      setApprovedSpeakers,
-      setSpeakingRequests,
-      fetchSpeakingRequests,
-    ]
+      },
+      [
+        room,
+        srList,
+        setApprovedSpeakers,
+        setSpeakingRequests,
+        fetchSpeakingRequests,
+      ]
   );
 
   // ── 투표 시작/종료 ───────────────────────────
@@ -263,15 +263,15 @@ function AdminDashboard({
       console.warn("[poll/start] 실패:", e);
     }
     setAgendaData((prev: AgendaUI[]) =>
-      prev.map((a) => (a.id === agendaId ? { ...a, status: "진행중" } : a))
+        prev.map((a) => (a.id === agendaId ? { ...a, status: "진행중" } : a))
     );
 
     if (room) {
       await room.localParticipant.publishData(
-        new TextEncoder().encode(
-          JSON.stringify({ type: "vote-control", status: "시작", agendaId })
-        ),
-        { reliable: true }
+          new TextEncoder().encode(
+              JSON.stringify({ type: "vote-control", status: "시작", agendaId })
+          ),
+          { reliable: true }
       );
     }
   };
@@ -283,15 +283,15 @@ function AdminDashboard({
       console.warn("[poll/end] 실패:", e);
     }
     setAgendaData((prev: AgendaUI[]) =>
-      prev.map((a) => (a.id === agendaId ? { ...a, status: "완료" } : a))
+        prev.map((a) => (a.id === agendaId ? { ...a, status: "완료" } : a))
     );
 
     if (room) {
       await room.localParticipant.publishData(
-        new TextEncoder().encode(
-          JSON.stringify({ type: "vote-control", status: "완료", agendaId })
-        ),
-        { reliable: true }
+          new TextEncoder().encode(
+              JSON.stringify({ type: "vote-control", status: "완료", agendaId })
+          ),
+          { reliable: true }
       );
     }
   };
@@ -370,7 +370,7 @@ function AdminDashboard({
   // ── 렌더 ──────────────────────────────────────────────────────
   const requestRows = speakingRequests.map((name) => {
     const m = srList.find(
-      (r) => displayNameOf(r) === name && r.status === "대기"
+        (r) => displayNameOf(r) === name && r.status === "대기"
     );
     return {
       name,
@@ -381,7 +381,7 @@ function AdminDashboard({
 
   const approvedRows = approvedSpeakers.map((name) => {
     const m = srList.find(
-      (r) => displayNameOf(r) === name && r.status === "승인"
+        (r) => displayNameOf(r) === name && r.status === "승인"
     );
     return {
       name,
@@ -391,68 +391,57 @@ function AdminDashboard({
   });
 
   const filteredAgenda = (agendaData as AgendaUI[]).filter((a) =>
-    activeTab === "전체" ? true : a.status === activeTab
+      activeTab === "전체" ? true : a.status === activeTab
   );
 
-  // 탭별 개수 뱃지
-      const tabCounts = useMemo(() => {
-      const list = (agendaData as AgendaUI[]) || [];
-      return {
-            전체: list.length,
-            대기중: list.filter(a => a.status === "대기중").length,
-            진행중: list.filter(a => a.status === "진행중").length,
-            완료: list.filter(a => a.status === "완료").length,
-          };
-      }, [agendaData]);
-
   return (
-    <div className="admin-dashboard">
-      <header className="admin-header">
-        <h2>관리자 대시보드</h2>
-        <button className="btn btn-danger">총회 종료</button>
-      </header>
+      <div className="admin-dashboard">
+        <header className="admin-header">
+          <h2>관리자 대시보드</h2>
+          <button className="btn btn-danger">총회 종료</button>
+        </header>
 
-      <section className="admin-summary-boxes">
-        <div className="admin-summary-item">
-          <span className="stat-icon" aria-hidden>👥</span>
-          <div className="stat-label">전체 참석자</div>
-          <div className="stat-value">247명</div>
-        </div>
-        <div className="admin-summary-item">
-          <span className="stat-icon" aria-hidden>✅</span>
-          <div className="stat-label">인증 완료</div>
-          <div className="stat-value">198명</div>
-        </div>
-        <div className="admin-summary-item">
-          <span className="stat-icon" aria-hidden>🗣️</span>
-          <div className="stat-label">발언 요청</div>
-          <div className="stat-value">{speakingRequests.length}건</div>
-        </div>
-      </section>
+        <section className="admin-summary-boxes">
+          <div className="admin-summary-item">
+            <span className="stat-icon" aria-hidden>👥</span>
+            <div className="stat-label">전체 참석자</div>
+            <div className="stat-value">247명</div>
+          </div>
+          <div className="admin-summary-item">
+            <span className="stat-icon" aria-hidden>✅</span>
+            <div className="stat-label">인증 완료</div>
+            <div className="stat-value">198명</div>
+          </div>
+          <div className="admin-summary-item">
+            <span className="stat-icon" aria-hidden>🗣️</span>
+            <div className="stat-label">발언 요청</div>
+            <div className="stat-value">{speakingRequests.length}건</div>
+          </div>
+        </section>
 
 
-      <main className="admin-main">
-        <section className="admin-left">
-          <div className="agenda-section">
-            <div className="tabRow">
-              <div className="tab-container seg">
-                {(["전체","대기중","진행중","완료"] as const).map((label) => (
-                    <button
-                        key={label}
-                        className={`tab-btn seg-item ${activeTab === label ? "active" : ""}`}
-                        type="button"
-                    >
-                      <span className="tab-label">{label}</span>
-                      <span className="tab-count">{tabCounts[label]}</span>
-                    </button>
-                ))}
+        <main className="admin-main">
+          <section className="admin-left">
+            <div className="agenda-section">
+              <div className="tabRow">
+                <div className="tab-container">
+                  {["전체", "대기중", "진행중", "완료"].map((label) => (
+                      <button
+                          key={label}
+                          className={`tab-btn ${activeTab === label ? "active" : ""}`}
+                          onClick={() => setActiveTab(label as "전체" | "대기중" | "진행중" | "완료")}
+                      >
+                        {label}
+                      </button>
+                  ))}
+                </div>
               </div>
-            </div>
 
-            <div className="agenda-list">
-              {(filteredAgenda as AgendaUI[]).map((ag) => (
-                  <div key={ag.id} className={`agenda-card status-${ag.status}`}>
+
+              <div className="agenda-list">
+                {(filteredAgenda as AgendaUI[]).map((ag) => (
                     <AgendaCard
+                        key={ag.id}
                         id={ag.id}
                         title={ag.title}
                         description={ag.description}
@@ -463,150 +452,149 @@ function AdminDashboard({
                         onStartVote={() => startVote(ag.id)}
                         onEndVote={() => endVote(ag.id)}
                     />
-                  </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="admin-speaking">
-            <h3>발언 요청 관리</h3>
-
-            {/* 대기열 */}
-            <div className="admin-subsection">
-              <h4>대기열</h4>
-              {requestRows.length === 0 ? (
-                <p>📭 요청 없음</p>
-              ) : (
-                requestRows.map((row) => (
-                  <div
-                    key={row.requestId ?? row.name}
-                    className="admin-request-row"
-                  >
-                    <div className="req-left">
-                      <strong>{row.name}</strong>
-                      <span style={{ marginLeft: 8, opacity: 0.7 }}>
-                        [{row.status}]
-                      </span>
-                    </div>
-                    {/* 대기열 row 내부 */}
-                    <div className="req-actions">
-                      <button className="btn btn-primary" onClick={() => patchStatus(row.requestId!, "승인")}>
-                        승인
-                      </button>
-                      <button className="btn btn-ghost" onClick={() => patchStatus(row.requestId!, "거부")}>
-                        거절
-                      </button>
-                    </div>
-
-                  </div>
-                ))
-              )}
-            </div>
-
-            <hr className="admin-divider" />
-
-            {/* 현재 발언자 */}
-            <div className="admin-subsection">
-              <h4>현재 발언자</h4>
-              {approvedRows.length === 0 ? (
-                <p>🙊 아무도 발언 중이 아닙니다.</p>
-              ) : (
-                approvedRows.map((row) => (
-                  <div
-                    key={`approved-${row.requestId ?? row.name}`}
-                    className="admin-request-row"
-                  >
-                    <div className="req-left">
-                      <strong>🔊 {row.name}</strong>
-                      <span style={{ marginLeft: 8, opacity: 0.7 }}>
-                        [{row.status}]
-                      </span>
-                    </div>
-                    {/* 현재 발언자 row 내부 */}
-                    <div className="req-actions">
-                      <button className="btn btn-danger" onClick={() => patchStatus(row.requestId!, "종료")}>
-                        발언 종료
-                      </button>
-                    </div>
-
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-
-          {/* (보조) 기존 이름 기반 큐 표시 */}
-          {speakingRequests.length > 0 && (
-            <div className="admin-section">
-              <h4>대기열(이름기반)</h4>
-              <ul className="admin-wait-list">
-                {speakingRequests.map((n, i) => (
-                  <li key={i}>{n}</li>
                 ))}
-              </ul>
-            </div>
-          )}
-
-          {approvedSpeakers.length > 0 && (
-            <div className="admin-section">
-              <h4>현재 발언자</h4>
-              <ul className="admin-approved-list">
-                {approvedSpeakers.map((n, i) => (
-                  <li key={i}>🔊 {n}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </section>
-
-        <aside className="admin-right">
-          <div className="admin-section">
-            <div className="streaming-header">
-              <h3>스트리밍 제어</h3>
-              <span className={`recording-pill ${isRecording ? "on" : "off"}`}>
-                <span className="dot" />
-                {isRecording ? "녹화중" : "녹화 대기"}
-              </span>
-            </div>
-            {localTrack && (
-              <div className="admin-video-preview">
-                <VideoWrapper>
-                  <VideoComponent
-                    track={localTrack}
-                    participantIdentity={participantName}
-                    local
-                  />
-                </VideoWrapper>
               </div>
-            )}
-            {localAudioTrack && (
-              <AudioComponent
-                track={localAudioTrack}
-                participantIdentity={participantName}
-                local
-              />
-            )}
-            <div className="admin-stream-box">
-              {isStreaming ? "🟢 실시간 스트리밍 ON" : "🔴 스트리밍 OFF"}
             </div>
-            {isStreaming ? (
-                <button className="admin-end-stream-btn" onClick={stopStreaming}>
-                  스트리밍 종료
-                </button>
-            ) : (
-                <button className="admin-start-stream-btn" onClick={startStreaming}>
-                  스트리밍 시작
-                </button>
+
+            <div className="admin-speaking">
+              <h3>발언 요청 관리</h3>
+
+              {/* 대기열 */}
+              <div className="admin-subsection">
+                <h4>대기열</h4>
+                {requestRows.length === 0 ? (
+                    <p>📭 요청 없음</p>
+                ) : (
+                    requestRows.map((row) => (
+                        <div
+                            key={row.requestId ?? row.name}
+                            className="admin-request-row"
+                        >
+                          <div className="req-left">
+                            <strong>{row.name}</strong>
+                            <span style={{ marginLeft: 8, opacity: 0.7 }}>
+                        [{row.status}]
+                      </span>
+                          </div>
+                          {/* 대기열 row 내부 */}
+                          <div className="req-actions">
+                            <button className="btn btn-primary" onClick={() => patchStatus(row.requestId!, "승인")}>
+                              승인
+                            </button>
+                            <button className="btn btn-ghost" onClick={() => patchStatus(row.requestId!, "거부")}>
+                              거절
+                            </button>
+                          </div>
+
+                        </div>
+                    ))
+                )}
+              </div>
+
+              <hr className="admin-divider" />
+
+              {/* 현재 발언자 */}
+              <div className="admin-subsection">
+                <h4>현재 발언자</h4>
+                {approvedRows.length === 0 ? (
+                    <p>🙊 아무도 발언 중이 아닙니다.</p>
+                ) : (
+                    approvedRows.map((row) => (
+                        <div
+                            key={`approved-${row.requestId ?? row.name}`}
+                            className="admin-request-row"
+                        >
+                          <div className="req-left">
+                            <strong>🔊 {row.name}</strong>
+                            <span style={{ marginLeft: 8, opacity: 0.7 }}>
+                        [{row.status}]
+                      </span>
+                          </div>
+                          {/* 현재 발언자 row 내부 */}
+                          <div className="req-actions">
+                            <button className="btn btn-danger" onClick={() => patchStatus(row.requestId!, "종료")}>
+                              발언 종료
+                            </button>
+                          </div>
+
+                        </div>
+                    ))
+                )}
+              </div>
+            </div>
+
+            {/* (보조) 기존 이름 기반 큐 표시 */}
+            {speakingRequests.length > 0 && (
+                <div className="admin-section">
+                  <h4>대기열(이름기반)</h4>
+                  <ul className="admin-wait-list">
+                    {speakingRequests.map((n, i) => (
+                        <li key={i}>{n}</li>
+                    ))}
+                  </ul>
+                </div>
             )}
 
-          </div>
-
-          <section className="admin-section">
-            {/* <AttendanceWidget meetingId={roomId} /> */}
+            {approvedSpeakers.length > 0 && (
+                <div className="admin-section">
+                  <h4>현재 발언자</h4>
+                  <ul className="admin-approved-list">
+                    {approvedSpeakers.map((n, i) => (
+                        <li key={i}>🔊 {n}</li>
+                    ))}
+                  </ul>
+                </div>
+            )}
           </section>
-        </aside>
-      </main>
-    </div>
+
+          <aside className="admin-right">
+            <div className="admin-section">
+              <div className="streaming-header">
+                <h3>스트리밍 제어</h3>
+                <span className={`recording-pill ${isRecording ? "on" : "off"}`}>
+                <span className="dot" />
+                  {isRecording ? "녹화중" : "녹화 대기"}
+              </span>
+              </div>
+              {localTrack && (
+                  <div className="admin-video-preview">
+                    <VideoWrapper>
+                      <VideoComponent
+                          track={localTrack}
+                          participantIdentity={participantName}
+                          local
+                      />
+                    </VideoWrapper>
+                  </div>
+              )}
+              {localAudioTrack && (
+                  <AudioComponent
+                      track={localAudioTrack}
+                      participantIdentity={participantName}
+                      local
+                  />
+              )}
+              <div className="admin-stream-box">
+                {isStreaming ? "🟢 실시간 스트리밍 ON" : "🔴 스트리밍 OFF"}
+              </div>
+              {isStreaming ? (
+                  <button className="admin-end-stream-btn" onClick={stopStreaming}>
+                    스트리밍 종료
+                  </button>
+              ) : (
+                  <button className="admin-start-stream-btn" onClick={startStreaming}>
+                    스트리밍 시작
+                  </button>
+              )}
+
+            </div>
+
+            <section className="admin-section">
+              {/* <AttendanceWidget meetingId={roomId} /> */}
+            </section>
+          </aside>
+        </main>
+      </div>
   );
 }
 
