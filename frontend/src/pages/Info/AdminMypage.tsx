@@ -5,6 +5,7 @@ import axiosInstance from '../../hooks/axiosInstance';
 import Modal from '../../components/Modal';
 import {useNavigate} from 'react-router-dom';
 import {useAuth} from "../../contexts/AuthContext";
+import { downloadFile } from '../../api/files';
 
 /** 파스텔 원형 아바타 색 */
 const toneFromString = (s?: string) => {
@@ -104,8 +105,20 @@ const AdminMypage: React.FC = () => {
     const navigate = useNavigate();
 
     // ===== 공통 =====
-    const buildDownloadUrl = (stored?: string) =>
-        stored ? `${import.meta.env.VITE_BACKEND_BASE_URL}/v1/file/download/${encodeURIComponent(stored)}` : '';
+
+    const handleDownload =
+        (s3Key?: string, fallbackName?: string) =>
+            async (e?: React.MouseEvent) => {
+                e?.stopPropagation?.();                 // 테이블 row 클릭과 충돌 방지
+                if (!s3Key) return alert('파일 경로가 없습니다.');
+                try {
+                    await downloadFile(s3Key, fallbackName);
+                } catch (err) {
+                    console.error(err);
+                    alert('다운로드에 실패했습니다.');
+                }
+            };
+
 
     const handleOpenModal = (title: string, content: React.ReactNode) => {
         setModalTitle(title);
@@ -562,7 +575,11 @@ const AdminMypage: React.FC = () => {
                                                         <tr>
                                                             <th>파일</th>
                                                             <td>
-                                                                {doc.filePath ? <a href={buildDownloadUrl(doc.filePath)} target="_blank" rel="noreferrer">다운로드</a> : '없음'}
+                                                                {doc.filePath ? (
+                                                                    <button className="link" onClick={handleDownload(doc.filePath, doc.originalFilename || doc.fileName)}>
+                                                                        다운로드
+                                                                    </button>
+                                                                ) : '없음'}
                                                             </td>
                                                         </tr>
                                                         </tbody>
@@ -659,7 +676,11 @@ const AdminMypage: React.FC = () => {
                                                         <tr>
                                                             <th>파일</th>
                                                             <td>
-                                                                {doc.filePath ? <a href={buildDownloadUrl(doc.filePath)} target="_blank" rel="noreferrer">다운로드</a> : '없음'}
+                                                                {doc.filePath ? (
+                                                                    <button className="link" onClick={handleDownload(doc.filePath, doc.originalFilename || doc.fileName)}>
+                                                                        다운로드
+                                                                    </button>
+                                                                ) : '없음'}
                                                             </td>
                                                         </tr>
                                                         </tbody>
@@ -849,7 +870,11 @@ const AdminMypage: React.FC = () => {
                                                         <tr>
                                                             <th>파일</th>
                                                             <td>
-                                                                {doc.filePath ? <a href={buildDownloadUrl(doc.filePath)} target="_blank" rel="noreferrer">다운로드</a> : '없음'}
+                                                                {doc.filePath ? (
+                                                                    <button className="link" onClick={handleDownload(doc.filePath, doc.originalFilename || doc.fileName)}>
+                                                                        다운로드
+                                                                    </button>
+                                                                ) : '없음'}
                                                             </td>
                                                         </tr>
                                                         {doc.status === '반려' && (
@@ -952,7 +977,11 @@ const AdminMypage: React.FC = () => {
                                                         <tr>
                                                             <th>파일</th>
                                                             <td>
-                                                                {doc.filePath ? <a href={buildDownloadUrl(doc.filePath)} target="_blank" rel="noreferrer">다운로드</a> : '없음'}
+                                                                {doc.filePath ? (
+                                                                    <button className="link" onClick={handleDownload(doc.filePath, doc.originalFilename || doc.fileName)}>
+                                                                        다운로드
+                                                                    </button>
+                                                                ) : '없음'}
                                                             </td>
                                                         </tr>
                                                         {(doc.status ?? '대기') === '반려' && (
@@ -1026,10 +1055,9 @@ const AdminMypage: React.FC = () => {
                                         <td>{fileName}</td>
                                         <td>
                                             {f.filePath ? (
-                                                <a href={buildDownloadUrl(f.filePath)} target="_blank"
-                                                   rel="noopener noreferrer">
+                                                <button className="link" onClick={handleDownload(f.filePath, fileName)}>
                                                     다운로드
-                                                </a>
+                                                </button>
                                             ) : '-'}
                                         </td>
                                     </tr>
