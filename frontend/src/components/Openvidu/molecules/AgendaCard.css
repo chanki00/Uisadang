@@ -66,3 +66,112 @@
   white-space: nowrap;
   margin-top: 0.25rem;
 }
+
+.conf-agenda-card.v2 {
+  position: relative;
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 14px;
+  background: #fff;
+  padding: 14px 16px;
+  box-shadow: var(--shadow, 0 6px 20px rgba(15,23,42,.06));
+  transition: transform .06s ease, box-shadow .15s ease, border-color .15s ease;
+  margin-bottom: 1rem;
+}
+.conf-agenda-card.v2:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(15,23,42,.10);
+  border-color: #dbe3f3;
+}
+
+/* 좌측 상태 인디케이터 */
+.conf-agenda-card.v2::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  border-radius: 14px 0 0 14px;
+  background: #cbd5e1; /* 기본(대기중) */
+}
+.conf-agenda-card.v2.status-진행중::before { background: var(--primary, #2563eb); }
+.conf-agenda-card.v2.status-완료::before   { background: #16a34a; }
+
+/* 헤더 */
+.ac-header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: .75rem;
+}
+.agenda-title { margin: 0; font-size: 1.05rem; font-weight: 800; letter-spacing: -.01em; }
+.ac-meta { display: flex; align-items: center; gap: .5rem; margin-top: .25rem; color: #6b7280; font-size: .85rem; }
+.ac-dot { width: 4px; height: 4px; border-radius: 999px; background: #cbd5e1; }
+.ac-sub { color: #6b7280; }
+
+.conf-agenda-type {
+  padding: .2rem .5rem;
+  background-color: #f3f4f6;
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 999px;
+  font-size: .75rem;
+  color: #111827;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ac-right { display: flex; align-items: center; gap: .5rem; }
+
+/* 상태 배지 */
+.status-badge {
+  display: inline-flex; align-items: center;
+  padding: .25rem .55rem;
+  border-radius: 999px;
+  border: 1px solid;
+  font-weight: 800;
+  font-size: .78rem;
+}
+.status-badge.slate   { background: #f3f4f6; color: #111827; border-color: #e5e7eb; }
+.status-badge.primary { background: #eef2ff; color: var(--primary, #2563eb); border-color: rgba(37,99,235,.25); }
+.status-badge.success { background: #ecfdf5; color: #16a34a; border-color: rgba(22,163,74,.25); }
+
+/* 펼침 버튼 */
+.detail-button {
+  width: 28px; height: 28px;
+  border: 1px solid var(--border, #e5e7eb);
+  background: #fff;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.detail-button:hover { background: #f8fafc; }
+
+/* 설명 */
+.ac-desc {
+  margin: .5rem 0 .75rem;
+  color: #374151;
+  font-size: .95rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* 펼침 섹션 */
+.ac-detail { margin-top: .25rem; }
+
+/* 관리자 액션 */
+.ac-actions {
+  display: flex; gap: .5rem; flex-wrap: wrap; align-items: center;
+}
+.ac-actions button {
+  background: #fff;
+  border: 1px solid var(--border, #e5e7eb);
+  padding: .45rem .7rem;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ac-actions button:hover { background: #f8fafc; }
+.ac-actions button:disabled { background: #f3f4f6; color: #9ca3af; cursor: not-allowed; border-color: #e5e7eb; }
+
+/* 투표 이력/요약(기존 클래스 유지) */
+.result-summary { margin: .25rem 0 .5rem; padding-left: 1rem; }
+.vote-history .voter-row { display: grid; grid-template-columns: 1fr auto auto; gap: .5rem; padding: .3rem 0; border-top: 1px dashed #e5e7eb; }

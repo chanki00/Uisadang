@@ -113,7 +113,13 @@
 
 /* Tabs */
 .tabRow { border-bottom: 1px solid var(--border); margin-bottom: 1rem; }
-.tab-container { display: flex; gap: .25rem; }
+.tab-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 0;
+}
 .tab-btn {
   position: relative;
   padding: .55rem .85rem;
@@ -206,6 +212,79 @@
 
 .admin-shareholder-list { list-style: none; padding-left: 0; margin-top: .5rem; }
 .admin-shareholder-list li { padding: .3rem 0; border-bottom: 1px solid #eee; font-size: .95rem; }
+
+/* ===== Speaking queue – premium look ===== */
+.req-list { display: flex; flex-direction: column; gap: .6rem; }
+
+.req-card {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  align-items: center;
+  gap: .9rem;
+  padding: .75rem .9rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: var(--shadow);
+  transition: transform .06s ease, box-shadow .15s ease, border-color .15s ease;
+}
+.req-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(15,23,42,.10);
+  border-color: #dbe3f3;
+}
+
+.req-avatar {
+  width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center;
+  color: #fff; font-weight: 800;
+  letter-spacing: -.02em;
+  background: linear-gradient(135deg,#5965f3,#7aa8ff);
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.25);
+}
+
+.req-main { min-width: 0; }
+.req-topline { display: flex; align-items: center; gap: .5rem; }
+.req-name { font-size: .98rem; }
+.req-subline { margin-top: .15rem; color: #6b7280; font-size: .85rem; }
+.req-meta::before { content: "🎤"; margin-right: .35rem; }
+
+.pill {
+  display: inline-flex; align-items: center; gap: .35rem;
+  padding: .15rem .5rem;
+  border-radius: 999px;
+  border: 1px solid #e5e7eb;
+  font-size: .75rem; font-weight: 800;
+}
+.pill.waiting  { background:#f3f4f6; color:#111827; }
+.pill.approved { background:#ecfdf5; color:#16a34a; border-color:rgba(22,163,74,.25); }
+.pill.rejected { background:#fff1f2; color:#b91c1c; border-color:#fecaca; }
+
+.req-actions { display: flex; gap: .4rem; }
+.req-actions .btn { border-radius: 999px; padding: .45rem .7rem; font-weight: 800; }
+.req-actions .btn-approve { box-shadow: 0 1px 0 rgba(0,0,0,.04); }
+.req-actions .btn-reject:hover { background:#eef2ff; }
+
+/* Empty state */
+.req-empty {
+  display: grid; grid-template-columns: 36px 1fr; gap: .75rem;
+  align-items: center;
+  padding: .9rem 1rem;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  background: #fafafa;
+}
+.req-empty .emoji { font-size: 1.2rem; }
+.req-empty .text p { margin: .15rem 0 0; color:#6b7280; font-size:.9rem; }
+
+/* Optional status accent on the card (subtle left bar) */
+.req-card::before {
+  content:""; position:absolute; left:-1px; top:-1px; bottom:-1px; width:3px;
+  border-radius:12px 0 0 12px; background:#cbd5e1;
+}
+.req-card[data-status="승인"]::before  { background:#16a34a; }
+.req-card[data-status="거부"]::before  { background:#b91c1c; }
+
 
 /* Responsive */
 @media (max-width: 1100px) {
