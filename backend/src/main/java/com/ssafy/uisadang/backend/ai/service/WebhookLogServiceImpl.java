@@ -68,7 +68,7 @@ public class WebhookLogServiceImpl implements WebhookLogService {
                 break;
 
             case "participant_joined":
-                logger.info("[참석자 입장] '{}'님이 '{}' 회의에 입장했습니다.", participantId, roomName);
+                // logger.info("[참석자 입장] '{}'님이 '{}' 회의에 입장했습니다.", participantId, roomName);
                 MeetingLog.ParticipantHistory newParticipant = MeetingLog.ParticipantHistory.builder()
                         .identity(participantId)
                         .joinedAt(createdAtSeconds)
@@ -78,7 +78,7 @@ public class WebhookLogServiceImpl implements WebhookLogService {
                 break;
 
             case "participant_left":
-                logger.info("[참석자 퇴장] '{}'님이 '{}' 회의에서 퇴장했습니다.", participantId, roomName);
+                // logger.info("[참석자 퇴장] '{}'님이 '{}' 회의에서 퇴장했습니다.", participantId, roomName);
                 meetingLog.getParticipants().stream()
                         .filter(p -> p.getIdentity().equals(participantId) && p.getLeftAt() == null)
                         .findFirst()
@@ -87,7 +87,7 @@ public class WebhookLogServiceImpl implements WebhookLogService {
 
             case "track_published":
             case "track_unpublished":
-                logger.debug("[이벤트 발생] 이벤트: '{}', 발표자: '{}', 회의명: '{}'", payload.getEvent(), participantId, roomName);
+                // logger.debug("[이벤트 발생] 이벤트: '{}', 발표자: '{}', 회의명: '{}'", payload.getEvent(), participantId, roomName);
                 String trackSource = Optional.ofNullable(payload.getTrack())
                         .map(WebhookPayloadDto.TrackDto::getSource)
                         .orElse("UNKNOWN");
