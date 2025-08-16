@@ -47,8 +47,6 @@ public class JujuServiceImpl implements JujuService {
         List<Juju> saved = jujuRepository.saveAll(jujus);
         List<JujuDto> ret = new ArrayList<>();
 
-        System.out.println(saved);
-
         for (Juju juju : saved) {
             ret.add(new JujuDto((juju)));
         }

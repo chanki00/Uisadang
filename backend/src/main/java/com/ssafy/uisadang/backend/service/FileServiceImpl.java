@@ -59,21 +59,12 @@ public class FileServiceImpl implements FileService {
        // 1. 메타데이터에서 '인코딩된' 파일명을 가져옵니다.
        String encodedFileName = s3Object.getObjectMetadata().getUserMetaDataOf("originalFileName");
 
-       String originalFileName;
-       // 2. [수정] 인코딩된 파일명이 있으면 '디코딩'하여 원래의 한글 파일명으로 복원합니다.
-       if (encodedFileName != null) {
-           originalFileName = URLDecoder.decode(encodedFileName, StandardCharsets.UTF_8);
-       } else {
-           // 메타데이터가 없는 예전 파일을 위한 대체 로직
-           originalFileName = storedFileName.substring(storedFileName.indexOf("_") + 1);
-       }
-
        HttpHeaders headers = new HttpHeaders();
        headers.setContentType(MediaType.parseMediaType(s3Object.getObjectMetadata().getContentType()));
 
        // 3. [개선] 디코딩된 원본 파일명을 ContentDisposition 빌더에 전달하여 안전하게 헤더를 생성합니다.
        ContentDisposition contentDisposition = ContentDisposition.builder("attachment")
-               .filename(originalFileName, StandardCharsets.UTF_8)
+               .filename(encodedFileName, StandardCharsets.UTF_8)
                .build();
        headers.setContentDisposition(contentDisposition);
 

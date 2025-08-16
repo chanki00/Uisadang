@@ -28,6 +28,8 @@ import DocumentUploadPage from "./pages/Document/DocumentUploadPage";
 
 import ChatbotButton from "./components/Chatbot/ChatbotButton";
 
+import RelatedPartyReport from "./pages/Document/RelatedPartyReport";
+
 // ✅ 인증 가드
 import RequireShareholderAuth from "./components/RequireShareholderAuth";
 
@@ -94,6 +96,9 @@ const App: React.FC = () => {
             <Route path="/documents" element={<DocumentSelectPage />} />
             <Route path="/documents/select/:id" element={<DocumentSelectPage />} />
             <Route path="/documents/upload/:type/:id?" element={<DocumentUploadPage />} />
+
+            {/* ✅ 이해관계자 신고 */}
+            <Route path="/related/report" element={<RelatedPartyReport />} />
           </Routes>
         </main>
       </div>
