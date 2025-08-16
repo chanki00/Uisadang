@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import axios from "axios";
 import {
   createLocalAudioTrack,
@@ -394,6 +394,17 @@ function AdminDashboard({
     activeTab === "전체" ? true : a.status === activeTab
   );
 
+  // 탭별 개수 뱃지
+      const tabCounts = useMemo(() => {
+      const list = (agendaData as AgendaUI[]) || [];
+      return {
+            전체: list.length,
+            대기중: list.filter(a => a.status === "대기중").length,
+            진행중: list.filter(a => a.status === "진행중").length,
+            완료: list.filter(a => a.status === "완료").length,
+          };
+      }, [agendaData]);
+
   return (
     <div className="admin-dashboard">
       <header className="admin-header">
@@ -424,34 +435,35 @@ function AdminDashboard({
         <section className="admin-left">
           <div className="agenda-section">
             <div className="tabRow">
-              <div className="tab-container">
-                {["전체", "대기중", "진행중", "완료"].map((label) => (
+              <div className="tab-container seg">
+                {(["전체","대기중","진행중","완료"] as const).map((label) => (
                     <button
                         key={label}
-                        className={`tab-btn ${activeTab === label ? "active" : ""}`}
-                        onClick={() => setActiveTab(label as "전체" | "대기중" | "진행중" | "완료")}
+                        className={`tab-btn seg-item ${activeTab === label ? "active" : ""}`}
+                        type="button"
                     >
-                      {label}
+                      <span className="tab-label">{label}</span>
+                      <span className="tab-count">{tabCounts[label]}</span>
                     </button>
                 ))}
               </div>
             </div>
 
-
             <div className="agenda-list">
               {(filteredAgenda as AgendaUI[]).map((ag) => (
-                <AgendaCard
-                  key={ag.id}
-                  id={ag.id}
-                  title={ag.title}
-                  description={ag.description}
-                  status={ag.status}
-                  voteType={ag.voteType}
-                  quorumStatus={0}
-                  mode="admin"
-                  onStartVote={() => startVote(ag.id)}
-                  onEndVote={() => endVote(ag.id)}
-                />
+                  <div key={ag.id} className={`agenda-card status-${ag.status}`}>
+                    <AgendaCard
+                        id={ag.id}
+                        title={ag.title}
+                        description={ag.description}
+                        status={ag.status}
+                        voteType={ag.voteType}
+                        quorumStatus={0}
+                        mode="admin"
+                        onStartVote={() => startVote(ag.id)}
+                        onEndVote={() => endVote(ag.id)}
+                    />
+                  </div>
               ))}
             </div>
           </div>
