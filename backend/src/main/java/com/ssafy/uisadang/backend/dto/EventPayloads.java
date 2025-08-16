@@ -40,4 +40,18 @@ public class EventPayloads {
         private Long agendaId;
         private long at;
     }
+
+    // 추가: QuorumUpdateEvent
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Builder
+    public static class QuorumUpdateEvent {
+        private String type; // "quorum"
+        private String category; // "meeting" or "agenda"
+        private Long id; // meetingId or agendaId
+        private Long jujuNum;
+        private Long totalVotingRight;
+        private long at;
+    }
 }
