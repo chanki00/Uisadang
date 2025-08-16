@@ -1,5 +1,6 @@
 package com.ssafy.uisadang.backend.service;
 
+import com.ssafy.uisadang.backend.constants.UserRole;
 import io.livekit.server.AccessToken;
 import io.livekit.server.RoomJoin;
 import io.livekit.server.RoomName;
@@ -43,7 +44,7 @@ public class RoomServiceImpl implements RoomService {
            throw new AccessDeniedException("이 방에 참여할 권한이 없습니다.");
        }
 
-       String participantIdentity = member.getRole().equals("ADMIN") ? "admin-" + member.getId() : "user-" + member.getId();
+       String participantIdentity = member.getRole().equals(UserRole.ADMIN) ? "admin-" + member.getId() : "user-" + member.getId();
 
        // [수정] LiveKit의 AccessToken 클래스를 사용하여 객체를 생성합니다.
        AccessToken token = new AccessToken(livekitApiKey, livekitApiSecret);
