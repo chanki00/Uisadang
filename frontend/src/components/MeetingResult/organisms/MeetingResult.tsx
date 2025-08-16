@@ -91,20 +91,19 @@ const MeetingResult = () => {
         const fetchAll = async () => {
             try {
                 // 1) 총회 기본 정보
-                const {data: meetingRes} = await axiosInstance.get(
-                    `/v1/meeting/id/${meetingId}`
-                );
+                const { data: meetingRes } = await axiosInstance.get(`/v1/meeting/id/${meetingId}`);
                 setSummary(meetingRes);
 
-                // 2) 발언 로그 조회 + 포맷팅
-                // GET /v1/speaking-request/{meetingId}
-                const speakingRes: SpeakingRequestDto[] = await getSpeakingRequests(
-                    Number(meetingId)
+                // ✅ 1-1) 안건 목록 조회 (개수 표시용)
+                const { data: agendaRes } = await axiosInstance.get(
+                    `/v1/agenda/meeting/${meetingId}`
                 );
+                setAgendas(agendaRes); // <-- 이 줄 추가!
 
-                // ✅ speakingRes → SpeechEntry[] (시간/상태 분리)
-                const fmt = (ts: string | null | undefined) =>
-                    ts ? dayjs(ts).format("HH:mm") : "—";
+                // 2) 발언 로그 조회 + 포맷팅
+                const speakingRes: SpeakingRequestDto[] = await getSpeakingRequests(Number(meetingId));
+
+                const fmt = (ts: string | null | undefined) => (ts ? dayjs(ts).format("HH:mm") : "—");
 
                 const logs: SpeechEntry[] = (speakingRes || []).map((r) => {
                     let time = "";
@@ -117,22 +116,19 @@ const MeetingResult = () => {
                     } else if (r.status === "종료") {
                         time = `${fmt(r.approvedAt)} ~ ${fmt(r.finishedAt)}`;
                     } else {
-                        // 기타/대기
                         time = fmt(r.requestedAt);
                         status = "요청";
                     }
 
                     return {
                         speaker: r.memberName || `회원#${r.memberId}`,
-                        role: "주주", // 스펙상 역할 필드는 없으므로 기본값
+                        role: "주주",
                         time,
                         status,
                     };
                 });
 
                 setSpeechLog(logs);
-
-                // 3) (선택) 안건/투표/참여 API 나오면 여기서 setAgendas / setVoteResult / setParticipationMap
             } catch (e) {
                 console.error(e);
             }
@@ -140,6 +136,7 @@ const MeetingResult = () => {
 
         fetchAll();
     }, [meetingId]);
+
 
     return (
         <div className="result-page">

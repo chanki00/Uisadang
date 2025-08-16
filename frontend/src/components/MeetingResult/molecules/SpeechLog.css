@@ -1,17 +1,13 @@
-/* 상단 타이틀 + 버튼 */
+/* 하단 버튼 영역 */
 .speech-log .speech-header-row {
     display: flex;
-    justify-content: flex-end; /* ← 오른쪽 정렬 */
+    justify-content: flex-end;
     align-items: center;
-    margin-top: 12px; /* 표와 간격 */
-    margin-bottom: 0; /* 위쪽에만 간격 */
+    margin-top: 12px;
 }
 
-.speech-log .button-group {
-    display: flex;
-    gap: 8px;
-}
-
+/* 버튼 */
+.speech-log .button-group { display: flex; gap: 8px; }
 .speech-log .download-btn {
     border: 1px solid #e5e7eb;
     background: #fff;
@@ -19,26 +15,13 @@
     padding: 8px 12px;
     font-size: 13px;
     font-weight: 600;
-    color: #0f172a; /* ← 글자색을 어두운 색으로 지정 */
+    color: #0f172a;
     cursor: pointer;
-    display: inline-flex; /* 아이콘/텍스트 정렬 안정화 */
-    align-items: center;
-    gap: 6px;
-    line-height: 1; /* 높이 안정화 */
     transition: background .15s ease, box-shadow .15s ease;
 }
+.speech-log .download-btn:hover { background: #f9fafb; box-shadow: 0 1px 0 rgba(16,24,40,.04); }
 
-.speech-log .download-btn:hover {
-    background: #f9fafb;
-    box-shadow: 0 1px 0 rgba(16, 24, 40, .04);
-}
-
-.speech-log .download-btn:hover {
-    background: #f9fafb;
-    box-shadow: 0 1px 0 rgba(16, 24, 40, .04);
-}
-
-/* 표 래퍼 */
+/* 테이블 기본 */
 .speech-log .table-wrap {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
@@ -46,8 +29,6 @@
     border-radius: 10px;
     background: #fff;
 }
-
-/* 표 기본 */
 .speech-log .speech-table {
     width: 100%;
     border-collapse: collapse;
@@ -55,7 +36,6 @@
     font-size: 14px;
     min-width: 640px;
 }
-
 .speech-log .speech-table thead th {
     text-align: center;
     font-weight: 700;
@@ -65,7 +45,6 @@
     padding: 12px 10px;
     white-space: nowrap;
 }
-
 .speech-log .speech-table tbody td {
     padding: 12px 10px;
     border-bottom: 1px solid #f3f4f6;
@@ -73,15 +52,24 @@
     text-align: center;
     white-space: nowrap;
 }
+.speech-log .speech-table tbody tr:hover { background: #fafafa; }
 
-.speech-log .speech-table tbody tr:hover {
-    background: #fafafa;
+/* 상태 배지 (pill) */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 10px;
+    border-radius: 9999px;
+    font-weight: 700;
+    font-size: 13px;
+    line-height: 1.4;
+    border: 1px solid transparent;
 }
 
-.speech-log .speech-table tbody td.status-approved { color:#16a34a; font-weight:700; }  /* 승인 - 초록 */
-.speech-log .speech-table tbody td.status-rejected { color:#dc2626; font-weight:700; }  /* 거부 - 빨강 */
-.speech-log .speech-table tbody td.status-ended    { color:#4b5563; font-weight:700; }  /* 종료 - 회색 */
-.speech-log .speech-table tbody td.status-pending  { color:#2563eb; font-weight:700; }  /* 요청 - 파랑 */
+.badge--approved { color:#16a34a; background:#ecfdf5; border-color:#86efac; } /* 승인 */
+.badge--rejected { color:#dc2626; background:#fef2f2; border-color:#fca5a5; } /* 거부 */
+.badge--ended    { color:#334155; background:#f1f5f9; border-color:#cbd5e1; } /* 종료 */
+.badge--pending  { color:#2563eb; background:#eff6ff; border-color:#93c5fd; } /* 요청 */
 
 /* 비어있는 경우 */
 .empty-row {
@@ -92,12 +80,7 @@
 
 /* 반응형 */
 @media (max-width: 768px) {
-    .speech-log .speech-table {
-        font-size: 13px;
-    }
-
+    .speech-log .speech-table { font-size: 13px; }
     .speech-log .speech-table thead th,
-    .speech-log .speech-table tbody td {
-        padding: 10px 8px;
-    }
+    .speech-log .speech-table tbody td { padding: 10px 8px; }
 }
