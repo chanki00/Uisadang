@@ -204,10 +204,19 @@ public class SwaggerConfig {
     }
 
     @Bean
+    public GroupedOpenApi AdditonalDocumentApi() {
+        return GroupedOpenApi.builder()
+                .group("문서 - 기타 서류")
+                .pathsToMatch("/v1/additional-document/**")
+                .build();
+    }
+
+    @Bean
     public GroupedOpenApi ChatApi() {
         return GroupedOpenApi.builder()
-                .group("챗봇 서비스")
+                .group("AI - 챗봇 서비스")
                 .pathsToMatch("/v1/chat/**")
                 .build();
     }
+    
 }
