@@ -172,16 +172,34 @@ function AdminDashboard({
       try {
         const msg = JSON.parse(new TextDecoder().decode(payload));
         const msgRoomId = msg.roomId ?? msg.meetingId;
-        if (msg.type === "speaking-request" && Number(msgRoomId) === Number(roomId)) {
+
+        if (Number(msgRoomId) !== Number(roomId)) return;
+
+        if (msg.type === "speaking-request") {
           setSpeakingRequests(prev =>
             prev.includes(msg.participant) ? prev : [...prev, msg.participant]
           );
-          await fetchSpeakingRequests();
+          +       // srList에도 임시 레코드 추가(옵션)
+       setSrList(prev => {
+         const exists = prev.some(r => (r.memberName ?? `#${r.memberId}`) === msg.participant && r.status === "대기");
+         if (exists) return prev;
+         const temp: SpeakingRequest = {
+           speakingRequestId: -Date.now(), // 임시 ID
+           meetingId: Number(roomId),
+           memberId: -1,
+           memberName: msg.participant,
+           status: "대기",
+           requestedAt: new Date().toISOString(),
+         };
+         return [temp, ...prev];
+       });
+          setTimeout(() => { fetchSpeakingRequests(); }, 500);
         }
 
-        if (msg.type === "queue-remove" && Number(msgRoomId) === Number(roomId)) {
+        if (msg.type === "queue-remove") {
           setSpeakingRequests(prev => prev.filter(n => n !== msg.participant));
-          await fetchSpeakingRequests();
+          setSrList(prev => prev.filter(r => (r.memberName ?? `#${r.memberId}`) !== msg.participant));
+          setTimeout(() => { fetchSpeakingRequests(); }, 300);
         }
       } catch (e) {
         console.error("📛 DataReceived 처리 실패:", e);
@@ -200,7 +218,7 @@ function AdminDashboard({
     async (requestId: number, status: "승인" | "거부" | "종료") => {
       try {
         await axiosInstance.patch(`/v1/speaking-request/${requestId}/status`, { status });
-        await fetchSpeakingRequests();
+        setTimeout(() => { fetchSpeakingRequests(); }, 300);
 
         const req = srList.find((r) => r.speakingRequestId === requestId);
         const displayName = req?.memberName ?? `#${req?.memberId ?? ""}`;

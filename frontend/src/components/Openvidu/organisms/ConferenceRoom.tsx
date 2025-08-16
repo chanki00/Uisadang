@@ -27,6 +27,13 @@ function injectStateToSSE(agendaId: number, status: string, result: any) {
   );
 }
 
+const votedKey = (meetingId: number|undefined|null, agendaId: number, userId: number) =>
+  `voted:${meetingId ?? 0}:${agendaId}:${userId}`;
+const getLocalVoted = (meetingId: number|undefined|null, agendaId: number, userId: number) =>
+  localStorage.getItem(votedKey(meetingId, agendaId, userId)) === "1";
+const setLocalVoted = (meetingId: number|undefined|null, agendaId: number, userId: number) =>
+  localStorage.setItem(votedKey(meetingId, agendaId, userId), "1");
+
 const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
 
 type VoteStatus = "대기중" | "진행중" | "완료";
@@ -289,6 +296,9 @@ function ConferenceRoom({
       alert(e?.response?.data?.message ?? "발언 요청 중 오류가 발생했습니다.");
     }
   };
+  const isVoted = (agendaId: number) =>
+    !!myVoteInfoByAgenda[agendaId]?.votedYn ||
+    getLocalVoted(meetingMeta?.id, agendaId, userId);
 
   const submitVote = async (
     agendaId: number,
@@ -303,6 +313,7 @@ function ConferenceRoom({
           votedYn: true, // ← 버튼 라벨/비활성화에 쓰일 값
         },
       }));
+      setLocalVoted(meetingMeta?.id, agendaId, userId);
     } finally {
       // 모달은 VoteModal에서 onClose로 닫으니, 아래는 선택(중복 닫힘 방지 위해 제거 권장)
       // setVoteModalOpen(false);
@@ -353,7 +364,7 @@ function ConferenceRoom({
                     if (myVoteInfoByAgenda[ag.id]?.votedYn) return;
                     openVoteModal(ag);
                   }}
-                  voted={!!myVoteInfoByAgenda[ag.id]?.votedYn}
+                  voted={isVoted(ag.id)}
                   voteButtonLabel={
                     myVoteInfoByAgenda[ag.id]?.votedYn ? "투표 완료" : "투표하기"
                   }
