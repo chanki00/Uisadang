@@ -398,26 +398,27 @@ function AdminDashboard({
     <div className="admin-dashboard">
       <header className="admin-header">
         <h2>관리자 대시보드</h2>
-        <button>총회 종료</button>
+        <button className="btn btn-danger">총회 종료</button>
       </header>
 
       <section className="admin-summary-boxes">
         <div className="admin-summary-item">
-          전체 참석자
-          <br />
-          <strong>247명</strong>
+          <span className="stat-icon" aria-hidden>👥</span>
+          <div className="stat-label">전체 참석자</div>
+          <div className="stat-value">247명</div>
         </div>
         <div className="admin-summary-item">
-          인증 완료
-          <br />
-          <strong>198명</strong>
+          <span className="stat-icon" aria-hidden>✅</span>
+          <div className="stat-label">인증 완료</div>
+          <div className="stat-value">198명</div>
         </div>
         <div className="admin-summary-item">
-          발언 요청
-          <br />
-          <strong>{speakingRequests.length}건</strong>
+          <span className="stat-icon" aria-hidden>🗣️</span>
+          <div className="stat-label">발언 요청</div>
+          <div className="stat-value">{speakingRequests.length}건</div>
         </div>
       </section>
+
 
       <main className="admin-main">
         <section className="admin-left">
@@ -425,16 +426,17 @@ function AdminDashboard({
             <div className="tabRow">
               <div className="tab-container">
                 {["전체", "대기중", "진행중", "완료"].map((label) => (
-                  <button
-                    key={label}
-                    className={`tab-btn ${activeTab === label ? "active" : ""}`}
-                    onClick={() => setActiveTab(label as "전체" | VoteStatus)}
-                  >
-                    {label}
-                  </button>
+                    <button
+                        key={label}
+                        className={`tab-btn ${activeTab === label ? "active" : ""}`}
+                        onClick={() => setActiveTab(label as "전체" | "대기중" | "진행중" | "완료")}
+                    >
+                      {label}
+                    </button>
                 ))}
               </div>
             </div>
+
 
             <div className="agenda-list">
               {(filteredAgenda as AgendaUI[]).map((ag) => (
@@ -474,20 +476,16 @@ function AdminDashboard({
                         [{row.status}]
                       </span>
                     </div>
+                    {/* 대기열 row 내부 */}
                     <div className="req-actions">
-                      <>
-                        <button
-                          onClick={() => patchStatus(row.requestId!, "승인")}
-                        >
-                          승인
-                        </button>
-                        <button
-                          onClick={() => patchStatus(row.requestId!, "거부")}
-                        >
-                          거절
-                        </button>
-                      </>
+                      <button className="btn btn-primary" onClick={() => patchStatus(row.requestId!, "승인")}>
+                        승인
+                      </button>
+                      <button className="btn btn-ghost" onClick={() => patchStatus(row.requestId!, "거부")}>
+                        거절
+                      </button>
                     </div>
+
                   </div>
                 ))
               )}
@@ -512,13 +510,13 @@ function AdminDashboard({
                         [{row.status}]
                       </span>
                     </div>
+                    {/* 현재 발언자 row 내부 */}
                     <div className="req-actions">
-                      <button
-                        onClick={() => patchStatus(row.requestId!, "종료")}
-                      >
+                      <button className="btn btn-danger" onClick={() => patchStatus(row.requestId!, "종료")}>
                         발언 종료
                       </button>
                     </div>
+
                   </div>
                 ))
               )}
@@ -580,17 +578,15 @@ function AdminDashboard({
               {isStreaming ? "🟢 실시간 스트리밍 ON" : "🔴 스트리밍 OFF"}
             </div>
             {isStreaming ? (
-              <button className="admin-end-stream-btn" onClick={stopStreaming}>
-                스트리밍 종료
-              </button>
+                <button className="admin-end-stream-btn" onClick={stopStreaming}>
+                  스트리밍 종료
+                </button>
             ) : (
-              <button
-                className="admin-start-stream-btn"
-                onClick={startStreaming}
-              >
-                스트리밍 시작
-              </button>
+                <button className="admin-start-stream-btn" onClick={startStreaming}>
+                  스트리밍 시작
+                </button>
             )}
+
           </div>
 
           <section className="admin-section">
