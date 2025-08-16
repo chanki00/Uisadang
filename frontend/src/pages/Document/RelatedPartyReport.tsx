@@ -312,11 +312,6 @@ const RelatedPartyReport: React.FC = () => {
                             </ul>
                         )}
                     </div>
-                    {selectedMeetingId && (
-                        <p className="hint">
-                            선택됨: <b>{selectedMeetingTitle}</b> (ID: {selectedMeetingId})
-                        </p>
-                    )}
                 </div>
 
                 {/* 안건 선택 */}
@@ -384,7 +379,7 @@ const RelatedPartyReport: React.FC = () => {
                         }}
                         onClick={() => document.getElementById('related-file-input')?.click()}
                     >
-                        <p className="upload-text">파일 드래그/클릭 (백엔드 허용 형식)</p>
+                        <p className="upload-text">파일 드래그/클릭</p>
                         <input
                             id="related-file-input"
                             type="file"
@@ -403,7 +398,7 @@ const RelatedPartyReport: React.FC = () => {
                 {csvRows.length > 0 && (
                     <>
                         <div className="form-row">
-                            <label>CSV 미리보기 (최대 10행)</label>
+                            <label>csv 미리보기 (최대 10행)</label>
                             <table className="shareholder-table">
                                 <thead>
                                 <tr>
@@ -428,12 +423,6 @@ const RelatedPartyReport: React.FC = () => {
                                 <strong>{csvRows.length}</strong>명 / 차감 합계:{' '}
                                 <strong>{minusTotal.toLocaleString()}</strong>
                             </p>
-                        </div>
-
-                        <div className="form-row">
-                            <p>현재 안건 totalStocks: <b>{currentAgendaTotal.toLocaleString()}</b></p>
-                            <p>CSV 차감 합계: <b>{minusTotal.toLocaleString()}</b></p>
-                            <p>업데이트 될 totalStocks: <b>{remainingTotal.toLocaleString()}</b></p>
                         </div>
                     </>
                 )}
