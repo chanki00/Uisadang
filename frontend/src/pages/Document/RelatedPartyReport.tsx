@@ -9,14 +9,14 @@ import { useLocation } from 'react-router-dom';
 /** /v1/file/upload 응답 (filePath/filepath 혼용 대비) */
 type UploadResp = { fileName: string; filePath?: string; filepath?: string };
 
-/** /v1/related-file 생성 요청 */
+/** /v1/related-file 생성 요청 (백엔드 스펙: 카멜케이스) */
 type RelatedFileCreateReq = {
     agendaId: number;
     meetingId: number;
     reason: string;
     fileName: string;
-    filePath: string;
-    jujuNum: string;
+    filePath: string; // ← 카멜케이스
+    jujuNum: string;  // ← 카멜케이스
 };
 
 /** 간단한 총회 타입 */
@@ -94,18 +94,20 @@ const RelatedPartyReport: React.FC = () => {
     // ─────────────────────────────────────────────
     // API helpers
     // ─────────────────────────────────────────────
-    const uploadFile = async (f: File): Promise<{ fileName: string; filepath: string }> => {
+    // 업로드 응답의 filePath/filepath 혼용을 받아 항상 { fileName, filePath }로 반환
+    const uploadFile = async (f: File): Promise<{ fileName: string; filePath: string }> => {
         const fd = new FormData();
         fd.append('file', f);
         const { data } = await axiosInstance.post<UploadResp>('/v1/file/upload', fd);
-        const filepath = data.filepath ?? data.filePath; // 혼용 대응
-        if (!filepath) throw new Error('Upload response missing filepath');
-        return { fileName: data.fileName, filepath };
+        const filePath = data.filePath ?? data.filepath; // 혼용 대응
+        if (!filePath) throw new Error('Upload response missing filePath/filepath');
+        return { fileName: data.fileName, filePath };
     };
 
+    // 백엔드 스펙이 카멜케이스이므로 그대로 전송
     const createRelatedFile = async (req: RelatedFileCreateReq) => {
         const { data } = await axiosInstance.post('/v1/related-file', req, {
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json; charset=UTF-8' },
         });
         return data;
     };
@@ -125,23 +127,23 @@ const RelatedPartyReport: React.FC = () => {
 
         if (!selectedMeetingId) return alert('총회를 먼저 선택해주세요.');
         if (!selectedAgendaId) return alert('안건을 선택해주세요.');
-        if (!jujuNum.trim()) return alert('주주번호(jujuNUM)를 입력해주세요.');
+        if (!jujuNum.trim()) return alert('주주번호(jujuNum)를 입력해주세요.');
         if (!reason.trim()) return alert('신고 사유를 입력해주세요.');
         if (!file) return alert('증빙 파일을 업로드해주세요.');
 
         setSubmitting(true);
         try {
-            // 1) 파일 업로드
-            const { fileName, filepath } = await uploadFile(file);
+            // 1) 파일 업로드 → 항상 filePath로 받음
+            const { fileName, filePath } = await uploadFile(file);
 
-            // 2) 이해관계자 신고 생성 (jujuNUM 포함)
+            // 2) 이해관계자 신고 생성 (카멜케이스 바디)
             await createRelatedFile({
                 meetingId: selectedMeetingId,
                 agendaId: selectedAgendaId,
                 reason: reason.trim(),
                 fileName,
-                filepath,                 // ⚠️ 소문자 key
-                jujuNUM: jujuNum.trim(),  // ⚠️ 대문자 NUM
+                filePath,               // ✅ 카멜케이스
+                jujuNum: jujuNum.trim() // ✅ 카멜케이스
             });
 
             alert('이해관계자 신고가 등록되었습니다.');
