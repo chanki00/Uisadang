@@ -2,6 +2,7 @@ package com.ssafy.uisadang.backend.controller;
 
 import com.ssafy.uisadang.backend.dto.JujuCreateRequest;
 import com.ssafy.uisadang.backend.dto.JujuDto;
+import com.ssafy.uisadang.backend.dto.JujuNumRequest;
 import com.ssafy.uisadang.backend.service.JujuService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -28,6 +29,7 @@ public class JujuController {
     public ResponseEntity<List<JujuDto>> saveJujuList(@PathVariable Long fileId,
                                                       @PathVariable Long meetingId,
                                                       @RequestBody List<JujuCreateRequest> jujuList) {
+
         List<JujuDto> savedList = jujuService.saveJujuList(fileId, meetingId, jujuList);
         return ResponseEntity.ok(savedList);
     }
@@ -36,9 +38,10 @@ public class JujuController {
             주주 번호로 주주 목록 조회 <br>
             json에 주주 번호(jujuNum) 담아서 보내기
             """)
-    @PostMapping("/num")
-    public ResponseEntity<JujuDto> findByJujuNum(@RequestBody String jujuNum) {
-        JujuDto found = jujuService.findByJujuNum(jujuNum);
+    @PostMapping("/num/{meetingId}")
+    public ResponseEntity<JujuDto> findByJujuNum(@PathVariable Long meetingId, @RequestBody JujuNumRequest request) {
+        System.out.println(request.getJujuNum());
+        JujuDto found = jujuService.findByMeetingIdAndJujuNum(meetingId, request.getJujuNum());
 
         return ResponseEntity.ok(found);
     }

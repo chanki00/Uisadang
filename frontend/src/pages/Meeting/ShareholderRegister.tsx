@@ -5,6 +5,7 @@ import {useUpcomingMeetings} from '../../hooks/useUpcomingMeetings';
 import {useLocation} from 'react-router-dom';
 import {useAuth} from '../../contexts/AuthContext';
 import axiosInstance from '../../hooks/axiosInstance';
+import { useNavigate } from "react-router-dom";
 
 // CSV 파일 한 줄에 해당하는 주주 데이터 타입 정의
 interface Shareholder {
@@ -16,6 +17,7 @@ interface Shareholder {
 
 const ShareholderRegister: React.FC = () => {
     const {meetings} = useUpcomingMeetings();
+    const navigate = useNavigate();
 
     // 업로드할 CSV 파일 상태
     const [file, setFile] = useState<File | null>(null);
@@ -181,9 +183,9 @@ const ShareholderRegister: React.FC = () => {
             <h2>주주명부 등록</h2>
 
             <div className="info-box">
-                <p>주주명부를 업로드하면 자동으로 주주 정보를 파싱합니다.</p>
+                <p>주주명부를 업로드하면 자동으로 주주 정보를 인식합니다.</p>
                 <p>
-                    파일에는 <strong>주주명, 주식종류, 주식수, 주주번호</strong> 헤더가 포함되어야 합니다.
+                    파일에는 <strong>주주명, 주식종류, 주식수, 주주번호</strong>가 포함되어야 합니다.
                 </p>
             </div>
 
@@ -222,6 +224,13 @@ const ShareholderRegister: React.FC = () => {
                         await saveShareholders(meta.id, selectedMeetingId, shareholders);
 
                         alert('주주명부가 저장되었습니다.');
+                        // ✅ 이해관계자 신고 페이지로 이동
+                        navigate("/related/report", {
+                            state: {
+                                meetingId: selectedMeetingId,
+                                meetingTitle: selectedMeetingTitle
+                            }
+                        });
                     } catch (err: any) {
                         alert(`저장 중 오류가 발생했습니다.\n${err?.response?.data?.message ?? err.message}`);
                     } finally {
@@ -362,10 +371,6 @@ const ShareholderRegister: React.FC = () => {
                     </strong>주
                     </p>
 
-                </div>
-
-                <div className="form-row2">
-                    <p> ⚠️ 총회 시작 전까지만 주주명부를 삭제하거나 다시 업로드할 수 있습니다.</p>
                 </div>
 
                 <div className="form-row">

@@ -4,6 +4,7 @@ import com.ssafy.uisadang.backend.ai.dto.ChatRequestDto;
 import com.ssafy.uisadang.backend.ai.dto.ChatResponseDto;
 import com.ssafy.uisadang.backend.ai.service.ChatService;
 import com.ssafy.uisadang.backend.oauth2.CustomOAuth2User;
+import com.ssafy.uisadang.backend.oauth2.CustomUserDetails;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -34,7 +35,7 @@ public class ChatController {
     @PostMapping
     public ResponseEntity<ChatResponseDto> chat(
             @RequestBody ChatRequestDto request,
-            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser) { // 인증된 사용자 정보 주입
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomUserDetails customUser) { // 인증된 사용자 정보 주입
 
         // 주입받은 사용자 정보에서 userId 추출
         Long userId = customUser.getId();
@@ -61,7 +62,7 @@ public class ChatController {
     })
     @DeleteMapping("/history")
     public ResponseEntity<Void> clearHistory(
-            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser) {
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomUserDetails customUser) {
 
         chatService.clearChatHistory(customUser.getId());
         return ResponseEntity.ok().build();

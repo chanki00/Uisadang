@@ -1,3 +1,4 @@
+/* ========== 공통 ========== */
 h3.no-top-margin {
     margin-top: 0;
 }
@@ -5,49 +6,19 @@ h3.no-top-margin {
 .mypage-container {
     max-width: 1000px;
     margin: 0 auto;
-    padding: 0px 20px;
+    padding: 0 20px;
     font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
 }
 
-section {
-    background-color: #fff;
-    border: 1px solid #ddd;
-    border-radius: 10px;
-    margin-bottom: 30px;
-    padding: 20px;
-}
+/*section {*/
+/*    background-color: #fff;*/
+/*    border: 1px solid #ddd;*/
+/*    border-radius: 10px;*/
+/*    margin-bottom: 30px;*/
+/*    padding: 20px;*/
+/*}*/
 
-.user-info {
-    display: flex;
-    gap: 20px;
-    align-items: center;
-    flex-wrap: wrap;
-}
-
-.user-avatar {
-    width: 80px;
-    height: 80px;
-    background-color: #ccc;
-    border-radius: 50%;
-}
-
-.user-meta {
-    flex: 1;
-}
-
-.user-form {
-    flex: 100%;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
-}
-
-.form-group {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-}
-
+/* ========== 사용자 카드 공통 ========== */
 input {
     padding: 8px;
     border: 1px solid #ccc;
@@ -55,32 +26,22 @@ input {
     background-color: #f9f9f9;
 }
 
-.form-buttons {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-    border-top: 1px solid #ccc;
-    padding-top: 20px;
-}
-
-.edit-button,
-.logout-button {
+/* 버튼 톤 통일 */
+.btn {
     padding: 8px 12px;
-    border: none;
-    border-radius: 6px;
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+    background: #f9fafb;
     cursor: pointer;
 }
 
-.edit-button {
-    background-color: #222;
-    color: white;
+.btn.primary {
+    background: #111;
+    border-color: #111;
+    color: #fff;
 }
 
-.logout-button {
-    background-color: #eee;
-}
-
+/* ========== 탭 ========== */
 .application-type-tabs {
     display: flex;
     border-bottom: 1px solid #ccc;
@@ -91,7 +52,7 @@ input {
     cursor: pointer;
     font-size: 14px;
     color: #888;
-    background-color: transparent;
+    background: transparent;
     border: none;
     border-bottom: 2px solid transparent;
 }
@@ -103,53 +64,73 @@ input {
 .type-tab.active {
     color: #000;
     font-weight: 700;
-    border-bottom: 2px solid #000;
+    border-bottom-color: #000;
 }
 
-/* 상태 뱃지 기본 스타일 */
-.badge {
+/* 빨간 점 뱃지 */
+.application-type-tabs .type-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.application-type-tabs .type-tab .dot {
+    width: 8px;
+    height: 8px;
+    background: #ef4444;
+    border-radius: 9999px;
+    box-shadow: 0 0 0 2px #fff;
+}
+
+/* ========== 상태 뱃지 ========== */
+.badge-status {
     padding: 4px 10px;
     border-radius: 16px;
     font-size: 13px;
-    color: white;
+    color: #fff;
     font-weight: 500;
 }
 
-/* 상태별 색상 */
-.badge.대기 {
-    background-color: #facc15; /* 노랑 */
+.badge-status.대기 {
+    background-color: #facc15;
     color: #000;
 }
 
-.badge.승인 {
-    background-color: #22c55e; /* 초록 */
+.badge-status.승인 {
+    background-color: #22c55e;
 }
 
-.badge.반려 {
-    background-color: #ef4444; /* 빨강 */
+.badge-status.반려 {
+    background-color: #ef4444;
 }
 
-
-.watch-button {
-    color: #222;
-    font-weight: 500;
-    cursor: pointer;
+/* 외부 프레임워크 .badge-status 덮어쓰기(서류 섹션) */
+.application-history .badge-status {
+    border: 0;
 }
 
-.dropdown-icon {
-    text-align: center;
-    font-size: 16px;
-    color: #888;
-    cursor: pointer;
+.application-history .badge-status.대기 {
+    background-color: #facc15 !important;
+    color: #111 !important;
 }
 
+.application-history .badge-status.승인 {
+    background-color: #22c55e !important;
+}
+
+.application-history .badge-status.반려 {
+    background-color: #ef4444 !important;
+}
+
+/* ========== 테이블 공통 ========== */
 .meeting-table,
 .application-table {
     width: 100%;
-    border-collapse: collapse;
     font-size: 14px;
 }
 
+/* 헤더 공통 톤 */
 .meeting-table thead,
 .application-table thead {
     background-color: #f7f7f7;
@@ -159,28 +140,117 @@ input {
     border-bottom: 1px solid #ddd;
 }
 
-.meeting-table th, .meeting-table td,
-.application-table th, .application-table td {
+/* ========== meeting-table (기존 레이아웃 유지) ========== */
+.meeting-table {
+    border-collapse: collapse;
+}
+
+.meeting-table th, .meeting-table td {
     padding: 12px 16px;
     text-align: center;
     border-bottom: 1px solid #eee;
 }
 
-.meeting-table tr:hover,
+.meeting-table tr:hover {
+    background-color: #f9f9f9;
+}
+
+/* ========== application-table (행 높이 고정 + tr::after 구분선) ========== */
+/* 보더 합치지 말고 간격 0 */
+.application-table {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+/* 모든 셀: 동일한 높이 & 가운데 정렬, 셀 보더 제거 */
+.application-table th,
+.application-table td {
+    padding: 12px 16px;
+    height: 60px; /* ← 행 높이 고정 */
+    vertical-align: middle;
+    border: 0; /* ← 서브픽셀 분배 방지 */
+    text-align: center;
+}
+
+/* hover 톤(배경만) */
 .application-table tr:hover {
     background-color: #f9f9f9;
 }
 
-.application-table td .subtext {
-    font-size: 13px;
-    color: #888;
-    margin-top: 4px;
+/* 행 하단 구분선은 tr 하나에서만 */
+.application-table tbody tr {
+    position: relative;
+    cursor: pointer;
 }
 
-.action-icon {
+.application-table tbody tr::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: #eee;
+    pointer-events: none;
+}
+
+/* ========== 참여 이력 테이블 전용 ========== */
+/* 열 폭 */
+.participation-table .col-title {
+    width: auto;
+}
+
+/* 제목: 남는 폭 전부 */
+.participation-table .col-date {
+    width: 260px;
+    white-space: nowrap;
+}
+
+.participation-table .col-actions {
+    width: 96px;
+    text-align: center;
+}
+
+/* 첫 칸: 원형 이니셜 + 제목 */
+.cell-meeting {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+}
+
+.avatar-sm {
+    width: 36px;
+    height: 36px;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 800;
     font-size: 14px;
-    color: #555;
-    cursor: pointer;
+}
+
+.cell-title {
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 날짜/액션 톤 */
+.cell-date {
+    white-space: nowrap;
+    color: #6b7280;
+}
+
+.cell-actions {
+    text-align: right;
+}
+
+/* 행 전체 클릭인데, 내부 링크는 이벤트 막기 */
+.row-click .btn.link {
+    pointer-events: none;
 }
 
 .meeting-search-wrapper {
@@ -199,7 +269,7 @@ input {
     top: 36px;
     width: 100%;
     border: 1px solid #ccc;
-    background-color: white;
+    background-color: #fff;
     list-style: none;
     padding: 0;
     margin: 0;
@@ -217,25 +287,65 @@ input {
     background-color: #f2f2f2;
 }
 
-.pagination {
-    margin-top: 16px;
-    text-align: center;
+/* 카드/섹션 타이틀 */
+.card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, .02);
+    margin-bottom: 24px;
 }
 
-.pagination button {
-    margin: 0 4px;
-    padding: 6px 12px;
-    border: 1px solid #ddd;
-    background-color: white;
-    cursor: pointer;
-    border-radius: 4px;
+.section-title {
+    margin: 0 0 12px;
+    font-size: 18px;
+    font-weight: 700;
 }
 
-.pagination button.active {
-    background-color: #007bff;
-    color: white;
-    font-weight: bold;
-    border-color: #007bff;
+.user-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+}
+
+.user-card-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 800;
+    font-size: 22px;
+}
+
+.user-name {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.user-sub {
+    color: #6b7280;
+    font-size: 13px;
+    margin-top: 2px;
+}
+
+.user-card-right {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    width: 60%;
+    min-width: 520px;
 }
 
 .button {
@@ -245,89 +355,402 @@ input {
     cursor: pointer;
     font-size: 14px;
     font-weight: 500;
-    color: white;
+    color: #fff;
     width: 50px;
 }
 
-.edit-button {
-    background-color: #222;
-}
-
-.delete-button {
-    background-color: #e74c3c;
-}
 .buttonedit {
     display: flex;
     gap: 10px;
 }
 
-/* ---- 서류관리 탭 빨간 점 ---- */
-.application-type-tabs .type-tab{
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.application-type-tabs .type-tab .dot{
-  width: 8px; height: 8px;
-  background: #ef4444;          /* 빨간 점 */
-  border-radius: 9999px;
-  box-shadow: 0 0 0 2px #fff;   /* 탭 글자와 안 겹치게 하이라이트 */
-}
-
-.button:disabled{
+.button:disabled {
     opacity: .6;
     cursor: not-allowed;
     filter: grayscale(30%);
 }
 
-/* ===== 상태 뱃지 (외부 프레임워크 .badge 덮어쓰기) ===== */
-.application-history .badge {
-    padding: 4px 10px;
-    border-radius: 16px;
-    font-size: 13px;
-    font-weight: 500;
-    color: #fff;
-    border: 0;
-}
-
-.application-history .badge.대기 {
-    background-color: #facc15 !important; /* 노랑 */
-    color: #111 !important;
-}
-.application-history .badge.승인 {
-    background-color: #22c55e !important; /* 초록 */
-}
-.application-history .badge.반려 {
-    background-color: #ef4444 !important; /* 빨강 */
-}
-
-/* ===== 결과/수정/삭제 버튼 상태 ===== */
-.button.result-btn{
+/* 결과/수정/삭제 버튼 상태 */
+.button.result-btn {
     border: 1px solid #e5e7eb;
     background: #f3f4f6;
     color: #6b7280;
 }
-.button.result-btn.active{           /* 결과 버튼 '활성' = 파랑 */
+
+.button.result-btn.active {
     background: #2563eb;
     border-color: #2563eb;
     color: #fff;
 }
-.button.result-btn:disabled{
+
+.button.result-btn:disabled {
     opacity: .6;
     cursor: not-allowed;
     background: #f3f4f6;
     color: #9ca3af;
 }
 
-/* 수정/삭제 전용 활성 색상 */
-.button.result-btn.edit-active{      /* 예정일 때: 수정 = 검정 */
+.button.result-btn.edit-active {
     background: #111;
     border-color: #111;
     color: #fff;
 }
-.button.result-btn.delete-active{    /* 예정일 때: 삭제 = 빨강 */
+
+.button.result-btn.delete-active {
     background: #e74c3c;
     border-color: #e74c3c;
     color: #fff;
+}
+
+/* ==== 페이지네이션 ==== */
+.pagenav {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    align-items: center;
+    margin-top: 16px;
+}
+
+.pagenav__meta {
+    font-size: 13px;
+    color: #6b7280;
+}
+
+.pagenav__controls {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.page-btn {
+    min-width: 34px;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.page-btn[aria-current="page"] {
+    border-color: #355fb3;
+    color: #355fb3;
+    box-shadow: inset 0 0 0 1px #355fb3;
+}
+
+.page-btn:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+/* ===== 모달 상세 표 ===== */
+.detail-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 14px;
+}
+
+.detail-table th,
+.detail-table td {
+    padding: 12px 14px;
+    vertical-align: top;
+    border: 0;
+}
+
+.detail-table th {
+    width: 140px;
+    color: #6b7280;
+    background: #fafafa;
+    font-weight: 600;
+    text-align: center;
+    border-right: 1px solid #f0f0f0;
+}
+
+.detail-table tr + tr th,
+.detail-table tr + tr td {
+    border-top: 1px solid #eee;
+}
+
+/* 모달 안에서도 총회명 셀 레이아웃 재사용 */
+.detail-table .cell-meeting {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.detail-table .avatar-sm {
+    width: 32px;
+    height: 32px;
+    font-size: 13px;
+}
+
+.detail-table .cell-title {
+    font-weight: 700;
+}
+
+/* ==== 참여 이력 모달 전용 ==== */
+.vote-modal {
+    max-width: 560px; /* 모달 내부 콘텐츠 폭 */
+}
+
+.vote-title {
+    margin: 6px 0 14px;
+    font-size: 20px;
+    font-weight: 800;
+    text-align: center;
+    color: #111827;
+}
+
+/* 상태 메시지 */
+.vote-empty {
+    padding: 12px 6px;
+    text-align: center;
+    color: #6b7280;
+}
+
+.vote-error {
+    padding: 12px 6px;
+    text-align: center;
+    color: #b91c1c;
+    font-weight: 600;
+}
+
+/* 표 레이아웃 */
+.vote-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 6px; /* 줄 사이 간격으로 카드 느낌 */
+    table-layout: fixed; /* ellipsis 효과 위해 고정 레이아웃 */
+    font-size: 14px;
+}
+
+.vote-table thead th {
+    background: transparent;
+    color: #6b7280;
+    font-weight: 700;
+    padding: 6px 10px 8px;
+    border: 0;
+}
+
+/* 바디 행을 카드처럼 */
+.vote-table tbody tr {
+    background: #f8fafc;
+    border-radius: 10px;
+}
+
+.vote-table tbody tr:hover {
+    background: #f3f4f6;
+}
+
+.vote-table tbody td {
+    padding: 12px 10px;
+    border: 0; /* 개별 보더 제거 */
+}
+
+/* 둥근 모서리: 첫/마지막 셀에만 radius */
+.vote-table tbody td:first-child {
+    border-top-left-radius: 10px;
+    border-bottom-left-radius: 10px;
+}
+
+.vote-table tbody td:last-child {
+    border-top-right-radius: 10px;
+    border-bottom-right-radius: 10px;
+}
+
+/* 컬럼 정렬/폭 */
+.vote-table .col-title {
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.vote-table .col-num {
+    width: 64px; /* 숫자 칸 좁게 */
+    text-align: right;
+    font-variant-numeric: tabular-nums; /* 숫자 등폭 */
+}
+
+/* === 버튼 공통 개선 (고정폭 제거 + 정렬 보정) === */
+.button {
+    width: auto; /* << 기존 width:50px 제거 */
+    min-width: 72px; /* 라벨 길어도 안정적 */
+    height: 36px;
+    padding: 0 12px; /* 상하 중앙정렬에 맞춤 */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px; /* 카드 톤과 통일 */
+    font-weight: 600;
+}
+
+/* 버튼 그룹 정렬 보정 */
+.buttonedit {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+}
+
+/* === 결과/수정/삭제 상태톤 정리 === */
+.button.result-btn {
+    border: 1px solid #e5e7eb;
+    background: #f3f4f6;
+    color: #6b7280;
+}
+
+/* 완료 상태에서만 파란 '결과' */
+.button.result-btn.active {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #fff;
+}
+
+/* '수정' 가능 */
+.button.result-btn.edit-active {
+    background: #111;
+    border-color: #111;
+    color: #fff;
+}
+
+/* '삭제' 가능 */
+.button.result-btn.delete-active {
+    background: #e74c3c;
+    border-color: #e74c3c;
+    color: #fff;
+}
+
+/* === 비활성(예정 아닐 때) 톤 개선 === */
+.button:disabled {
+    opacity: 1; /* 흐릿함 제거 */
+    filter: none; /* 회색 필터 제거 */
+    cursor: not-allowed;
+}
+
+.button.result-btn:disabled {
+    background: #eef2f7; /* 더 밝은 회색 배경 */
+    border-color: #e5e7eb;
+    color: #9ca3af; /* 명확한 비활성 텍스트 */
+    box-shadow: none;
+}
+
+/* ===== 모달 폭(콘텐츠 래퍼) ===== */
+.vote-modal {
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+/* ===== 승인/반려 패널 ===== */
+.approve-panel {
+    margin-top: 16px;
+    padding: 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: #fafafa;
+}
+
+.approve-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #374151;
+    margin-bottom: 6px;
+}
+
+.approve-textarea {
+    width: 100%;
+    min-height: 90px;
+    padding: 10px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #fff;
+    font-size: 14px;
+    resize: vertical;
+}
+
+.approve-textarea:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(49, 86, 255, .18);
+    border-color: #c7d2fe;
+}
+
+.approve-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 12px;
+}
+
+/* 모달 안 버튼 가독성 (리스트 버튼과 톤 통일) */
+.button {
+    width: auto;
+    min-width: 80px;
+    height: 38px;
+    padding: 0 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    font-weight: 700;
+}
+
+/* ===== 모달 승인/반려 패널 ===== */
+.approve-panel {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid #eee;
+}
+
+.approve-label {
+    display: block;
+    margin-bottom: 6px;
+    color: #374151;
+}
+
+.approve-textarea {
+    width: 100%;
+    resize: vertical;
+    min-height: 84px;
+    padding: 10px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #fafafa;
+}
+
+.approve-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 12px;
+}
+
+/* 작은 화면에서 폰트 약간 키우기 */
+@media (max-width: 420px) {
+    .vote-title {
+        font-size: 18px;
+    }
+
+    .vote-table {
+        font-size: 13px;
+    }
+
+    .vote-table .col-num {
+        width: 56px;
+    }
+}
+
+/* 반응형 */
+@media (max-width: 860px) {
+    .user-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .user-card-right {
+        width: 100%;
+        min-width: 0;
+        grid-template-columns: 1fr;
+    }
 }

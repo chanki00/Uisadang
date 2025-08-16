@@ -1,6 +1,17 @@
 package com.ssafy.uisadang.backend.constants;
 
 public enum UserRole {
-    ADMIN,
-    USER
+    ADMIN("ADMIN"),
+    USER("USER");
+
+    private final String code;
+
+    UserRole(String code) {
+        this.code = code;
+    }
+
+    public String code() {
+        return code;
+    }
+
 }

@@ -75,6 +75,14 @@ public class SwaggerConfig {
     }
 
     @Bean
+    public GroupedOpenApi MeetingJujuApi() {
+        return GroupedOpenApi.builder()
+                .group("2.1 총회 주주-api")
+                .pathsToMatch("/v1/meeting/juju/**")
+                .build();
+    }
+
+    @Bean
     public GroupedOpenApi agendaApi() {
         return GroupedOpenApi.builder()
                 .group("3. 안건-API")
@@ -83,21 +91,29 @@ public class SwaggerConfig {
     }
 
     @Bean
-    public GroupedOpenApi MeetingJujuApi() {
+    public GroupedOpenApi AgendaJujuApi() {
         return GroupedOpenApi.builder()
-                .group("4. 총회 주주-api")
-                .pathsToMatch("/v1/juju/**")
+                .group("3.1 안건 주주-API")
+                .pathsToMatch("/v1/agenda/juju/**")
                 .build();
     }
 
     @Bean
     public GroupedOpenApi ProxyRelationshipApi() {
         return GroupedOpenApi.builder()
-                .group("5. 위임 관계-API")
+                .group("4. 위임 관계-API")
                 .pathsToMatch("/v1/proxy/**")
                 .build();
     }
-    
+
+    @Bean
+    public GroupedOpenApi RelatedJujuApi() {
+        return GroupedOpenApi.builder()
+                .group("5. 이해관계자-API")
+                .pathsToMatch("/v1/related/juju/**")
+                .build();
+    }
+
     @Bean
     public GroupedOpenApi SplitVoteRelationshipApi() {
         return GroupedOpenApi.builder()
@@ -106,13 +122,7 @@ public class SwaggerConfig {
                 .build();
     }
 
-    @Bean
-    public GroupedOpenApi AgendaJujuApi() {
-        return GroupedOpenApi.builder()
-                .group("7. 안건 주주-API")
-                .pathsToMatch("/v1/agenda/juju/**")
-                .build();
-    }
+
 
     @Bean
     public GroupedOpenApi JujuApi() {
@@ -127,6 +137,14 @@ public class SwaggerConfig {
         return GroupedOpenApi.builder()
                 .group("9. 투표-API")
                 .pathsToMatch("/v1/poll/**")
+                .build();
+    }
+
+    @Bean
+    public GroupedOpenApi VoteApi() {
+        return GroupedOpenApi.builder()
+                .group("9.1. 투표 조회-API")
+                .pathsToMatch("/v1/vote/**")
                 .build();
     }
 
@@ -196,10 +214,19 @@ public class SwaggerConfig {
     }
 
     @Bean
+    public GroupedOpenApi AdditonalDocumentApi() {
+        return GroupedOpenApi.builder()
+                .group("문서 - 기타 서류")
+                .pathsToMatch("/v1/additional-document/**")
+                .build();
+    }
+
+    @Bean
     public GroupedOpenApi ChatApi() {
         return GroupedOpenApi.builder()
-                .group("챗봇 서비스")
+                .group("AI - 챗봇 서비스")
                 .pathsToMatch("/v1/chat/**")
                 .build();
     }
+    
 }

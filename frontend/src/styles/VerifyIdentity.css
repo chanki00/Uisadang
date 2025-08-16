@@ -1,6 +1,12 @@
+/* 전역: 패딩/보더 포함 폭 계산 (삐져나옴 방지) */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
 .verify-container{
-    width: 480px;
-    margin: auto;
+    width: 100%;
+    max-width: 520px;              /* 기존 480px → 반응형 */
+    margin: 24px auto 30px;
     padding: 25px 30px;
     background-color: #ffffff;
     border: 1px solid #dcdcdc;
@@ -8,8 +14,6 @@
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
     font-family: 'Noto Sans KR', sans-serif;
     color: #333;
-    margin-bottom: 30px;
-    box-sizing: border-box;
 }
 
 .verify-header {
@@ -63,12 +67,15 @@
     margin-right: 6px;
 }
 
+/* 입력창: 폭 계산 안정화 + 패딩 추가 */
 .verify-form input[type="text"] {
     width: 100%;
+    display: block;
+    padding: 12px 14px;
     border: 1px solid #ccc;
     border-radius: 8px;
     font-size: 15px;
-    box-sizing: border-box;
+    box-sizing: border-box;  /* 중요 */
 }
 
 .verify-form input.readonly {
@@ -84,8 +91,10 @@
     display: block;
 }
 
+/* 인증 버튼 */
 .verify-button {
     width: 100%;
+    box-sizing: border-box;  /* 중요 */
     padding: 12px;
     font-size: 16px;
     font-weight: bold;
@@ -102,9 +111,25 @@
     cursor: not-allowed;
 }
 
+/* (옵션) 모의 PASS 버튼 */
+.pass-mock-button {
+    width: 100%;
+    box-sizing: border-box;          /* 중요 */
+    padding: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    background-color: #F9FAFB;
+    color: #111827;
+    border: 1px dashed #D1D5DB;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+/* 보안 안내 카드 */
 .security-info {
-    width: 480px;
-    margin: auto;
+    width: 100%;
+    max-width: 520px;                /* 기존 480px → 반응형 */
+    margin: 0 auto 30px;
     padding: 10px 30px;
     background-color: #ffffff;
     border: 1px solid #dcdcdc;
@@ -112,10 +137,18 @@
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
     font-family: 'Noto Sans KR', sans-serif;
     color: #333;
-    margin-bottom: 30px;
-    box-sizing: border-box;
 }
+
 .content {
     font-size: 12px;
     text-align: center;
+}
+
+/* 작은 화면 대응 */
+@media (max-width: 560px) {
+  .verify-container,
+  .security-info {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
 }

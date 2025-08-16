@@ -5,15 +5,20 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ssafy.uisadang.backend.repository.VoteRepository;
 import com.ssafy.uisadang.backend.repository.VoteResultRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class PollServiceImpl implements PollService {
@@ -47,6 +52,36 @@ public class PollServiceImpl implements PollService {
         redis.opsForValue().set(statusKey(agendaId), "started");
     }
 
+    @Transactional(readOnly = true)
+    @Override
+    public void loadPreVotesFromDb(Long agendaId) {
+        // 예: VoteRepository에 사전투표 목록 조회 메서드 추가
+        List<Map<String, Object>> preVotes = voteRepository.findPreVotesByAgendaId(agendaId);
+        if (preVotes == null || preVotes.isEmpty()) return;
+
+        // 사전투표 데이터 반영
+        String voters = votersKey(agendaId);
+        String key = pollKey(agendaId);
+        for (Map<String, Object> vote : preVotes) {
+            Long memberId = (Long) vote.get("memberId");
+            Long yes = toLong(vote.get("approval"));
+            Long no = toLong(vote.get("opposite"));
+            Long ab = toLong(vote.get("abstain"));
+
+            System.out.println("yes: " + yes);
+            System.out.println("no: " + no);
+            System.out.println("ab: " + ab);
+
+            // 이미 투표한 사람 등록
+            redis.opsForSet().add(voters, memberId.toString());
+
+            if (yes > 0) redis.opsForHash().increment(key, "찬성", yes);
+            if (no  > 0) redis.opsForHash().increment(key, "반대", no);
+            if (ab  > 0) redis.opsForHash().increment(key, "기권", ab);
+        }
+    }
+
+
     @Override
     public boolean hasVoted(Long agendaId, Long userId) {
         if (redis.opsForSet().isMember(votersKey(agendaId), userId.toString())) {
@@ -55,6 +90,19 @@ public class PollServiceImpl implements PollService {
         }
 
         return false; // 아직 안 함
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.REQUIRED)
+    public void submitPreVote(Long agendaId, Long meetingId, Long userId, Map<String, Long> votes) {
+        long yes = Math.max(0, votes.getOrDefault("찬성", 0L));
+        long no  = Math.max(0, votes.getOrDefault("반대", 0L));
+        long ab  = Math.max(0, votes.getOrDefault("기권", 0L));
+
+        LocalDateTime now = LocalDateTime.now();
+
+        // DB upsert
+        voteRepository.upsertMemberVote(meetingId, agendaId, userId, yes, no, ab, now);
     }
 
     @Override
@@ -92,7 +140,7 @@ public class PollServiceImpl implements PollService {
         }
 
         // DB upsert
-        voteRepository.upsertMemberVote(agendaId, meetingId, userId, yes, no, ab, now);
+        voteRepository.upsertMemberVote(meetingId, agendaId, userId, yes, no, ab, now);
     }
 
     @Override
@@ -101,7 +149,6 @@ public class PollServiceImpl implements PollService {
     }
 
     @Override
-    @Transactional
     public void endPoll(Long agendaId, Long quorum, Long attendStocksOverride) {
         redis.opsForValue().set(statusKey(agendaId), "ended");
 
@@ -122,12 +169,23 @@ public class PollServiceImpl implements PollService {
         Long q = quorum != null ? quorum : 0L;
 
         // 4) DB에 최종 집계 UPSERT
-        voteResultRepository.upsertResult(agendaId, approval, opposite, abstain, q, attendStocks, voteStocks);
+        upsertFinalResultShortTx(agendaId, approval, opposite, abstain, q, attendStocks, voteStocks);
 
         // 5) 필요 시 Redis 정리(정책에 따라 TTL 또는 삭제)
 //        redis.delete(statusKey(agendaId));
 //        redis.delete(pollKey(agendaId));
 //        redis.delete(votersKey(agendaId));
+    }
+
+    @Transactional(propagation = Propagation.REQUIRED)
+    public void upsertFinalResultShortTx(Long agendaId,
+                                         Long approval, Long opposite, Long abstain,
+                                         Long quorum, Long attendStocks, Long voteStocks) {
+        try {
+            voteResultRepository.upsertResult(agendaId, approval, opposite, abstain, quorum, attendStocks, voteStocks);
+        } catch (DataIntegrityViolationException e) {
+            log.warn("endPoll upsert conflict: agendaId={}", agendaId);
+        }
     }
 
     private Long toLong(Object o) {

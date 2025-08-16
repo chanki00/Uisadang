@@ -1,41 +1,50 @@
+# LiveKit Egress config
+
 redis:
-    address: redis:6379
-    username: ""
-    password: redispassword
-    db: 0
-    use_tls: false
+  address: redis:6379
+  username: ""
+  password: redispassword
+  db: 0
+  use_tls: false
+
 api_key: devkey
 api_secret: secret
 ws_url: ws://openvidu:7880
 health_port: 9091
 
-# Files will be moved here when uploads fail.
-backup:
-    prefix: /home/egress/backup_storage
+# Webhook: Egress 이벤트를 HTTPS 도메인으로 전송 → Nginx가 8080 백엔드로 프록시
+webhook:
+  urls:
+    - https://i13b109.p.ssafy.io/livekit/webhook
+  # 선택: 백엔드에서 동일 키로 서명/검증하고 싶을 때 사용
+  # secret: ${EGRESS_WEBHOOK_SECRET:-change-me}
+  # 특정 이벤트만 받을 경우(선택):
+  # events:
+  #   - egress_started
+  #   - egress_updated
+  #   - egress_ended
 
-# Storage for recordings.
-# Storage for recordings.
+# 업로드 실패시 임시 백업 경로
+backup:
+  prefix: /home/egress/backup_storage
+
+# 기본 스토리지 (AWS S3)
 storage:
   s3:
-    access_key: <S3_ACCESS_KEY>            # 새로 발급한 키
-    secret: <S3_SECRET_KEY>                # 새로 발급한 시크릿
+    access_key: <S3_ACCESS_KEY> # 새로 발급한 키
+    secret: <S3_SECRET_KEY> # 새로 발급한 시크릿
     region: ap-southeast-2
     endpoint: https://s3.ap-southeast-2.amazonaws.com
     bucket: uisadangservice
-    force_path_style: false                 # AWS면 false 권장 (없어도 기본 false)
+    force_path_style: false # AWS는 false 권장
 
-    #azure:
-    #    account_name: your_account_name
-    #    account_key: your_account_key
-    #    container_name: openvidu-appdata
-
-# CPU cost for each type of Egress operation.
+# CPU cost 튜닝
 cpu_cost:
-    max_cpu_utilization: 0.80
-    room_composite_cpu_cost: 0.01
-    audio_room_composite_cpu_cost: 0.01
-    web_cpu_cost: 0.01
-    audio_web_cpu_cost: 0.01
-    participant_cpu_cost: 0.01
-    track_composite_cpu_cost: 0.01
-    track_cpu_cost: 0.01
+  max_cpu_utilization: 0.80
+  room_composite_cpu_cost: 0.01
+  audio_room_composite_cpu_cost: 0.01
+  web_cpu_cost: 0.01
+  audio_web_cpu_cost: 0.01
+  participant_cpu_cost: 0.01
+  track_composite_cpu_cost: 0.01
+  track_cpu_cost: 0.01

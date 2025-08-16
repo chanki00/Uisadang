@@ -8,12 +8,15 @@ import com.ssafy.uisadang.backend.dto.AgendaJujuUpdateRequest;
 import com.ssafy.uisadang.backend.id.AgendaJujuId;
 import com.ssafy.uisadang.backend.repository.*;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AgendaJujuServiceImpl implements AgendaJujuService {
@@ -24,124 +27,131 @@ public class AgendaJujuServiceImpl implements AgendaJujuService {
     private final AgendaRepository agendaRepository;
     private final AgendaService agendaService;
     private final JujuRepository jujuRepository;
-    private final SplitVoteRelationshipRepository svRepository;
-    private final RelatedJujuRepository rjRepository;
+
+    // 새로 필요(예시): Related, SplitVote를 통해 agendaId를 역으로 모을 리포지토리
+    private final RelatedRepository relatedRepository;
+    private final SplitVoteRepository splitVoteRepository;
 
     @Override
+    @Transactional
     public List<AgendaJujuDto> saveAgendaJuju(AgendaJujuCreateRequest request) {
+        Long meetingId = request.getMeetingId();
+        String jujuNum = request.getJujuNum();
 
-        Juju juju = jujuRepository.findByJujuNum(request.getJujuNum()).orElse(null);
-        Member member = memberRepository.findById(request.getMemberId()).orElse(null);
-        Meeting meeting = meetingRepository.findById(request.getMeetingId()).orElse(null);
-//        Agenda agenda = agendaRepository.findById(request.getAgendaId()).orElse(null);
+        Juju juju = jujuRepository.findByMeetingIdAndJujuNum(meetingId, jujuNum)
+                .orElseThrow(() -> new IllegalArgumentException("Juju not found"));
+        Member member = memberRepository.findById(request.getMemberId())
+                .orElseThrow(() -> new IllegalArgumentException("Member not found"));
+        Meeting meeting = meetingRepository.findById(meetingId)
+                .orElseThrow(() -> new IllegalArgumentException("Meeting not found"));
 
-        if (juju == null || member == null || meeting == null) {
-            return null;
+        // 1) 미팅의 Agenda 목록을 한 번에 로드
+        List<AgendaDto> agendaDtos = agendaService.getAgendasByMeetingId(meetingId);
+        List<Long> agendaIds = agendaDtos.stream().map(AgendaDto::getId).toList();
+
+        if (agendaIds.isEmpty()) {
+            return Collections.emptyList();
         }
 
-        List<AgendaDto> agendaList = agendaService.getAgendasByMeetingId(request.getMeetingId());
+        // 2) Related/SplitVote를 통해 agendaId 집합을 준비(related: voting=0 대상, split: splitVoteYn=true 대상)
+        // 실제 구현은 스키마에 맞춰 쿼리를 작성하세요.
+        // 예시: relatedRepository.findAgendaIdsByMeetingIdAndJujuNum(meetingId, jujuNum)
+        Set<Long> relatedAgendaIds = new HashSet<>(
+                relatedRepository.findAgendaIdsByMeetingIdAndJujuNum(meetingId, jujuNum)
+        );
+        Set<Long> splitAgendaIds = new HashSet<>(
+                splitVoteRepository.findAgendaIdsByMeetingIdAndJujuNum(meetingId, jujuNum)
+        );
 
-        List<AgendaJuju> agendaJujuList = new ArrayList<>();
-        for (AgendaDto agendaDto : agendaList) {
-            AgendaJuju agendaJuju = new AgendaJuju();
-            System.out.println(agendaDto.getId());
-            Agenda agenda = agendaRepository.findById(agendaDto.getId()).get();
-            AgendaJujuId id = new AgendaJujuId(member.getId(), meeting.getId(), agenda.getId());
-            
-            if (agendaJujuRepository.existsById(id)) {
-                System.out.println("이미 존재");
+        // 3) 이미 존재하는 AgendaJuju를 한 번에 조회해서 중복 제거
+        List<AgendaJujuId> candidateIds = agendaIds.stream()
+                .map(aid -> new AgendaJujuId(member.getId(), meeting.getId(), aid))
+                .toList();
+        Set<AgendaJujuId> existingIds = agendaJujuRepository.findAllByIdIn(candidateIds).stream()
+                .map(AgendaJuju::getId)
+                .collect(Collectors.toSet());
+
+        // 4) 신규만 생성(엔티티 참조가 필요한 경우 Agenda를 한 번에 findAllById로 로드)
+        Map<Long, Agenda> agendaMap = agendaRepository.findAllById(agendaIds).stream()
+                .collect(Collectors.toMap(Agenda::getId, a -> a));
+
+        List<AgendaJuju> toInsert = new ArrayList<>(agendaIds.size());
+        for (Long aid : agendaIds) {
+            AgendaJujuId id = new AgendaJujuId(member.getId(), meeting.getId(), aid);
+            if (existingIds.contains(id)) {
+                continue;
+            }
+            Agenda agenda = agendaMap.get(aid);
+            if (agenda == null) {
                 continue;
             }
 
-            agendaJuju.setId(id);
-            agendaJuju.setMember(member);
-            agendaJuju.setMeeting(meeting);
-            agendaJuju.setAgenda(agenda);
-            agendaJuju.setJujuNum(request.getJujuNum());
+            AgendaJuju aj = new AgendaJuju();
+            aj.setId(id);
+            aj.setMember(member);
+            aj.setMeeting(meeting);
+            aj.setAgenda(agenda);
+            aj.setJujuNum(jujuNum);
 
+            aj.setStocks(juju.getStocks());
+            // related이면 voting=0, 아니면 stocks
+            aj.setVoting(relatedAgendaIds.contains(aid) ? 0L : juju.getStocks());
+            // split 대상이면 true
+            aj.setSplitVoteYn(splitAgendaIds.contains(aid));
+            aj.setVotedYn(false);
 
-            // 의결권수 남음
-            agendaJuju.setStocks(juju.getStocks());
-            RelatedJuju related = rjRepository.findByMeetingIdAndAgendaIdAndJujuNum(meeting.getId(), agenda.getId(), request.getJujuNum());
-            if (related == null) {
-                agendaJuju.setVoting(juju.getStocks());
-            } else {
-                agendaJuju.setVoting(0L);
-            }
-
-
-            agendaJuju.setVoting(juju.getStocks());
-            SplitVoteRelationship split = svRepository.findByMeetingIdAndAgendaIdAndJujuNum(meeting.getId(), agenda.getId(), request.getJujuNum());
-            if (split == null) {
-                agendaJuju.setSplitVoteYn(false);
-            } else {
-                agendaJuju.setSplitVoteYn(true);
-            }
-            agendaJuju.setVotedYn(false);
-
-            agendaJujuList.add(agendaJuju);
+            toInsert.add(aj);
         }
 
-        List<AgendaJuju> agendaJujus = agendaJujuRepository.saveAll(agendaJujuList);
-        List<AgendaJujuDto> saved =  new ArrayList<>();
-        for (AgendaJuju aJuju : agendaJujus) {
-            saved.add(new AgendaJujuDto(aJuju));
+        if (toInsert.isEmpty()) {
+            return Collections.emptyList();
         }
 
-        return saved;
+        // 5) UNIQUE(member_id, meeting_id, agenda_id) 전제로 레이스 흡수
+        List<AgendaJuju> saved;
+        try {
+            saved = agendaJujuRepository.saveAll(toInsert);
+        } catch (DataIntegrityViolationException e) {
+            log.warn("Race on AgendaJuju insert, retrying select: {}", e.getMessage());
+            saved = agendaJujuRepository.findAllByIdIn(candidateIds);
+        }
+
+        return saved.stream().map(AgendaJujuDto::new).toList();
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<AgendaJujuDto> findAllByMeetingIdAndJujuNum(Long meetingId, String jujuNum) {
-
         List<AgendaJuju> found = agendaJujuRepository.findAllByMeeting_IdAndJujuNum(meetingId, jujuNum);
-        List<AgendaJujuDto> ret = new ArrayList<>();
-        for (AgendaJuju agendaJuju : found) {
-            ret.add(new AgendaJujuDto(agendaJuju));
-        }
-
-        return ret;
+        return found.stream().map(AgendaJujuDto::new).toList();
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<AgendaJujuDto> findAllByMeetingId(Long meetingId) {
-
         List<AgendaJuju> found = agendaJujuRepository.findAllByMeeting_Id(meetingId);
-        List<AgendaJujuDto> ret = new ArrayList<>();
-        for (AgendaJuju agendaJuju : found) {
-            ret.add(new AgendaJujuDto(agendaJuju));
-        }
-
-        return ret;
+        return found.stream().map(AgendaJujuDto::new).toList();
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<AgendaJujuDto> findByMeetingIdAndMemberId(Long meetingId, Long memberId) {
-
         List<AgendaJuju> found = agendaJujuRepository.findByMeeting_IdAndMember_Id(meetingId, memberId);
-
-        List<AgendaJujuDto> ret = new ArrayList<>();
-        for (AgendaJuju agendaJuju : found) {
-            ret.add(new AgendaJujuDto(agendaJuju));
-        }
-
-        return ret;
+        return found.stream().map(AgendaJujuDto::new).toList();
     }
 
     @Override
+    @Transactional
     public AgendaJujuDto updateAgendaJuju(AgendaJujuId id, AgendaJujuUpdateRequest request) {
-        AgendaJuju agendaJuju = agendaJujuRepository.findById(id).orElse(null);
-        if (agendaJuju == null) {
-            return null;
-        }
-
+        AgendaJuju agendaJuju = agendaJujuRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("AgendaJuju not found"));
         agendaJuju.setVotedYn(request.getVotedYn());
         AgendaJuju updated = agendaJujuRepository.save(agendaJuju);
-
         return new AgendaJujuDto(updated);
     }
 
     @Override
+    @Transactional
     public void deleteAgendaJuju(AgendaJujuId id) {
         agendaJujuRepository.deleteById(id);
     }

@@ -3,6 +3,7 @@ package com.ssafy.uisadang.backend.controller;
 import com.ssafy.uisadang.backend.dto.SpeakingRequestDto;
 import com.ssafy.uisadang.backend.dto.UpdateStatusRequestDto;
 import com.ssafy.uisadang.backend.oauth2.CustomOAuth2User;
+import com.ssafy.uisadang.backend.oauth2.CustomUserDetails;
 import com.ssafy.uisadang.backend.service.SpeakingRequestService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -26,7 +27,7 @@ public class SpeakingRequestController {
     @PostMapping("/{meetingId}") // [수정] 경로 단순화
     public ResponseEntity<SpeakingRequestDto> createRequest(
             @Parameter(description = "회의 ID") @PathVariable Long meetingId,
-            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomUserDetails customUser
     ) {
         SpeakingRequestDto createdRequest = speakingRequestService.createRequest(meetingId, customUser.getId());
         // [수정] 생성된 리소스의 URI 경로 변경
@@ -46,7 +47,7 @@ public class SpeakingRequestController {
     public ResponseEntity<SpeakingRequestDto> updateStatus(
             @Parameter(description = "발언 요청 ID") @PathVariable Long requestId,
             @RequestBody UpdateStatusRequestDto requestDto,
-            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomUserDetails customUser
     ) {
         SpeakingRequestDto updatedRequest = speakingRequestService.updateStatus(requestId, requestDto.getStatus(), customUser.getId());
         return ResponseEntity.ok(updatedRequest);
@@ -56,7 +57,7 @@ public class SpeakingRequestController {
     @DeleteMapping("/{requestId}") // [수정] 경로 단순화
     public ResponseEntity<Void> deleteRequest(
             @Parameter(description = "발언 요청 ID") @PathVariable Long requestId,
-            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomUserDetails customUser
     ) {
         speakingRequestService.deleteRequest(requestId, customUser.getId());
         return ResponseEntity.noContent().build();

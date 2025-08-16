@@ -2,6 +2,7 @@ package com.ssafy.uisadang.backend.controller;
 
 import com.ssafy.uisadang.backend.dto.JoinInfoResponseDto;
 import com.ssafy.uisadang.backend.oauth2.CustomOAuth2User;
+import com.ssafy.uisadang.backend.oauth2.CustomUserDetails;
 import com.ssafy.uisadang.backend.service.RoomService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -37,7 +38,7 @@ public class RoomController {
     @PostMapping("/{roomId}/join")
     public ResponseEntity<JoinInfoResponseDto> joinRoom(
             @Parameter(description = "총회 ID", required = true) @PathVariable Long roomId,
-            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomUserDetails customUser
     ) {
         // 서비스 계층에 '방 ID'와 '현재 사용자 ID'를 전달하여 참여 정보를 요청합니다.
         JoinInfoResponseDto joinInfo = roomService.getJoinInfo(roomId, customUser.getId());

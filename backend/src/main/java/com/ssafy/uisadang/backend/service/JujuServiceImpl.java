@@ -30,6 +30,7 @@ public class JujuServiceImpl implements JujuService {
         List<Juju> jujus = new ArrayList<>();
         JujuListFile file  = jujuListFileRepository.findById(fileId).orElse(null);
         Meeting meeting = meetingRepository.findById(meetingId).orElse(null);
+
         for (JujuCreateRequest jujuDto : jujuList) {
             Juju juju = new Juju();
 
@@ -45,6 +46,7 @@ public class JujuServiceImpl implements JujuService {
 
         List<Juju> saved = jujuRepository.saveAll(jujus);
         List<JujuDto> ret = new ArrayList<>();
+
         for (Juju juju : saved) {
             ret.add(new JujuDto((juju)));
         }
@@ -53,10 +55,12 @@ public class JujuServiceImpl implements JujuService {
     }
 
     @Override
-    public JujuDto findByJujuNum(String jujuNum) {
+    public JujuDto findByMeetingIdAndJujuNum(Long meetingId, String jujuNum) {
 
-        Optional<Juju> found = jujuRepository.findByJujuNum(jujuNum);
+        Optional<Juju> found = jujuRepository.findByMeetingIdAndJujuNum(meetingId, jujuNum);
+        System.out.println("주주넘 찾기");
         if (!found.isPresent()) {
+            System.out.println("없습니다.");
             return null;
         }
 

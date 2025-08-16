@@ -28,6 +28,10 @@ services:
     depends_on:
       setup:
         condition: service_completed_successfully
+    networks:
+      openvidu-community:
+        ipv4_address: 172.28.0.4
+
 
   redis:
     image: docker.io/redis:7.4.4-alpine
@@ -36,17 +40,17 @@ services:
     restart: unless-stopped
     networks:
       openvidu-community:
-        ipv4_address: 172.31.0.9
+        ipv4_address: 172.28.0.9
     ports:
-      - "127.0.0.1:6379:6379"
+      - 6379:6379
     volumes:
       - redis:/data
     command: >
-      redis-server --bind 0.0.0.0   
+      redis-server --bind 0.0.0.0
       --requirepass ${REDIS_PASSWORD:-}
     depends_on:
       setup:
-      condition: service_completed_successfully
+        condition: service_completed_successfully
 
   minio:
     image: docker.io/bitnami/minio:2025.5.24-debian-12-r1
@@ -55,9 +59,9 @@ services:
     restart: unless-stopped
     networks:
       openvidu-community:
-        ipv4_address: 172.31.0.6
+        ipv4_address: 172.28.0.6
     ports:
-      - 127.0.0.1:9000:9000
+      - 9000:9000
     environment:
       - MINIO_ROOT_USER=${MINIO_ACCESS_KEY:-}
       - MINIO_ROOT_PASSWORD=${MINIO_SECRET_KEY:-}
@@ -78,9 +82,9 @@ services:
     restart: unless-stopped
     networks:
       openvidu-community:
-        ipv4_address: 172.31.0.8
+        ipv4_address: 172.28.0.8
     ports:
-      - "127.0.0.1:27017:27017"
+      - 27017:27017
     volumes:
       - mongo-data:/bitnami/mongodb
     environment:
@@ -102,7 +106,7 @@ services:
     restart: unless-stopped
     networks:
       openvidu-community:
-        ipv4_address: 172.31.0.7
+        ipv4_address: 172.28.0.7
     environment:
       - SERVER_PORT=5000
       - ADMIN_USERNAME=${DASHBOARD_ADMIN_USERNAME:-}
@@ -118,7 +122,7 @@ services:
     restart: unless-stopped
     networks:
       openvidu-community:
-        ipv4_address: 172.31.0.5
+        ipv4_address: 172.28.0.5
     container_name: openvidu
     extra_hosts:
       - host.docker.internal:host-gateway
@@ -126,6 +130,7 @@ services:
       - LAN_PRIVATE_IP=${LAN_PRIVATE_IP:-}
     ports:
       - 3478:3478/udp
+      - 5349:5349/tcp
       - 7881:7881/tcp
       - 7900-7999:7900-7999/udp
     entrypoint: /bin/sh /scripts/entrypoint.sh
@@ -144,7 +149,7 @@ services:
     restart: unless-stopped
     networks:
       openvidu-community:
-        ipv4_address: 172.31.0.10
+        ipv4_address: 172.28.0.10
     extra_hosts:
       - host.docker.internal:host-gateway
     ports:
@@ -166,7 +171,7 @@ services:
     container_name: egress
     networks:
       openvidu-community:
-        ipv4_address: 172.31.0.11
+        ipv4_address: 172.28.0.11
     extra_hosts:
       - host.docker.internal:host-gateway
     environment:
@@ -185,7 +190,7 @@ services:
     restart: on-failure
     networks:
       openvidu-community:
-        ipv4_address: 172.31.0.12
+        ipv4_address: 172.28.0.12
     environment:
       - USE_HTTPS=${USE_HTTPS:-false}
       - LAN_MODE=${LAN_MODE:-false}
@@ -224,7 +229,7 @@ services:
     restart: unless-stopped
     networks:
       openvidu-community:
-        ipv4_address: 172.31.0.13
+        ipv4_address: 172.28.0.13
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - agents-config:/agents-config
@@ -252,7 +257,7 @@ services:
     restart: on-failure
     networks:
       openvidu-community:
-        ipv4_address: 172.31.0.14
+        ipv4_address: 172.28.0.14
     environment:
       - USE_HTTPS=${USE_HTTPS:-false}
       - LAN_DOMAIN=${LAN_DOMAIN:-}
@@ -329,4 +334,4 @@ networks:
     driver: bridge
     ipam:
       config:
-        - subnet: 172.31.0.0/16
+        - subnet: 172.28.0.0/16

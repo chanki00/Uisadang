@@ -1,5 +1,5 @@
 // OpenviduRoom.tsx
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { useParams, useLocation, Navigate } from "react-router-dom";
 import {
   LocalVideoTrack,
@@ -8,7 +8,7 @@ import {
   Room,
   RoomEvent,
 } from "livekit-client";
-import axios from "axios";
+import axiosInstance from "../hooks/axiosInstance";
 import AdminDashboard from "../components/Openvidu/organisms/AdminDashboard";
 import ConferenceRoom from "../components/Openvidu/organisms/ConferenceRoom";
 
@@ -51,6 +51,28 @@ type JoinPayload = {
   participantIdentity: string; // "admin" or "user-42"
 };
 
+type VoteStatus = "대기중" | "진행중" | "완료";
+type VoteType = "보통결의" | "특별결의";
+
+
+type ApiAgenda = {
+  id: number;
+  meetingId: number;
+  title: string;
+  description: string;
+  type: VoteType;
+};
+
+type AgendaUI = {
+  id: number;
+  title: string;
+  description: string;
+  voteType: VoteType;
+  status: VoteStatus;
+};
+
+
+
 function OpenViduRoom() {
   const params = useParams<Record<string, string | undefined>>();
   const urlRoomId = params.roomId ?? params.meetingId ?? params.meetingIdNum;
@@ -64,6 +86,14 @@ function OpenViduRoom() {
     return raw ? (JSON.parse(raw) as JoinPayload) : undefined;
   }, [location.state]);
 
+  const toKoStatus = (s?: string): VoteStatus => {
+  switch ((s ?? "").toLowerCase()) {
+    case "idle":     return "대기중";
+    case "started":  return "진행중";
+    case "ended":    return "완료";
+    default:         return "대기중";
+  }
+};
 
 
   // 2) 가드: join 정보 없거나, URL meetingId와 불일치 → 상세로 리디렉트
@@ -89,29 +119,59 @@ function OpenViduRoom() {
   const [speakingRequests, setSpeakingRequests] = useState<string[]>([]);
   const [approvedSpeakers, setApprovedSpeakers] = useState<string[]>([]);
   const [isRecording, setIsRecording] = useState(false);
-  const [agendaData, setAgendaData] = useState([
-    {
-      id: 1,
-      title: "제1호 안건: 2024년 재무제표 승인",
-      description: "2024년 사업연도 재무제표를 승인하는 안건입니다.",
-      status: "대기중" as "대기중" | "진행중" | "완료",
-      voteType: "보통결의" as "보통결의" | "특별결의",
-    },
-    {
-      id: 2,
-      title: "제2호 안건: 이사 선임",
-      description: "신규 이사 3명을 선임하는 안건입니다.",
-      status: "대기중" as "대기중" | "진행중" | "완료",
-      voteType: "보통결의" as "보통결의" | "특별결의",
-    },
-    {
-      id: 3,
-      title: "제3호 안건: 정관 변경",
-      description: "회사의 정관 일부를 개정하는 안건입니다.",
-      status: "대기중" as "대기중" | "진행중" | "완료",
-      voteType: "특별결의" as "보통결의" | "특별결의",
-    },
-  ]);
+  const [agendaData, setAgendaData] = useState<AgendaUI[]>([]);
+
+  const fetchAgendasAndStatus = useCallback(async () => {
+  try {
+    // 1) 안건 목록
+    const { data } = await axiosInstance.get<ApiAgenda[]>(
+      `/v1/agenda/meeting/${roomId}`
+    );
+
+    const base: AgendaUI[] = (Array.isArray(data) ? data : []).map(a => ({
+      id: a.id,
+      title: a.title,
+      description: a.description,
+      voteType: a.type,
+      status: "대기중", // 우선 기본값
+    }));
+
+    if (base.length === 0) {
+      setAgendaData([]);
+      return;
+    }
+
+    // 2) 각 안건의 현재 상태를 /v1/poll/state/{agendaId} 로 병렬 조회
+    const pairs = await Promise.all(
+      base.map(async (ag) => {
+        try {
+          const { data } = await axiosInstance.get<{ status?: string }>(
+            `/v1/poll/state/${ag.id}`
+          );
+          return [ag.id, toKoStatus(data?.status)] as [number, VoteStatus];
+        } catch {
+          return [ag.id, "대기중"] as [number, VoteStatus];
+        }
+      })
+    );
+
+    const statusMap = Object.fromEntries(pairs) as Record<number, VoteStatus>;
+
+    // 3) 병합
+    setAgendaData(base.map(ag => ({
+      ...ag,
+      status: statusMap[ag.id] ?? "대기중",
+    })));
+  } catch (e) {
+    console.error("[OpenViduRoom] 안건/상태 초기화 실패:", e);
+    setAgendaData([]);
+  }
+}, [roomId]);
+
+useEffect(() => {
+  fetchAgendasAndStatus();
+}, [fetchAgendasAndStatus]);
+
 
   // 5) 접속: saved.token으로 자동 연결 + 이벤트 리스너
   useEffect(() => {

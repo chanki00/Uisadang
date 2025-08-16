@@ -2,6 +2,7 @@ package com.ssafy.uisadang.backend.controller;
 
 import com.ssafy.uisadang.backend.dto.JujuListFileDto;
 import com.ssafy.uisadang.backend.oauth2.CustomOAuth2User;
+import com.ssafy.uisadang.backend.oauth2.CustomUserDetails;
 import com.ssafy.uisadang.backend.service.JujuListFileService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -38,7 +39,7 @@ public class JujuListFileController {
     })
     @PostMapping
     public ResponseEntity<JujuListFileDto> create(
-            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser,
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomUserDetails customUser,
             @RequestBody JujuListFileDto dto
     ) {
         JujuListFileDto createdDto = jujuListFileService.createJujuListFile(dto, customUser.getId());
@@ -60,7 +61,7 @@ public class JujuListFileController {
     @ApiResponse(responseCode = "200", description = "조회 성공")
     @GetMapping("/me")
     public ResponseEntity<List<JujuListFileDto>> getByCurrentSubmitter(
-            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomUserDetails customUser
     ) {
         List<JujuListFileDto> dtoList = jujuListFileService.getJujuListFilesBySubmitterId(customUser.getId());
         return ResponseEntity.ok(dtoList);
@@ -84,7 +85,7 @@ public class JujuListFileController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(
             @PathVariable Long id,
-            @AuthenticationPrincipal CustomOAuth2User customUser
+            @AuthenticationPrincipal CustomUserDetails customUser
     ) {
         jujuListFileService.deleteJujuListFile(id, customUser.getId()); // 사용자 ID 함께 전달
         return ResponseEntity.noContent().build();

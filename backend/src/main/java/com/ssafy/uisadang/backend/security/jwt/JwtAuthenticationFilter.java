@@ -2,6 +2,7 @@ package com.ssafy.uisadang.backend.security.jwt;
 
 import com.ssafy.uisadang.backend.dto.MemberDto;
 import com.ssafy.uisadang.backend.oauth2.CustomOAuth2User;
+import com.ssafy.uisadang.backend.oauth2.CustomUserDetails;
 import com.ssafy.uisadang.backend.repository.MemberRepository;
 import com.ssafy.uisadang.backend.security.UserAuthentication;
 import com.ssafy.uisadang.backend.service.MemberService;
@@ -38,12 +39,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             if (jwtTokenProvider.validateToken(token) == VALID_JWT) {
                 Claims claims = jwtTokenProvider.getUserFromJwt(token);
                 Long id = claims.get("member_id", Long.class);
+                String name = claims.get("name", String.class);
+                String role = claims.get("role", String.class);
 
                 // DB에서 회원정보 조회 후, CustomOAuth2User 생성
-                MemberDto memberDto = new MemberDto(memberRepository.findById(id).get());
-                CustomOAuth2User customUser = new CustomOAuth2User(memberDto, null);
+//                MemberDto memberDto = new MemberDto(memberRepository.findById(id).get());
+//                CustomOAuth2User customUser = new CustomOAuth2User(memberDto, null);
 
-                UserAuthentication authentication = new UserAuthentication(id, customUser, null, null);
+
+                CustomUserDetails userDetails = new CustomUserDetails(id, name, role, null);
+                UserAuthentication authentication = new UserAuthentication(id, name, role, userDetails, null, userDetails.getAuthorities());
                 authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             }

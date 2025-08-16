@@ -1,6 +1,7 @@
 // SseHub.java (SSE 구독자 관리 및 Redis 메시지 브로드캐스트)
 package com.ssafy.uisadang.backend.sse;
 
+import com.ssafy.uisadang.backend.dto.AgendaDto;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -15,7 +16,9 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.IOException;
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Slf4j
@@ -38,28 +41,52 @@ public class SseHub implements MessageListener {
         listenerContainer.addMessageListener(this, new PatternTopic("votes:*"));
     }
 
-    public SseEmitter subscribe(Long agendaId) {
+    /**
+     * 여러 안건을 한 번에 구독하는 subscribe
+     */
+    public SseEmitter subscribe(Long meetingId, List<AgendaDto> agendas, Map<Object, Object> snapshot) {
         SseEmitter emitter = new SseEmitter(SSE_TIMEOUT_MS);
+        String emitterId = UUID.randomUUID().toString();
 
-        String id = java.util.UUID.randomUUID().toString();
-        emittersByAgenda
-                .computeIfAbsent(agendaId, k -> new ConcurrentHashMap<>())
-                .put(id, emitter);
+        // 모든 agendaId에 등록
+        for (AgendaDto agenda : agendas) {
+            Long agendaId = agenda.getId();
+            emittersByAgenda
+                    .computeIfAbsent(agendaId, k -> new ConcurrentHashMap<>())
+                    .put(emitterId, emitter);
+        }
 
-        emitter.onCompletion(() -> remove(agendaId, id));
-        emitter.onTimeout(() -> remove(agendaId, id));
-        emitter.onError((ex) -> remove(agendaId, id));
+        Runnable cleanup = () -> {
+            for (AgendaDto agenda : agendas) {
+                Long agendaId = agenda.getId();
+                remove(agendaId, emitterId);
+            }
+        };
+        emitter.onCompletion(cleanup);
+        emitter.onTimeout(cleanup);
+        emitter.onError(e -> cleanup.run());
 
-        // 연결 직후 더미 이벤트(heartbeat 겸) 전송
         try {
+            // 연결 알림
             emitter.send(SseEmitter.event()
                     .name("connected")
                     .data("ok")
-                    .id(id)
+                    .id(emitterId)
                     .reconnectTime(3000));
+
+            // 초기 스냅샷 전송(클라이언트가 즉시 렌더링 가능)
+            emitter.send(SseEmitter.event()
+                    .name("init")
+                    .data(Map.of(
+                            "meetingId", meetingId,
+                            "agendas", agendas,
+                            "result", snapshot == null ? Map.of() : snapshot
+                    ), MediaType.APPLICATION_JSON));
         } catch (IOException e) {
-            remove(agendaId, id);
+            cleanup.run();
+            emitter.completeWithError(e);
         }
+
         return emitter;
     }
 
@@ -79,17 +106,16 @@ public class SseHub implements MessageListener {
         String payload = new String(message.getBody());
 
         // votes 또는 votes:{agendaId}
-        Long agendaId = null;
         if (channel.startsWith("votes:")) {
+            Long agendaId = null;
             try {
                 agendaId = Long.parseLong(channel.substring("votes:".length()));
-            } catch (NumberFormatException ignored) {}
-        }
-
-        if (agendaId != null) {
-            broadcast(agendaId, payload);
-        } else {
-            // 전체 채널로 온 경우 모든 agenda 구독자에게 방송
+            } catch (NumberFormatException ignored) { }
+            if (agendaId != null) {
+                broadcast(agendaId, payload);
+            }
+        } else if ("votes".equals(channel)) {
+            // 전체 채널로 온 경우: 모든 agenda 구독자에게 팬아웃
             emittersByAgenda.keySet().forEach(id -> broadcast(id, payload));
         }
     }
@@ -107,6 +133,7 @@ public class SseHub implements MessageListener {
                         .data(payload, MediaType.APPLICATION_JSON));
             } catch (IOException e) {
                 remove(agendaId, id);
+                emitter.completeWithError(e);
             }
         }
     }

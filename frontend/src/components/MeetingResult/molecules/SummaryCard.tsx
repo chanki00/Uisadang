@@ -1,28 +1,32 @@
-import React from 'react';
-import './SummaryCard.css';
+// components/MeetingResult/molecules/SummaryCard.tsx
+import React from "react";
 
-interface SummaryCardProps {
+type Item = { label: string; value: React.ReactNode };
+
+export default function SummaryCard({
+                                        title,
+                                        items,
+                                    }: {
     title: string;
-    items: {label:string; value:string;}[];
+    items: Item[];
+}) {
+    return (
+        <section className="card card--summary">
+            <div className="card-header">
+                <div className="card-title">{title}</div>
+            </div>
+
+            {/* 표 형식 */}
+            <table className="summary-table">
+                <tbody>
+                {items.map((it) => (
+                    <tr key={String(it.label)}>
+                        <th scope="row">{it.label}</th>
+                        <td>{it.value}</td>
+                    </tr>
+                ))}
+                </tbody>
+            </table>
+        </section>
+    );
 }
-
-const SummaryCard: React.FC<SummaryCardProps> = ({ title, items }) => {
-  return (
-    <div className="summary-card">
-      <div className="summary-card-header">
-        <span className="summary-card-title">{title}</span>
-      </div>
-      <div className="summary-card-body">
-        {items.map((item, index) => (
-          <div className="summary-card-item" key={index}>
-            {/*우리가 db에서 받아야하는 데이터*/}
-            <span className="label">{item.label}</span> 
-            <span className="value">{item.value}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
-
-export default SummaryCard;

@@ -19,7 +19,8 @@ public class Juju {
     @Column
     private String jujuNum;
 
-    @OneToOne(cascade = CascadeType.ALL)
+    // @OneToOne(cascade = CascadeType.ALL)
+    @OneToOne
     @JoinColumn(name = "juju_list_file_id")
     private JujuListFile jujuListFile;
 

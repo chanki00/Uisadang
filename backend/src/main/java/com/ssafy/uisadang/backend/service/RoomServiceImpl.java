@@ -1,5 +1,6 @@
 package com.ssafy.uisadang.backend.service;
 
+import com.ssafy.uisadang.backend.constants.UserRole;
 import io.livekit.server.AccessToken;
 import io.livekit.server.RoomJoin;
 import io.livekit.server.RoomName;
@@ -23,10 +24,10 @@ public class RoomServiceImpl implements RoomService {
    private final MeetingRepository meetingRepository;
    private final MemberRepository memberRepository;
 
-   @Value("${LIVEKIT.API.KEY}")
+   @Value("${livekit.api.key}")
    private String livekitApiKey;
 
-   @Value("${LIVEKIT.API.SECRET}")
+   @Value("${livekit.api.secret}")
    private String livekitApiSecret;
 
    @Override
@@ -43,13 +44,13 @@ public class RoomServiceImpl implements RoomService {
            throw new AccessDeniedException("이 방에 참여할 권한이 없습니다.");
        }
 
-       String participantIdentity = member.getRole().equals("ADMIN") ? "admin-" + member.getId() : "user-" + member.getId();
+       String participantIdentity = member.getRole().equals(UserRole.ADMIN) ? member.getName()+"(" + "admin-"  + member.getId() + ")":member.getName() +"(" + "user-" + member.getId() + ")";
 
        // [수정] LiveKit의 AccessToken 클래스를 사용하여 객체를 생성합니다.
        AccessToken token = new AccessToken(livekitApiKey, livekitApiSecret);
        token.setName(member.getName());
        token.setIdentity(participantIdentity);
-       token.addGrants(new RoomJoin(true), new RoomName(room.getTitle()));
+       token.addGrants(new RoomJoin(true), new RoomName(room.getTitle() + "_" + room.getId()));
 
        String livekitJwt = token.toJwt();
 
@@ -66,7 +67,7 @@ public class RoomServiceImpl implements RoomService {
 
    // 파라미터의 Meeting 타입은 그대로 유지합니다.
    private boolean isUserAuthorizedForRoom(Member member, Meeting room) {
-       // TODO: 실제 권한 확인 로직 구현
+       // 주주 인증은 다른 서비스에서 작업
        return true;
    }
 }

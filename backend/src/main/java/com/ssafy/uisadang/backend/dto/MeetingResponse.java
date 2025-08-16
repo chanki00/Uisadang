@@ -14,12 +14,14 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 public class MeetingResponse {
+    private Long meetingId;
     private String title;
     private String companyName;
     private String videoUrl;
     private LocalDateTime dateTime;
 
     public MeetingResponse(Meeting meeting) {
+        this.meetingId = meeting.getId();
         this.title = meeting.getTitle();
         this.companyName = meeting.getCompanyName();
         this.videoUrl = meeting.getVideoUrl();

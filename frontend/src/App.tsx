@@ -1,3 +1,4 @@
+// src/App.tsx
 import React, { useState } from "react";
 import { Routes, Route, useLocation, Navigate } from "react-router-dom";
 
@@ -12,7 +13,7 @@ import AdminMypage from "./pages/Info/AdminMypage";
 import VerifyIdentity from "./pages/Info/VerifyIdentity";
 import AdminVerifyPage from "./pages/Info/AdminVerifyPage";
 
-import Meeting from "./components/Openvidu/organisms/meeting";
+import MeetingRoom from "./components/Openvidu/organisms/meeting";
 import OpenViduRoom from "./pages/OpenviduRoom";
 import MeetingResult from "./components/MeetingResult/organisms/MeetingResult";
 
@@ -26,7 +27,11 @@ import DocumentSelectPage from "./pages/Document/DocumentSelectPage";
 import DocumentUploadPage from "./pages/Document/DocumentUploadPage";
 
 import ChatbotButton from "./components/Chatbot/ChatbotButton";
-// import ProxyForm from './pages/Document/ProxyForm'; // 직행 사용 안 함
+
+import RelatedPartyReport from "./pages/Document/RelatedPartyReport";
+
+// ✅ 인증 가드
+import RequireShareholderAuth from "./components/RequireShareholderAuth";
 
 import "../src/App.css";
 
@@ -57,63 +62,43 @@ const App: React.FC = () => {
             <Route path="/verifyIdentity" element={<VerifyIdentity />} />
             <Route path="/admin-verify" element={<AdminVerifyPage />} />
 
-            {/* 회의/결과 */}
-            <Route path="/meeting/:meetingIdNum" element={<Meeting />} />
+            {/* ✅ 회의장: 인증 필요 */}
+            <Route
+              element={
+                <RequireShareholderAuth
+                  meetingIdParamName="meetingId"
+                  verifyPath="/verifyIdentity"
+                />
+              }
+            >
+              <Route path="/meeting/room/:meetingId" element={<MeetingRoom />} />
+            </Route>
+
             {/* 레거시 경로 대응 */}
             <Route
               path="/meeting"
               element={<Navigate to="/schedule/ongoing" replace />}
             />
             <Route path="/openvidu" element={<OpenViduRoom />} />
-            <Route
-              path="/meetingresult/:meetingId"
-              element={<MeetingResult />}
-            />
+            <Route path="/meetingresult/:meetingId" element={<MeetingResult />} />
 
             {/* 일정/총회 관리 */}
-            <Route
-              path="/schedule"
-              element={<SchedulePage status={"ongoing"} />}
-            />
-            <Route
-              path="/schedule/detail/:meetingId"
-              element={<ScheduleDetailPage />}
-            />
-            <Route
-              path="/scheduleListregister"
-              element={<ScheduleListRegister />}
-            />
+            <Route path="/schedule" element={<SchedulePage status={"ongoing"} />} />
+            <Route path="/schedule/detail/:meetingId" element={<ScheduleDetailPage />} />
+            <Route path="/scheduleListregister" element={<ScheduleListRegister />} />
             <Route path="/createmeeting" element={<CreateMeeting />} />
             <Route path="/modifymeeting/:id" element={<ModifyMeeting />} />
-            <Route
-              path="/schedule/ongoing"
-              element={<SchedulePage status="ongoing" />}
-            />
-            <Route
-              path="/schedule/upcoming"
-              element={<SchedulePage status="upcoming" />}
-            />
-            <Route
-              path="/schedule/ended"
-              element={<SchedulePage status="ended" />}
-            />
+            <Route path="/schedule/ongoing" element={<SchedulePage status="ongoing" />} />
+            <Route path="/schedule/upcoming" element={<SchedulePage status="upcoming" />} />
+            <Route path="/schedule/ended" element={<SchedulePage status="ended" />} />
 
             {/* 전자문서: 선택 → 업로드 */}
             <Route path="/documents" element={<DocumentSelectPage />} />
-            <Route
-              path="/documents/select/:id"
-              element={<DocumentSelectPage />}
-            />
+            <Route path="/documents/select/:id" element={<DocumentSelectPage />} />
+            <Route path="/documents/upload/:type/:id?" element={<DocumentUploadPage />} />
 
-            {/* 🔧 문서 업로드: meetingId를 '옵셔널'로 변경 */}
-            <Route
-              path="/documents/upload/:type/:id?"
-              element={<DocumentUploadPage />}
-            />
-
-            {/* (선택) 옛 경로 호환이 필요하면 아래 한 줄을 유지
-                <Route path="/document/:type/:id?" element={<DocumentUploadPage />} />
-            */}
+            {/* ✅ 이해관계자 신고 */}
+            <Route path="/related/report" element={<RelatedPartyReport />} />
           </Routes>
         </main>
       </div>

@@ -2,6 +2,8 @@ package com.ssafy.uisadang.backend.repository;
 
 import com.ssafy.uisadang.backend.domain.SplitVote;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -52,5 +54,15 @@ public interface SplitVoteRepository extends JpaRepository<SplitVote, Long> {
      * @return Optional<SplitVote>
      */
     Optional<SplitVote> findByMeetingIdAndJujuNum(Long meetingId, String jujuNum);
+
+    @Query("""
+        select distinct s.agenda.id
+        from SplitVote s
+        join SplitVoteRelationship svr on svr.splitVote = s
+        where s.meeting.id = :meetingId
+          and svr.jujuNum = :jujuNum
+    """)
+    List<Long> findAgendaIdsByMeetingIdAndJujuNum(@Param("meetingId") Long meetingId,
+                                                  @Param("jujuNum") String jujuNum);
 
 }

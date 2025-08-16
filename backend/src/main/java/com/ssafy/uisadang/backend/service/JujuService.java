@@ -9,7 +9,7 @@ import java.util.Optional;
 
 public interface JujuService {
     List<JujuDto> saveJujuList(Long fileId, Long meetingId, List<JujuCreateRequest> jujuList);
-    JujuDto findByJujuNum(String jujuNum);
+    JujuDto findByMeetingIdAndJujuNum(Long meetingId, String jujuNum);
     List<JujuDto> findAllByMeetingId(Long meetingId);
     void deleteByMeetingId(Long meetingId);
 }

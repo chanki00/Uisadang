@@ -1,9 +1,11 @@
 package com.ssafy.uisadang.backend.controller;
 
+import com.ssafy.uisadang.backend.constants.UserRole;
 import com.ssafy.uisadang.backend.dto.MemberResponse;
 import com.ssafy.uisadang.backend.dto.ProposalDto;
 import com.ssafy.uisadang.backend.dto.ProposalStatusUpdateRequestDto;
 import com.ssafy.uisadang.backend.oauth2.CustomOAuth2User;
+import com.ssafy.uisadang.backend.oauth2.CustomUserDetails;
 import com.ssafy.uisadang.backend.service.MemberService;
 import com.ssafy.uisadang.backend.service.ProposalService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -45,7 +47,7 @@ public class ProposalController {
     })
     @PostMapping
     public ResponseEntity<ProposalDto> create(
-            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser,
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomUserDetails customUser,
             @RequestBody ProposalDto dto
     ) {
         ProposalDto createdDto = proposalService.createProposal(dto, customUser.getId());
@@ -68,7 +70,7 @@ public class ProposalController {
     @ApiResponse(responseCode = "200", description = "조회 성공")
     @GetMapping("/me")
     public ResponseEntity<List<ProposalDto>> getByCurrentProposer(
-            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomUserDetails customUser
     ) {
         List<ProposalDto> dtoList = proposalService.getProposalsByProposerId(customUser.getId());
         return ResponseEntity.ok(dtoList);
@@ -95,7 +97,7 @@ public class ProposalController {
     public ResponseEntity<ProposalDto> updateStatus(
             @Parameter(description = "상태를 변경할 제안의 ID") @PathVariable Long proposalId,
             @RequestBody ProposalStatusUpdateRequestDto requestDto,
-            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomUserDetails customUser
     ) {
         // 2. 관리자 권한 확인 로직
         MemberResponse member = memberService.findById(customUser.getId())
@@ -103,9 +105,11 @@ public class ProposalController {
 
         // MemberResponse의 Role이 "ADMIN"이 아니면 예외 발생
         // (Role이 Enum 타입이라면 Objects.equals(member.getRole(), Role.ADMIN) 과 같이 비교)
-        if (!Objects.equals(member.getRole(), "ADMIN")) {
+        // 'Role' 부분은 실제 사용하시는 Enum 클래스 이름으로 바꿔주세요. (예: MemberRole)
+        if (member.getRole() != UserRole.ADMIN) {
             throw new AccessDeniedException("이 작업을 수행할 권한이 없습니다.");
         }
+
 
         // 3. 권한이 확인되면 기존 서비스 로직 호출
         ProposalDto updatedDto = proposalService.updateProposalStatus(
@@ -125,7 +129,7 @@ public class ProposalController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(
             @PathVariable Long id,
-            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomUserDetails customUser
     ) {
         proposalService.deleteProposal(id, customUser.getId());
         return ResponseEntity.noContent().build();

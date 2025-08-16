@@ -5,12 +5,11 @@ html, body, #root {
 }
 
 .login-section {
-    background-color: #f9f7f7;
     display: flex;
     flex-direction: column;
     align-items: center;
-    height: 560px;
 }
+
 .login-title {
     font-size: 24px;
     font-weight: bold;
@@ -23,10 +22,14 @@ html, body, #root {
     background-color: white;
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
     border-radius: 8px;
+    margin-top: 100px;
     display: flex;
     flex-direction: column;
     gap: 12px;
+    align-items: center;
+    justify-content: center;
 }
+
 .social-login {
     display: flex;
     flex-direction: column;
@@ -40,7 +43,7 @@ html, body, #root {
     justify-content: center;
     gap: 12px;
     width: 300px;
-    height: 45px;
+    height: 48px;
     background-color: #03c75a;
     color: white;
     font-weight: bold;
@@ -50,11 +53,13 @@ html, body, #root {
 }
 
 .naverLogin img {
-    position: absolute;
-    width: 45px;
-    object-fit: contain;
-    padding-right: 245px;
+    display: block;
+    height: 48px;
+    width: auto;
+    margin: 0 auto;
+    border-radius: 10px;
 }
+
 
 .googleLogin {
     display: flex;
@@ -62,7 +67,7 @@ html, body, #root {
     justify-content: center;
     gap: 12px;
     width: 300px;
-    height: 45px;
+    height: 50px;
     background-color: #F2F2F2;
     color: black;
     font-weight: bold;
@@ -72,10 +77,11 @@ html, body, #root {
 }
 
 .googleLogin img {
-    position: absolute;
-    width: 45px;
-    object-fit: contain;
-    padding-right: 245px;
+    display: block;
+    height: 48px;
+    width: auto;
+    margin: 0 auto;
+    border-radius: 10px;
 }
 
 .social-login a {
@@ -108,4 +114,11 @@ html, body, #root {
 
 .form button:hover {
     background-color: #365f91;
+}
+
+.login-img {
+    opacity: 0.7;
+    width: 200px;
+    height: auto;
+    margin-bottom: 20px;
 }

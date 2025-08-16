@@ -9,6 +9,7 @@ import com.ssafy.uisadang.backend.repository.MeetingRepository;
 import com.ssafy.uisadang.backend.repository.VoteRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,37 +20,13 @@ public class VoteServiceImpl implements VoteService {
 
     private final MeetingRepository meetingRepository;
     private final AgendaRepository agendaRepository;
-    private final VoteRepository voteRepository;
 
     @Override
+    @Transactional(readOnly = true)
     public List<MyAgendaResponse> findMyAgenda(Long memberId, Long meetingId) {
-
-        Meeting meeting = meetingRepository.findById(meetingId).orElse(null);
-        if (meeting == null) {
-            return null;
+        if (!meetingRepository.existsById(meetingId)) {
+            return List.of(); // 또는 예외로 처리
         }
-
-        List<Agenda> agendas = agendaRepository.findAllByMeetingId(meetingId);
-
-        List<MyAgendaResponse> ret = new ArrayList<>();
-        for (Agenda agenda : agendas) {
-//            Agenda agenda = agendaRepository.findById(agendaId).orElse(null);
-
-            Vote vote = voteRepository.findByMemberIdAndAgendaId(memberId, agenda.getId());
-
-            if (agenda == null || vote == null) {
-                continue;
-            }
-
-            MyAgendaResponse response = new MyAgendaResponse();
-            response.setTitle(agenda.getTitle());
-            response.setApproval(vote.getApproval());
-            response.setOpposite(vote.getOpposite());
-            response.setAbstain(vote.getAbstain());
-
-            ret.add(response);
-        }
-
-        return ret;
+        return agendaRepository.findMyAgendaResponses(memberId, meetingId);
     }
 }

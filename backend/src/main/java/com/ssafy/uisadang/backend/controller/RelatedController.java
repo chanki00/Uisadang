@@ -2,6 +2,7 @@ package com.ssafy.uisadang.backend.controller;
 
 import com.ssafy.uisadang.backend.dto.RelatedDto;
 import com.ssafy.uisadang.backend.oauth2.CustomOAuth2User;
+import com.ssafy.uisadang.backend.oauth2.CustomUserDetails;
 import com.ssafy.uisadang.backend.service.RelatedService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -42,7 +43,7 @@ public class RelatedController {
     })
     @PostMapping
     public ResponseEntity<RelatedDto> create(
-            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser,
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomUserDetails customUser,
             @RequestBody RelatedDto dto
     ) {
         RelatedDto createdDto = relatedService.createRelated(dto, customUser.getId());
@@ -68,7 +69,7 @@ public class RelatedController {
     @ApiResponse(responseCode = "200", description = "조회 성공")
     @GetMapping("/me")
     public ResponseEntity<List<RelatedDto>> getByCurrentUser(
-            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomUserDetails customUser
     ) {
         List<RelatedDto> dtoList = relatedService.getRelatedBySubmitterId(customUser.getId());
         return ResponseEntity.ok(dtoList);
@@ -103,7 +104,7 @@ public class RelatedController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(
             @Parameter(description = "삭제할 신고의 ID", required = true) @PathVariable Long id,
-            @Parameter(hidden = true) @AuthenticationPrincipal CustomOAuth2User customUser
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomUserDetails customUser
     ) {
         relatedService.deleteRelated(id, customUser.getId());
         return ResponseEntity.noContent().build();

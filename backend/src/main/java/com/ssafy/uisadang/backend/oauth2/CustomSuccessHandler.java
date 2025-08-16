@@ -1,5 +1,6 @@
 package com.ssafy.uisadang.backend.oauth2;
 
+import com.ssafy.uisadang.backend.constants.UserRole;
 import com.ssafy.uisadang.backend.security.jwt.JwtTokenProvider;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
@@ -25,7 +26,7 @@ public class CustomSuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException, ServletException {
         CustomOAuth2User oAuth2User = (CustomOAuth2User) authentication.getPrincipal();
 
-        String token = jwtTokenProvider.generateToken(oAuth2User.getId(), oAuth2User.getName(), oAuth2User.getMemberDto().getRole());
+        String token = jwtTokenProvider.generateToken(oAuth2User.getId(), oAuth2User.getName(), UserRole.valueOf(oAuth2User.getRole()));
 
         Cookie cookie = new Cookie("Authorization", token);
         cookie.setHttpOnly(true);

@@ -16,15 +16,18 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class CustomOAuth2User implements OAuth2User, UserDetails {
 
-    private final MemberDto memberDto;
+//    private final MemberDto memberDto;
+    private final Long id;
+    private final String name;
+    private final String role;
     private final Map<String, Object> attributes;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         // MemberDto의 role이 null이 아니면 ROLE_ 접두사 붙여서 반환
-        if (memberDto.getRole() != null) {
+        if (role != null) {
             return Collections.singletonList(
-                    new SimpleGrantedAuthority("ROLE_" + memberDto.getRole().name())
+                    new SimpleGrantedAuthority("ROLE_" + role)
             );
         }
         // role이 null이면 빈 리스트 반환 (최소한 null 반환은 안 됨)
@@ -38,15 +41,15 @@ public class CustomOAuth2User implements OAuth2User, UserDetails {
 
     @Override
     public String getUsername() {
-        return memberDto.getUuid();
+        return name;
     }
 
     @Override
     public String getName() {
-        return memberDto.getName();
+        return name;
     }
 
     public Long getId() {
-        return memberDto.getId();
+        return id;
     }
 }
