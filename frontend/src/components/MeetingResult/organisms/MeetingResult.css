@@ -1,39 +1,162 @@
 /* 페이지 레이아웃 */
 .result-page {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 16px 0 64px;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 16px 0 64px;
+    color: #0f172a;
+    box-sizing: border-box;
 }
 
 /* 상단 카드 */
-.meeting-summary-section {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  margin-bottom: 24px;
+.result-page .meeting-summary-section {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    align-items: stretch; /* 세 카드 동일 높이 */
 }
+
 @media (max-width: 1024px) {
-  .meeting-summary-section { grid-template-columns: 1fr; }
+    .result-page .meeting-summary-section {
+        grid-template-columns: 1fr;
+    }
 }
 
 /* 탭/본문 카드 */
-.resultsave-section {
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  padding: 20px;
-  margin-bottom: 24px;
+.result-page .resultsave-section {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 24px;
+}
+
+/* 카드 베이스 */
+.result-page .card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 1px 0 rgba(16, 24, 40, .02);
+    display: flex;
+    flex-direction: column;
+    min-height: 180px; /* 동일 높이(필요시 조정) */
+}
+
+.result-page .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.result-page .card-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+/* 요약 카드 표 */
+.result-page .summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.result-page .summary-table th,
+.result-page .summary-table td {
+    padding: 8px 0;
+    vertical-align: middle;
+}
+
+.result-page .summary-table th {
+    width: 92px; /* 라벨 고정폭 */
+    font-size: 12px;
+    color: #64748b;
+    text-align: left;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.result-page .summary-table td {
+    font-size: 14px;
+    color: #0f172a;
+    text-align: right; /* 값/대시(—) 우정렬 */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 줄 구분선 */
+.result-page .summary-table tbody tr + tr th,
+.result-page .summary-table tbody tr + tr td {
+    border-top: 1px solid #f1f5f9;
 }
 
 /* AI 보고서 카드 묶음 */
-.ai-report-section {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
+.result-page .ai-report-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
 }
+
+/* 버튼 코드는 그대로, 스타일만 적용 */
+.download-container {
+    display: flex;
+    justify-content: flex-end; /* 오른쪽 끝으로 이동 */
+    margin-bottom: 1rem; /* 카드와 간격 */
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.page-header-left {
+    flex: 1;
+}
+
+.page-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0;
+    color: #1e293b;
+}
+
+.page-description {
+    font-size: 1rem;
+    color: #64748b;
+    margin-top: 0.5rem;
+}
+
+.page-header-right {
+    margin-left: 1rem;
+}
+
+.download-btn {
+    background-color: #2563eb;
+    color: white;
+    font-weight: 600;
+    padding: 0.6rem 1.2rem;
+    border-radius: 0.5rem;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.download-btn:hover {
+    background-color: #1d4ed8;
+}
+
+
+
 @media (max-width: 1024px) {
-  .ai-report-section { grid-template-columns: 1fr; }
+    .result-page .ai-report-section {
+        grid-template-columns: 1fr;
+    }
 }
 
 /* 테이블 공통: 가로 스크롤 래퍼 */
-.table-wrap { overflow-x: auto; }
+.result-page .table-wrap {
+    overflow-x: auto;
+}
