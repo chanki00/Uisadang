@@ -41,6 +41,8 @@ public class JujuServiceImpl implements JujuService {
             juju.setStocks(jujuDto.getStocks());
             juju.setStockType(jujuDto.getStockType());
 
+            System.out.println(juju);
+
             jujus.add(juju);
         }
 
