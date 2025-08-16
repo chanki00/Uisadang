@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createLocalAudioTrack, LocalAudioTrack, RoomEvent } from "livekit-client";
 import { MeetingMeta } from "../../../api/meeting";
 import axiosInstance from "../../../hooks/axiosInstance";
-import { useMeetingSSE } from "../../../hooks/useMeetingSSE"; // 단일 SSE 구독 훅
+import { useUnifiedMeetingSSE } from "../../../hooks/useUnifiedMeetingSSE";
 import { usePollState } from "../../../hooks/useAttendanceRate";
 import { ConferenceRoomProps } from "../../../types/openvidutype";
 import VideoComponent from "../molecules/VideoComponent";
@@ -60,8 +60,29 @@ function ConferenceRoom({
   const [myShares, setMyShares] = useState<number>(0);
   const [myVoteInfoByAgenda, setMyVoteInfoByAgenda] =
   useState<Record<number, { voting: number; splitVoteYn: boolean; votedYn: boolean }>>({});
+  const { agendaData: liveData, connectionStatus } = useUnifiedMeetingSSE(meetingMeta?.id ?? 0);
   
-  
+  // ✅ 공용 헬퍼
+  const liveSnap = (id: number) => liveData[id];
+  const toNum = (v: unknown) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : 0;
+  };
+  const liveResult = (id: number) => liveSnap(id)?.result ?? {};
+  const liveSummary = (id: number) => {
+    const r = liveResult(id) as Record<string, unknown>;
+    const agree    = toNum(r["찬성"] ?? r["agree"]);
+    const disagree = toNum(r["반대"] ?? r["disagree"]);
+    const abstain  = toNum(r["기권"] ?? r["abstain"]);
+    return { 찬성: agree, 반대: disagree, 기권: abstain, total: agree + disagree + abstain };
+  };
+  const liveQuorumPct = (id: number) => {
+    const r = liveResult(id) as Record<string, unknown>;
+    const attend = toNum(r["attendStocks"] ?? r["attend"] ?? r["attend_shares"] ?? r["출석주식"]);
+    const total  = toNum(meetingMeta?.totalStocks ?? 0);
+    return total > 0 && attend > 0 ? Math.round((attend / total) * 100) : undefined;
+  };
+
   useEffect(() => {
     if (!roomId) return;
 
@@ -121,28 +142,6 @@ function ConferenceRoom({
     //   setResultData(null); // 실패해도 모달은 열어두고 안내 가능
     // }
   };
-
-  // ✅ 총회 단일 SSE 구독 (디버그 on)
-  useMeetingSSE(roomId, setAgendaData, {
-    baseUrl: BASE_URL,
-    createIfMissing: false,
-    debug: true,          // ← 콘솔 로깅 활성화
-    label: "room",        // ← 로그 라벨
-    onEvent: (evt) => {
-      if (typeof evt === "string") {
-        pushLog(`[raw] ${evt}`);
-        return;
-      }
-      const t = (evt as any).type ?? (evt as any).event;
-      const ag = (evt as any)?.payload?.agendaId ?? (evt as any)?.agendaId;
-      const st = (evt as any)?.payload?.status ?? (evt as any)?.status;
-      pushLog(`[evt] type=${t ?? "-"} agenda=${ag ?? "-"} status=${st ?? "-"}`);
-
-      // 기존 상태 표시(활성/비활성)
-      if (t === "vote_opened" || st === "진행중" || st === "시작") setActiveVotingAgendaId(Number(ag));
-      if (t === "vote_closed" || st === "완료" || st === "종료") setActiveVotingAgendaId(null);
-    },
-  });
 
   // ─────────────────────────────
   // 2) LiveKit 데이터 수신 (투표 제어 / 발언 승인·종료)
@@ -296,10 +295,15 @@ function ConferenceRoom({
                   id={ag.id}
                   title={ag.title}
                   description={ag.description}
-                  status={ag.status}
+                  status={liveSnap(ag.id)?.status ?? ag.status}
                   voteType={ag.voteType}
                   isActive={ag.id === activeVotingAgendaId}
-                  quorumStatus={0}
+                  voteSummary={{
+                    찬성: liveSummary(ag.id).찬성,
+                    반대: liveSummary(ag.id).반대,
+                    기권: liveSummary(ag.id).기권,
+                  }}
+                  quorumStatus={liveQuorumPct(ag.id) ?? 0}
                   mode="user"
                   handleVote={() => {
                     if (myVoteInfoByAgenda[ag.id]?.votedYn) return;
@@ -361,19 +365,31 @@ function ConferenceRoom({
       {isVoteResultOpen && resultTarget && (
         <VoteResult
           title={resultTarget.title}
-          voteStats={{
-            찬성: poll?.counts.agree ?? 0,
-            반대: poll?.counts.disagree ?? 0,
-            기권: poll?.counts.abstain ?? 0,
-            total: poll?.total ?? 0,
-          }} //다른 결과 api 쓸수도 
-          detail={{
-            //총발행주식수
-            totalShares: meetingMeta?.totalStocks ?? 0,
-            participationRate: 0,
-            quorumType: resultTarget.voteType,
-            voteEndTime: new Date().toLocaleString(),
-          }}
+          voteStats={(() => {
+            const live = liveSummary(resultTarget.id);
+            const fallback = {
+              찬성: toNum(poll?.counts.agree),
+              반대: toNum(poll?.counts.disagree),
+              기권: toNum(poll?.counts.abstain),
+              total: toNum(poll?.total),
+            };
+            return {
+              찬성: live.찬성 || fallback.찬성,
+              반대: live.반대 || fallback.반대,
+              기권: live.기권 || fallback.기권,
+              total: (live.total || fallback.total),
+            };
+            })()}
+            detail={(() => {
+            const totalShares = toNum(meetingMeta?.totalStocks ?? 0);
+            const q = liveQuorumPct(resultTarget.id);
+            return {
+              totalShares,
+              participationRate: q ?? 0,
+              quorumType: resultTarget.voteType,
+              voteEndTime: new Date().toLocaleString(),
+            };
+          })()}
           onClose={() => setVoteResultOpen(false)}
         />
       )}

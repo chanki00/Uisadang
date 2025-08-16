@@ -9,6 +9,7 @@ import {
 } from "livekit-client";
 import { MeetingMeta } from "../../../api/meeting";
 import axiosInstance from "../../../hooks/axiosInstance";
+import { useUnifiedMeetingSSE } from "../../../hooks/useUnifiedMeetingSSE";
 import { startVote as apiStartVote, endVote as apiEndVote } from "../../../api/vote"; // ✅ vote.ts 래퍼 사용
 import { AdminDashboardProps } from "../../../types/openvidutype";
 import VideoComponent from "../molecules/VideoComponent";
@@ -86,7 +87,29 @@ function AdminDashboard({
   const [isVoteResultOpen, setVoteResultOpen] = useState(false);
   const [resultTarget, setResultTarget] = useState<AgendaUI | null>(null);
   const [resultData, setResultData] = useState<{ 찬성: number; 반대: number; 기권: number } | null>(null);
-
+  // ✅ 실시간 스냅샷 구독 (meetingMeta.id 준비되면 자동 연결)
+  const { agendaData: liveData, connectionStatus } =
+    useUnifiedMeetingSSE(meetingMeta?.id ?? 0);
+  // ✅ 공용 헬퍼
+  const liveSnap = (id: number) => liveData[id];
+  const toNum = (v: unknown) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : 0;
+  };
+  const liveResult = (id: number) => (liveSnap(id)?.result ?? {}) as Record<string, unknown>;
+  const liveSummary = (id: number) => {
+    const r = liveResult(id);
+    const agree    = toNum(r["찬성"] ?? r["agree"]);
+    const disagree = toNum(r["반대"] ?? r["disagree"]);
+    const abstain  = toNum(r["기권"] ?? r["abstain"]);
+    return { 찬성: agree, 반대: disagree, 기권: abstain, total: agree + disagree + abstain };
+  };
+  const liveQuorumPct = (id: number) => {
+    const r = liveResult(id);
+    const attend = toNum(r["attendStocks"] ?? r["attend"] ?? r["attend_shares"] ?? r["출석주식"]);
+    const total  = toNum(meetingMeta?.totalStocks ?? 0);
+    return total > 0 && attend > 0 ? Math.round((attend / total) * 100) : undefined;
+  };
   // ── 안건/상태 초기화 ─────────────────────────────────────────────
   // const fetchAgendasAndStatus = useCallback(async () => {
   //   try {
@@ -374,9 +397,14 @@ function AdminDashboard({
                   id={ag.id}
                   title={ag.title}
                   description={ag.description}
-                  status={ag.status}
+                  status={liveSnap(ag.id)?.status ?? ag.status}
                   voteType={ag.voteType}
-                  quorumStatus={0}
+                  voteSummary={{
+                      찬성: liveSummary(ag.id).찬성,
+                      반대: liveSummary(ag.id).반대,
+                      기권: liveSummary(ag.id).기권,
+                  }}
+                  quorumStatus={liveQuorumPct(ag.id) ?? 0}
                   mode="admin"
                   onStartVote={() => startVote(ag.id)}  // ✅ vote.ts 사용
                   onEndVote={() => endVote(ag.id)}      // ✅ vote.ts 사용
@@ -491,14 +519,25 @@ function AdminDashboard({
       {isVoteResultOpen && resultTarget && (
         <VoteResult
           title={resultTarget.title}
-          voteStats={{ 찬성: 0, 반대: 0, 기권: 0, total: 0 }} // TODO: 결과 API로 교체
-          detail={{
-            //총발행주식수 알아야함 
-            totalShares: 5000,
-            participationRate: 0,
-            quorumType: resultTarget.voteType,
-            voteEndTime: new Date().toLocaleString(),
-          }}
+          voteStats={(() => {
+            const live = liveSummary(resultTarget.id);
+            return {
+              찬성: live.찬성,
+              반대: live.반대,
+              기권: live.기권,
+              total: live.total,
+            };
+          })()}
+          detail={(() => {
+            const totalShares = toNum(meetingMeta?.totalStocks ?? 0);
+            const q = liveQuorumPct(resultTarget.id);
+            return {
+              totalShares,
+              participationRate: q ?? 0,
+              quorumType: resultTarget.voteType,
+              voteEndTime: new Date().toLocaleString(),
+            };
+          })()}
           onClose={() => setVoteResultOpen(false)}
         />
       )}
