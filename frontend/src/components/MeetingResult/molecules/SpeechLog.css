@@ -78,31 +78,10 @@
     background: #fafafa;
 }
 
-/* 상태 컬러 */
-.status-approved {
-    color: #16a34a;
-    font-weight: 700;
-}
-
-/* 승인 - 초록 */
-.status-rejected {
-    color: #dc2626;
-    font-weight: 700;
-}
-
-/* 거부 - 빨강 */
-.status-ended {
-    color: #4b5563;
-    font-weight: 700;
-}
-
-/* 종료 - 회색 */
-.status-pending {
-    color: #2563eb;
-    font-weight: 700;
-}
-
-/* 요청 - 파랑 */
+.speech-log .speech-table tbody td.status-approved { color:#16a34a; font-weight:700; }  /* 승인 - 초록 */
+.speech-log .speech-table tbody td.status-rejected { color:#dc2626; font-weight:700; }  /* 거부 - 빨강 */
+.speech-log .speech-table tbody td.status-ended    { color:#4b5563; font-weight:700; }  /* 종료 - 회색 */
+.speech-log .speech-table tbody td.status-pending  { color:#2563eb; font-weight:700; }  /* 요청 - 파랑 */
 
 /* 비어있는 경우 */
 .empty-row {
