@@ -206,8 +206,8 @@ const VoteModal: React.FC<VoteModalProps> = ({
           memberId,
           votes: vote,
           // 선택한 탭이 위임이면 서버가 구분 필요할 때 참고용(미사용이면 무시됨)
-          voterContext: activeVoter.kind,         // 'self' | 'proxy'
-          proxyId: activeVoter.kind === 'proxy' ? activeVoter.proxyId ?? null : null,
+          // voterContext: activeVoter.kind,         // 'self' | 'proxy'
+          // proxyId: activeVoter.kind === 'proxy' ? activeVoter.proxyId ?? null : null,
         });
 
         // 낙관적 업데이트(선택)
@@ -231,8 +231,8 @@ const VoteModal: React.FC<VoteModalProps> = ({
           agendaId,
           memberId,
           votes: manualVotes,
-          voterContext: activeVoter.kind,
-          proxyId: activeVoter.kind === 'proxy' ? activeVoter.proxyId ?? null : null,
+          // voterContext: activeVoter.kind,
+          // proxyId: activeVoter.kind === 'proxy' ? activeVoter.proxyId ?? null : null,
         });
 
         window.dispatchEvent(new CustomEvent('vote:submitted', {
