@@ -3,6 +3,10 @@ import {
   createLocalAudioTrack,
   LocalAudioTrack,
   RoomEvent,
+  RemoteAudioTrack,
+  RemoteTrack,
+  RemoteTrackPublication,
+  Track,
 } from "livekit-client";
 import { MeetingMeta } from "../../../api/meeting";
 import axiosInstance from "../../../hooks/axiosInstance";
@@ -39,20 +43,20 @@ type SpeakingRequest = {
 };
 
 function ConferenceRoom({
-  room,
-  participantName,
-  remoteAdminTrack,
-  speakingRequests,
-  setSpeakingRequests,
-  approvedSpeakers,
-  setApprovedSpeakers,
-  setRoom,
-  agendaData,
-  setAgendaData,
-  roomId,
-  userId,
-  meetingMeta,
-}: ConferenceRoomProps & {
+                          room,
+                          participantName,
+                          remoteAdminTrack,
+                          speakingRequests,
+                          setSpeakingRequests,
+                          approvedSpeakers,
+                          setApprovedSpeakers,
+                          setRoom,
+                          agendaData,
+                          setAgendaData,
+                          roomId,
+                          userId,
+                          meetingMeta,
+                        }: ConferenceRoomProps & {
   roomId: number;
   userId: number;
   meetingMeta: MeetingMeta | null;
@@ -62,9 +66,7 @@ function ConferenceRoom({
   const [isVoteModalOpen, setVoteModalOpen] = useState(false);
   const [isVoteResultOpen, setVoteResultOpen] = useState(false);
   const [selectedAgenda, setSelectedAgenda] = useState<AgendaUI | null>(null);
-  const [activeVotingAgendaId, setActiveVotingAgendaId] = useState<
-    number | null
-  >(null);
+  const [activeVotingAgendaId, setActiveVotingAgendaId] = useState<number | null>(null);
   const [resultTarget, setResultTarget] = useState<AgendaUI | null>(null);
 
   // 내 의결권 표시/모달용
@@ -79,9 +81,7 @@ function ConferenceRoom({
   const [meetingJujuNum, setMeetingJujuNum] = useState<string>("");
 
   // 안건별 의결권 맵 (AgendaJuju에서 확보): { [agendaId]: voting }
-  const [agendaVotingById, setAgendaVotingById] = useState<
-    Record<number, number>
-  >({});
+  const [agendaVotingById, setAgendaVotingById] = useState<Record<number, number>>({});
 
   // 실제 서비스의 참여 확정 조건으로 교체(예: 본인인증 완료 등)
   const confirmed = true;
@@ -120,9 +120,7 @@ function ConferenceRoom({
       try {
         await Promise.allSettled([
           axiosInstance.get(`/v1/quorum/state/meeting/${meetingIdNum}`),
-          ...ids.map((id) =>
-            axiosInstance.get(`/v1/quorum/state/agenda/${id}`)
-          ),
+          ...ids.map((id) => axiosInstance.get(`/v1/quorum/state/agenda/${id}`)),
         ]);
       } catch {}
       if (cancelled) return;
@@ -130,10 +128,7 @@ function ConferenceRoom({
     return () => {
       cancelled = true;
     };
-  }, [
-    meetingIdNum,
-    (agendaData as any[] | undefined)?.map((a) => a.id).join(","),
-  ]);
+  }, [meetingIdNum, (agendaData as any[] | undefined)?.map((a) => a.id).join(",")]);
 
   // 1) MeetingJuju: 총회 의결권 + jujuNum 확보 (GET /v1/meeting/juju/{meetingId})
   useEffect(() => {
@@ -146,11 +141,7 @@ function ConferenceRoom({
         const { data } = await axiosInstance.get(`/v1/meeting/juju/${id}`);
         if (cancelled) return;
         setMeetingVoting(Number(data?.voting ?? 0));
-        setMeetingJujuNum(
-          String(data?.jujuNum ?? "")
-            .trim()
-            .toLowerCase()
-        );
+        setMeetingJujuNum(String(data?.jujuNum ?? "").trim().toLowerCase());
       } catch {
         if (!cancelled) {
           setMeetingVoting(0);
@@ -174,10 +165,10 @@ function ConferenceRoom({
         const { data } = await axiosInstance.get(`/v1/agenda/juju/${id}`);
         if (cancelled) return;
         const map = Object.fromEntries(
-          (Array.isArray(data) ? data : []).map((it: any) => [
-            Number(it.agendaId),
-            Number(it.voting ?? 0),
-          ])
+            (Array.isArray(data) ? data : []).map((it: any) => [
+              Number(it.agendaId),
+              Number(it.voting ?? 0),
+            ])
         );
         setAgendaVotingById(map);
       } catch {
@@ -206,9 +197,7 @@ function ConferenceRoom({
   useEffect(() => {
     if (!confirmed) return;
 
-    const ids = ((agendaData as { id: number }[]) ?? [])
-      .map((a) => a.id)
-      .filter(Boolean);
+    const ids = ((agendaData as { id: number }[]) ?? []).map((a) => a.id).filter(Boolean);
     if (!meetingIdNum || ids.length === 0) return;
 
     const meetingLoaded = meetingVoting !== null && meetingJujuNum.length > 0;
@@ -236,15 +225,15 @@ function ConferenceRoom({
         // 안건 증가: 각 agendaId에 해당 안건의 voting 사용
         if (!agendaIncreaseSent && !onceGet(keyA)) {
           await Promise.all(
-            ids.map((agendaId) => {
-              const qA = Number(agendaVotingById[agendaId] ?? 0);
-              if (qA <= 0) return Promise.resolve(null);
-              return axiosInstance.post(`/v1/quorum/increase/agenda`, {
-                agendaId,
-                jujuNum,
-                quorum: qA,
-              });
-            })
+              ids.map((agendaId) => {
+                const qA = Number(agendaVotingById[agendaId] ?? 0);
+                if (qA <= 0) return Promise.resolve(null);
+                return axiosInstance.post(`/v1/quorum/increase/agenda`, {
+                  agendaId,
+                  jujuNum,
+                  quorum: qA,
+                });
+              })
           );
           setAgendaIncreaseSent(true);
           onceSet(keyA);
@@ -289,36 +278,24 @@ function ConferenceRoom({
             agendaId: number;
           };
           setAgendaData((prev: AgendaUI[]) =>
-            prev.map((a) =>
-              a.id === agendaId
-                ? { ...a, status: status === "시작" ? "진행중" : "완료" }
-                : a
-            )
+              prev.map((a) =>
+                  a.id === agendaId ? { ...a, status: status === "시작" ? "진행중" : "완료" } : a
+              )
           );
           setActiveVotingAgendaId(status === "시작" ? agendaId : null);
         }
 
-        if (
-          message.type === "speech-approved" &&
-          message.participant === participantName
-        ) {
+        if (message.type === "speech-approved" && message.participant === participantName) {
           setApprovedSpeakers((prev) =>
-            prev.includes(participantName) ? prev : [...prev, participantName]
+              prev.includes(participantName) ? prev : [...prev, participantName]
           );
         }
         if (message.type === "speech-approved") {
           const name = message.participant;
-          setApprovedSpeakers((prev) =>
-            prev.includes(name) ? prev : [...prev, name]
-          );
+          setApprovedSpeakers((prev) => (prev.includes(name) ? prev : [...prev, name]));
         }
-        if (
-          message.type === "speech-ended" &&
-          message.participant === participantName
-        ) {
-          setApprovedSpeakers((prev) =>
-            prev.filter((n) => n !== participantName)
-          );
+        if (message.type === "speech-ended" && message.participant === participantName) {
+          setApprovedSpeakers((prev) => prev.filter((n) => n !== participantName));
         }
         if (message.type === "speech-ended") {
           const name = message.participant;
@@ -326,15 +303,11 @@ function ConferenceRoom({
         }
         if (message.type === "speaking-request") {
           setSpeakingRequests((prev) =>
-            prev.includes(message.participant)
-              ? prev
-              : [...prev, message.participant]
+              prev.includes(message.participant) ? prev : [...prev, message.participant]
           );
         }
         if (message.type === "queue-remove") {
-          setSpeakingRequests((prev) =>
-            prev.filter((n) => n !== message.participant)
-          );
+          setSpeakingRequests((prev) => prev.filter((n) => n !== message.participant));
         }
       } catch {}
     };
@@ -343,15 +316,9 @@ function ConferenceRoom({
     return () => {
       room.off(RoomEvent.DataReceived, handleData);
     };
-  }, [
-    room,
-    participantName,
-    setSpeakingRequests,
-    setApprovedSpeakers,
-    setAgendaData,
-  ]);
+  }, [room, participantName, setSpeakingRequests, setApprovedSpeakers, setAgendaData]);
 
-  // 발언 승인에 따른 마이크 ON/OFF
+  // 발언 승인에 따른 마이크 ON/OFF (참가자 본인용)
   useEffect(() => {
     async function syncMic() {
       const approved = approvedSpeakers.includes(participantName);
@@ -372,21 +339,20 @@ function ConferenceRoom({
   const requestSpeaking = async () => {
     if (!roomId) return;
     await room?.localParticipant.publishData(
-      new TextEncoder().encode(
-        JSON.stringify({
-          type: "speaking-request",
-          participant: participantName,
-          time: new Date().toISOString(),
-          roomId,
-        })
-      ),
-      { reliable: true }
+        new TextEncoder().encode(
+            JSON.stringify({
+              type: "speaking-request",
+              participant: participantName,
+              time: new Date().toISOString(),
+              roomId,
+            })
+        ),
+        { reliable: true }
     );
     try {
-      await axiosInstance.post<SpeakingRequest>(
-        `/v1/speaking-request/${roomId}`,
-        { shareholderId: userId }
-      );
+      await axiosInstance.post<SpeakingRequest>(`/v1/speaking-request/${roomId}`, {
+        shareholderId: userId,
+      });
       alert("발언 요청이 접수되었습니다.");
     } catch (e: any) {
       alert(e?.response?.data?.message ?? "발언 요청 중 오류가 발생했습니다.");
@@ -395,8 +361,8 @@ function ConferenceRoom({
 
   // 실제 서버 제출 + 상태 반영
   const submitVote = async (
-    agendaId: number,
-    voteData: { 찬성: number; 반대: number; 기권: number }
+      agendaId: number,
+      voteData: { 찬성: number; 반대: number; 기권: number }
   ) => {
     try {
       await axiosInstance.post("/v1/poll/vote", {
@@ -418,147 +384,220 @@ function ConferenceRoom({
   };
 
   const filteredAgenda = (agendaData as AgendaUI[]).filter((a) =>
-    activeTab === "전체" ? true : a.status === activeTab
+      activeTab === "전체" ? true : a.status === activeTab
   );
 
-  return (
-    <div className="conf-container">
-      <div id="room" style={{ display: "flex", gap: "2rem" }}>
-        <div className="left-panel">
-          <FlipVideo>
-            {remoteAdminTrack && (
-              <VideoComponent
-                track={remoteAdminTrack}
-                participantIdentity={"admin"}
-              />
-            )}
-          </FlipVideo>
+  // ====== 추가: 관리자 오디오 구독/재생 ======
+  const [adminAudioTrack, setAdminAudioTrack] = useState<RemoteAudioTrack | null>(null);
+  const [audioReady, setAudioReady] = useState(false);
+  const ADMIN_IDENTITY = "admin"; // 실제 관리자 identity로 교체
 
-          <div className="agenda-section">
-            <div className="tabRow">
-              <div className="tab-container">
-                {["전체", "대기중", "진행중", "완료"].map((label) => (
-                  <button
-                    key={label}
-                    className={`tab-btn ${activeTab === label ? "active" : ""}`}
-                    onClick={() => setActiveTab(label as "전체" | VoteStatus)}
-                  >
-                    {label}
-                  </button>
+  useEffect(() => {
+    if (!room) return;
+
+    const handleSubscribed = (
+        track: RemoteTrack,
+        publication: RemoteTrackPublication,
+        participant: any
+    ) => {
+      const isAdmin = participant?.identity === ADMIN_IDENTITY;
+      const isAudio = track?.kind === Track.Kind.Audio;
+      if (isAdmin && isAudio) {
+        setAdminAudioTrack(track as RemoteAudioTrack);
+      }
+    };
+
+    const handleUnsubscribed = (
+        track: RemoteTrack,
+        publication: RemoteTrackPublication,
+        participant: any
+    ) => {
+      const isAdmin = participant?.identity === ADMIN_IDENTITY;
+      const isAudio = track?.kind === Track.Kind.Audio;
+      if (isAdmin && isAudio) {
+        setAdminAudioTrack(null);
+      }
+    };
+
+    room.on(RoomEvent.TrackSubscribed, handleSubscribed);
+    room.on(RoomEvent.TrackUnsubscribed, handleUnsubscribed);
+
+    // // 초기 보강: 이미 존재하는 admin 오디오 트랙 스캔
+    // room.participants.forEach((p) => {
+    //   if (p.identity !== ADMIN_IDENTITY) return;
+    //   p.audioTracks.forEach((pub) => {
+    //     const t = pub.audioTrack;
+    //     if (t) setAdminAudioTrack(t);
+    //   });
+    // });
+
+    return () => {
+      room.off(RoomEvent.TrackSubscribed, handleSubscribed);
+      room.off(RoomEvent.TrackUnsubscribed, handleUnsubscribed);
+    };
+  }, [room]);
+
+  const enableAudio = async () => {
+    try {
+      // 일부 SDK 버전에 존재
+      // @ts-ignore
+      if (room?.startAudio) {
+        // @ts-ignore
+        await room.startAudio();
+      }
+      setAudioReady(true);
+    } catch {
+      setAudioReady(true);
+    }
+  };
+  // ===========================================
+
+  return (
+      <div className="conf-container">
+        <div id="room" style={{ display: "flex", gap: "2rem" }}>
+          <div className="left-panel">
+            <FlipVideo>
+              {remoteAdminTrack && (
+                  <VideoComponent track={remoteAdminTrack} participantIdentity={"admin"} />
+              )}
+            </FlipVideo>
+
+            {/* 자동재생 정책 우회를 위한 버튼 (선택) */}
+            {!audioReady && (
+                <button onClick={enableAudio} style={{ marginTop: 8 }}>
+                  관리자 음성 듣기 시작
+                </button>
+            )}
+
+            {/* 관리자 오디오 재생 */}
+            {adminAudioTrack && (
+                <AudioComponent track={adminAudioTrack} participantIdentity={"admin"} />
+            )}
+
+            <div className="agenda-section">
+              <div className="tabRow">
+                <div className="tab-container">
+                  {["전체", "대기중", "진행중", "완료"].map((label) => (
+                      <button
+                          key={label}
+                          className={`tab-btn ${activeTab === label ? "active" : ""}`}
+                          onClick={() => setActiveTab(label as "전체" | VoteStatus)}
+                      >
+                        {label}
+                      </button>
+                  ))}
+                </div>
+                <button
+                    className="exitBtn"
+                    onClick={() => {
+                      room?.removeAllListeners();
+                      room?.disconnect();
+                      setRoom?.(undefined);
+                    }}
+                >
+                  회의장 나가기
+                </button>
+              </div>
+
+              <div className="agenda-list">
+                {(filteredAgenda as AgendaUI[]).map((ag) => (
+                    <AgendaWithQuorum
+                        key={ag.id}
+                        ag={{
+                          id: ag.id,
+                          title: ag.title,
+                          description: ag.description,
+                          voteType: ag.voteType,
+                          status: (liveSnap(ag.id)?.status ?? ag.status) as VoteStatus,
+                        }}
+                        roomId={Number(meetingMeta?.id ?? 0)}
+                        totalStocks={Number(meetingMeta?.totalStocks ?? 0)}
+                        isActive={ag.id === activeVotingAgendaId}
+                        voteSummary={{
+                          찬성: liveSummary(ag.id).찬성,
+                          반대: liveSummary(ag.id).반대,
+                          기권: liveSummary(ag.id).기권,
+                        }}
+                        mode="user"
+                        handleVote={() => {
+                          if (false) return; // 필요 시 votedYn 체크로 교체
+                          openVoteModal(ag);
+                        }}
+                        voted={false}
+                        voteButtonLabel={"투표하기"}
+                        openResultModal={() => setResultTarget(ag)}
+                    />
                 ))}
               </div>
-              <button
-                className="exitBtn"
-                onClick={() => {
-                  room?.removeAllListeners();
-                  room?.disconnect();
-                  setRoom?.(undefined);
-                }}
-              >
-                회의장 나가기
-              </button>
             </div>
+          </div>
 
-            <div className="agenda-list">
-              {(filteredAgenda as AgendaUI[]).map((ag) => (
-                <AgendaWithQuorum
-                  key={ag.id}
-                  ag={{
-                    id: ag.id,
-                    title: ag.title,
-                    description: ag.description,
-                    voteType: ag.voteType,
-                    status: (liveSnap(ag.id)?.status ??
-                      ag.status) as VoteStatus,
-                  }}
-                  roomId={Number(meetingMeta?.id ?? 0)}
-                  totalStocks={Number(meetingMeta?.totalStocks ?? 0)}
-                  isActive={ag.id === activeVotingAgendaId}
-                  voteSummary={{
-                    찬성: liveSummary(ag.id).찬성,
-                    반대: liveSummary(ag.id).반대,
-                    기권: liveSummary(ag.id).기권,
-                  }}
-                  mode="user"
-                  handleVote={() => {
-                    if (false) return; // 필요 시 votedYn 체크로 교체
-                    openVoteModal(ag);
-                  }}
-                  voted={false}
-                  voteButtonLabel={"투표하기"}
-                  openResultModal={() => setResultTarget(ag)}
+          <div className="right-panel">
+            <div className="request-panel">
+              <h3>발언 요청</h3>
+              <div className="request-button-wrapper">
+                <button onClick={requestSpeaking}>발언 요청</button>
+                {approvedSpeakers.includes(participantName) && (
+                    <>
+                      <p>🎤 발언 중입니다</p>
+                      {localAudioTrack && (
+                          <AudioComponent
+                              track={localAudioTrack}
+                              participantIdentity={participantName}
+                          />
+                      )}
+                    </>
+                )}
+              </div>
+
+              <div>
+                <h4>현재 발언자</h4>
+                {approvedSpeakers.length > 0 ? (
+                    <ul>
+                      {approvedSpeakers.map((n, i) => (
+                          <li key={`ap-${i}`}>🔊 {n}</li>
+                      ))}
+                    </ul>
+                ) : (
+                    <p>아무도 발언 중이 아닙니다.</p>
+                )}
+              </div>
+
+              <hr className="admin-divider" />
+              <div>
+                <h4>발언 요청 목록</h4>
+                {speakingRequests.length > 0 ? (
+                    <ul>
+                      {speakingRequests.map((n, i) => (
+                          <li key={i}>{n}</li>
+                      ))}
+                    </ul>
+                ) : (
+                    <p>요청 없음</p>
+                )}
+              </div>
+              <div>
+                <AttendanceWidget
+                    meetingId={meetingMeta?.id ?? 0}
+                    totalStocks={meetingMeta?.totalStocks ?? 0}
                 />
-              ))}
+              </div>
             </div>
           </div>
         </div>
 
-        <div className="right-panel">
-          <div className="request-panel">
-            <h3>발언 요청</h3>
-            <div className="request-button-wrapper">
-              <button onClick={requestSpeaking}>발언 요청</button>
-              {approvedSpeakers.includes(participantName) && (
-                <>
-                  <p>🎤 발언 중입니다</p>
-                  {localAudioTrack && (
-                    <AudioComponent
-                      track={localAudioTrack}
-                      participantIdentity={participantName}
-                    />
-                  )}
-                </>
-              )}
-            </div>
-
-            <div>
-              <h4>현재 발언자</h4>
-              {approvedSpeakers.length > 0 ? (
-                <ul>
-                  {approvedSpeakers.map((n, i) => (
-                    <li key={`ap-${i}`}>🔊 {n}</li>
-                  ))}
-                </ul>
-              ) : (
-                <p>아무도 발언 중이 아닙니다.</p>
-              )}
-            </div>
-
-            <hr className="admin-divider" />
-            <div>
-              <h4>발언 요청 목록</h4>
-              {speakingRequests.length > 0 ? (
-                <ul>
-                  {speakingRequests.map((n, i) => (
-                    <li key={i}>{n}</li>
-                  ))}
-                </ul>
-              ) : (
-                <p>요청 없음</p>
-              )}
-            </div>
-            <div>
-              <AttendanceWidget
-                meetingId={meetingMeta?.id ?? 0}
-                totalStocks={meetingMeta?.totalStocks ?? 0}
-              />
-            </div>
-          </div>
-        </div>
+        {isVoteModalOpen && selectedAgenda && (
+            <VoteModal
+                agendaId={selectedAgenda.id}
+                title={selectedAgenda.title}
+                description={selectedAgenda.description}
+                totalShares={myShares}
+                isUninomial={selectedAgenda.voteType === "특별결의"}
+                onSubmit={(vote) => submitVote(selectedAgenda.id, vote)}
+                onClose={() => setVoteModalOpen(false)}
+            />
+        )}
       </div>
-
-      {isVoteModalOpen && selectedAgenda && (
-        <VoteModal
-          agendaId={selectedAgenda.id}
-          title={selectedAgenda.title}
-          description={selectedAgenda.description}
-          totalShares={myShares}
-          isUninomial={selectedAgenda.voteType === "특별결의"}
-          onSubmit={(vote) => submitVote(selectedAgenda.id, vote)}
-          onClose={() => setVoteModalOpen(false)}
-        />
-      )}
-    </div>
   );
 }
 
