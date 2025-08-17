@@ -240,3 +240,77 @@
   outline: none;
   box-shadow: 0 0 0 3px rgba(37,99,235,.25);
 }
+/* ===== Vote Result — 스탯칩 스타일 ===== */
+.conf-agenda-card.v2 .result-summary{
+  list-style: none;            /* 점 제거 */
+  padding: 0;
+  margin: .6rem 0 1rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));  /* 3등분 */
+  gap: .6rem;
+}
+
+.conf-agenda-card.v2 .result-summary li{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;      /* '라벨: 수치' 양끝 정렬 */
+  gap: .6rem;
+  min-height: 44px;
+  padding: .6rem .75rem;
+  font-weight: 800;
+  color: #0f172a;
+  background: linear-gradient(180deg,#ffffff, #fafafa);
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 12px;
+  box-shadow: var(--shadow, 0 6px 20px rgba(15,23,42,.06));
+  font-variant-numeric: tabular-nums;
+  transition: transform .06s ease, box-shadow .15s ease, border-color .15s ease;
+}
+.conf-agenda-card.v2 .result-summary li:hover{
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(15,23,42,.10);
+  border-color: #dbe3f3;
+}
+
+/* 항목 아이콘(색 점) – 항목별 색상 고정 */
+.conf-agenda-card.v2 .result-summary li::before{
+  content:"";
+  width: .55rem; height: .55rem;
+  border-radius: 999px;
+  margin-right: .4rem;
+  margin-left: .1rem;
+  background: #94a3b8;               /* 기본 */
+  box-shadow: 0 0 0 3px rgba(148,163,184,.18); /* 부드러운 링 */
+}
+.conf-agenda-card.v2 .result-summary li:nth-child(1)::before{ background:#16a34a; box-shadow:0 0 0 3px rgba(22,163,74,.18);}  /* 찬성 */
+.conf-agenda-card.v2 .result-summary li:nth-child(2)::before{ background:#ef4444; box-shadow:0 0 0 3px rgba(239,68,68,.18);}   /* 반대 */
+.conf-agenda-card.v2 .result-summary li:nth-child(3)::before{ background:#64748b; box-shadow:0 0 0 3px rgba(100,116,139,.18);}  /* 기권 */
+
+/* 작은 화면에서 1~2열로 자동 줄바꿈 */
+@media (max-width: 780px){
+  .conf-agenda-card.v2 .result-summary{ grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (max-width: 520px){
+  .conf-agenda-card.v2 .result-summary{ grid-template-columns: 1fr; }
+}
+
+/* '투표 결과 보기' 버튼 - 요약 바로 다음 버튼만 프라이머리 고스트로 */
+.conf-agenda-card.v2 .result-summary + button{
+  appearance: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: .48rem .8rem;
+  border-radius: 10px;
+  border: 1px solid rgba(37,99,235,.35);
+  background: #fff;
+  color: var(--primary, #2563eb);
+  font-weight: 800;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, transform .05s ease;
+}
+.conf-agenda-card.v2 .result-summary + button:hover{
+  background: #eef2ff;
+  border-color: var(--primary, #2563eb);
+}
+.conf-agenda-card.v2 .result-summary + button:active{
+  transform: translateY(1px);
+}
