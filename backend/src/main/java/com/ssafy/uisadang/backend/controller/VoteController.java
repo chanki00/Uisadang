@@ -1,7 +1,9 @@
 package com.ssafy.uisadang.backend.controller;
 
 import com.ssafy.uisadang.backend.domain.Vote;
+import com.ssafy.uisadang.backend.domain.VoteResult;
 import com.ssafy.uisadang.backend.dto.MyAgendaResponse;
+import com.ssafy.uisadang.backend.dto.VoteResultDto;
 import com.ssafy.uisadang.backend.oauth2.CustomOAuth2User;
 import com.ssafy.uisadang.backend.oauth2.CustomUserDetails;
 import com.ssafy.uisadang.backend.service.VoteService;
@@ -32,5 +34,13 @@ public class VoteController {
         List<MyAgendaResponse> myAgenda = voteService.findMyAgenda(userDetails.getId(), meetingId);
 
         return ResponseEntity.ok(myAgenda);
+    }
+
+    @GetMapping("/result/{agendaId}")
+    public ResponseEntity<?> getResult(@PathVariable Long agendaId) {
+        System.out.println("투표결과 조회");
+        VoteResult voteResult = voteService.findVoteResultByAgendaId(agendaId);
+
+        return ResponseEntity.ok(new VoteResultDto(voteResult));
     }
 }
