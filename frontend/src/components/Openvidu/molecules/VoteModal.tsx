@@ -19,9 +19,13 @@ interface VoteModalProps {
   onSubmit: (voteData: VoteFormData) => void;
 }
 
+// ───── 설정: 프로젝트에 맞게 조정 ─────
+const VOTE_ENDPOINT = '/v1/poll/vote';
+
 // API 응답(위임장) 스키마: 스샷 기준
 type ProxyItem = {
   proxyId?: number;
+  meetingId?: number;            // ← 필터에 사용
   jujuNum?: string;              // 위임자 이름
   delegatedStocks?: number;      // 위임 주식 수
   status?: string;               // '승인' 등
@@ -44,35 +48,40 @@ const VoteModal: React.FC<VoteModalProps> = ({
 }) => {
   type OptionType = '찬성' | '반대' | '기권';
 
-  // 기존 상태
   const [selectedOption, setSelectedOption] = useState<OptionType | null>(null);
   const [manualVotes, setManualVotes] = useState<VoteFormData>({ 찬성: 0, 반대: 0, 기권: 0 });
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  // ───────────── 새로 추가: 위임장 탭 & 데이터 ─────────────
+  // 위임장/탭
   const [proxyList, setProxyList] = useState<ProxyItem[]>([]);
   const [proxyLoading, setProxyLoading] = useState(false);
   const [proxyError, setProxyError] = useState<string | null>(null);
-  const [activeKey, setActiveKey] = useState<string>('self'); // 현재 탭: 'self' 또는 'proxy:ID'
+  const [activeKey, setActiveKey] = useState<string>('self'); // 'self' | 'proxy:ID'
 
   const format = (n: number) => n.toLocaleString();
 
-  // sessionStorage에서 memberId 추출
-  const getMemberIdFromSession = (): number | undefined => {
+  // ───────────── sessionStorage에서 id 추출 ─────────────
+  const getIdsFromSession = (): { meetingId?: number; memberId?: number } => {
     const raw = sessionStorage.getItem('meeting.join') || sessionStorage.getItem('MEETING_JOIN');
-    if (!raw) return undefined;
+    if (!raw) return {};
     try {
       const j = JSON.parse(raw);
-      return Number(j.userId) || Number(j.memberId) || undefined;
+      // 내 프로젝트에서 roomId가 곧 meetingId로 쓰이고 있음
+      const meetingId = Number(j.roomId ?? j.meetingId);
+      const memberId  = Number(j.userId ?? j.memberId);
+      return {
+        meetingId: Number.isFinite(meetingId) ? meetingId : undefined,
+        memberId : Number.isFinite(memberId)  ? memberId  : undefined,
+      };
     } catch {
-      return undefined;
+      return {};
     }
   };
 
-  // 위임장 조회(응답이 배열이거나 list/lists/data 인 경우 모두 처리)
+  // ───────────── 위임장 조회 (현재 총회만) ─────────────
   useEffect(() => {
-    const memberId = getMemberIdFromSession();
+    const { memberId, meetingId } = getIdsFromSession();
     if (!memberId) return;
 
     let cancelled = false;
@@ -80,17 +89,26 @@ const VoteModal: React.FC<VoteModalProps> = ({
       try {
         setProxyLoading(true);
         setProxyError(null);
+
         const res = await axiosInstance.get(`/v1/proxy-file/member/${memberId}`);
         const raw = res?.data;
 
-        const list: ProxyItem[] =
+        const all: ProxyItem[] =
           (Array.isArray(raw) && raw) ||
           (Array.isArray(raw?.list) && raw.list) ||
           (Array.isArray(raw?.lists) && raw.lists) ||
           (Array.isArray(raw?.data) && raw.data) ||
           [];
 
-        if (!cancelled) setProxyList(list);
+        // ✅ 현재 접속한 총회(meetingId)만 남김 (+원하면 '승인'만)
+        const filtered = all.filter((p) => {
+          const okMeeting = meetingId ? Number(p.meetingId) === Number(meetingId) : true;
+          // const okStatus  = p.status === '승인'; // 필요시 주석 해제
+          return okMeeting; // && okStatus;
+        });
+        console.log("필터링", filtered)
+
+        if (!cancelled) setProxyList(filtered);
       } catch (e: any) {
         if (!cancelled) {
           console.error('[proxy fetch error]', e?.response || e);
@@ -101,12 +119,10 @@ const VoteModal: React.FC<VoteModalProps> = ({
       }
     })();
 
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
   }, []);
 
-  // voters = 본인 + 위임자들
+  // voters = 본인 + (필터된) 위임자들
   const voters: Voter[] = useMemo(() => {
     const base: Voter[] = [{ kind: 'self', key: 'self', label: '본인', shares: Math.max(0, totalShares || 0) }];
 
@@ -148,7 +164,7 @@ const VoteModal: React.FC<VoteModalProps> = ({
     setManualVotes(next);
   };
 
-  // ───────────── 통일 투표 선택 시, 해당 탭 지분을 한쪽에 몰아주기 ─────────────
+  // 통일 투표 선택 시, 해당 탭 지분을 한쪽에 몰아주기 (isUninomial=false가 통일)
   const pickOption = (opt: OptionType) => {
     setSelectedOption(opt);
     if (isUninomial) return; // 불통일이면 자동 배분 안 함
@@ -157,47 +173,81 @@ const VoteModal: React.FC<VoteModalProps> = ({
     setManualVotes(next);
   };
 
-  // 제출(네 기존 onSubmit 사용 — 현재 탭의 지분 기준으로 수량 전달)
+  // ───────────── 제출 ─────────────
   const handleSubmit = async () => {
+    if (submitting) return;
     setError(null);
 
-    if (!agendaId) {
-      setError('안건 식별값을 확인할 수 없습니다.');
+    const { meetingId, memberId } = getIdsFromSession();
+    if (!agendaId || !meetingId || !memberId) {
+      setError('회의/안건/회원 식별값을 확인할 수 없습니다.');
       return;
     }
 
-    if (!isUninomial) {
-      // 통일
-      if (!selectedOption) {
-        setError('항목을 선택해주세요.');
-        return;
-      }
-      const vote: VoteFormData = {
-        찬성: selectedOption === '찬성' ? activeShares : 0,
-        반대: selectedOption === '반대' ? activeShares : 0,
-        기권: selectedOption === '기권' ? activeShares : 0,
-      };
-      setSubmitting(true);
-      try {
-        onSubmit(vote); // 기존 로직으로 넘김
+    setSubmitting(true);
+    try {
+      if (!isUninomial) {
+        // 통일
+        if (!selectedOption) {
+          setError('항목을 선택해주세요.');
+          setSubmitting(false);
+          return;
+        }
+        const vote: VoteFormData = {
+          찬성: selectedOption === '찬성' ? activeShares : 0,
+          반대: selectedOption === '반대' ? activeShares : 0,
+          기권: selectedOption === '기권' ? activeShares : 0,
+        };
+
+        // ✅ 백엔드 호출 → Redis/SSE 반영
+        await axiosInstance.post(VOTE_ENDPOINT, {
+          meetingId,
+          agendaId,
+          memberId,
+          votes: vote,
+          // 선택한 탭이 위임이면 서버가 구분 필요할 때 참고용(미사용이면 무시됨)
+          voterContext: activeVoter.kind,         // 'self' | 'proxy'
+          proxyId: activeVoter.kind === 'proxy' ? activeVoter.proxyId ?? null : null,
+        });
+
+        // 낙관적 업데이트(선택)
+        window.dispatchEvent(new CustomEvent('vote:submitted', {
+          detail: { meetingId, agendaId, memberId, votes: vote }
+        }));
+
+        onSubmit(vote);   // 기존 콜백
         onClose();
-      } finally {
-        setSubmitting(false);
-      }
-    } else {
-      // 불통일
-      const total = manualVotes.찬성 + manualVotes.반대 + manualVotes.기권;
-      if (total !== activeShares) {
-        setError(`총 투표 수가 선택한 탭의 보유 주식 수(${format(activeShares)}주)와 일치해야 합니다.`);
-        return;
-      }
-      setSubmitting(true);
-      try {
-        onSubmit(manualVotes); // 기존 로직으로 넘김
+      } else {
+        // 불통일
+        const total = manualVotes.찬성 + manualVotes.반대 + manualVotes.기권;
+        if (total !== activeShares) {
+          setError(`총 투표 수가 선택한 탭의 보유 주식 수(${format(activeShares)}주)와 일치해야 합니다.`);
+          setSubmitting(false);
+          return;
+        }
+
+        await axiosInstance.post(VOTE_ENDPOINT, {
+          meetingId,
+          agendaId,
+          memberId,
+          votes: manualVotes,
+          voterContext: activeVoter.kind,
+          proxyId: activeVoter.kind === 'proxy' ? activeVoter.proxyId ?? null : null,
+        });
+
+        window.dispatchEvent(new CustomEvent('vote:submitted', {
+          detail: { meetingId, agendaId, memberId, votes: manualVotes }
+        }));
+
+        onSubmit(manualVotes);
         onClose();
-      } finally {
-        setSubmitting(false);
       }
+    } catch (err: any) {
+      if (err?.response?.status === 409) setError('이미 해당 안건에 투표하셨습니다.');
+      else setError('투표 제출 중 오류가 발생했습니다.');
+      console.error('[vote submit error]', err?.response || err);
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -215,24 +265,24 @@ const VoteModal: React.FC<VoteModalProps> = ({
 
         {/* ───────────── 위임장 탭 (세그먼트 스타일) ───────────── */}
         <div className="seg-tabs" role="tablist" aria-label="투표 대상">
-        {/* 본인 탭 */}
-        <button
+          {/* 본인 탭 */}
+          <button
             type="button"
             role="tab"
             aria-selected={activeKey === 'self'}
             className={`seg-tab ${activeKey === 'self' ? 'active' : ''}`}
             onClick={() => setActiveKey('self')}
             title={`본인 • ${format(totalShares)}주`}
-        >
+          >
             <span className="seg-label">본인</span>
             <span className="seg-shares">{format(totalShares)}주</span>
-        </button>
+          </button>
 
-        {/* 위임자 탭들 */}
-        {voters
+          {/* 위임자 탭들 */}
+          {voters
             .filter(v => v.kind === 'proxy')
             .map(v => (
-            <button
+              <button
                 key={v.key}
                 type="button"
                 role="tab"
@@ -240,14 +290,13 @@ const VoteModal: React.FC<VoteModalProps> = ({
                 className={`seg-tab ${activeKey === v.key ? 'active' : ''}`}
                 onClick={() => setActiveKey(v.key)}
                 title={`${v.label} • ${format(v.shares)}주`}
-            >
+              >
                 <span className="seg-label">{v.label}</span>
                 <span className="seg-shares">{format(v.shares)}주</span>
                 <span className="seg-badge">위임</span>
-            </button>
+              </button>
             ))}
         </div>
-
 
         {/* 보유 주식 수: 현재 탭 기준 */}
         <div className="vote-shares-box">
@@ -313,7 +362,12 @@ const VoteModal: React.FC<VoteModalProps> = ({
           <button type="button" className="cancel" onClick={onClose}>
             취소
           </button>
-          <button type="submit" className="submit" onClick={handleSubmit} disabled={submitting}>
+          <button
+            type="submit"
+            className="submit"
+            onClick={handleSubmit}
+            disabled={submitting || activeShares <= 0}
+          >
             투표 제출
           </button>
         </div>
