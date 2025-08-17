@@ -38,66 +38,67 @@ public class QuorumServiceImpl implements QuorumService {
 
     private static String chMeeting(Long meetingId) { return "quorum:meeting:" + meetingId; }
     private static String chAgenda(Long agendaId) { return "quorum:agenda:" + agendaId; }
+    private static String doneSetKeyMeeting(Long meetingId) { return MEETING_QUORUM_KEY_PREFIX + meetingId + ":done"; }
+    private static String doneSetKeyAgenda(Long agendaId)   { return AGENDA_QUORUM_KEY_PREFIX  + agendaId + ":done"; }
 
-    @Override
     public void initMeetingQuorumFromDb(Long meetingId) {
         String totalKey = sumKeyMeeting(meetingId);
+        String doneKey  = doneSetKeyMeeting(meetingId);
 
         Long total = voteRepository.sumParticipationByMeetingId(meetingId);
         if (total == null) total = 0L;
 
         stringRedis.opsForValue().set(totalKey, String.valueOf(total));
 
-        // 초기화 직후 update 이벤트 발행 (current만 포함)
+        // 필요 시 멱등 Set 초기화(선택)
+        stringRedis.delete(doneKey);
+
+        // current만 포함한 update 이벤트
         Map<String, Object> evt = Map.of(
                 "type", "update",
-                "payload", Map.of(
-                        "meetingId", meetingId,
-                        "result", Map.of(
-                                "current", total
-                        )
-                )
+                "payload", Map.of("meetingId", meetingId, "result", Map.of("current", total))
         );
-        try {
-            stringRedis.convertAndSend(chMeeting(meetingId), om.writeValueAsString(evt));
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+        try { stringRedis.convertAndSend(chMeeting(meetingId), om.writeValueAsString(evt)); }
+        catch (Exception e) { throw new RuntimeException(e); }
     }
 
-    // 2) DB → Redis 초기화 (안건 단위, 전체 합계만)
-    @Override
     public void initAgendaQuorumFromDb(Long agendaId) {
         String totalKey = sumKeyAgenda(agendaId);
+        String doneKey  = doneSetKeyAgenda(agendaId);
 
         Long total = voteRepository.sumParticipationByAgendaId(agendaId);
         if (total == null) total = 0L;
 
         stringRedis.opsForValue().set(totalKey, String.valueOf(total));
 
-        // 초기화 직후 update 이벤트 발행 (current만 포함)
+        // 필요 시 멱등 Set 초기화(선택)
+        stringRedis.delete(doneKey);
+
         Map<String, Object> evt = Map.of(
                 "type", "update",
-                "payload", Map.of(
-                        "agendaId", agendaId,
-                        "result", Map.of(
-                                "current", total
-                        )
-                )
+                "payload", Map.of("agendaId", agendaId, "result", Map.of("current", total))
         );
-        try {
-            stringRedis.convertAndSend(chAgenda(agendaId), om.writeValueAsString(evt));
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+        try { stringRedis.convertAndSend(chAgenda(agendaId), om.writeValueAsString(evt)); }
+        catch (Exception e) { throw new RuntimeException(e); }
     }
 
     @Override
     public void increaseMeetingQuorum(Long meetingId, String jujuNum, Long quorum) {
-        String memberKey = memberKeyMeeting(meetingId, jujuNum);
-        String totalKey  = sumKeyMeeting(meetingId);
+        if (meetingId == null || jujuNum == null || quorum == null) return;
 
-        stringRedis.opsForValue().increment(memberKey, quorum);
+        String totalKey = sumKeyMeeting(meetingId);
+        String doneKey  = doneSetKeyMeeting(meetingId);
+
+        // 1) jujuNum을 멱등 Set에 추가 시도 (이미 있으면 0 반환)
+        Long added = stringRedis.opsForSet().add(doneKey, jujuNum);
+        if (added == null || added == 0L) {
+            // 중복 요청: 합계 증가 없이 종료(선택) — 필요하면 현재값을 재방송할 수 있음
+            // Long cur = toLong(stringRedis.opsForValue().get(totalKey));
+            // publishCurrentMeeting(meetingId, cur);
+            return;
+        }
+
+        // 2) 처음 처리하는 jujuNum이면 합계 증가
         Long cur = stringRedis.opsForValue().increment(totalKey, quorum);
 
         Map<String, Object> evt = Map.of(
@@ -106,7 +107,7 @@ public class QuorumServiceImpl implements QuorumService {
         );
         try {
             stringRedis.convertAndSend(chMeeting(meetingId), om.writeValueAsString(evt));
-        } catch (JsonProcessingException e) {
+        } catch (Exception e) {
             throw new RuntimeException(e);
         }
     }
@@ -115,28 +116,30 @@ public class QuorumServiceImpl implements QuorumService {
     public void increaseAgendaQuorum(Long agendaId, String jujuNum, Long quorum) {
         if (agendaId == null || jujuNum == null || quorum == null) return;
 
-        String memberKey = memberKeyAgenda(agendaId, jujuNum);
-        String totalKey  = sumKeyAgenda(agendaId);
+        String totalKey = sumKeyAgenda(agendaId);
+        String doneKey  = doneSetKeyAgenda(agendaId);
 
-        stringRedis.opsForValue().increment(memberKey, quorum);
+        Long added = stringRedis.opsForSet().add(doneKey, jujuNum);
+        if (added == null || added == 0L) {
+            // 중복 요청: 합계 증가 없이 종료(선택적으로 현재값 재방송 가능)
+            // Long cur = toLong(stringRedis.opsForValue().get(totalKey));
+            // publishCurrentAgenda(agendaId, cur);
+            return;
+        }
+
         Long cur = stringRedis.opsForValue().increment(totalKey, quorum);
 
         Map<String, Object> evt = Map.of(
                 "type", "update",
-                "payload", Map.of(
-                        "agendaId", agendaId,
-                        "result", Map.of(
-                                "current", cur == null ? 0L : cur
-                        )
-                )
+                "payload", Map.of("agendaId", agendaId, "result", Map.of("current", cur == null ? 0L : cur))
         );
-
         try {
             stringRedis.convertAndSend(chAgenda(agendaId), om.writeValueAsString(evt));
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
     }
+
 
     @Override
     public Map<String, Object> getMeetingQuorumSnapshot(Long meetingId) {
