@@ -31,19 +31,19 @@ public class LivekitWebhookController {
         try {
             WebhookPayloadDto dto = objectMapper.readValue(payload, WebhookPayloadDto.class);
 
-            logger.info(
-                    "Successfully parsed webhook: event='{}', roomName='{}', participantIdentity='{}'",
-                    dto.getEvent(),
-                    (dto.getRoom() != null ? dto.getRoom().getName() : "N/A"),
-                    (dto.getParticipant() != null ? dto.getParticipant().getIdentity() : "N/A")
-            );
+            // logger.info(
+            //         "Successfully parsed webhook: event='{}', roomName='{}', participantIdentity='{}'",
+            //         dto.getEvent(),
+            //         (dto.getRoom() != null ? dto.getRoom().getName() : "N/A"),
+            //         (dto.getParticipant() != null ? dto.getParticipant().getIdentity() : "N/A")
+            // );
 
             // 웹훅 처리 서비스 호출
             // processAndSaveWebhook 메서드는 WebhookPayloadDto 타입을 받습니다.
             webhookLogService.processAndSaveWebhook(dto);
 
         } catch (Exception e) {
-            logger.error("Failed to parse webhook payload. Error: {}", e.getMessage(), e);
+            // logger.error("Failed to parse webhook payload. Error: {}", e.getMessage(), e);
             return ResponseEntity.badRequest().body("Invalid JSON payload");
         }
 
