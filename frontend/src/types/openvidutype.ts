@@ -5,8 +5,9 @@ export type Setter<T> = Dispatch<SetStateAction<T>>;
 import {
   LocalVideoTrack,
   RemoteVideoTrack,
+  RemoteAudioTrack,
   Room,
-  RemoteTrackPublication
+  RemoteTrackPublication,
 } from "livekit-client";
 
 export interface AgendaItem {
@@ -38,6 +39,7 @@ export interface ConferenceRoomProps {
   room: Room;
   participantName: string;
   remoteAdminTrack?: RemoteVideoTrack;
+  adminAudioTrack?: RemoteAudioTrack;
   speakingRequests: string[];
   setSpeakingRequests: Setter<string[]>;
   approvedSpeakers: string[];

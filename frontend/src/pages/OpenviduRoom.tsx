@@ -4,6 +4,7 @@ import { useParams, useLocation, Navigate } from "react-router-dom";
 import {
   LocalVideoTrack,
   RemoteVideoTrack,
+  RemoteAudioTrack,
   RemoteTrackPublication,
   Room,
   RoomEvent,
@@ -14,32 +15,7 @@ import ConferenceRoom from "../components/Openvidu/organisms/ConferenceRoom";
 
 const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
 
-let LIVEKIT_URL =  "wss://i13b109.p.ssafy.io/openvidu/"; // 실제 주소로 바꾸세요
-
-// let APPLICATION_SERVER_URL = "https://i13b109.p.ssafy.io/call/"; // 테스트용 dummy
-// let LIVEKIT_URL = ""; // 실제 주소로 바꾸세요
-// let APPLICATION_SERVER_URL = ""; // 테스트용 dummy
-// configureUrls();
-
-// function configureUrls() {
-//   // If APPLICATION_SERVER_URL is not configured, use default value from OpenVidu Local deployment
-//   if (!APPLICATION_SERVER_URL) {
-//     if (window.location.hostname === "localhost") {
-//       APPLICATION_SERVER_URL = "http://localhost:6080/";
-//     } else {
-//       APPLICATION_SERVER_URL = "https://" + window.location.hostname + ":6443/";
-//     }
-//   }
-
-//   // If LIVEKIT_URL is not configured, use default value from OpenVidu Local deployment
-//   if (!LIVEKIT_URL) {
-//     if (window.location.hostname === "localhost") {
-//       LIVEKIT_URL = "ws://localhost:7880/";
-//     } else {
-//       LIVEKIT_URL = "wss://" + window.location.hostname + ":7443/";
-//     }
-//   }
-// }
+let LIVEKIT_URL = "wss://i13b109.p.ssafy.io/openvidu/";
 
 type JoinPayload = {
   roomId: number;
@@ -53,7 +29,6 @@ type JoinPayload = {
 
 type VoteStatus = "대기중" | "진행중" | "완료";
 type VoteType = "보통결의" | "특별결의";
-
 
 type ApiAgenda = {
   id: number;
@@ -71,8 +46,6 @@ type AgendaUI = {
   status: VoteStatus;
 };
 
-
-
 function OpenViduRoom() {
   const params = useParams<Record<string, string | undefined>>();
   const urlRoomId = params.roomId ?? params.meetingId ?? params.meetingIdNum;
@@ -87,14 +60,17 @@ function OpenViduRoom() {
   }, [location.state]);
 
   const toKoStatus = (s?: string): VoteStatus => {
-  switch ((s ?? "").toLowerCase()) {
-    case "idle":     return "대기중";
-    case "started":  return "진행중";
-    case "ended":    return "완료";
-    default:         return "대기중";
-  }
-};
-
+    switch ((s ?? "").toLowerCase()) {
+      case "idle":
+        return "대기중";
+      case "started":
+        return "진행중";
+      case "ended":
+        return "완료";
+      default:
+        return "대기중";
+    }
+  };
 
   // 2) 가드: join 정보 없거나, URL meetingId와 불일치 → 상세로 리디렉트
   if (!saved || String(saved.roomId) !== String(urlRoomId)) {
@@ -113,6 +89,8 @@ function OpenViduRoom() {
   const [room, setRoom] = useState<Room>();
   const [localTrack, setLocalTrack] = useState<LocalVideoTrack>();
   const [remoteAdminTrack, setRemoteAdminTrack] = useState<RemoteVideoTrack>();
+  const [remoteAdminAudio, setRemoteAdminAudio] = useState<RemoteAudioTrack>();
+
   const [remoteTracks, setRemoteTracks] = useState<
     { trackPublication: RemoteTrackPublication; participantIdentity: string }[]
   >([]);
@@ -122,83 +100,106 @@ function OpenViduRoom() {
   const [agendaData, setAgendaData] = useState<AgendaUI[]>([]);
 
   const fetchAgendasAndStatus = useCallback(async () => {
-  try {
-    // 1) 안건 목록
-    const { data } = await axiosInstance.get<ApiAgenda[]>(
-      `/v1/agenda/meeting/${roomId}`
-    );
+    try {
+      // 1) 안건 목록
+      const { data } = await axiosInstance.get<ApiAgenda[]>(
+        `/v1/agenda/meeting/${roomId}`
+      );
 
-    const base: AgendaUI[] = (Array.isArray(data) ? data : []).map(a => ({
-      id: a.id,
-      title: a.title,
-      description: a.description,
-      voteType: a.type,
-      status: "대기중", // 우선 기본값
-    }));
+      const base: AgendaUI[] = (Array.isArray(data) ? data : []).map((a) => ({
+        id: a.id,
+        title: a.title,
+        description: a.description,
+        voteType: a.type,
+        status: "대기중", // 우선 기본값
+      }));
 
-    if (base.length === 0) {
+      if (base.length === 0) {
+        setAgendaData([]);
+        return;
+      }
+
+      // 2) 각 안건의 현재 상태를 /v1/poll/state/{agendaId} 로 병렬 조회
+      const pairs = await Promise.all(
+        base.map(async (ag) => {
+          try {
+            const { data } = await axiosInstance.get<{ status?: string }>(
+              `/v1/poll/state/${ag.id}`
+            );
+            return [ag.id, toKoStatus(data?.status)] as [number, VoteStatus];
+          } catch {
+            return [ag.id, "대기중"] as [number, VoteStatus];
+          }
+        })
+      );
+
+      const statusMap = Object.fromEntries(pairs) as Record<number, VoteStatus>;
+
+      // 3) 병합
+      setAgendaData(
+        base.map((ag) => ({
+          ...ag,
+          status: statusMap[ag.id] ?? "대기중",
+        }))
+      );
+    } catch (e) {
+      console.error("[OpenViduRoom] 안건/상태 초기화 실패:", e);
       setAgendaData([]);
-      return;
     }
+  }, [roomId]);
 
-    // 2) 각 안건의 현재 상태를 /v1/poll/state/{agendaId} 로 병렬 조회
-    const pairs = await Promise.all(
-      base.map(async (ag) => {
-        try {
-          const { data } = await axiosInstance.get<{ status?: string }>(
-            `/v1/poll/state/${ag.id}`
-          );
-          return [ag.id, toKoStatus(data?.status)] as [number, VoteStatus];
-        } catch {
-          return [ag.id, "대기중"] as [number, VoteStatus];
-        }
-      })
-    );
-
-    const statusMap = Object.fromEntries(pairs) as Record<number, VoteStatus>;
-
-    // 3) 병합
-    setAgendaData(base.map(ag => ({
-      ...ag,
-      status: statusMap[ag.id] ?? "대기중",
-    })));
-  } catch (e) {
-    console.error("[OpenViduRoom] 안건/상태 초기화 실패:", e);
-    setAgendaData([]);
-  }
-}, [roomId]);
-
-useEffect(() => {
-  fetchAgendasAndStatus();
-}, [fetchAgendasAndStatus]);
-
+  useEffect(() => {
+    fetchAgendasAndStatus();
+  }, [fetchAgendasAndStatus]);
 
   // 5) 접속: saved.token으로 자동 연결 + 이벤트 리스너
   useEffect(() => {
     const r = new Room();
     setRoom(r);
-    const onTrackSubscribed = (track: any, publication: RemoteTrackPublication, participant: any) => {
-      // dedupe by trackSid
+    const onTrackSubscribed = (
+      track: any,
+      publication: RemoteTrackPublication,
+      participant: any
+    ) => {
       setRemoteTracks((prev) =>
         prev.some((t) => t.trackPublication.trackSid === publication.trackSid)
           ? prev
-          : [...prev, { trackPublication: publication, participantIdentity: participant.identity }]
+          : [
+              ...prev,
+              {
+                trackPublication: publication,
+                participantIdentity: participant.identity,
+              },
+            ]
       );
       // 참가자 화면에서 관리자 비디오만 별도 바인딩
-
-   
 
       if (track?.kind === "video" && saved.userType === "USER") {
         setRemoteAdminTrack(track as RemoteVideoTrack);
       }
+      // 참가자 화면: 관리자 비디오/오디오 바인딩
+      if (saved.userType === "USER") {
+        if (track?.kind === "video")
+          setRemoteAdminTrack(track as RemoteVideoTrack);
+        if (track?.kind === "audio")
+          setRemoteAdminAudio(track as RemoteAudioTrack);
+      }
     };
 
-    const onTrackUnsubscribed = (_track: any, publication: RemoteTrackPublication, participant: any) => {
+    const onTrackUnsubscribed = (
+      _track: any,
+      publication: RemoteTrackPublication,
+      participant: any
+    ) => {
       setRemoteTracks((prev) =>
         prev.filter((t) => t.trackPublication.trackSid !== publication.trackSid)
       );
       if (_track?.kind === "video" && saved.userType === "USER") {
         setRemoteAdminTrack(undefined);
+      }
+      if (saved.userType === "USER") {
+        if (_track?.kind === "video") setRemoteAdminTrack(undefined);
+        if (_track?.kind === "audio") setRemoteAdminAudio(undefined);
       }
     };
 
@@ -221,6 +222,17 @@ useEffect(() => {
             }
           });
         });
+        r.remoteParticipants.forEach((p) => {
+          p.trackPublications.forEach((pub: RemoteTrackPublication) => {
+            const tr = pub.track;
+            if (saved.userType === "USER" && pub?.kind === "video" && tr) {
+              setRemoteAdminTrack(tr as any);
+            }
+            if (saved.userType === "USER" && pub?.kind === "audio" && tr) {
+              setRemoteAdminAudio(tr as any);
+            }
+          });
+        });
       } catch (e) {
         alert("회의장 접속에 실패했습니다. 다시 시도해 주세요.");
         console.error(e);
@@ -233,7 +245,7 @@ useEffect(() => {
       r.off(RoomEvent.RecordingStatusChanged, setIsRecording);
       r.disconnect();
     };
-  // saved.token/role이 바뀔 일은 거의 없지만, 안전하게 의존성 포함
+    // saved.token/role이 바뀔 일은 거의 없지만, 안전하게 의존성 포함
   }, [saved.livekitToken, role]);
 
   // 6) 로딩
@@ -256,13 +268,14 @@ useEffect(() => {
       setAgendaData={setAgendaData}
       isRecording={isRecording}
       setIsRecording={setIsRecording}
-      roomId = {roomId}
+      roomId={roomId}
     />
   ) : (
     <ConferenceRoom
       room={room}
       participantName={participantName}
       remoteAdminTrack={remoteAdminTrack}
+      adminAudioTrack={remoteAdminAudio}
       speakingRequests={speakingRequests}
       setSpeakingRequests={setSpeakingRequests}
       approvedSpeakers={approvedSpeakers}
@@ -270,7 +283,7 @@ useEffect(() => {
       setRoom={setRoom}
       agendaData={agendaData}
       setAgendaData={setAgendaData}
-      roomId={saved.roomId}   // saved에서 일관되게 사용
+      roomId={saved.roomId} // saved에서 일관되게 사용
       userId={userId}
     />
   );

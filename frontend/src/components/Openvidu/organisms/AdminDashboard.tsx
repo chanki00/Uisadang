@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback } from "react";
 import axios from "axios";
 import {
   createLocalAudioTrack,
@@ -394,16 +394,20 @@ function AdminDashboard({
     activeTab === "전체" ? true : a.status === activeTab
   );
 
-  // 탭별 개수 뱃지
-      const tabCounts = useMemo(() => {
-      const list = (agendaData as AgendaUI[]) || [];
-      return {
-            전체: list.length,
-            대기중: list.filter(a => a.status === "대기중").length,
-            진행중: list.filter(a => a.status === "진행중").length,
-            완료: list.filter(a => a.status === "완료").length,
-          };
-      }, [agendaData]);
+  const remoteAudioPlayers = (remoteTracks ?? [])
+    .filter(
+      (it) =>
+        it?.trackPublication?.kind === "audio" && !!it?.trackPublication?.track
+    )
+    // 승인된 발언자만 재생하려면 아래 주석 해제
+    // .filter((it) => approvedSpeakers.includes(it.participantIdentity))
+    .map((it) => (
+      <AudioComponent
+        key={it.trackPublication.trackSid}
+        track={it.trackPublication.track as any}
+        participantIdentity={it.participantIdentity || "remote"}
+      />
+    ));
 
   return (
     <div className="admin-dashboard">
@@ -414,56 +418,63 @@ function AdminDashboard({
 
       <section className="admin-summary-boxes">
         <div className="admin-summary-item">
-          <span className="stat-icon" aria-hidden>👥</span>
+          <span className="stat-icon" aria-hidden>
+            👥
+          </span>
           <div className="stat-label">전체 참석자</div>
           <div className="stat-value">247명</div>
         </div>
         <div className="admin-summary-item">
-          <span className="stat-icon" aria-hidden>✅</span>
+          <span className="stat-icon" aria-hidden>
+            ✅
+          </span>
           <div className="stat-label">인증 완료</div>
           <div className="stat-value">198명</div>
         </div>
         <div className="admin-summary-item">
-          <span className="stat-icon" aria-hidden>🗣️</span>
+          <span className="stat-icon" aria-hidden>
+            🗣️
+          </span>
           <div className="stat-label">발언 요청</div>
           <div className="stat-value">{speakingRequests.length}건</div>
         </div>
       </section>
 
-
       <main className="admin-main">
         <section className="admin-left">
           <div className="agenda-section">
             <div className="tabRow">
-              <div className="tab-container seg">
-                {(["전체","대기중","진행중","완료"] as const).map((label) => (
-                    <button
-                        key={label}
-                        className={`tab-btn seg-item ${activeTab === label ? "active" : ""}`}
-                        type="button"
-                    >
-                      <span className="tab-label">{label}</span>
-                      <span className="tab-count">{tabCounts[label]}</span>
-                    </button>
+              <div className="tab-container">
+                {["전체", "대기중", "진행중", "완료"].map((label) => (
+                  <button
+                    key={label}
+                    className={`tab-btn ${activeTab === label ? "active" : ""}`}
+                    onClick={() =>
+                      setActiveTab(
+                        label as "전체" | "대기중" | "진행중" | "완료"
+                      )
+                    }
+                  >
+                    {label}
+                  </button>
                 ))}
               </div>
             </div>
 
             <div className="agenda-list">
               {(filteredAgenda as AgendaUI[]).map((ag) => (
-                  <div key={ag.id} className={`agenda-card status-${ag.status}`}>
-                    <AgendaCard
-                        id={ag.id}
-                        title={ag.title}
-                        description={ag.description}
-                        status={ag.status}
-                        voteType={ag.voteType}
-                        quorumStatus={0}
-                        mode="admin"
-                        onStartVote={() => startVote(ag.id)}
-                        onEndVote={() => endVote(ag.id)}
-                    />
-                  </div>
+                <AgendaCard
+                  key={ag.id}
+                  id={ag.id}
+                  title={ag.title}
+                  description={ag.description}
+                  status={ag.status}
+                  voteType={ag.voteType}
+                  quorumStatus={0}
+                  mode="admin"
+                  onStartVote={() => startVote(ag.id)}
+                  onEndVote={() => endVote(ag.id)}
+                />
               ))}
             </div>
           </div>
@@ -474,32 +485,71 @@ function AdminDashboard({
             {/* 대기열 */}
             <div className="admin-subsection">
               <h4>대기열</h4>
-              {requestRows.length === 0 ? (
-                <p>📭 요청 없음</p>
-              ) : (
-                requestRows.map((row) => (
-                  <div
-                    key={row.requestId ?? row.name}
-                    className="admin-request-row"
-                  >
-                    <div className="req-left">
-                      <strong>{row.name}</strong>
-                      <span style={{ marginLeft: 8, opacity: 0.7 }}>
-                        [{row.status}]
-                      </span>
-                    </div>
-                    {/* 대기열 row 내부 */}
-                    <div className="req-actions">
-                      <button className="btn btn-primary" onClick={() => patchStatus(row.requestId!, "승인")}>
-                        승인
-                      </button>
-                      <button className="btn btn-ghost" onClick={() => patchStatus(row.requestId!, "거부")}>
-                        거절
-                      </button>
-                    </div>
 
+              {requestRows.length === 0 ? (
+                <div className="req-empty">
+                  <span className="emoji" aria-hidden>
+                    📭
+                  </span>
+                  <div className="text">
+                    <strong>요청 없음</strong>
+                    <p>발언 요청이 들어오면 이곳에 순서대로 표시됩니다.</p>
                   </div>
-                ))
+                </div>
+              ) : (
+                <div className="req-list">
+                  {requestRows.map((row) => {
+                    const initials = row.name?.substring(0, 2) || "발언";
+                    return (
+                      <div
+                        key={row.requestId ?? row.name}
+                        className="req-card"
+                        data-status={row.status}
+                      >
+                        <div className="req-avatar" aria-hidden>
+                          {initials}
+                        </div>
+
+                        <div className="req-main">
+                          <div className="req-topline">
+                            <strong className="req-name">{row.name}</strong>
+                            <span
+                              className={`pill ${
+                                row.status === "대기"
+                                  ? "waiting"
+                                  : row.status === "승인"
+                                  ? "approved"
+                                  : row.status === "거부"
+                                  ? "rejected"
+                                  : ""
+                              }`}
+                            >
+                              {row.status}
+                            </span>
+                          </div>
+                          <div className="req-subline">
+                            <span className="req-meta">발언 요청</span>
+                          </div>
+                        </div>
+
+                        <div className="req-actions">
+                          <button
+                            className="btn btn-primary btn-approve"
+                            onClick={() => patchStatus(row.requestId!, "승인")}
+                          >
+                            ✅ 승인
+                          </button>
+                          <button
+                            className="btn btn-ghost btn-reject"
+                            onClick={() => patchStatus(row.requestId!, "거부")}
+                          >
+                            ✖️ 거절
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               )}
             </div>
 
@@ -524,11 +574,13 @@ function AdminDashboard({
                     </div>
                     {/* 현재 발언자 row 내부 */}
                     <div className="req-actions">
-                      <button className="btn btn-danger" onClick={() => patchStatus(row.requestId!, "종료")}>
+                      <button
+                        className="btn btn-danger"
+                        onClick={() => patchStatus(row.requestId!, "종료")}
+                      >
                         발언 종료
                       </button>
                     </div>
-
                   </div>
                 ))
               )}
@@ -539,11 +591,27 @@ function AdminDashboard({
           {speakingRequests.length > 0 && (
             <div className="admin-section">
               <h4>대기열(이름기반)</h4>
-              <ul className="admin-wait-list">
-                {speakingRequests.map((n, i) => (
-                  <li key={i}>{n}</li>
-                ))}
-              </ul>
+              <div className="queue-stack" role="list">
+                {speakingRequests.map((n, i) => {
+                  const initials = n?.trim().slice(0, 2) || "대기";
+                  return (
+                    <div
+                      key={i}
+                      className="queue-card"
+                      style={{ ["--i" as any]: i } as React.CSSProperties}
+                      role="listitem"
+                    >
+                      <div className="queue-avatar" aria-hidden>
+                        {initials}
+                      </div>
+                      <div className="queue-body">
+                        <div className="queue-name">{n}</div>
+                        <div className="queue-meta">발언 대기</div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           )}
 
@@ -590,20 +658,23 @@ function AdminDashboard({
               {isStreaming ? "🟢 실시간 스트리밍 ON" : "🔴 스트리밍 OFF"}
             </div>
             {isStreaming ? (
-                <button className="admin-end-stream-btn" onClick={stopStreaming}>
-                  스트리밍 종료
-                </button>
+              <button className="admin-end-stream-btn" onClick={stopStreaming}>
+                스트리밍 종료
+              </button>
             ) : (
-                <button className="admin-start-stream-btn" onClick={startStreaming}>
-                  스트리밍 시작
-                </button>
+              <button
+                className="admin-start-stream-btn"
+                onClick={startStreaming}
+              >
+                스트리밍 시작
+              </button>
             )}
-
           </div>
-
           <section className="admin-section">
             {/* <AttendanceWidget meetingId={roomId} /> */}
           </section>
+          {/* ✅ 원격 오디오 플레이어: DOM에 붙어야 소리가 납니다 */}
+          <div style={{ display: "none" }}>{remoteAudioPlayers}</div>
         </aside>
       </main>
     </div>

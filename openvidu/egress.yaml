@@ -1,5 +1,23 @@
-# LiveKit Egress config
-
+redis:
+    address: redis:6379
+    username: ""
+    password: redispassword
+    db: 0
+    use_tls: false
+api_key: devkey
+api_secret: devkey_secret_6f2d1a7e2e49b8104f6b2c1a
+ws_url: ws://caddy-proxy:7880
+rtmp_port: 1935
+whip_port: 8085
+http_relay_port: 9090
+health_port: 9091
+logging:
+    json: false
+    level: ""
+development: false
+rtc_config:
+    udp_port: 7895
+ubuntu@ip-172-26-4-198:~/S13P11B109/openvidu$ cat egress.yaml
 redis:
   address: redis:6379
   username: ""
@@ -8,8 +26,8 @@ redis:
   use_tls: false
 
 api_key: devkey
-api_secret: secret
-ws_url: ws://openvidu:7880
+api_secret: devkey_secret_6f2d1a7e2e49b8104f6b2c1a
+ws_url: ws://caddy-proxy:7880
 health_port: 9091
 
 # Webhook: Egress 이벤트를 HTTPS 도메인으로 전송 → Nginx가 8080 백엔드로 프록시
@@ -31,12 +49,12 @@ backup:
 # 기본 스토리지 (AWS S3)
 storage:
   s3:
-    access_key: <S3_ACCESS_KEY> # 새로 발급한 키
-    secret: <S3_SECRET_KEY> # 새로 발급한 시크릿
+    access_key: AWS_ACCESS_KEY_ID_REDACTED
+    secret: AWS_SECRET_ACCESS_KEY_REDACTED
     region: ap-southeast-2
     endpoint: https://s3.ap-southeast-2.amazonaws.com
     bucket: uisadangservice
-    force_path_style: false # AWS는 false 권장
+    force_path_style: false                  # AWS는 false 권장
 
 # CPU cost 튜닝
 cpu_cost:

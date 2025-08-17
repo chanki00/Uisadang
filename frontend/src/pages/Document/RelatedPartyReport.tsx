@@ -1,11 +1,11 @@
 // src/pages/Document/RelatedPartyReport.tsx
-import React, { useEffect, useMemo, useState } from 'react';
+import React, {useEffect, useMemo, useState} from 'react';
 import Papa from 'papaparse';
 import '../../styles/ShareholderRegister.css'; // 업로드 공용 스타일 재사용
-import { useAuth } from '../../contexts/AuthContext';
+import {useAuth} from '../../contexts/AuthContext';
 import axiosInstance from '../../hooks/axiosInstance';
-import { useAgendaList } from '../../hooks/useAgendaList';
-import { useLocation, useNavigate } from 'react-router-dom';
+import {useAgendaList} from '../../hooks/useAgendaList';
+import {useLocation, useNavigate} from 'react-router-dom';
 
 /** /v1/file/upload 응답 (filePath/filepath 혼용 대비) */
 type UploadResp = { fileName: string; filePath?: string; filepath?: string };
@@ -34,9 +34,9 @@ type MeetingLite = { id: number; title: string; hostId?: number };
 
 const RelatedPartyReport: React.FC = () => {
     const navigate = useNavigate();
-    const { user } = useAuth();
+    const {user} = useAuth();
     const location = useLocation();
-    const { meetingId: prefMeetingId, meetingTitle: prefMeetingTitle } =
+    const {meetingId: prefMeetingId, meetingTitle: prefMeetingTitle} =
         (location.state || {}) as { meetingId?: number; meetingTitle?: string };
 
     // ─────────────────────────────────────────────
@@ -49,7 +49,7 @@ const RelatedPartyReport: React.FC = () => {
     const [selectedMeetingId, setSelectedMeetingId] = useState<number | null>(null);
 
     // meeting 선택되면 해당 meeting의 agenda 목록 조회
-    const { agendas = [] } = useAgendaList(selectedMeetingId ?? 0);
+    const {agendas = []} = useAgendaList(selectedMeetingId ?? 0);
     const [selectedAgendaId, setSelectedAgendaId] = useState<number | null>(null);
 
     // 증빙 파일(related-file 용)
@@ -113,16 +113,16 @@ const RelatedPartyReport: React.FC = () => {
     const uploadFile = async (f: File): Promise<{ fileName: string; filePath: string }> => {
         const fd = new FormData();
         fd.append('file', f);
-        const { data } = await axiosInstance.post<UploadResp>('/v1/file/upload', fd);
+        const {data} = await axiosInstance.post<UploadResp>('/v1/file/upload', fd);
         const filePath = data.filePath ?? data.filepath; // 혼용 대응
         if (!filePath) throw new Error('Upload response missing filePath/filepath');
-        return { fileName: data.fileName, filePath };
+        return {fileName: data.fileName, filePath};
     };
 
     // 백엔드 스펙이 카멜케이스이므로 그대로 전송
     const createRelatedFile = async (req: RelatedFileCreateReq) => {
-        const { data } = await axiosInstance.post('/v1/related-file', req, {
-            headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+        const {data} = await axiosInstance.post('/v1/related-file', req, {
+            headers: {'Content-Type': 'application/json; charset=UTF-8'},
         });
         return data;
     };
@@ -140,7 +140,7 @@ const RelatedPartyReport: React.FC = () => {
             totalStocks: newTotal,
         };
         await axiosInstance.put(`/v1/agenda/${agendaId}`, body, {
-            headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+            headers: {'Content-Type': 'application/json; charset=UTF-8'},
         });
     };
 
@@ -151,7 +151,7 @@ const RelatedPartyReport: React.FC = () => {
         Papa.parse(file, {
             header: false,            // 헤더 없어도 동작하도록 false
             skipEmptyLines: true,
-            complete: ({ data }) => {
+            complete: ({data}) => {
                 // data: any[][] 형식 (각 행은 배열)
                 const rows = (data as any[])
                     .map((row) => {
@@ -224,7 +224,7 @@ const RelatedPartyReport: React.FC = () => {
         setSubmitting(true);
         try {
             // 1) 증빙 파일 1회 업로드
-            const { fileName, filePath } = await uploadFile(evidenceFile);
+            const {fileName, filePath} = await uploadFile(evidenceFile);
 
             // 2) CSV 각 행을 /v1/related-file 로 생성 (주주번호, 사유, 파일정보 포함)
             for (const row of csvRows) {
@@ -241,19 +241,32 @@ const RelatedPartyReport: React.FC = () => {
             // 3) 현재 안건 totalStocks - 차감합계 → 업데이트
             await updateAgendaTotalStocks(selectedAgendaId, remainingTotal);
 
+            // ✅ 1차 알림: 등록 완료
             alert(
-                `등록 완료! (차감합계: ${minusTotal.toLocaleString()} → 업데이트된 totalStocks: ${remainingTotal.toLocaleString()})`
+                `제출 완료되었습니다`
             );
-            navigate(`/schedule/detail/${selectedMeetingId}`, {
-                state: {
-                    from: 'related-party-report',
-                    agendaId: selectedAgendaId,
-                    updatedTotalStocks: remainingTotal,
-                },
-            });
-            setEvidenceFile(null);
-            setCsvFile(null);
-            setCsvRows([]);
+
+            // ✅ 2차 확인: 추가 신고 여부
+            const more = window.confirm(
+                '추가로 신고 할 이해관계자 서류가 남아있습니까?'
+            );
+
+            if (more) {
+                // 현재 페이지 새로고침 (react-router v6)
+                navigate(0);
+                // 또는 필요시: window.location.reload();
+            } else {
+                // 상세 페이지로 이동
+                navigate(`/schedule/detail/${selectedMeetingId}`, {
+                    state: {
+                        from: 'related-party-report',
+                        agendaId: selectedAgendaId,
+                        updatedTotalStocks: remainingTotal,
+                    },
+                });
+            }
+
+
         } catch (err: any) {
             alert(`등록/업데이트 중 오류가 발생했습니다.\n${err?.response?.data?.message ?? err.message}`);
         } finally {
@@ -267,8 +280,8 @@ const RelatedPartyReport: React.FC = () => {
 
             <div className="info-box">
                 <p>
-                    이해관계자 <b>CSV</b>를 업로드하면, 선택한 안건의 현재 <code>totalStocks</code>에서
-                    CSV의 <b>차감 합계</b>를 빼서 <b>업데이트</b>합니다.
+                    이해관계자 <b>csv</b>를 업로드하면 선택한 안건의 현재 총괄주식수 에서
+                    csv의 <b>차감 합계</b>를 빼서 <b>업데이트</b>합니다.
                 </p>
             </div>
 
@@ -291,14 +304,14 @@ const RelatedPartyReport: React.FC = () => {
                                 }
                                 const results = Object.entries(meetingMap)
                                     .filter(([_, title]) => title?.includes(v))
-                                    .map(([id, title]) => ({ id: Number(id), title }));
+                                    .map(([id, title]) => ({id: Number(id), title}));
                                 setFilteredMeetings(results.slice(0, 8));
                             }}
                             onFocus={() => {
                                 if (searchTerm.trim()) {
                                     const results = Object.entries(meetingMap)
                                         .filter(([_, title]) => title?.includes(searchTerm))
-                                        .map(([id, title]) => ({ id: Number(id), title }));
+                                        .map(([id, title]) => ({id: Number(id), title}));
                                     setFilteredMeetings(results.slice(0, 8));
                                 }
                             }}
@@ -356,13 +369,15 @@ const RelatedPartyReport: React.FC = () => {
                         onClick={() => document.getElementById('related-csv')?.click()}
                     >
                         <p className="upload-text">
-                            CSV 드래그/클릭 (열 순서: <b>주주명</b>, <b>주식종류</b>, <b>주식수(차감)</b>, <b>주주번호</b>)
+                            파일을 드래그하거나 클릭하여 업로드
+                            <br/>
+                            <small>.csv 파일만 업로드를 할 수 있습니다</small>
                         </p>
                         <input
                             id="related-csv"
                             type="file"
                             accept=".csv"
-                            style={{ display: 'none' }}
+                            style={{display: 'none'}}
                             onChange={onPickCsv}
                         />
                     </div>
@@ -387,11 +402,13 @@ const RelatedPartyReport: React.FC = () => {
                         }}
                         onClick={() => document.getElementById('related-file-input')?.click()}
                     >
-                        <p className="upload-text">파일 드래그/클릭</p>
+                        <p className="upload-text">
+                            파일을 드래그하거나 클릭하여 업로드
+                        </p>
                         <input
                             id="related-file-input"
                             type="file"
-                            style={{ display: 'none' }}
+                            style={{display: 'none'}}
                             onChange={(e) => setEvidenceFile(e.target.files?.[0] || null)}
                         />
                     </div>
@@ -437,7 +454,7 @@ const RelatedPartyReport: React.FC = () => {
 
                 <div className="form-row">
                     <button type="submit" className="submit-button" disabled={submitting}>
-                        {submitting ? '처리 중...' : '신고 등록 & totalStocks 업데이트'}
+                        {submitting ? '처리 중...' : '신고 등록 & 총괄주식수 업데이트'}
                     </button>
                 </div>
             </form>
