@@ -371,7 +371,7 @@ const RelatedPartyReport: React.FC = () => {
                         <p className="upload-text">
                             파일을 드래그하거나 클릭하여 업로드
                             <br/>
-                            <small>.csv 파일만 업로드 가능</small>
+                            <small>.csv 파일만 업로드를 할 수 있습니다</small>
                         </p>
                         <input
                             id="related-csv"
