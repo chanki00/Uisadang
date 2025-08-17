@@ -66,7 +66,6 @@ server {
     listen 80;
     server_name i13b109.p.ssafy.io;
 
-    # HTTP 접속시 HTTPS로 리다이렉트
     return 301 https://$host$request_uri;
 }
 
@@ -79,7 +78,6 @@ server {
     include /etc/letsencrypt/options-ssl-nginx.conf;
     ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
 
-    # 프론트엔드 정적 파일 직접 서빙
 
     location / {
         root /var/www/html;
@@ -87,7 +85,6 @@ server {
         try_files $uri $uri/ /index.html;
     }
 
-    # 파일 업로드
     location /uploads/ {
         alias /home/ubuntu/uploads/;
         autoindex on;
@@ -97,7 +94,6 @@ server {
         }
     }
 
-    # 백엔드 API 프록시
     location /api/ {
         proxy_pass http://localhost:8080/;
         rewrite ^/api(/.*)$ $1 break;
@@ -110,7 +106,6 @@ server {
 
     }
 
-    # Jenkins 프록시
     location /jenkins/ {
         proxy_pass http://localhost:8081/jenkins/;
         proxy_http_version 1.1;
@@ -121,7 +116,6 @@ server {
     }
 
 
-    # MinIO
     location /minio-console/ {
         rewrite ^/minio-console(/.*)$ $1 break;
         proxy_pass http://172.28.0.6:9001/;
@@ -130,7 +124,6 @@ server {
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     }
-    # Dashboard
     location /dashboard/ {
         proxy_pass http://172.28.0.7:5000/;
         proxy_http_version 1.1;
@@ -139,7 +132,6 @@ server {
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     }
 
-    # OpenVidu API (REST + WebSocket)
     location /rtc {
         proxy_pass http://127.0.0.1:7880;
         proxy_http_version 1.1;
@@ -162,7 +154,6 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 
-    # OpenVidu Call Web 앱
     location /call/ {
         proxy_pass http://172.28.0.12:6080/;
         proxy_http_version 1.1;
@@ -175,7 +166,6 @@ server {
         try_files $uri $uri/ /index.html;
     }
 
-    # Swagger UI 접근
     location /swagger-ui/ {
         proxy_pass http://localhost:8080/swagger-ui/;
         proxy_set_header Host $host;
@@ -186,7 +176,6 @@ server {
         proxy_set_header Host $host;
     }
 
-        # Recording UI (샘플 페이지: index.html / recordings.html)
     location /recordings-ui/ {
         proxy_pass http://127.0.0.1:6081/;
         proxy_http_version 1.1;
@@ -197,7 +186,6 @@ server {
         try_files $uri $uri/ /index.html;
     }
 
-    # Recording API (녹화 시작/중지/목록/스트리밍/삭제)
     location /recordings/ {
         proxy_pass http://127.0.0.1:6081/recordings/;
         proxy_http_version 1.1;
@@ -206,23 +194,19 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
 
-        # MP4 바이트 범위 스트리밍을 위해 필요
         proxy_set_header Range $http_range;
         proxy_set_header If-Range $http_if_range;
     }
 
-        # LiveKit / Egress Webhook (HTTPS로 수신 → 백엔드에 전달)
     location = /livekit/webhook {
         proxy_pass http://localhost:8080/livekit/webhook;
         proxy_http_version 1.1;
 
-        # 권장: 헤더/원격IP/프로토콜 전달
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
 
-        # egress가 느린 네트워크일 때 대비(타임아웃 완화)
         proxy_read_timeout 30s;
         proxy_send_timeout 30s;
 
@@ -241,7 +225,6 @@ echo "[🔍] 현재 Jenkins 작업 디렉토리 확인"
 pwd
 ls -al
 
-# EC2 원격 경로
 REMOTE_HOST="ubuntu@i13b109.p.ssafy.io"
 REMOTE_WEB_PATH="/var/www/html"
 
@@ -251,27 +234,20 @@ CONTAINER_HTML_PATH="/usr/share/nginx/html"
 FRONT_IMAGE="deploy-frontend"
 BACK_IMAGE="deploy-backend"
 
-echo "============================================================="
 echo "로컬 컨테이너 먼저 정리"
-echo "============================================================="
 
-# 해당 이미지 기반 컨테이너 제거
 echo "컨테이너 정지 및 삭제"
 docker stop backend || true
 docker rm backend || true
 docker stop frontend || true
 docker rm frontend || true
 
-echo "============================================================="
 echo "기존 이미지 제거 시작"
-echo "============================================================="
 
 docker rmi $FRONT_IMAGE || true
 docker rmi $BACK_IMAGE || true
 
-echo "============================================================="
 echo "EC2로 docker-compose 재배포 시작"
-echo "============================================================="
 
 echo "최신 이미지로 프론트+백엔드 컨테이너 재구동"
 docker compose build --no-cache frontend backend
@@ -281,31 +257,20 @@ docker network connect s13p11b109_default backend
 
 
 
-
-echo "============================================================="
 echo "Jenkins 워크스페이스 디렉토리 준비"
-echo "============================================================="
 mkdir -p $JENKINS_BUILD_OUTPUT
 rm -rf $JENKINS_BUILD_OUTPUT/*
 
-echo "============================================================="
 echo "프론트 컨테이너에서 정적 파일 추출 중..."
-echo "============================================================="
 docker cp "frontend:$CONTAINER_HTML_PATH/." "$JENKINS_BUILD_OUTPUT/"
 
-echo "============================================================="
 echo "EC2 기존 정적 파일 삭제 중..."
-echo "============================================================="
 ssh -o StrictHostKeyChecking=no $REMOTE_HOST "sudo rm -rf $REMOTE_WEB_PATH/*"
 
-echo "============================================================="
 echo "Jenkins → EC2 정적 파일 전송"
-echo "============================================================="
 scp -r -o StrictHostKeyChecking=no $JENKINS_BUILD_OUTPUT/* $REMOTE_HOST:/home/ubuntu/dist
 
-echo "============================================================="
 echo " EC2 내부에서 파일 이동"
-echo "============================================================="
 ssh -o StrictHostKeyChecking=no $REMOTE_HOST << EOF
   sudo rm -rf $REMOTE_WEB_PATH/*
   sudo mv /home/ubuntu/dist/* $REMOTE_WEB_PATH/
