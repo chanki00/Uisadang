@@ -206,9 +206,86 @@
 .btn-danger:hover { filter: brightness(.95); }
 
 /* Full-width buttons for stream controls */
-.admin-start-stream-btn, .admin-end-stream-btn { composes: btn from global; width: 100%; }
-.admin-start-stream-btn { composes: btn-primary from global; }
-.admin-end-stream-btn { composes: btn-danger from global; }
+/* Full-width stream CTA buttons — polished */
+.admin-start-stream-btn,
+.admin-end-stream-btn {
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  padding: 0 .9rem;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-weight: 800;
+  letter-spacing: .02em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  cursor: pointer;
+  transition: transform .04s ease, box-shadow .18s ease, filter .15s ease, background .15s ease;
+}
+
+/* ▶ 시작 */
+.admin-start-stream-btn {
+  color: #fff;
+  background: linear-gradient(180deg, var(--primary,#2563eb) 0%, var(--primary-600,#1d4ed8) 100%);
+  border-color: rgba(37,99,235,.9);
+  box-shadow: 0 8px 18px rgba(37,99,235,.28);
+  animation: streamPulse 2.4s ease-in-out infinite;
+}
+.admin-start-stream-btn::before {
+  content: "▶";
+  font-size: .95rem;
+  transform: translateY(1px);
+}
+.admin-start-stream-btn:hover {
+  filter: brightness(1.03);
+  box-shadow: 0 12px 24px rgba(37,99,235,.34);
+}
+.admin-start-stream-btn:active { transform: translateY(1px); }
+
+/* ⏹ 종료 */
+.admin-end-stream-btn {
+  color: #fff;
+  background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+  border-color: rgba(239,68,68,.9);
+  box-shadow: 0 8px 18px rgba(239,68,68,.25);
+}
+.admin-end-stream-btn::before {
+  content: "⏹";
+  font-size: .95rem;
+  transform: translateY(1px);
+}
+.admin-end-stream-btn:hover {
+  filter: brightness(1.03);
+  box-shadow: 0 12px 24px rgba(239,68,68,.30);
+}
+.admin-end-stream-btn:active { transform: translateY(1px); }
+
+/* 접근성 포커스 링 */
+.admin-start-stream-btn:focus-visible,
+.admin-end-stream-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(37,99,235,.18), 0 8px 20px rgba(15,23,42,.18);
+}
+.admin-end-stream-btn:focus-visible {
+  box-shadow: 0 0 0 4px rgba(239,68,68,.18), 0 8px 20px rgba(15,23,42,.18);
+}
+
+/* 비활성 상태 */
+.admin-start-stream-btn:disabled,
+.admin-end-stream-btn:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+  animation: none;
+}
+
+/* 미세한 숨쉬기 효과(시작 버튼만) */
+@keyframes streamPulse {
+  0%,100% { box-shadow: 0 8px 18px rgba(37,99,235,.28); }
+  50%     { box-shadow: 0 12px 28px rgba(37,99,235,.42); }
+}
+
 
 .admin-shareholder-list { list-style: none; padding-left: 0; margin-top: .5rem; }
 .admin-shareholder-list li { padding: .3rem 0; border-bottom: 1px solid #eee; font-size: .95rem; }
@@ -284,6 +361,77 @@
 }
 .req-card[data-status="승인"]::before  { background:#16a34a; }
 .req-card[data-status="거부"]::before  { background:#b91c1c; }
+
+/* ===== Name-based queue: stacked cards ===== */
+.queue-stack {
+  --peek: 18px;              /* 아래에서 살짝 보이게 할 높이 */
+  --card-h: 60px;            /* 카드 높이(텍스트 길면 커질 수 있음) */
+  display: flex;
+  flex-direction: column;
+  padding: .25rem;
+}
+
+/* 카드 하나 */
+.queue-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 42px 1fr;
+  align-items: center;
+  gap: .75rem;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: .65rem .8rem;
+  height: var(--card-h);
+  transition: transform .12s ease, box-shadow .15s ease, border-color .15s ease;
+  z-index: calc(100 - var(--i)); /* 위에 있는 카드가 항상 앞에 오도록 */
+}
+
+/* 2번째 카드부터는 '아래에서' 조금씩 보이도록 겹치기 */
+.queue-card + .queue-card {
+  margin-top: calc(-1 * var(--peek));
+}
+
+/* 호버/포커스 시 살짝 띄우기 (앞으로 올라오게) */
+.queue-card:hover,
+.queue-card:focus-within {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(15,23,42,.12);
+  border-color: #dbe3f3;
+  z-index: 200;
+}
+
+.queue-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  color: #fff;
+  background: linear-gradient(135deg, #5965f3, #7aa8ff);
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.25);
+}
+
+.queue-body { min-width: 0; }
+.queue-name {
+  font-weight: 700;
+  font-size: .98rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.queue-meta {
+  margin-top: .15rem;
+  font-size: .82rem;
+  color: var(--muted);
+}
+
+/* 길게 많아질 때 카드가 너무 겹치면 peek만 살짝 줄여도 됨 */
+/* .queue-stack { --peek: 14px; } */
+
 
 
 /* Responsive */

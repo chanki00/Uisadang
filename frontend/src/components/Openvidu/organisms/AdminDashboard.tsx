@@ -564,13 +564,30 @@ function AdminDashboard({
                     {speakingRequests.length > 0 && (
                         <div className="admin-section">
                             <h4>대기열(이름기반)</h4>
-                            <ul className="admin-wait-list">
-                                {speakingRequests.map((n, i) => (
-                                    <li key={i}>{n}</li>
-                                ))}
-                            </ul>
+                            <div className="queue-stack" role="list">
+                                {speakingRequests.map((n, i) => {
+                                    const initials = n?.trim().slice(0, 2) || "대기";
+                                    return (
+                                        <div
+                                            key={i}
+                                            className="queue-card"
+                                            style={{ ["--i" as any]: i } as React.CSSProperties}
+                                            role="listitem"
+                                        >
+                                            <div className="queue-avatar" aria-hidden>
+                                                {initials}
+                                            </div>
+                                            <div className="queue-body">
+                                                <div className="queue-name">{n}</div>
+                                                <div className="queue-meta">발언 대기</div>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
                         </div>
                     )}
+
 
                     {approvedSpeakers.length > 0 && (
                         <div className="admin-section">
