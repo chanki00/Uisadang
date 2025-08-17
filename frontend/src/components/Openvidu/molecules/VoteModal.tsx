@@ -96,12 +96,12 @@ const VoteModal: React.FC<VoteModalProps> = ({
                 console.log("링크", import.meta.env.VITE_BACKEND_BASE_URL);
                 setSubmitting(true);
                 // ✅ 서버로 투표 POST (Redis/Postgres 반영은 서버가 처리)
-                await axiosInstance.post('/v1/poll/vote', {
-                    meetingId,
-                    agendaId,
-                    memberId,
-                    votes: vote, // 맵 구조 -> { "찬성": number, "반대": number, "기권": number }
-                });
+                // await axiosInstance.post('/v1/poll/vote', {
+                //     meetingId,
+                //     agendaId,
+                //     memberId,
+                //     votes: vote, // 맵 구조 -> { "찬성": number, "반대": number, "기권": number }
+                // });
 
                 onSubmit(vote);   // 기존 동작 유지
                 onClose();        // 필요 시 닫기
@@ -126,12 +126,12 @@ const VoteModal: React.FC<VoteModalProps> = ({
 
             try {
                 setSubmitting(true);
-                await axiosInstance.post('/v1/poll/vote', {
-                    meetingId,
-                    agendaId,
-                    memberId,
-                    votes: manualVotes,
-                });
+                // await axiosInstance.post('/v1/poll/vote', {
+                //     meetingId,
+                //     agendaId,
+                //     memberId,
+                //     votes: manualVotes,
+                // });
 
                 onSubmit(manualVotes);
                 onClose();
