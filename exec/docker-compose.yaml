@@ -1,0 +1,79 @@
+services:
+  frontend:
+    image: deploy-frontend
+    container_name: frontend
+
+    build:
+      context: ./frontend
+    ports:
+      - "3000:80"
+    env_file:
+      - .env
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    image: deploy-backend
+    container_name: backend
+
+    ports:
+      - "8080:8080"
+
+    env_file:
+      - .env
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      - SPRING_DATASOURCE_USERNAME=uisadang
+      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD}
+      - SPRING_DATA_MONGODB_URI=${MONGO_URI}
+      - JWT_SECRET=${JWT_SECRET}
+      - VITE_BACKEND_BASE_URL=${VITE_BACKEND_BASE_URL}
+      - VITE_FRONTEND_BASE_URL=${VITE_FRONTEND_BASE_URL}
+      - KAKAO_CLIENT_ID=${KAKAO_CLIENT_ID}
+      - NAVER_CLIENT_ID=${NAVER_CLIENT_ID}
+      - NAVER_SECRET=${NAVER_SECRET}
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
+      - GOOGLE_SECRET=${GOOGLE_SECRET}
+      - SPRING_DATA_REDIS_HOST=redis
+      - SPRING_DATA_REDIS_PORT=6379
+      - SPRING_DATA_REDIS_PASSWORD=${REDIS_PASSWORD}
+
+    restart: unless-stopped
+    
+
+  postgres:
+    image: postgres:15
+    ports:
+      #- "127.0.0.1:5432:5432"
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+      #- POSTGRES_URL=jdbc:postgresql://postgres:5432/mydb  # ← 컨테이너 내부용
+
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  jenkins:
+    image: jenkins/jenkins:lts
+    user: root
+    ports:
+      - "8081:8080"
+    volumes:
+      - jenkins-data:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /usr/bin/docker:/usr/bin/docker
+      - /usr/local/bin/docker-compose:/usr/local/bin/docker-compose
+
+    environment:
+      - JENKINS_OPTS=--prefix=/jenkins
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  mongo-data:
+  jenkins-data:

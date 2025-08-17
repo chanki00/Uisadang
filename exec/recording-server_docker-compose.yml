@@ -1,0 +1,21 @@
+version: "3.8"
+
+services:
+  recording-app:
+    build:
+      context: ./app
+    container_name: recording-app
+    env_file:
+      - ./.env
+    networks:
+      openvidu-community:
+        ipv4_address: 172.31.0.15   # 비어있는 IP로 지정 (겹치면 다른 .16 등으로 바꿔)
+    restart: unless-stopped
+    # 외부 포트는 Nginx가 프록시하므로 굳이 열 필요 없음 (디버그용으로만)
+    # ports:
+    #   - "6081:6081"
+
+networks:
+  openvidu-community:
+    external: true
+    name: openvidu-community
