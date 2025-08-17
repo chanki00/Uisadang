@@ -25,10 +25,11 @@ public class ParticipantStatusController {
      */
     @PostMapping
     public ResponseEntity<ParticipantCountDto> getMeetingStatus(@RequestBody MeetingStatusRequestDto requestDto) {
-        // DTO에서 roomName을 추출하여 서비스 호출
+        if (requestDto == null || requestDto.getRoomName() == null) {
+            return ResponseEntity.badRequest().build();
+        }
         ParticipantCountDto participantCounts = webhookLogService.getParticipantCounts(requestDto.getRoomName());
 
-        // 계산된 결과를 ResponseEntity에 담아 반환
         return ResponseEntity.ok(participantCounts);
     }
 }

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import axios from "axios";
 import {
   createLocalAudioTrack,
@@ -62,6 +62,12 @@ type Props = AdminDashboardProps & {
   meetingMeta: MeetingMeta | null;
 };
 
+type ParticipantStatus = {
+  totalParticipantCount: number;
+  authenticatedParticipantCount: number;
+  unauthenticatedParticipantCount: number;
+};
+
 function AdminDashboard({
                           room,
                           participantName,
@@ -93,6 +99,56 @@ function AdminDashboard({
     반대: number;
     기권: number;
   } | null>(null);
+
+  const [pStatus, setPStatus] = useState<ParticipantStatus>({
+    totalParticipantCount: 0,
+    authenticatedParticipantCount: 0,
+    unauthenticatedParticipantCount: 0,
+  });
+
+  const computedRoomName = useMemo(() => {
+    // 우선순위: 라이브킷 room.name → "제목_id"
+    if (room?.name) return room.name;
+    const title = (meetingMeta?.title ?? "").trim();
+    const idStr = String(meetingMeta?.id ?? "").trim();
+    if (!title || !idStr) return ""; // 준비 안 되었을 때
+    return `${title}_${idStr}`;
+  }, [room?.name, meetingMeta?.title, meetingMeta?.id]);
+
+  // 참석자 상태 조회 함수
+  const fetchParticipantStatus = useCallback(async () => {
+    if (!computedRoomName) return;
+    try {
+      const { data } = await axiosInstance.post<ParticipantStatus>(
+          `/v1/participant-status`,
+          { roomName: computedRoomName }
+      );
+      // 방어적 파싱
+      setPStatus({
+        totalParticipantCount: Number(data?.totalParticipantCount ?? 0),
+        authenticatedParticipantCount: Number(data?.authenticatedParticipantCount ?? 0),
+        unauthenticatedParticipantCount: Number(data?.unauthenticatedParticipantCount ?? 0),
+      });
+    } catch {
+      // 실패 시 0으로 유지 (원하면 토스트/로그 추가)
+    }
+  }, [computedRoomName]);
+
+  // 참가자 수: 최초 1회 호출 + 10초 주기 갱신
+  useEffect(() => {
+    if (!computedRoomName) return;
+
+    let timer: number | undefined;
+
+    (async () => {
+      await fetchParticipantStatus();                   // 최초 로드
+      timer = window.setInterval(fetchParticipantStatus, 10_000); // 10초 폴링
+    })();
+
+    return () => {
+      if (timer) window.clearInterval(timer);           // 클린업
+    };
+  }, [computedRoomName, fetchParticipantStatus]);
 
   // 실시간 스냅샷 구독 (meetingMeta.id 준비되면 자동 연결)
   const { agendaData: liveData, connectionStatus } = useUnifiedMeetingSSE(
@@ -521,12 +577,12 @@ function AdminDashboard({
           <div className="admin-summary-item">
             전체 참석자
             <br />
-            <strong>247명</strong>
+            <strong>{pStatus.totalParticipantCount}명</strong>
           </div>
           <div className="admin-summary-item">
             인증 완료
             <br />
-            <strong>198명</strong>
+            <strong>{pStatus.authenticatedParticipantCount}명</strong>
           </div>
           <div className="admin-summary-item">
             발언 요청

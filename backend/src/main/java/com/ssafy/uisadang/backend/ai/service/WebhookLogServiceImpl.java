@@ -125,40 +125,52 @@ public class WebhookLogServiceImpl implements WebhookLogService {
     // --- 새로운 메서드 구현 ---
     @Override
     public ParticipantCountDto getParticipantCounts(String roomName) {
-        // 1. Aggregation 파이프라인 정의 (검증된 네이티브 쿼리와 동일한 로직)
+        // 1. $regexMatch 표현식을 직접 생성하여 Spring Data의 자동 변환 오류를 우회합니다.
+        // 이 방식은 Java 코드에서 의도한 대로 MongoDB의 $regexMatch 연산자를 사용하도록 강제합니다.
+        AggregationExpression regexMatchExpression = context -> new org.bson.Document(
+                "$regexMatch",
+                new org.bson.Document("input", "$_id")
+                        .append("regex", "\\(admin|\\(user") // 인증된 사용자를 식별하기 위한 정규식
+        );
 
-        System.out.println(roomName);
+        // 2. Aggregation 파이프라인 정의
         Aggregation aggregation = newAggregation(
-                // 1-1. 특정 roomName을 가진 문서만 필터링
+                // 2-1. 특정 roomName을 가진 문서만 필터링
                 match(Criteria.where("roomName").is(roomName)),
 
-                // 1-2. participants 배열을 개별 문서로 분리
+                // 2-2. participants 배열을 개별 문서로 분리
                 unwind("participants"),
 
-                // 1-3. participant의 identity로 그룹화하여 유니크한 identity만 추출
+                // 2-3. participant의 identity로 그룹화하여 유니크한 identity만 추출
                 group("participants.identity"),
 
-                // 1-4. 전체 유니크 identity를 대상으로 다시 그룹화하여 카운트
+                // 2-4. 전체 유니크 identity를 대상으로 다시 그룹화하여 카운트
                 group()
                         .count().as("totalParticipantCount")
                         .sum(
-                                ConditionalOperators.when(Criteria.where("_id").regex("\\(admin|\\(user"))
+                                // ▼▼▼ 핵심 수정 부분 ▼▼▼
+                                // Criteria.regex() 대신 직접 만든 AggregationExpression을 사용하여
+                                // 인증된 사용자 수를 정확히 계산합니다.
+                                ConditionalOperators.when(regexMatchExpression)
                                         .then(1)
                                         .otherwise(0)
                         ).as("authenticatedParticipantCount"),
 
-                // 1-5. 최종 결과 필드를 DTO의 필드명과 일치시키고, 비인증 사용자 수 계산
+                // 2-5. 최종 결과 필드를 DTO의 필드명과 일치시키고, 비인증 사용자 수 계산
                 project("totalParticipantCount", "authenticatedParticipantCount")
                         .andExpression("totalParticipantCount - authenticatedParticipantCount").as("unauthenticatedParticipantCount")
                         .andExclude("_id")
         );
 
-        // 2. Aggregation 실행
+        // 3. Aggregation 실행
         AggregationResults<ParticipantCountDto> results = mongoTemplate.aggregate(
-                aggregation, "meetingLogs", ParticipantCountDto.class
+                aggregation, MeetingLog.class, ParticipantCountDto.class
         );
 
-        // 3. 결과 반환
+        // 디버깅을 위한 출력 (확인 후 제거 가능)
+        // System.out.println("Mapped Aggregation Results: " + results.getMappedResults());
+
+        // 4. 결과 반환
         ParticipantCountDto result = results.getUniqueMappedResult();
         if (result != null) {
             return result; // 결과가 있으면 그대로 반환
@@ -168,7 +180,6 @@ public class WebhookLogServiceImpl implements WebhookLogService {
             return new ParticipantCountDto(0, 0, 0);
         }
     }
-
 
     // --- 새로운 매핑 메서드 추가 ---
 

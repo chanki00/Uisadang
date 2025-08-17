@@ -133,16 +133,19 @@ const RelatedPartyReport: React.FC = () => {
         if (!a) throw new Error('선택한 안건 정보를 찾을 수 없습니다.');
 
         const body = {
-            meetingId: a.meetingId ?? selectedMeetingId,
+            meetingId: Number(a.meetingId ?? selectedMeetingId),
             title: a.title ?? '',
             description: a.description ?? '',
-            type: a.type ?? '보통주',
-            totalStocks: newTotal,
+            type: a.type ?? '보통결의',
+            totalStocks: Number.isFinite(newTotal) ? Number(newTotal) : 0,
         };
+
+        console.log('[PUT] /v1/agenda/%s body =', agendaId, body, typeof body.totalStocks);
         await axiosInstance.put(`/v1/agenda/${agendaId}`, body, {
-            headers: {'Content-Type': 'application/json; charset=UTF-8'},
+            headers: { 'Content-Type': 'application/json; charset=UTF-8' },
         });
     };
+
 
     // ─────────────────────────────────────────────
     // CSV 파싱 (헤더 유무 둘 다 허용)
@@ -200,12 +203,12 @@ const RelatedPartyReport: React.FC = () => {
     // 차감합계, 업데이트될 남은 의결권 수
     // ─────────────────────────────────────────────
     const minusTotal = useMemo(
-        () => csvRows.reduce((sum, r) => sum + (r.shares || 0), 0),
+        () => csvRows.reduce((sum, r) => sum + (Number(r.shares) || 0), 0),
         [csvRows]
     );
 
     const remainingTotal = useMemo(
-        () => Math.max(0, (currentAgendaTotal || 0) - (minusTotal || 0)),
+        () => Math.max(0, Number(currentAgendaTotal) - Number(minusTotal)),
         [currentAgendaTotal, minusTotal]
     );
 
