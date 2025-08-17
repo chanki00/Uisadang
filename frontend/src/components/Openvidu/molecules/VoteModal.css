@@ -186,3 +186,76 @@
   .vote-row{ grid-template-columns: 64px 1fr; }
   .vote-row input[type="number"]{ width:100%; }
 }
+
+/* 세그먼트 탭 컨테이너 */
+.seg-tabs {
+  display: flex;
+  gap: 20px;               /* 탭 간격 */
+  align-items: center;
+  margin: 8px 0 14px;
+  overflow-x: auto;        /* 탭이 많으면 스크롤 */
+  white-space: nowrap;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* 개별 탭 */
+.seg-tab {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 10px 14px;
+  border-radius: 14px;     /* 스샷처럼 둥글게 */
+  font-size: 15px;
+  font-weight: 700;        /* 굵은 텍스트 */
+  color: #61646b;          /* 비활성 글자색 */
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.seg-tab:hover {
+  color: #2b2f36;
+  background: rgba(99, 102, 241, 0.06); /* 은은한 하이라이트 */
+}
+
+.seg-tab.active {
+  background: #f1f3ff;                 /* 연한 보라 배경 */
+  border-color: #d9dafe;               /* 보라톤 보더 */
+  color: #24262b;                      /* 활성 글자색 */
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12) inset; /* 안쪽 글로우 */
+}
+
+/* 탭 내부 라벨/주식수/뱃지 */
+.seg-label {
+  line-height: 1;
+}
+
+.seg-shares {
+  font-size: 13px;
+  font-weight: 600;
+  color: #7a7f88;
+}
+
+.seg-tab.active .seg-shares {
+  color: #4a4f57;
+}
+
+.seg-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: #6b7280;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  border-radius: 999px;
+  padding: 2px 6px;
+}
+
+/* 스크롤바 미니멈 노출 억제(옵션) */
+.seg-tabs::-webkit-scrollbar {
+  height: 6px;
+}
+.seg-tabs::-webkit-scrollbar-thumb {
+  background: #e5e7eb;
+  border-radius: 999px;
+}
