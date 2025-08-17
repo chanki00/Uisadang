@@ -1,5 +1,5 @@
 // components/MeetingResult/organisms/MeetingResult.tsx
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import axios from "axios";
 import { useParams } from "react-router-dom";
 import axiosInstance from "../../../hooks/axiosInstance";
@@ -17,7 +17,7 @@ import { getSpeakingRequests, type SpeakingRequestDto } from "../../../api/meeti
 
 const tabs = [
     { label: "투표 결과", value: "result" },
-    { label: "투표 내역", value: "participation" },
+    // { label: "투표 내역", value: "participation" },
     { label: "발언 로그", value: "log" },
 ];
 
@@ -29,7 +29,9 @@ type MeetingDetail = {
     companyName?: string;
     description?: string;
     videoUrl?: string;
+    totalStocks?: number;
 };
+
 
 const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
 
@@ -49,6 +51,28 @@ const MeetingResult = () => {
 
     // 발언 로그
     const [speechLog, setSpeechLog] = useState<SpeechEntry[]>([]);
+
+      /* ⬇⬇⬇ [추가] 참여/정족수 표시용 상태 */
+    type ParticipantStatus = {
+        totalParticipantCount: number;
+        authenticatedParticipantCount: number;
+        unauthenticatedParticipantCount: number;
+    };
+    const [shareholderTotal, setShareholderTotal] = useState<number | null>(null); // 총 주주수
+    const [pStatus, setPStatus] = useState<ParticipantStatus>({
+        totalParticipantCount: 0,
+        authenticatedParticipantCount: 0,
+        unauthenticatedParticipantCount: 0,
+    }); // 참여 주주(인증 기준)
+    const [quorumPct, setQuorumPct] = useState<number | null>(null);
+
+    /* ⬇⬇⬇ [추가] roomName 계산(관리자 화면과 동일 규칙: `제목_id`) */
+    const computedRoomName = useMemo(() => {
+        const title = (summary?.title ?? "").trim();
+        const idStr = String(meetingId ?? "").trim();
+        if (!title || !idStr) return "";
+        return `${title}_${idStr}`;
+    }, [summary?.title, meetingId]);
 
     const handleDownload = async () => {
         try {
@@ -115,13 +139,64 @@ const MeetingResult = () => {
                 });
 
                 setSpeechLog(logs);
+                /* ⬇⬇⬇ [추가] 총 주주수: /v1/meeting/juju/all/{meetingId} */
+                try {
+                    const { data: jujuList } = await axiosInstance.get<any[]>(`/v1/meeting/juju/all/${meetingId}`);
+                    setShareholderTotal(Array.isArray(jujuList) ? jujuList.length : 0);
+                } catch {
+                setShareholderTotal(null);
+                }
+
+                /* ⬇⬇⬇ [추가] 참여 주주수: /v1/participant-status (roomName 필요) */
+                try {
+                    if (computedRoomName) {
+                        const { data } = await axiosInstance.post<ParticipantStatus>(`/v1/participant-status`, {
+                        roomName: computedRoomName,
+                        });
+                        setPStatus({
+                        totalParticipantCount: Number(data?.totalParticipantCount ?? 0),
+                        authenticatedParticipantCount: Number(data?.authenticatedParticipantCount ?? 0),
+                        unauthenticatedParticipantCount: Number(data?.unauthenticatedParticipantCount ?? 0),
+                        });
+                    }
+                } catch {
+                // 무시
+                }
+                /* ⬇⬇⬇ [추가] 정족수 퍼센트: /v1/quorum/state/meeting/{meetingId} */
+                try {
+                const { data: quorumState } = await axiosInstance.get<any>(`/v1/quorum/state/meeting/${meetingId}`);
+                // 예상 구조: { result: { attendStocks: number, ... }, ... }
+                const attend = Number(quorumState?.result?.attendStocks ?? 0);
+                const total = Number(meetingRes?.totalStocks ?? 0);
+                if (total > 0) {
+                    setQuorumPct(Math.round((attend / total) * 100));
+                } else {
+                    setQuorumPct(null);
+                }
+                } catch {
+                setQuorumPct(null);
+                }
             } catch (e) {
                 console.error(e);
             }
         };
 
         fetchAll();
-    }, [meetingId]);
+    }, [meetingId, computedRoomName]);
+
+    const participationRateStr = useMemo(() => {
+        if (shareholderTotal && shareholderTotal > 0) {
+        const rate = (pStatus.authenticatedParticipantCount / shareholderTotal) * 100;
+        return `${rate.toFixed(1)}%`;
+        }
+        return "-";
+    }, [pStatus.authenticatedParticipantCount, shareholderTotal]);
+
+    const quorumSatisfiedStr = useMemo(() => {
+        if (quorumPct == null) return "-";
+        const REQUIRED = 25; // TODO: 필요 시 25/33/과반 등 서비스 룰에 맞게 수정
+        return quorumPct >= REQUIRED ? `충족 (${quorumPct}%)` : `미충족 (${quorumPct}%)`;
+    }, [quorumPct]);
 
     return (
         <div className="result-page">
@@ -152,10 +227,10 @@ const MeetingResult = () => {
                 <SummaryCard
                     title="참여 현황"
                     items={[
-                        { label: "총 주주수", value: "-" },
-                        { label: "참여 주주수", value: "-" },
-                        { label: "참여율", value: "-" },
-                        { label: "정족수 충족", value: "-" },
+                        { label: "총 주주수", value: shareholderTotal != null ? String(shareholderTotal) : "-" },
+                        { label: "참여 주주수", value: String(pStatus.authenticatedParticipantCount) },
+                        { label: "참여율", value: participationRateStr },
+                        { label: "정족수 충족", value: quorumSatisfiedStr },
                     ]}
                 />
             </div>
@@ -163,9 +238,9 @@ const MeetingResult = () => {
             <div className="resultsave-section">
                 <TabNavigation tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} />
                 {activeTab === "result" && <VoteResultSummary data={voteResult} />}
-                {activeTab === "participation" && (
+                {/* {activeTab === "participation" && (
                     <VoteParticipationList agendas={agendas} itemsByAgenda={participationMap} />
-                )}
+                )} */}
                 {activeTab === "log" && <SpeechLog data={speechLog} />}
             </div>
 
