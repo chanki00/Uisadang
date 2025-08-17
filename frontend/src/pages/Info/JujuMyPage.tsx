@@ -78,7 +78,7 @@ const JujuMyPage: React.FC = () => {
 
     // 유틸: 다운로드 URL
     const buildDownloadUrl = (stored?: string) =>
-        stored ? `${import.meta.env.VITE_BACKEND_BASE_URL}/v1/file/download/${encodeURIComponent(stored)}` : '';
+        stored ? `${import.meta.env.VITE_BACKEND_BASE_URL}/v1/file/download?fileName=${encodeURIComponent(stored)}` : '';
 
     // 공용 상세 모달 오픈
     const handleOpenModal = (title: string, content: React.ReactNode) => {
@@ -321,8 +321,8 @@ const JujuMyPage: React.FC = () => {
             </section>
 
             {/* 총회 참여 이력 (기존 그대로) */}
+            <h3 className="section-title">총회 참여 이력</h3>
             <section className="participation-history card">
-                <h3 className="section-title">총회 참여 이력</h3>
                 <table className="application-table participation-table">
                     <thead>
                     <tr>
@@ -419,9 +419,8 @@ const JujuMyPage: React.FC = () => {
             </section>
 
             {/* 제출한 서류 */}
+            <h3 className="section-title">제출한 서류</h3>
             <section className="application-history card">
-                <h3 className="section-title">제출한 서류</h3>
-
                 <div className="application-type-tabs">
                     {['일반 위임장', '공증 위임장', '불통일 의결권 행사서', '주주 제안서', '사전 질의서'].map((type) => (
                         <span

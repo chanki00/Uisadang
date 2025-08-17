@@ -32,14 +32,16 @@ public class FileController {
        return ResponseEntity.ok(resultDto);
    }
 
-   @Operation(summary = "파일 다운로드", description = "S3에 저장된 파일을 다운로드합니다.")
-   @GetMapping("/download/{storedFileName}")
-   public ResponseEntity<Resource> downloadFile(
-           @Parameter(description = "다운로드할 파일의 S3 내 저장 이름 (예: uuid_원본파일이름.확장자)", required = true)
-           @PathVariable String storedFileName
-   ) throws IOException {
-       return fileService.downloadFile(storedFileName);
-   }
+    @Operation(summary = "파일 다운로드", description = "S3에 저장된 파일을 다운로드합니다.")
+    @GetMapping("/download")
+    public ResponseEntity<Resource> downloadFile(
+            // 2. @PathVariable을 @RequestParam으로 변경하고, 파라미터 이름을 지정합니다.
+            @Parameter(description = "다운로드할 파일의 S3 내 저장 이름 (예: uploads/uuid_원본파일이름.확장자)", required = true)
+            @RequestParam("fileName") String storedFileName
+    ) throws IOException {
+        return fileService.downloadFile(storedFileName);
+    }
+
 
 //    @Operation(summary = "파일 삭제", description = "S3에 저장된 파일을 삭제합니다.")
 //    @DeleteMapping("/delete/{storedFileName}")

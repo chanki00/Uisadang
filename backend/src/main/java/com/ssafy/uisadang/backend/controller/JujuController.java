@@ -29,6 +29,7 @@ public class JujuController {
     public ResponseEntity<List<JujuDto>> saveJujuList(@PathVariable Long fileId,
                                                       @PathVariable Long meetingId,
                                                       @RequestBody List<JujuCreateRequest> jujuList) {
+
         List<JujuDto> savedList = jujuService.saveJujuList(fileId, meetingId, jujuList);
         return ResponseEntity.ok(savedList);
     }

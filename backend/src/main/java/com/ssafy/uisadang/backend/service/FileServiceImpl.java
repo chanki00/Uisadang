@@ -15,6 +15,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -51,35 +52,41 @@ public class FileServiceImpl implements FileService {
        return new FileUploadResultDto(originalFileName, storedFileName);
    }
 
-   @Override
-   public ResponseEntity<Resource> downloadFile(String storedFileName) throws IOException {
-       S3Object s3Object = amazonS3Client.getObject(bucket, storedFileName);
-       S3ObjectInputStream inputStream = s3Object.getObjectContent();
+ @Override
+    public ResponseEntity<Resource> downloadFile(String storedFileName) throws IOException {
+        S3Object s3Object = amazonS3Client.getObject(bucket, storedFileName);
+        S3ObjectInputStream inputStream = s3Object.getObjectContent();
 
-       // 1. 메타데이터에서 '인코딩된' 파일명을 가져옵니다.
-       String encodedFileName = s3Object.getObjectMetadata().getUserMetaDataOf("originalFileName");
+        String encodedFileName = s3Object.getObjectMetadata().getUserMetaDataOf("originalFileName");
+        String finalFileName;
 
-       String originalFileName;
-       // 2. [수정] 인코딩된 파일명이 있으면 '디코딩'하여 원래의 한글 파일명으로 복원합니다.
-       if (encodedFileName != null) {
-           originalFileName = URLDecoder.decode(encodedFileName, StandardCharsets.UTF_8);
-       } else {
-           // 메타데이터가 없는 예전 파일을 위한 대체 로직
-           originalFileName = storedFileName.substring(storedFileName.indexOf("_") + 1);
-       }
+        if (StringUtils.hasText(encodedFileName)) {
+            // 1. 메타데이터가 있으면 디코딩하여 원본 파일명으로 사용
+            finalFileName = URLDecoder.decode(encodedFileName, StandardCharsets.UTF_8.toString());
+        } else {
+            // 2. << 핵심 수정 >> 메타데이터가 없으면, 경로에서 파일명만 추출
+            int lastSlashIndex = storedFileName.lastIndexOf('/');
+            if (lastSlashIndex >= 0 && lastSlashIndex < storedFileName.length() - 1) {
+                // 예: "recordings/11.mp4" -> "11.mp4"
+                finalFileName = storedFileName.substring(lastSlashIndex + 1);
+            } else {
+                // 슬래시가 없는 경우, 전체를 파일명으로 사용
+                finalFileName = storedFileName;
+            }
+        }
 
-       HttpHeaders headers = new HttpHeaders();
-       headers.setContentType(MediaType.parseMediaType(s3Object.getObjectMetadata().getContentType()));
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.parseMediaType(s3Object.getObjectMetadata().getContentType()));
+        
+        ContentDisposition contentDisposition = ContentDisposition.builder("attachment")
+                .filename(finalFileName, StandardCharsets.UTF_8)
+                .build();
+        headers.setContentDisposition(contentDisposition);
 
-       // 3. [개선] 디코딩된 원본 파일명을 ContentDisposition 빌더에 전달하여 안전하게 헤더를 생성합니다.
-       ContentDisposition contentDisposition = ContentDisposition.builder("attachment")
-               .filename(originalFileName, StandardCharsets.UTF_8)
-               .build();
-       headers.setContentDisposition(contentDisposition);
-
-       Resource resource = new InputStreamResource(inputStream);
-       return ResponseEntity.ok().headers(headers).body(resource);
-   }
+        Resource resource = new InputStreamResource(inputStream);
+        
+        return ResponseEntity.ok().headers(headers).body(resource);
+    }
 
    @Override
    public void deleteFile(String storedFileName) {
