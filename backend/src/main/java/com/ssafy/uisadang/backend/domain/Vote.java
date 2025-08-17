@@ -21,8 +21,8 @@ public class Vote {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-//    @Column
-//    private Long meetingId;
+    @Column
+    private Long meetingId;
 
     @Column
     private Long agendaId;

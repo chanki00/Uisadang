@@ -4,9 +4,11 @@ import com.ssafy.uisadang.backend.domain.Vote;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
@@ -39,4 +41,17 @@ public interface VoteRepository extends JpaRepository<Vote, Long> {
 """, nativeQuery = true)
     List<Map<String, Object>> findPreVotesByAgendaId(Long agendaId);
 
+    @Query("""
+SELECT COALESCE(SUM(v.approval + v.opposite + v.abstain), 0)
+FROM Vote v
+WHERE v.meetingId = :meetingId
+""")
+    Long sumParticipationByMeetingId(@Param("meetingId") Long meetingId);
+
+    @Query("""
+SELECT COALESCE(SUM(v.approval + v.opposite + v.abstain), 0)
+FROM Vote v
+WHERE v.agendaId = :agendaId
+""")
+    Long sumParticipationByAgendaId(@Param("agendaId") Long agendaId);
 }

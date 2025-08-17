@@ -21,6 +21,20 @@ public class QuorumController {
     private final QuorumService quorumService;
     private final QuorumSseHub quorumSseHub;
 
+    @PostMapping("/init/meeting/{meetingId}")
+    public ResponseEntity<?> initMeeting(@PathVariable Long meetingId) {
+        System.out.println("initMeeting " + meetingId);
+        quorumService.initMeetingQuorumFromDb(meetingId);
+        return ResponseEntity.ok(Map.of("success", true));
+    }
+
+    @PostMapping("/init/agenda/{agendaId}")
+    public ResponseEntity<?> initAgenda(@PathVariable Long agendaId) {
+        System.out.println("initAgenda " + agendaId);
+        quorumService.initAgendaQuorumFromDb(agendaId);
+        return ResponseEntity.ok(Map.of("success", true));
+    }
+
     @PostMapping("/increase/meeting")
     public ResponseEntity<?> increaseMeetingQuorum(@RequestBody MeetingQuorumRequest request) {
         quorumService.increaseMeetingQuorum(
@@ -37,13 +51,37 @@ public class QuorumController {
         return ResponseEntity.ok(Map.of("success", true));
     }
 
-    @GetMapping(value = "/stream/meeting/{meetingId}", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public SseEmitter subscribeMeetingQuorum(@PathVariable Long meetingId) {
-        return quorumSseHub.subscribeMeetingQuorum(meetingId);
+    @GetMapping("/state/meeting/{meetingId}")
+    public ResponseEntity<?> getMeetingQuorumState(@PathVariable Long meetingId) {
+        Map<String, Object> snapshot = quorumService.getMeetingQuorumSnapshot(meetingId);
+        // 예시: { quorum: 100000, current: 25000, ratio: 25 }
+        return ResponseEntity.ok(Map.of(
+                "meetingId", meetingId,
+                "result", snapshot == null ? Map.of() : snapshot
+        ));
     }
 
+    // 초기 상태 조회: 안건 단위
+    @GetMapping("/state/agenda/{agendaId}")
+    public ResponseEntity<?> getAgendaQuorumState(@PathVariable Long agendaId) {
+        Map<String, Object> snapshot = quorumService.getAgendaQuorumSnapshot(agendaId);
+        return ResponseEntity.ok(Map.of(
+                "agendaId", agendaId,
+                "result", snapshot == null ? Map.of() : snapshot
+        ));
+    }
+
+    // SSE 구독: 회의 정족수 - init에 현재 스냅샷 포함
+    @GetMapping(value = "/stream/meeting/{meetingId}", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public SseEmitter subscribeMeetingQuorum(@PathVariable Long meetingId) {
+        Map<String, Object> snapshot = quorumService.getMeetingQuorumSnapshot(meetingId);
+        return quorumSseHub.subscribeMeetingQuorum(meetingId, snapshot);
+    }
+
+    // SSE 구독: 안건 정족수 - init에 현재 스냅샷 포함
     @GetMapping(value = "/stream/agenda/{agendaId}", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter subscribeAgendaQuorum(@PathVariable Long agendaId) {
-        return quorumSseHub.subscribeAgendaQuorum(agendaId);
+        Map<String, Object> snapshot = quorumService.getAgendaQuorumSnapshot(agendaId);
+        return quorumSseHub.subscribeAgendaQuorum(agendaId, snapshot);
     }
 }

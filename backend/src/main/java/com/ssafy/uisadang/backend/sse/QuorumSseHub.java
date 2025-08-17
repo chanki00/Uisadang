@@ -1,11 +1,11 @@
 package com.ssafy.uisadang.backend.sse;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.connection.Message;
 import org.springframework.data.redis.connection.MessageListener;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.listener.PatternTopic;
 import org.springframework.data.redis.listener.RedisMessageListenerContainer;
 import org.springframework.http.MediaType;
@@ -24,7 +24,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class QuorumSseHub implements MessageListener {
 
     private final RedisMessageListenerContainer listenerContainer;
-    private final StringRedisTemplate redis;
+    private final ObjectMapper om = new ObjectMapper();
 
     private final Map<Long, Map<String, SseEmitter>> emittersByMeeting = new ConcurrentHashMap<>();
     private final Map<Long, Map<String, SseEmitter>> emittersByAgenda = new ConcurrentHashMap<>();
@@ -35,17 +35,21 @@ public class QuorumSseHub implements MessageListener {
     public void init() {
         listenerContainer.addMessageListener(this, new PatternTopic("quorum:meeting:*"));
         listenerContainer.addMessageListener(this, new PatternTopic("quorum:agenda:*"));
+        log.info("[QuorumSseHub] subscribed Redis channels quorum:meeting:* and quorum:agenda:*");
     }
 
-    public SseEmitter subscribeMeetingQuorum(Long meetingId) {
-        return subscribe(meetingId, emittersByMeeting);
+    public SseEmitter subscribeMeetingQuorum(Long meetingId, Map<String, Object> snapshot) {
+        return subscribeWithInit("meeting", meetingId, emittersByMeeting, snapshot);
     }
 
-    public SseEmitter subscribeAgendaQuorum(Long agendaId) {
-        return subscribe(agendaId, emittersByAgenda);
+    public SseEmitter subscribeAgendaQuorum(Long agendaId, Map<String, Object> snapshot) {
+        return subscribeWithInit("agenda", agendaId, emittersByAgenda, snapshot);
     }
 
-    private SseEmitter subscribe(Long id, Map<Long, Map<String, SseEmitter>> emitterMap) {
+    private SseEmitter subscribeWithInit(String kind,
+                                         Long id,
+                                         Map<Long, Map<String, SseEmitter>> emitterMap,
+                                         Map<String, Object> snapshot) {
         SseEmitter emitter = new SseEmitter(SSE_TIMEOUT_MS);
         String emitterId = UUID.randomUUID().toString();
 
@@ -55,9 +59,7 @@ public class QuorumSseHub implements MessageListener {
             Map<String, SseEmitter> map = emitterMap.get(id);
             if (map != null) {
                 map.remove(emitterId);
-                if (map.isEmpty()) {
-                    emitterMap.remove(id);
-                }
+                if (map.isEmpty()) emitterMap.remove(id);
             }
         };
         emitter.onCompletion(cleanup);
@@ -70,17 +72,32 @@ public class QuorumSseHub implements MessageListener {
                     .data("ok")
                     .id(emitterId)
                     .reconnectTime(3000));
+
+            Map<String, Object> payload = Map.of(
+                    kind.equals("meeting") ? "meetingId" : "agendaId", id,
+                    "result", snapshot == null ? Map.of() : snapshot
+            );
+            Map<String, Object> init = Map.of(
+                    "type", "init",
+                    "payload", payload
+            );
+            String json = om.writeValueAsString(init);
+
+            emitter.send(SseEmitter.event()
+                    .name("init")
+                    .data(json, MediaType.APPLICATION_JSON));
+
+            log.info("[QuorumSseHub] init sent kind={} id={} snapshot={}", kind, id, snapshot);
         } catch (IOException e) {
+            cleanup.run();
+            emitter.completeWithError(e);
+        } catch (Exception e) {
+            log.warn("Quorum init send error: {}", e.getMessage());
             cleanup.run();
             emitter.completeWithError(e);
         }
 
         return emitter;
-    }
-
-    public void publishEvent(String channel, Object event) {
-        // Redis 이벤트를 쏘거나 또는 바로 broadcast
-        redis.convertAndSend(channel, event.toString());
     }
 
     @Override
@@ -90,14 +107,10 @@ public class QuorumSseHub implements MessageListener {
 
         if (channel.startsWith("quorum:meeting:")) {
             Long meetingId = parseId(channel, "quorum:meeting:");
-            if (meetingId != null) {
-                broadcast(meetingId, payload, emittersByMeeting);
-            }
+            if (meetingId != null) broadcast(meetingId, payload, emittersByMeeting);
         } else if (channel.startsWith("quorum:agenda:")) {
             Long agendaId = parseId(channel, "quorum:agenda:");
-            if (agendaId != null) {
-                broadcast(agendaId, payload, emittersByAgenda);
-            }
+            if (agendaId != null) broadcast(agendaId, payload, emittersByAgenda);
         }
     }
 
@@ -120,7 +133,7 @@ public class QuorumSseHub implements MessageListener {
                         .data(payload, MediaType.APPLICATION_JSON));
             } catch (IOException e) {
                 map.remove(entry.getKey());
-                entry.getValue().completeWithError(e);
+                try { entry.getValue().completeWithError(e); } catch (Exception ignore) {}
             }
         }
     }
