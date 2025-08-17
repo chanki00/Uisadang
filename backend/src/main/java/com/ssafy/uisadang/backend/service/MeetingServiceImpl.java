@@ -69,6 +69,18 @@ public class MeetingServiceImpl implements MeetingService {
                 .collect(Collectors.toList());
     }
 
+    // 이 코드만 클래스 내부에 추가하세요
+    @Override
+    public List<MeetingDto> getMeetingsByHostId(Long hostId) {
+        // 1. Repository에 추가한 findByHostId 메서드를 호출하여 회의 목록을 조회합니다.
+        List<Meeting> meetings = meetingRepository.findByHostId(hostId);
+
+        // 2. 조회된 엔티티 목록을 DTO 목록으로 변환하여 반환합니다.
+        return meetings.stream()
+                .map(this::toDto) // 기존에 구현된 toDto 헬퍼 메서드 재사용
+                .collect(Collectors.toList());
+    }
+
     private MeetingDto toDto(Meeting entity) {
         if (entity == null) return null;
         return MeetingDto.builder()

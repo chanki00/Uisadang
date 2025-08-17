@@ -35,5 +35,9 @@ public interface MeetingService {
      * 총회 삭제
      */
     void deleteMeeting(Long meetingId);
+    /**
+     * 호스트 ID로 총회 목록 조회
+     */
+    List<MeetingDto> getMeetingsByHostId(Long hostId);
 
 }
