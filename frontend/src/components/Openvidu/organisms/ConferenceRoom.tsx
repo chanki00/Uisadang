@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import {
   createLocalAudioTrack,
   LocalAudioTrack,
@@ -89,6 +89,9 @@ function ConferenceRoom({
       () => new Map()
   );
 
+  // 오디오 언락 상태(한 번만 수행)
+  const audioUnlockedRef = useRef(false);
+
   // 내 의결권 표시/모달용
   const [myShares, setMyShares] = useState<number>(0);
   const [meetingIncreaseSent, setMeetingIncreaseSent] = useState(false);
@@ -116,7 +119,59 @@ function ConferenceRoom({
 
   const meetingIdNum = Number(meetingMeta?.id ?? 0);
 
-  // 입장 직후: 이미 존재하는 "본인 제외" 모든 원격 오디오 트랙 수집
+  // 0) 글로벌: 첫 사용자 상호작용으로 오디오 언락(클릭/키/휠/터치 등)
+  useEffect(() => {
+    if (!room) return;
+
+    const unlock = async () => {
+      if (audioUnlockedRef.current) return;
+      audioUnlockedRef.current = true;
+
+      try {
+        const Ctx: any = (window as any).AudioContext || (window as any).webkitAudioContext;
+        if (Ctx) {
+          const ctx = new Ctx();
+          if (ctx?.state === "suspended") {
+            await ctx.resume().catch(() => {});
+          }
+        }
+      } catch {}
+
+      try {
+        // @ts-ignore
+        if (room?.startAudio) {
+          // @ts-ignore
+          await room.startAudio();
+        }
+      } catch {}
+
+      // 리스너 제거
+      detach();
+    };
+
+    const opts = { capture: true, passive: true } as AddEventListenerOptions;
+
+    const handler = () => unlock();
+    const keysHandler = () => unlock();
+
+    const attach = () => {
+      window.addEventListener("pointerdown", handler, opts); // 클릭/탭/펜
+      window.addEventListener("keydown", keysHandler, opts); // 키 입력
+      window.addEventListener("wheel", handler, opts); // 휠 스크롤
+      window.addEventListener("touchstart", handler, opts); // iOS Safari 대응
+    };
+    const detach = () => {
+      window.removeEventListener("pointerdown", handler, opts as any);
+      window.removeEventListener("keydown", keysHandler, opts as any);
+      window.removeEventListener("wheel", handler, opts as any);
+      window.removeEventListener("touchstart", handler, opts as any);
+    };
+
+    attach();
+    return detach;
+  }, [room]);
+
+  // 1) 입장 직후: 이미 존재하는 "본인 제외" 모든 원격 오디오 트랙 수집
   useEffect(() => {
     if (!room) return;
     const next = new Map<string, RemoteAudioTrack>();
@@ -134,7 +189,7 @@ function ConferenceRoom({
     setAudioTracksState(next);
   }, [room, participantName]);
 
-  // 새로 퍼블리시/언퍼블리시되는 오디오 동기화(본인 제외)
+  // 2) 새로 퍼블리시/언퍼블리시되는 오디오 동기화(본인 제외)
   useEffect(() => {
     if (!room) return;
 
@@ -169,7 +224,7 @@ function ConferenceRoom({
     };
   }, [room, participantName]);
 
-  // 0) 초기 표시: init 없이 state(GET)만
+  // 3) 초기 표시: init 없이 state(GET)만
   useEffect(() => {
     const list = (agendaData as { id: number }[] | undefined) ?? [];
     const ids = list.map((a) => a.id).filter(Boolean);
@@ -190,7 +245,7 @@ function ConferenceRoom({
     };
   }, [meetingIdNum, (agendaData as any[] | undefined)?.map((a) => a.id).join(",")]);
 
-  // 1) MeetingJuju
+  // 4) MeetingJuju
   useEffect(() => {
     const id = Number(meetingMeta?.id ?? 0);
     if (!id) return;
@@ -213,7 +268,7 @@ function ConferenceRoom({
     };
   }, [meetingMeta?.id, userId]);
 
-  // 2) AgendaJuju
+  // 5) AgendaJuju
   useEffect(() => {
     const id = Number(meetingMeta?.id ?? 0);
     if (!id) return;
@@ -238,24 +293,12 @@ function ConferenceRoom({
     };
   }, [meetingMeta?.id]);
 
-  // 3) 참여 확정 시: 총회 1회 + 안건별 증가 (필요 시 기존 로직 유지)
-  const onceGet = (k: string) => {
-    try {
-      return sessionStorage.getItem(k) === "1";
-    } catch {
-      return false;
-    }
-  };
-  const onceSet = (k: string) => {
-    try {
-      sessionStorage.setItem(k, "1");
-    } catch {}
-  };
+  // 6) 참여 확정 시 증가 로직(필요시 유지)
   useEffect(() => {
-    // 기존 증가 로직 유지 시 여기에 배치
+    // ...
   }, []);
 
-  // 선택된 안건 기준 내 의결권 표시
+  // 7) 선택된 안건 기준 내 의결권 표시
   useEffect(() => {
     const key = selectedAgenda?.id;
     if (key) setMyShares(Number(agendaVotingById[key] ?? 0));
@@ -267,7 +310,7 @@ function ConferenceRoom({
     setVoteModalOpen(true);
   };
 
-  // LiveKit 데이터 수신(기존)
+  // 8) LiveKit Data 수신
   useEffect(() => {
     if (!room) return;
     const handleData = (payload: Uint8Array) => {
@@ -308,7 +351,7 @@ function ConferenceRoom({
     };
   }, [room, participantName, setSpeakingRequests, setApprovedSpeakers, setAgendaData]);
 
-  // 발언 승인에 따른 내 마이크 ON/OFF (로컬 재생은 하지 않음)
+  // 9) 발언 승인에 따른 내 마이크 ON/OFF (로컬 재생은 하지 않음)
   useEffect(() => {
     async function syncMic() {
       const approved = approvedSpeakers.includes(participantName);
@@ -369,7 +412,7 @@ function ConferenceRoom({
   const filteredAgenda = (agendaData as AgendaUI[]).filter((a) => (activeTab === "전체" ? true : a.status === activeTab));
 
   return (
-      <div className="conf-container">
+      <div className="conf-container" id="conf-root">
         <div id="room" style={{ display: "flex", gap: "2rem" }}>
           <div className="left-panel">
             <FlipVideo>
