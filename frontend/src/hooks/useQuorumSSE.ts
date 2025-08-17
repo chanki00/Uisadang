@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 type SSEStatus = "idle" | "connected" | "ended";
 
+const Q = (...a: any[]) => console.log("[QUORUM:SSE]", ...a);
+
 export type QuorumEvent = {
     type?: string;
     event?: string;
@@ -86,6 +88,35 @@ function safeMerge(prev: QuorumState, next: QuorumState): QuorumState {
     };
 }
 
+// ✅ 각 이벤트 핸들러에서 공통으로 raw 찍기
+const onAny = (label: string) => (e: MessageEvent) => {
+    Q(label, "raw:", e.data);
+    try {
+        // 너희가 쓰는 parse 함수가 있다면 그대로 사용
+        const parsed = JSON.parse(typeof e.data === "string" ? e.data : String(e.data));
+        Q(label, "parsed:", parsed);
+
+        // current를 어떤 키로 읽었는지 확인 (동의어 모두 점검)
+        const r = parsed?.result ?? parsed ?? {};
+        const candidates = {
+            current: r.current,
+            attend: r.attend,
+            present: r.present,
+            accumulated: r.accumulated,
+            attendStocks: r.attendStocks,
+        };
+        const resolved =
+            Number(candidates.current ?? candidates.attend ?? candidates.present ?? candidates.accumulated ?? candidates.attendStocks);
+        Q(label, "candidates:", candidates, "→ resolved current:", resolved);
+
+        // 최종 setState가 일어나는 지점(또는 그 바로 직전)에 로그 1줄
+        // setState((prev) => { Q(label, "MERGE", { prev, nextCurrent: resolved }); return ... });
+
+    } catch (err) {
+        Q(label, "parse failed", err);
+    }
+};
+
 export function useQuorumSSEByMeeting(meetingId?: number) {
     const [status, setStatus] = useState<SSEStatus>("idle");
     const [state, setState] = useState<QuorumState>({});
@@ -100,6 +131,7 @@ export function useQuorumSSEByMeeting(meetingId?: number) {
 
     useEffect(() => {
         if (!url) return;
+        Q("open source", { scope: "meeting|agenda", url });
         const es = new EventSource(url, { withCredentials: true });
 
         const parse = (raw: string): QuorumEvent | null => {
@@ -127,25 +159,32 @@ export function useQuorumSSEByMeeting(meetingId?: number) {
             setState((prev) => safeMerge(prev, next));
         };
 
-        es.addEventListener("open", () => setStatus("connected"));
-        es.addEventListener("error", () => setStatus("ended"));
+        es.addEventListener("open", () => {
+            Q("open", { url, when: new Date().toISOString() });
+        });
+        es.addEventListener("error", (e: any) => {
+            Q("error", { url, err: e, readyState: (e?.currentTarget as EventSource)?.readyState });
+        });
 
         es.addEventListener("init", (e: MessageEvent) => {
             const evt = parse(e.data);
             if (!evt) return;
             handleEvt(evt);
+            onAny("init");
         });
 
         es.addEventListener("quorum-update", (e: MessageEvent) => {
             const evt = parse(e.data);
             if (!evt) return;
             handleEvt(evt);
+            onAny("quorum-update");
         });
 
         es.addEventListener("message", (e: MessageEvent) => {
             const evt = parse(e.data);
             if (!evt) return;
             handleEvt(evt);
+            onAny("message");
         });
 
         return () => {
@@ -171,6 +210,7 @@ export function useQuorumSSEByAgenda(agendaId?: number) {
 
     useEffect(() => {
         if (!url) return;
+        Q("open source", { scope: "meeting|agenda", url });
         const es = new EventSource(url, { withCredentials: true });
 
         const parse = (raw: string): QuorumEvent | null => {
@@ -198,25 +238,34 @@ export function useQuorumSSEByAgenda(agendaId?: number) {
             setState((prev) => safeMerge(prev, next));
         };
 
-        es.addEventListener("open", () => setStatus("connected"));
-        es.addEventListener("error", () => setStatus("ended"));
+        es.addEventListener("open", () => {
+            setStatus("connected");
+            Q("OPEN", { url, when: new Date().toISOString() });
+        });
+        es.addEventListener("error", (e:any) =>{
+            setStatus("ended")
+            Q("ERROR", { url, err: e, readyState: (e?.currentTarget as EventSource)?.readyState });
+        })
 
         es.addEventListener("init", (e: MessageEvent) => {
             const evt = parse(e.data);
             if (!evt) return;
             handleEvt(evt);
+            onAny("init");
         });
 
         es.addEventListener("quorum-update", (e: MessageEvent) => {
             const evt = parse(e.data);
             if (!evt) return;
             handleEvt(evt);
+            onAny("quorum-update");
         });
 
         es.addEventListener("message", (e: MessageEvent) => {
             const evt = parse(e.data);
             if (!evt) return;
             handleEvt(evt);
+            onAny("message");
         });
 
         return () => {

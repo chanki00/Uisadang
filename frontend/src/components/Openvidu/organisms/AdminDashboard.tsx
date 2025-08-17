@@ -16,9 +16,9 @@ import VideoComponent from "../molecules/VideoComponent";
 import AudioComponent from "../molecules/AudioComponent";
 import VideoWrapper from "../atoms/VideoWrapper";
 import AttendanceWidget from "../molecules/AttendanceWidget";
+import AgendaWithQuorum from "../molecules/AgendaWithQuorum";
 import RecordingList, { Recording } from "../molecules/RecordingList";
 import VoteResult from "../molecules/VoteResult";
-import AgendaCard from "../molecules/AgendaCard";
 import "./AdminDashboard.css";
 
 const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
@@ -409,26 +409,23 @@ function AdminDashboard({
             </div>
 
             <div className="agenda-list">
-              {(filteredAgenda as AgendaUI[]).map((ag) => (
-                <AgendaCard
-                  key={ag.id}
-                  id={ag.id}
-                  roomid={roomId}
-                  title={ag.title}
-                  description={ag.description}
-                  status={liveSnap(ag.id)?.status ?? ag.status}
-                  voteType={ag.voteType}
-                  voteSummary={{
-                      찬성: liveSummary(ag.id).찬성,
-                      반대: liveSummary(ag.id).반대,
-                      기권: liveSummary(ag.id).기권,
-                  }}
-                  quorumStatus={liveQuorumPct(ag.id) ?? 0}
-                  mode="admin"
-                  onStartVote={() => startVote(ag.id)}  // ✅ vote.ts 사용
-                  onEndVote={() => endVote(ag.id)}      // ✅ vote.ts 사용
-                />
-              ))}
+                {(filteredAgenda as AgendaUI[]).map((ag) => (
+                    <AgendaWithQuorum
+                        key={ag.id}
+                        ag={{
+                            id: ag.id,
+                            title: ag.title,
+                            description: ag.description,
+                            voteType: ag.voteType,
+                            status: ag.status,
+                        }}
+                        roomId={Number(meetingMeta?.id ?? 0)}
+                        totalStocks={Number(meetingMeta?.totalStocks ?? 0)}
+                        mode="admin"
+                        onStartVote={() => startVote(ag.id)}
+                        onEndVote={() => endVote(ag.id)}
+                    />
+                ))}
             </div>
           </div>
             <div className="admin-speaking">
@@ -531,7 +528,10 @@ function AdminDashboard({
           </div>
 
           <section className="admin-section">
-            {/* <AttendanceWidget meetingId={roomId} /> */}
+              <AttendanceWidget
+                  meetingId={meetingMeta?.id ?? 0}
+                  totalStocks={meetingMeta?.totalStocks ?? 0}
+              />
           </section>
         </aside>
       </main>

@@ -95,7 +95,7 @@ export function useUnifiedMeetingSSE(
             const t = (evt.type ?? evt.event ?? "").toLowerCase();
             const st = (evt.payload?.status ?? evt.status ?? "").toLowerCase();
 
-            console.log("[mapStatus] evt.type =", evt.type, "evt.status =", evt.status, "payload.status =", evt.payload?.status);
+            // console.log("[mapStatus] evt.type =", evt.type, "evt.status =", evt.status, "payload.status =", evt.payload?.status);
             
             if (t === "start" || t === "vote_opened" || t === "poll_start") return "진행중";
             if (t === "end" || t === "vote_closed" || t === "poll_end") return "완료";
@@ -107,9 +107,9 @@ export function useUnifiedMeetingSSE(
         };
 
         const updateAgenda = (evt: MeetingSSEEvent) => {
-            console.log("[updateAgenda] incoming evt =", evt);
+            // console.log("[updateAgenda] incoming evt =", evt);
             const idRaw = evt.payload?.agendaId ?? evt.agendaId;
-            console.log("[updateAgenda] idRaw =", idRaw);
+            // console.log("[updateAgenda] idRaw =", idRaw);
             const agendaId = typeof idRaw === "string" ? Number(idRaw) : (idRaw as number | undefined);
             if (!Number.isFinite(agendaId)) {
                 console.warn("[updateAgenda] invalid agendaId, skip");
@@ -118,7 +118,7 @@ export function useUnifiedMeetingSSE(
             setAgendaData((prev) => {
                 const current = prev[agendaId!] ?? { id: agendaId!, status: "대기중", result: {} };
                 const nextStatus = mapStatus(evt, current.status);
-                console.log("[updateAgenda] before:", current, " → after status:", nextStatus);
+                // console.log("[updateAgenda] before:", current, " → after status:", nextStatus);
                 // payload.result 우선, 없으면 루트 result 사용
                 const hasPayloadResult = evt.payload && "result" in evt.payload;
                 const rawResult = hasPayloadResult ? evt.payload?.result : evt.result ? evt.result : undefined;
@@ -145,9 +145,9 @@ export function useUnifiedMeetingSSE(
         // 3) 초기 스냅샷(name: "init")
         // data: { meetingId, agendas: [{id, ...}], results: { [agendaId]: {.. 집계 ..} } }
         es.addEventListener("init", (e: MessageEvent) => {
-            console.log("[SSE:init] raw data =", e.data);
+            // console.log("[SSE:init] raw data =", e.data);
             const data = safeParseDeep(e.data);
-            console.log("[SSE:init] parsed =", data);
+            // console.log("[SSE:init] parsed =", data);
             if (!data) return;
 
             const agendas = (data as any).agendas as Array<{ id: number , status?: string}>;
@@ -205,7 +205,7 @@ export function useUnifiedMeetingSSE(
     }, [meetingId]);
 
     useEffect(() => {
-    console.log("[agendaData changed]", agendaData);
+    // console.log("[agendaData changed]", agendaData);
     }, [agendaData]);
 
     return { agendaData, connectionStatus };

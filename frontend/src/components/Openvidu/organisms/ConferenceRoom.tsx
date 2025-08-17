@@ -7,7 +7,8 @@ import { usePollState } from "../../../hooks/useAttendanceRate";
 import { ConferenceRoomProps } from "../../../types/openvidutype";
 import VideoComponent from "../molecules/VideoComponent";
 import AudioComponent from "../molecules/AudioComponent";
-import AgendaCard from "../molecules/AgendaCard";
+import AgendaWithQuorum from "../molecules/AgendaWithQuorum";
+import AttendanceWidget from "../molecules/AttendanceWidget";
 import VoteModal from "../molecules/VoteModal";
 import VoteResult from "../molecules/VoteResult";
 import FlipVideo from "../atoms/FoldVideo";
@@ -343,34 +344,34 @@ function ConferenceRoom({
             </div>
 
             <div className="agenda-list">
-              {(filteredAgenda as AgendaUI[]).map((ag) => (
-                <AgendaCard
-                  key={ag.id}
-                  id={ag.id}
-                  roomid={roomId}
-                  title={ag.title}
-                  description={ag.description}
-                  status={liveSnap(ag.id)?.status ?? ag.status}
-                  voteType={ag.voteType}
-                  isActive={ag.id === activeVotingAgendaId}
-                  voteSummary={{
-                    찬성: liveSummary(ag.id).찬성,
-                    반대: liveSummary(ag.id).반대,
-                    기권: liveSummary(ag.id).기권,
-                  }}
-                  quorumStatus={liveQuorumPct(ag.id) ?? 0}
-                  mode="user"
-                  handleVote={() => {
-                    if (myVoteInfoByAgenda[ag.id]?.votedYn) return;
-                    openVoteModal(ag);
-                  }}
-                  voted={isVoted(ag.id)}
-                  voteButtonLabel={
-                    myVoteInfoByAgenda[ag.id]?.votedYn ? "투표 완료" : "투표하기"
-                  }
-                  openResultModal={() => openResultModal(ag)}
-                />
-              ))}
+                {(filteredAgenda as AgendaUI[]).map((ag) => (
+                    <AgendaWithQuorum
+                        key={ag.id}
+                        ag={{
+                            id: ag.id,
+                            title: ag.title,
+                            description: ag.description,
+                            voteType: ag.voteType,
+                            status: (liveSnap(ag.id)?.status ?? ag.status) as VoteStatus,
+                        }}
+                        roomId={Number(meetingMeta?.id ?? 0)}
+                        totalStocks={Number(meetingMeta?.totalStocks ?? 0)}
+                        isActive={ag.id === activeVotingAgendaId}
+                        voteSummary={{
+                            찬성: liveSummary(ag.id).찬성,
+                            반대: liveSummary(ag.id).반대,
+                            기권: liveSummary(ag.id).기권,
+                        }}
+                        mode="user"
+                        handleVote={() => {
+                            if (myVoteInfoByAgenda[ag.id]?.votedYn) return;
+                            openVoteModal(ag);
+                        }}
+                        voted={Boolean(myVoteInfoByAgenda[ag.id]?.votedYn)}
+                        voteButtonLabel={myVoteInfoByAgenda[ag.id]?.votedYn ? "투표 완료" : "투표하기"}
+                        openResultModal={() => openResultModal(ag)}
+                    />
+                ))}
             </div>
           </div>
         </div>
@@ -402,6 +403,12 @@ function ConferenceRoom({
                 <ul>{speakingRequests.map((n, i) => (<li key={i}>{n}</li>))}</ul>
               ) : (<p>요청 없음</p>)}
             </div>
+              <div>
+                  <AttendanceWidget
+                      meetingId={meetingMeta?.id ?? 0}
+                      totalStocks={meetingMeta?.totalStocks ?? 0}
+                  />
+              </div>
           </div>
         </div>
       </div>
