@@ -126,6 +126,8 @@ public class WebhookLogServiceImpl implements WebhookLogService {
     @Override
     public ParticipantCountDto getParticipantCounts(String roomName) {
         // 1. Aggregation 파이프라인 정의 (검증된 네이티브 쿼리와 동일한 로직)
+
+        System.out.println(roomName);
         Aggregation aggregation = newAggregation(
                 // 1-1. 특정 roomName을 가진 문서만 필터링
                 match(Criteria.where("roomName").is(roomName)),
