@@ -280,8 +280,8 @@ const RelatedPartyReport: React.FC = () => {
 
             <div className="info-box">
                 <p>
-                    이해관계자 <b>CSV</b>를 업로드하면, 선택한 안건의 현재 총괄주식수 에서
-                    CSV의 <b>차감 합계</b>를 빼서 <b>업데이트</b>합니다.
+                    이해관계자 <b>csv</b>를 업로드하면 선택한 안건의 현재 총괄주식수 에서
+                    csv의 <b>차감 합계</b>를 빼서 <b>업데이트</b>합니다.
                 </p>
             </div>
 
@@ -369,7 +369,9 @@ const RelatedPartyReport: React.FC = () => {
                         onClick={() => document.getElementById('related-csv')?.click()}
                     >
                         <p className="upload-text">
-                            CSV 드래그/클릭 (열 순서: <b>주주명</b>, <b>주식종류</b>, <b>주식수(차감)</b>, <b>주주번호</b>)
+                            파일을 드래그하거나 클릭하여 업로드
+                            <br/>
+                            <small>.csv 파일만 업로드 가능</small>
                         </p>
                         <input
                             id="related-csv"
@@ -400,7 +402,9 @@ const RelatedPartyReport: React.FC = () => {
                         }}
                         onClick={() => document.getElementById('related-file-input')?.click()}
                     >
-                        <p className="upload-text">파일 드래그/클릭</p>
+                        <p className="upload-text">
+                            파일을 드래그하거나 클릭하여 업로드
+                        </p>
                         <input
                             id="related-file-input"
                             type="file"

@@ -320,8 +320,6 @@ const CreateMeeting: React.FC = () => {
                         >
                             <div className="upload-instructions">
                                 총회 식순, 재무제표, 감사보고서, 의안 설명자료 등을 올려주세요.
-                                <br />
-                                허용: PDF, DOCX, XLSX, PPTX, JPG/PNG, ZIP (최대 {MAX_FILES}개, 파일당 50MB, 총 200MB)
                             </div>
 
                             <label className="upload-button">

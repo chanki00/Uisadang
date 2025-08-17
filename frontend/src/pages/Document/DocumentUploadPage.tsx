@@ -76,7 +76,7 @@ const DocumentUploadPage: React.FC = () => {
                     <aside className="card hero">
                         <div className="info-title">총회 선택을 해주세요</div>
                         <div className="meeting-desc">
-                            사이드바에서 문서를 직접 열면 총회 ID가 없을 수 있어요.
+                            문서를 직접 열면 총회 정보가 누락될 수 있어요.
                             아래 목록에서 <b>예정된 주주총회</b>를 선택하면 계속 진행할 수 있습니다.
                         </div>
                     </aside>

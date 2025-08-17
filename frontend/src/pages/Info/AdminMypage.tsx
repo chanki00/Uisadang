@@ -384,7 +384,7 @@ const AdminMypage: React.FC = () => {
             )}
 
             <h2>관리자 페이지</h2>
-            <p>총회와 제출서류를 관리해보세요</p>
+            <p>생성된 총회와 주주들이 제출한 서류를 관리해보세요</p>
 
             <section className="card user-card">
                 <div className="user-card-left">
