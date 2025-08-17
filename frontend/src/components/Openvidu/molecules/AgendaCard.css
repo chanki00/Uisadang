@@ -175,3 +175,68 @@
 /* 투표 이력/요약(기존 클래스 유지) */
 .result-summary { margin: .25rem 0 .5rem; padding-left: 1rem; }
 .vote-history .voter-row { display: grid; grid-template-columns: 1fr auto auto; gap: .5rem; padding: .3rem 0; border-top: 1px dashed #e5e7eb; }
+
+/* ===== User actions — 진행중 버튼 스타일 ===== */
+.conf-agenda-card.v2 .user-actions{
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin-top: .35rem;
+}
+
+.conf-agenda-card.v2 .user-actions p{
+  margin: 0 .25rem 0 0;
+  color: #374151;
+  font-size: .95rem;
+}
+
+/* 기본 버튼 리셋(유저 영역 전용) */
+.conf-agenda-card.v2 .user-actions button{
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: .48rem .8rem;
+  border-radius: 10px;
+  border: 1px solid var(--border, #e5e7eb);
+  background: #fff;
+  color: #111827;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, color .15s ease, transform .05s ease;
+}
+.conf-agenda-card.v2 .user-actions button:hover{
+  background: #f8fafc;
+}
+.conf-agenda-card.v2 .user-actions button:active{
+  transform: translateY(1px);
+}
+
+/* 1번 버튼 = 투표하기 : 프라이머리 */
+.conf-agenda-card.v2.status-진행중 .user-actions button:first-of-type{
+  background: var(--primary, #2563eb);
+  border-color: var(--primary, #2563eb);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(37,99,235,.18);
+}
+.conf-agenda-card.v2.status-진행중 .user-actions button:first-of-type:hover{
+  background: #1d4ed8;         /* primary-600 */
+  border-color: #1d4ed8;
+}
+
+/* 2번 버튼 = 대리인 투표하기 : 고스트 */
+.conf-agenda-card.v2 .user-actions button:nth-of-type(2){
+  background: #fff;
+  color: var(--primary, #2563eb);
+  border-color: rgba(37,99,235,.35);
+}
+.conf-agenda-card.v2 .user-actions button:nth-of-type(2):hover{
+  background: #eef2ff;
+  border-color: var(--primary, #2563eb);
+}
+
+/* 포커스 링 */
+.conf-agenda-card.v2 .user-actions button:focus-visible{
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(37,99,235,.25);
+}
