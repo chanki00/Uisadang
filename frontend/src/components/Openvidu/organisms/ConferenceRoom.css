@@ -244,3 +244,81 @@
   background: #555;
   height: 100%;
 }
+/* ===== Stream (video) — CSS-only facelift ================================= */
+/* FlipVideo가 들어있는 '왼쪽 패널의 첫 번째 블록'을 스트림 카드처럼 보이게 */
+.conf-container .left-panel > :first-child{
+  /* 카드 베이스 */
+  position: relative;
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 12px 30px rgba(15,23,42,.12);
+
+  /* 배경: 다크 그라데이션 + 모서리 포인트 */
+  background:
+          radial-gradient( circle at 0%   0%,  rgba(59,130,246,.45), rgba(59,130,246,0) 55% ),
+          radial-gradient( circle at 100% 100%, rgba(99,102,241,.45), rgba(99,102,241,0) 55% ),
+          linear-gradient(180deg,#0f172a 0%, #111827 100%);
+}
+
+/* 안의 비디오는 꽉 차게 */
+.conf-container .left-panel > :first-child video{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 상단 좌측: LIVE 배지 (텍스트만으로 구현, JS/마크업 불필요) */
+.conf-container .left-panel > :first-child::before{
+  content: "●  LIVE";
+  position: absolute;
+  top: 12px; left: 12px;
+  z-index: 2;
+  font-size: .78rem; font-weight: 800; letter-spacing: .02em;
+  color: #fff;
+  padding: .28rem .6rem;
+  border-radius: 999px;
+  background: rgba(239,68,68,.14);
+  border: 1px solid rgba(239,68,68,.35);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+  /* 도트 깜빡임 효과 */
+  text-shadow: 0 0 0 rgba(0,0,0,0);
+  animation: live-dot 1.6s infinite;
+}
+@keyframes live-dot{
+  0%,100% { opacity:.7; }
+  50%     { opacity:1;  }
+}
+
+/* 하단: 글라스 컨트롤바 느낌(텍스트만 표시) — 호버 시 나타남 */
+.conf-container .left-panel > :first-child::after{
+  content: "실시간 중계 · 메인 회의장";
+  position: absolute;
+  left: 12px; right: 12px; bottom: 12px;
+  z-index: 2;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: .75rem;
+  padding: .55rem .7rem;
+  color:#f9fafb; font-weight: 700; font-size:.95rem;
+  border-radius: 12px;
+  background: linear-gradient( to bottom, rgba(15,23,42,.32), rgba(15,23,42,.55) );
+  border: 1px solid rgba(255,255,255,.12);
+  backdrop-filter: blur(12px);
+  pointer-events: none;
+
+  opacity: 0;               /* 기본은 숨김 */
+  transform: translateY(6px);
+  transition: opacity .18s ease, transform .18s ease;
+}
+.conf-container .left-panel > :first-child:hover::after{
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 카드 호버시 살짝 떠 보이게 */
+.conf-container .left-panel > :first-child:hover{
+  box-shadow: 0 16px 36px rgba(15,23,42,.18);
+  border-color: #dbe3f3;
+}
