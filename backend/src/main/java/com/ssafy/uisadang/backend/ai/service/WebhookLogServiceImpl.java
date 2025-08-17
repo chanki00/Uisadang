@@ -168,7 +168,7 @@ public class WebhookLogServiceImpl implements WebhookLogService {
         );
 
         // 디버깅을 위한 출력 (확인 후 제거 가능)
-        System.out.println("Mapped Aggregation Results: " + results.getMappedResults());
+        // System.out.println("Mapped Aggregation Results: " + results.getMappedResults());
 
         // 4. 결과 반환
         ParticipantCountDto result = results.getUniqueMappedResult();
