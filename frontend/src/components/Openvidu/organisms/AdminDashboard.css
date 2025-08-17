@@ -114,7 +114,6 @@
 /* Tabs */
 .tabRow { border-bottom: 1px solid var(--border); margin-bottom: 1rem; }
 .tab-container {
-  display: flex;
   align-items: center;
   justify-content: space-between;
   width: 100%;
