@@ -402,7 +402,7 @@ function ConferenceRoom({
     voteData: { 찬성: number; 반대: number; 기권: number }
   ) => {
     try {
-      await axiosInstance.post(`/v1/poll/vote/${agendaId}`, {
+      await axiosInstance.post(`/v1/poll/vote/`, {
         agree: Number(voteData.찬성 ?? 0),
         disagree: Number(voteData.반대 ?? 0),
         abstain: Number(voteData.기권 ?? 0),
