@@ -14,4 +14,6 @@ import java.util.List;
 public interface MeetingRepository extends JpaRepository<Meeting, Long> {
     List<Meeting> findByDatetimeAfterOrderByDatetimeAsc(LocalDateTime datetime, Pageable pageable);
     List<Meeting> findByStatus(MeetingStatus status);
+    List<Meeting> findByHostId(Long hostId);
+
 }

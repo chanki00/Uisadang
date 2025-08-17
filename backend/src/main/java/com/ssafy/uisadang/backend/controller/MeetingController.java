@@ -2,6 +2,7 @@ package com.ssafy.uisadang.backend.controller;
 
 import com.ssafy.uisadang.backend.constants.MeetingStatus;
 import com.ssafy.uisadang.backend.dto.MeetingDto;
+import com.ssafy.uisadang.backend.oauth2.CustomUserDetails;
 import com.ssafy.uisadang.backend.service.MeetingService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
@@ -12,6 +13,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -107,8 +109,6 @@ public class MeetingController {
         return ResponseEntity.noContent().build();
     }
 
-// MeetingController.java
-
     @Operation(summary = "상태별 총회 목록 조회", description = "영문 상태값(upcoming, ongoing, ended)으로 총회 목록을 조회합니다.")
     @GetMapping("/status/{statusValue}")
     public ResponseEntity<List<MeetingDto>> getMeetingsByStatus(
@@ -135,6 +135,26 @@ public class MeetingController {
 
         // 2. 변환된 enum으로 서비스를 호출합니다.
         List<MeetingDto> meetings = meetingService.getMeetingsByStatus(status);
+        return ResponseEntity.ok(meetings);
+    }
+
+    @Operation(summary = "내가 생성한 총회 목록 조회", description = "현재 로그인한 사용자가 생성한 모든 총회 목록을 조회합니다. 인증 토큰이 필요합니다.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "조회 성공",
+                    content = @Content(schema = @Schema(implementation = MeetingDto.class))),
+            @ApiResponse(responseCode = "401", description = "인증되지 않은 사용자")
+    })
+    @GetMapping("/host")
+    public ResponseEntity<List<MeetingDto>> getMyMeetings(
+            @Parameter(hidden = true) @AuthenticationPrincipal CustomUserDetails customUser) {
+
+        // 1. @AuthenticationPrincipal 어노테이션으로 받아온 사용자 정보에서 ID(hostId)를 추출합니다.
+        Long hostId = customUser.getId();
+
+        // 2. 추출한 hostId를 사용하여 서비스 레이어를 호출합니다.
+        List<MeetingDto> meetings = meetingService.getMeetingsByHostId(hostId);
+
+        // 3. 조회된 결과를 반환합니다.
         return ResponseEntity.ok(meetings);
     }
 

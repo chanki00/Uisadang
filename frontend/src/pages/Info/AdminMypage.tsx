@@ -118,7 +118,7 @@ const AdminMypage: React.FC = () => {
         const fetchAll = async () => {
             try {
                 const [meetingRes, agendaRes] = await Promise.all([
-                    axiosInstance.get('/v1/meeting/all'),
+                    axiosInstance.get('/v1/meeting/host'),
                     axiosInstance.get('/v1/agenda/all'),
                 ]);
 
