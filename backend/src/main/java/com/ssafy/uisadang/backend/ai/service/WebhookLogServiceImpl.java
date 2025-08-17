@@ -1,11 +1,19 @@
 package com.ssafy.uisadang.backend.ai.service;
 
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.aggregation.*; // Aggregation 관련 클래스들
+import org.springframework.data.mongodb.core.query.Criteria;
+import static org.springframework.data.mongodb.core.aggregation.Aggregation.*; // match, group 등 사용을 위함
+
+
 import com.ssafy.uisadang.backend.ai.domain.MeetingLog;
+import com.ssafy.uisadang.backend.ai.dto.ParticipantCountDto;
 import com.ssafy.uisadang.backend.ai.dto.WebhookPayloadDto;
 import com.ssafy.uisadang.backend.ai.repository.MeetingLogRepository;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.mongodb.core.aggregation.Aggregation;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -18,6 +26,7 @@ public class WebhookLogServiceImpl implements WebhookLogService {
 
     private final MeetingLogRepository meetingLogRepository;
     private static final Logger logger = LoggerFactory.getLogger(WebhookLogServiceImpl.class);
+    private final MongoTemplate mongoTemplate;
 
     @Override
     public void processAndSaveWebhook(WebhookPayloadDto payload) {
@@ -112,6 +121,52 @@ public class WebhookLogServiceImpl implements WebhookLogService {
 
         meetingLogRepository.save(meetingLog);
     }
+
+    // --- 새로운 메서드 구현 ---
+    @Override
+    public ParticipantCountDto getParticipantCounts(String roomName) {
+        // 1. Aggregation 파이프라인 정의 (검증된 네이티브 쿼리와 동일한 로직)
+        Aggregation aggregation = newAggregation(
+                // 1-1. 특정 roomName을 가진 문서만 필터링
+                match(Criteria.where("roomName").is(roomName)),
+
+                // 1-2. participants 배열을 개별 문서로 분리
+                unwind("participants"),
+
+                // 1-3. participant의 identity로 그룹화하여 유니크한 identity만 추출
+                group("participants.identity"),
+
+                // 1-4. 전체 유니크 identity를 대상으로 다시 그룹화하여 카운트
+                group()
+                        .count().as("totalParticipantCount")
+                        .sum(
+                                ConditionalOperators.when(Criteria.where("_id").regex("\\(admin|\\(user"))
+                                        .then(1)
+                                        .otherwise(0)
+                        ).as("authenticatedParticipantCount"),
+
+                // 1-5. 최종 결과 필드를 DTO의 필드명과 일치시키고, 비인증 사용자 수 계산
+                project("totalParticipantCount", "authenticatedParticipantCount")
+                        .andExpression("totalParticipantCount - authenticatedParticipantCount").as("unauthenticatedParticipantCount")
+                        .andExclude("_id")
+        );
+
+        // 2. Aggregation 실행
+        AggregationResults<ParticipantCountDto> results = mongoTemplate.aggregate(
+                aggregation, "meetingLogs", ParticipantCountDto.class
+        );
+
+        // 3. 결과 반환
+        ParticipantCountDto result = results.getUniqueMappedResult();
+        if (result != null) {
+            return result; // 결과가 있으면 그대로 반환
+        } else {
+            // 해당 roomName의 로그가 없거나 참여자가 한 명도 없는 경우
+            // 모든 값이 0인 DTO를 생성하여 반환
+            return new ParticipantCountDto(0, 0, 0);
+        }
+    }
+
 
     // --- 새로운 매핑 메서드 추가 ---
 
