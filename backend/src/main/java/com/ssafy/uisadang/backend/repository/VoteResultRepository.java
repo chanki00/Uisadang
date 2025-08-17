@@ -7,6 +7,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Repository
 public interface VoteResultRepository extends JpaRepository<VoteResult, Long> {
     // 최종 집계 UPSERT (vote_result 테이블)
@@ -26,4 +28,6 @@ public interface VoteResultRepository extends JpaRepository<VoteResult, Long> {
         """, nativeQuery = true)
     void upsertResult(Long agendaId, Long approval, Long opposite, Long abstain, Long quorum, Long attendStocks,
                       Long voteStocks);
+
+    VoteResult findVoteResultByAgendaId(Long agendaId);
 }
