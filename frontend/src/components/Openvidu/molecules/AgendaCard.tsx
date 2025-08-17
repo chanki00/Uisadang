@@ -345,15 +345,6 @@ const AgendaCard = ({
                                         {typeof quorumStatus === "number" && (
                                             <p>정족수 현황: {Math.round(attendanceRateNum * 100)}% 충족</p>
                                         )}
-
-                                        <button onClick={handleVote} disabled={voteDisabled}>
-                                            {voteButtonLabel ?? (voted ? "투표 완료" : "투표하기")}
-                                        </button>
-                                        {isDelegate && (
-                                            <button onClick={handleProxyVote} style={{ marginLeft: 8 }} disabled={!!controlsDisabled}>
-                                                대리인 투표하기
-                                            </button>
-                                        )}
                                     </div>
                                 )}
 

@@ -106,7 +106,6 @@ const VoteModal: React.FC<VoteModalProps> = ({
           // const okStatus  = p.status === '승인'; // 필요시 주석 해제
           return okMeeting; // && okStatus;
         });
-        console.log("필터링", filtered)
 
         if (!cancelled) setProxyList(filtered);
       } catch (e: any) {

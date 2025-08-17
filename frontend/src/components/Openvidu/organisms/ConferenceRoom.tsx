@@ -448,8 +448,8 @@ function ConferenceRoom({
     }
   };
 
-  const filteredAgenda = (agendaData as AgendaUI[]).filter((a) => (activeTab === "전체" ? true : a.status === activeTab));
-  const sortedAgenda = [...filteredAgenda].sort((a, b) => a.id - b.id);
+  const filteredAgenda = (agendaData as AgendaUI[]).filter((a) => (activeTab === "전체" ? true : a.status === activeTab)).sort((a, b) => a.title.localeCompare(b.title, "ko"));
+
   return (
       <div className="conf-container" id="conf-root">
                 {/* ⬇ [추가] 종료 토스트 */}
@@ -511,7 +511,7 @@ function ConferenceRoom({
               </div>
 
               <div className="agenda-list">
-                {(sortedAgenda as AgendaUI[]).map((ag) => (
+                {(filteredAgenda as AgendaUI[]).map((ag) => (
                     <AgendaWithQuorum
                         key={ag.id}
                         ag={{
