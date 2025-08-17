@@ -149,6 +149,14 @@ public class SwaggerConfig {
     }
 
     @Bean
+    public GroupedOpenApi MeetingStatusApi() {
+        return GroupedOpenApi.builder()
+                .group("회의 - 주주총회 참가자 상태 조회-API")
+                .pathsToMatch("/v1/participant-status/**")
+                .build();
+    }
+
+    @Bean
     public GroupedOpenApi RoomApi() {
         return GroupedOpenApi.builder()
                 .group("회의 - 주주총회-API")

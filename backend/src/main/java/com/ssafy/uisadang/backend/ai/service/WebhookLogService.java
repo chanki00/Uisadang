@@ -1,5 +1,6 @@
 package com.ssafy.uisadang.backend.ai.service;
 
+import com.ssafy.uisadang.backend.ai.dto.ParticipantCountDto;
 import com.ssafy.uisadang.backend.ai.dto.WebhookPayloadDto; // WebhookPayloadDto 임포트
 
 /**
@@ -12,4 +13,10 @@ public interface WebhookLogService {
      * @param payload 웹훅으로 수신된 DTO 객체 (WebhookPayloadDto 타입)
      */
     void processAndSaveWebhook(WebhookPayloadDto payload);
+    /**
+     * 특정 회의의 유니크한 전체, 인증, 비인증 참여자 수를 계산합니다.
+     * @param roomName 회의 이름
+     * @return 참여자 수 DTO
+     */
+    ParticipantCountDto getParticipantCounts(String roomName);
 }
