@@ -93,6 +93,7 @@ const VoteModal: React.FC<VoteModalProps> = ({
             };
 
             try {
+                console.log("링크", import.meta.env.VITE_BACKEND_BASE_URL);
                 setSubmitting(true);
                 // ✅ 서버로 투표 POST (Redis/Postgres 반영은 서버가 처리)
                 await axiosInstance.post('/v1/poll/vote', {

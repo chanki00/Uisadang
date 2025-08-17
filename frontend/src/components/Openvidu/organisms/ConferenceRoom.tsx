@@ -306,10 +306,15 @@ function ConferenceRoom({
   // 실제 서버 제출 + 상태 반영
   const submitVote = async (agendaId: number, voteData: { 찬성: number; 반대: number; 기권: number }) => {
     try {
-      await axiosInstance.post(`/v1/poll/vote/${agendaId}`, {
-        agree: Number(voteData.찬성 ?? 0),
-        disagree: Number(voteData.반대 ?? 0),
-        abstain: Number(voteData.기권 ?? 0),
+      await axiosInstance.post('/v1/poll/vote', {
+        meetingId: meetingIdNum,
+        agendaId,
+        memberId: userId,
+        votes: {
+          "찬성": Number(voteData.찬성 ?? 0),
+          "반대": Number(voteData.반대 ?? 0),
+          "기권": Number(voteData.기권 ?? 0)
+        }
       });
 
       localStorage.setItem(`voted:${meetingIdNum}:${agendaId}:${userId}`, "1");
