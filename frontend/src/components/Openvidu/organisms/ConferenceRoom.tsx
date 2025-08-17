@@ -101,7 +101,7 @@ function ConferenceRoom({
   const [meetingVoting, setMeetingVoting] = useState<number | null>(null);
   const [meetingJujuNum, setMeetingJujuNum] = useState<string>("");
   const [agendaVotingById, setAgendaVotingById] = useState<Record<number, number>>({});
-
+  const [showEndToast, setShowEndToast] = useState(false);
   const confirmed = true;
   const { agendaData: liveData } = useUnifiedMeetingSSE(meetingMeta?.id ?? 0);
 
@@ -353,6 +353,43 @@ function ConferenceRoom({
     };
   }, [room, participantName, setSpeakingRequests, setApprovedSpeakers, setAgendaData]);
 
+    /* ⬇⬇⬇ [추가] "총회 종료" 데이터 패킷 전용 리스너 (topic 또는 type으로 감지) */
+  useEffect(() => {
+    if (!room) return;
+
+    const onMeetingEnd = (payload: Uint8Array, _p?: any, _k?: any, topic?: string) => {
+      try {
+        const text = new TextDecoder().decode(payload);
+        const msg = JSON.parse(text || "{}");
+        const isEnd =
+          topic === "meeting-end" ||
+          msg?.type === "meeting-end";
+
+        if (!isEnd) return;
+
+        // 토스트 노출
+        setShowEndToast(true);
+
+        // 잠깐 보여준 뒤 정리하고 이동
+        setTimeout(() => {
+          try {
+            room.removeAllListeners();
+            room.disconnect();
+            setRoom?.(undefined);
+          } catch {}
+          const redirect = msg?.redirect ?? `/meeting/result/${meetingIdNum}`;
+          navigate(redirect, { replace: true });
+        }, 1000); // 1초 후 이동
+      } catch {}
+    };
+
+    // topic 인자를 받는 시그니처를 그대로 사용
+    room.on(RoomEvent.DataReceived, onMeetingEnd);
+    return () => {
+      room.off(RoomEvent.DataReceived, onMeetingEnd);
+    };
+  }, [room, navigate, meetingIdNum, setRoom]);
+
   // 9) 발언 승인에 따른 내 마이크 ON/OFF (로컬 재생은 하지 않음)
   useEffect(() => {
     async function syncMic() {
@@ -412,9 +449,30 @@ function ConferenceRoom({
   };
 
   const filteredAgenda = (agendaData as AgendaUI[]).filter((a) => (activeTab === "전체" ? true : a.status === activeTab));
-
+  const sortedAgenda = [...filteredAgenda].sort((a, b) => a.id - b.id);
   return (
       <div className="conf-container" id="conf-root">
+                {/* ⬇ [추가] 종료 토스트 */}
+        {showEndToast && (
+          <div
+            className="toast-end"
+            style={{
+              position: "fixed",
+              top: "20px",
+              left: "50%",
+              transform: "translateX(-50%)",
+              background: "rgba(0,0,0,0.8)",
+              color: "#fff",
+              padding: "10px 14px",
+              borderRadius: "8px",
+              zIndex: 9999,
+              fontSize: 14,
+            }}
+          >
+            총회가 종료되었습니다.
+          </div>
+        )}
+        {/* ⬆ [추가 끝] */}
         <div id="room" style={{ display: "flex", gap: "2rem" }}>
           <div className="left-panel">
             <FlipVideo>
@@ -453,7 +511,7 @@ function ConferenceRoom({
               </div>
 
               <div className="agenda-list">
-                {(filteredAgenda as AgendaUI[]).map((ag) => (
+                {(sortedAgenda as AgendaUI[]).map((ag) => (
                     <AgendaWithQuorum
                         key={ag.id}
                         ag={{
