@@ -9,7 +9,6 @@ import VideoComponent from "../molecules/VideoComponent";
 import AudioComponent from "../molecules/AudioComponent";
 import AgendaCard from "../molecules/AgendaCard";
 import VoteModal from "../molecules/VoteModal";
-import VoteResult from "../molecules/VoteResult";
 import FlipVideo from "../atoms/FoldVideo";
 import "./ConferenceRoom.css";
 
@@ -39,7 +38,9 @@ const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
 type VoteStatus = "대기중" | "진행중" | "완료";
 type VoteType = "보통결의" | "특별결의";
 
+type ApiAgenda = { id: number; roomId: number; title: string; description: string; type: VoteType };
 type AgendaUI = { id: number; title: string; description: string; voteType: VoteType; status: VoteStatus };
+type VoteStatusMap = Record<number, VoteStatus>;
 
 type SpeakingRequest = {
   id: number;
@@ -70,7 +71,6 @@ function ConferenceRoom({
   const [activeTab, setActiveTab] = useState<"전체" | VoteStatus>("전체");
   const [localAudioTrack, setLocalAudioTrack] = useState<LocalAudioTrack>();
   const [isVoteModalOpen, setVoteModalOpen] = useState(false);
-  const [isVoteResultOpen, setVoteResultOpen] = useState(false);
   const [selectedAgenda, setSelectedAgenda] = useState<AgendaUI | null>(null);
   const [activeVotingAgendaId, setActiveVotingAgendaId] = useState<number | null>(null);
   const [resultTarget, setResultTarget] = useState<AgendaUI | null>(null);
@@ -285,7 +285,7 @@ function ConferenceRoom({
     if (!roomId) return;
     setSpeakingRequests(prev => (prev.includes(participantName) ? prev : [...prev, participantName]));
     await room?.localParticipant.publishData(
-      new TextEncoder().encode(JSON.stringify({ type: "speaking-request", participant: participantName, time: new Date().toISOString(), roomId })),
+      new TextEncoder().encode(JSON.stringify({ type: "speaking-request", participant: participantName, time: new Date().toISOString() })),
       { reliable: true }
     );
     try {

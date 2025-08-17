@@ -1,9 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
-import axios from 'axios';
+import axios, { AxiosError } from 'axios';
 import chatbotimage from '../../assets/images/chatbotimage.png';
 import ximage from '../../assets/images/Ximage-removebg-preview.png';
 import '../../styles/ChatbotButton.css';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext'; // 네 프로젝트에 맞는 경로
 
 interface Message {
     role: 'user' | 'bot' | 'loading';
@@ -18,6 +20,11 @@ const MAX_H = 720;
 type TeaserState = 'hidden' | 'collapsed' | 'expanded';
 
 const ChatbotButton: React.FC = () => {
+
+    const nav = useNavigate();
+    const location = useLocation();
+    const { user } = useAuth();
+
     const [isOpen, setIsOpen] = useState(false);
     const [messages, setMessages] = useState<Message[]>([
         { role: 'bot', content: '안녕하세요! \n저는 상법 전문 토변호사 입니다. \n궁금한 점을 물어보세요!' },
@@ -117,8 +124,23 @@ const ChatbotButton: React.FC = () => {
         e.preventDefault();
         if (!inputMessage.trim()) return;
 
+        // 🔐 미로그인 가드
+        if (!user) {
+            setMessages(prev => [
+                ...prev,
+                { role: 'user', content: inputMessage },
+                {
+                    role: 'bot',
+                    content: '현재 로그인 상태가 아닙니다.\n로그인 해주세요.',
+                },
+            ]);
+            setInputMessage('');
+            return; // ✅ 더 이상 진행하지 않음
+        }
+
+        // (이 아래는 기존 로직 그대로)
         const userMessage: Message = { role: 'user', content: inputMessage };
-        setMessages((prev) => [...prev, userMessage, { role: 'loading', content: '...' }]);
+        setMessages(prev => [...prev, userMessage, { role: 'loading', content: '...' }]);
         setInputMessage('');
 
         try {
@@ -128,17 +150,25 @@ const ChatbotButton: React.FC = () => {
                 { withCredentials: true }
             );
             const botMessage: Message = { role: 'bot', content: response.data.answer };
-            setMessages((prev) => [...prev.slice(0, -1), botMessage]);
+            setMessages(prev => [...prev.slice(0, -1), botMessage]);
         } catch (error) {
+            const status = (error as AxiosError)?.response?.status;
+            if (status === 401) {
+                setMessages(prev => [
+                    ...prev.slice(0, -1),
+                    { role: 'bot', content: '현재 로그인 상태가 아닙니다.\n로그인을 해주세요.' },
+                ]);
+                return;
+            }
+
             console.error('Chat API error:', error);
-            const errorMessage: Message = {
-                role: 'bot',
-                content: '오류가 발생했습니다. \n잠시 후 다시 시도해주세요.',
-            };
-            setMessages((prev) => [...prev.slice(0, -1), errorMessage]);
+            setMessages(prev => [
+                ...prev.slice(0, -1),
+                { role: 'bot', content: '오류가 발생했습니다. \n잠시 후 다시 시도해주세요.' },
+            ]);
         }
     };
-
+    
     // 왼쪽 상단 리사이즈 핸들
     const startResizeTopLeft: React.MouseEventHandler<HTMLDivElement> = (e) => {
         e.preventDefault();

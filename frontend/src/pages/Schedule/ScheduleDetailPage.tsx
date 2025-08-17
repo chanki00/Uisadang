@@ -42,7 +42,8 @@ export default function ScheduleDetailPage() {
     const isOngoing = /진행중/.test(statusText);         // 진행중
     const isEnded = /완료/.test(statusText);    // 완료
 
-    const canVote = isUpcoming;         // 진행중에는 사전투표 불가, 완료도 불가
+    // const canVote = isUpcoming;         // 진행중에는 사전투표 불가, 완료도 불가
+    const canVote = false;         // 진행중에는 사전투표 불가, 완료도 불가
     const canEnter = !isEnded;          // 완료 상태에서는 입장 불가
 
     return (

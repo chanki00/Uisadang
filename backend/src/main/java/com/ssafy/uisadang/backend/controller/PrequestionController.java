@@ -1,5 +1,6 @@
 package com.ssafy.uisadang.backend.controller;
 
+import com.ssafy.uisadang.backend.constants.UserRole;
 import com.ssafy.uisadang.backend.dto.MemberResponse;
 import com.ssafy.uisadang.backend.dto.PrequestionDto;
 import com.ssafy.uisadang.backend.dto.PrequestionStatusUpdateRequestDto;
@@ -100,7 +101,7 @@ public class PrequestionController {
         MemberResponse member = memberService.findById(customUser.getId())
                 .orElseThrow(() -> new EntityNotFoundException("요청한 사용자 정보를 찾을 수 없습니다. ID: " + customUser.getId()));
 
-        if (!Objects.equals(member.getRole(), "ADMIN")) {
+        if (member.getRole() != UserRole.ADMIN) {
             throw new AccessDeniedException("이 작업을 수행할 권한이 없습니다.");
         }
 

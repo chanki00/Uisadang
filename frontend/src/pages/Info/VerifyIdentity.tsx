@@ -59,12 +59,11 @@ const VerifyIdentity: React.FC = () => {
       results.forEach((r, idx) => {
         if (r.status === "rejected") {
           const api = idx === 0 ? "/v1/meeting/juju" : "/v1/agenda/juju";
-          const status = r.reason?.response?.status;
+          const status = (r as any).reason?.response?.status;
           if (status && status !== 409) {
-            // 409는 중복 생성으로 간주하고 통과
             console.warn(
               `[verify] ${api} 호출 실패 status=${status}`,
-              r.reason?.response?.data
+              (r as any).reason?.response?.data
             );
           }
         }
@@ -122,7 +121,7 @@ const VerifyIdentity: React.FC = () => {
 
       // 2) 주주 엔트리 생성 API 2종 호출
       try {
-        await createJujuEntries(mIdNum, memberId, jujuNumTrim);
+        await createJujuEntries(mIdNum, memberId!, jujuNumTrim);
       } catch (_) {
         // 이미 존재(409) 등 비치명적 오류는 통과. 심각한 케이스는 콘솔에 경고됨.
       }
@@ -150,13 +149,14 @@ const VerifyIdentity: React.FC = () => {
     }
   };
 
+  /** (개발용) 모의 PASS 흐름 */
   const handlePassMock = async () => {
     if (!meetingId) return setErr("유효하지 않은 접근입니다. (meetingId 없음)");
     const memberId = (user && (user.id ?? user.memberId)) as number | undefined;
     const displayName = (user?.name as string) || name || "이름 미기재";
     const num = jujuNum.trim() || "PASS-MOCK";
 
-    // 모의 PASS도 생성 API는 같이 호출해 줌
+    // 모의 PASS도 생성 API는 같이 호출해 줌(있으면 무시)
     if (memberId) {
       try {
         await createJujuEntries(Number(meetingId), memberId, num);
@@ -168,6 +168,25 @@ const VerifyIdentity: React.FC = () => {
       jujuNum: num,
       jujuName: displayName,
     });
+    nav(redirect);
+  };
+
+  /** ✅ 대리인 입장 (API 없이 로컬 상태만 세팅) */
+  const handleProxyEnter = () => {
+    if (!meetingId) return setErr("유효하지 않은 접근입니다. (meetingId 없음)");
+    const displayName =
+      (user?.name as string) || name.trim() || "대리인(이름 미기재)";
+
+    // 서버 연동 전이므로 최소 정보만 기록
+    setVerified(meetingId, {
+      proxy: true,
+      proxyName: displayName,
+      // 주주번호가 없는 경우가 일반적이므로 고정 토큰/표시값
+      jujuNum: "PROXY",
+      jujuName: displayName,
+    });
+
+    // 즉시 회의장으로 이동
     nav(redirect);
   };
 
@@ -276,7 +295,7 @@ const VerifyIdentity: React.FC = () => {
             </div>
           )}
 
-          {/* 모의 PASS 버튼 (개발용) */}
+          {/* 개발용: 모의 PASS 버튼 */}
           {PASS_MOCK && (
             <button
               type="button"
@@ -289,6 +308,33 @@ const VerifyIdentity: React.FC = () => {
               모의 PASS 인증
             </button>
           )}
+
+          {/* ✅ 대리인 입장 버튼 (API 연동 전, 로컬 상태만 세팅) */}
+          {/* ✅ 대리인 입장 버튼 (고급 스타일) */}
+          <button
+            type="button"
+            className="proxy-enter-button"
+            onClick={handleProxyEnter}
+            disabled={loading}
+            style={{
+              marginBottom: 12,
+              padding: "12px 14px",
+              borderRadius: 12,
+              fontWeight: 800,
+              background: "linear-gradient(90deg, #2563EB 0%, #3B82F6 100%)", // 파란 그라데이션
+              color: "#fff",
+              border: "none",
+              cursor: "pointer",
+              boxShadow: "0 2px 6px rgba(37, 99, 235, 0.4)", // 파란 그림자
+              transition: "transform 0.1s ease-in-out",
+            }}
+            onMouseOver={(e) =>
+              (e.currentTarget.style.transform = "scale(1.02)")
+            }
+            onMouseOut={(e) => (e.currentTarget.style.transform = "scale(1.0)")}
+          >
+            🤝 대리인으로 입장
+          </button>
 
           {/* 인증 버튼 */}
           <button type="submit" className="verify-button" disabled={loading}>

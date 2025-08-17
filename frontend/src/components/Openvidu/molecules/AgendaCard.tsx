@@ -1,6 +1,7 @@
 // components/AgendaCard.tsx
-import "./AgendaCard.css";
+import './AgendaCard.css';
 import { useState, useMemo } from "react";
+import VoteModal from './VoteModal';
 
 type VoteType = "보통결의" | "특별결의";
 type VoteStatus = "대기중" | "진행중" | "완료" | "전체";

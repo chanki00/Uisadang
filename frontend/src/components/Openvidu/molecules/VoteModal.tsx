@@ -12,7 +12,6 @@ interface VoteFormData {
 interface VoteModalProps {
   title: string;
   description: string;
-  agendaId:number;
   totalShares: number;
   isUninomial: boolean; // false = 통일, true = 불통일
   onClose: () => void;
@@ -22,7 +21,6 @@ interface VoteModalProps {
 const VoteModal: React.FC<VoteModalProps> = ({
   title,
   description,
-  agendaId,
   totalShares,
   isUninomial,
   onClose,
@@ -33,26 +31,20 @@ const VoteModal: React.FC<VoteModalProps> = ({
   const [manualVotes, setManualVotes] = useState<VoteFormData>({ 찬성: 0, 반대: 0, 기권: 0 });
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  // ✅ 공통: meetingId/agendaId/memberId 해석(상위/전역에서 세팅해 둔다고 가정)
-  function resolveIds() {
-    let meetingId = 0;
-    let memberId = 0;
 
-    // 1) meeting.join 파싱
-    const raw = sessionStorage.getItem('meeting.join');
-    if (raw) {
-      try {
-        const saved = JSON.parse(raw);
-        // 저장 구조: { roomId, userId, roomName, livekitToken, ... }
-        meetingId = Number(saved.roomId ?? 0);
-        memberId  = Number(saved.userId ?? 0);
-      } catch (e) {
-        console.warn('[resolveIds] invalid meeting.join JSON', e);
-      }
+    // ✅ 공통: meetingId/agendaId/memberId 해석(상위/전역에서 세팅해 둔다고 가정)
+    function resolveIds() {
+        const qs = new URLSearchParams(window.location.search);
+        const meetingId =
+            Number(localStorage.getItem('meetingId') ||
+                sessionStorage.getItem('meetingId') ||
+                qs.get('meetingId') || 0);
+
+        const agendaId = Number(localStorage.getItem('activeAgendaId') || 0);
+        const memberId = Number(localStorage.getItem('memberId') || 0);
+
+        return {meetingId, agendaId, memberId};
     }
-
-  return { meetingId, memberId };
-}
 
   // 🔹 불통일 투표일 때 실시간 유효성 검사
   const handleChange = (field: keyof VoteFormData, value: number) => {
@@ -184,27 +176,65 @@ const VoteModal: React.FC<VoteModalProps> = ({
                 <div>
                   <input type="number" value={totalShares} readOnly />
                   &nbsp;주
+    return (
+        <Modal onClose={onClose} className="modal-small">
+            <div className="vote-modal-container">
+                <div className="vote-modal-header">
+                    <div className="vote-modal-title">제1호 안건 투표</div>
+                    <div className="vote-modal-badge">{isUninomial ? '불통일 투표' : '통일 투표'}</div>
                 </div>
-              </div>
-            )}
-          </>
-        ) : (
-          /* 🔽 불통일 투표 */
-          (['찬성', '반대', '기권'] as (keyof VoteFormData)[]).map((type) => (
-            <div className="vote-row" key={type}>
-              <label>{type}</label>
-              <div>
-                <input
-                  type="number"
-                  value={manualVotes[type]}
-                  onChange={(e) => handleChange(type, Number(e.target.value))}
-                  min={0}
-                />
-                &nbsp;주
-              </div>
-            </div>
-          ))
-        )}
+
+                <div className="vote-content-box">
+                    제34기(2024년 1월 1일부터 2024년 12월 31일까지) 재무제표를 승인하는 안건입니다.
+                </div>
+
+                <div className="vote-shares-box">
+                    보유 주식 수 <strong>{totalShares}주</strong>
+                </div>
+
+                {/* 🔽 통일 투표 */}
+                {!isUninomial ? (
+                    <>
+                        <div className="vote-select-buttons">
+                            {(['찬성', '반대', '기권'] as OptionType[]).map((option) => (
+                                <button
+                                    key={option}
+                                    className={`vote-option-btn ${selectedOption === option ? 'selected' : ''}`}
+                                    onClick={() => setSelectedOption(option)}
+                                    type="button"
+                                >
+                                    {option}
+                                </button>
+                            ))}
+                        </div>
+
+                        {selectedOption && (
+                            <div className="vote-row">
+                                <label>{selectedOption}</label>
+                                <div>
+                                    <input type="number" value={totalShares} readOnly/>
+                                    &nbsp;주
+                                </div>
+                            </div>
+                        )}
+                    </>
+                ) : (
+                    /* 🔽 불통일 투표 */
+                    (['찬성', '반대', '기권'] as (keyof VoteFormData)[]).map((type) => (
+                        <div className="vote-row" key={type}>
+                            <label>{type}</label>
+                            <div>
+                                <input
+                                    type="number"
+                                    value={manualVotes[type]}
+                                    onChange={(e) => handleChange(type, Number(e.target.value))}
+                                    min={0}
+                                />
+                                &nbsp;주
+                            </div>
+                        </div>
+                    ))
+                )}
 
         {/* 에러 메시지 */}
         {error && (
@@ -216,18 +246,17 @@ const VoteModal: React.FC<VoteModalProps> = ({
         <div className="vote-guide">
           ※ 각 안건당 1회만 투표 가능하며, 제출 후 변경할 수 없습니다.
         </div>
-
-        <div className="vote-modal-footer">
-          <button type="button" className="cancel" onClick={onClose}>
-            취소
-          </button>
-          <button type="submit" className="submit" onClick={handleSubmit}>
-            투표 제출
-          </button>
-        </div>
-      </div>
-    </Modal>
-  );
+                <div className="vote-modal-footer">
+                    <button type="button" className="cancel" onClick={onClose}>
+                        취소
+                    </button>
+                    <button type="submit" className="submit" onClick={handleSubmit}>
+                        투표 제출
+                    </button>
+                </div>
+            </div>
+        </Modal>
+    );
 };
 
 export default VoteModal;

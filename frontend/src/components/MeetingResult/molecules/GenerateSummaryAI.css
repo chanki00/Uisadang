@@ -1,33 +1,129 @@
-.ai-summary-box {
+/* 전체 카드 박스 */
+.ai-summary-card {
   flex: 1;
   min-width: 300px;
   background-color: #fff;
-  border-radius: 8px;
-  padding: 1.25rem;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+  border-radius: 10px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
-.summary-header {
+/* 헤더 (제목 + 버튼들) */
+.ai-summary-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 1rem;
+  margin-bottom: 1.25rem;
 }
 
-.generate-summary-btn {
+.ai-summary-header h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.ai-summary-meta {
+  font-size: 0.85rem;
+  color: #666;
+  margin-top: 0.25rem;
+  text-align: left;
+}
+
+/* 액션 버튼 그룹 */
+.ai-summary-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.ai-summary-select {
+  padding: 0.35rem 0.5rem;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  background: #fff;
+  cursor: pointer;
+}
+
+/* 버튼 스타일 */
+.btn {
+  border: none;
+  padding: 0.5rem 0.9rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn.ghost {
+  background: #f3f3f3;
+  color: #333;
+}
+
+.btn.ghost:hover {
+  background: #e6e6e6;
+}
+
+.btn.primary {
   background-color: #444;
-  color: white;
+  color: #fff;
   border: none;
   padding: 0.5rem 1rem;
   border-radius: 6px;
   cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 500;
 }
 
-.summary-content {
-  background-color: #f8f8f8;
-  padding: 1rem;
-  border-radius: 6px;
+.btn.primary:hover {
+  background: #333;
+}
+
+/* 본문 (텍스트 or 에디터) */
+.ai-summary-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ai-summary-content {
+  background-color: #f9fafb;
+  padding: 1.2rem;
+  border-radius: 8px;
+  font-size: 1rem;          /* ← ✅ 글자 조금 키움 */
+  line-height: 1.65;        /* ← ✅ 가독성 좋은 라인 높이 */
+  color: #333;              /* ← ✅ 진한 회색으로 */
+  white-space: pre-line;
+}
+
+.ai-summary-content p {
+  margin: 0 0 0.6rem;
+}
+
+/* 밀도 옵션 */
+.density-short p {
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.density-normal p {
   font-size: 0.95rem;
   line-height: 1.5;
-  white-space: pre-line;
+}
+
+.density-detailed p {
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* 에디터 모드 */
+.ai-summary-editor {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  resize: vertical;
 }

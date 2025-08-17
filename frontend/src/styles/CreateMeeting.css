@@ -293,3 +293,69 @@ button.create:hover {
     margin-left: 5px;
     margin-bottom: 30px;
 }
+
+.upload-dropzone {
+    border: 1.5px dashed #cfd4dc;
+    border-radius: 12px;
+    padding: 16px;
+    background: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.upload-instructions {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: #475569;
+}
+
+.upload-button {
+    display: inline-block;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #111827;
+    color: #fff;
+    cursor: pointer;
+    user-select: none;
+}
+
+.file-list {
+    margin-top: 10px;
+    display: grid;
+    gap: 8px;
+}
+
+.file-item {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 8px 12px;
+}
+
+.file-meta {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+}
+
+.file-name { font-weight: 600; color: #111827; }
+.file-size { font-size: 0.85rem; color: #6b7280; }
+
+.file-progress {
+    grid-column: 1 / -1;
+    height: 6px;
+    background: #f3f4f6;
+    border-radius: 999px;
+    overflow: hidden;
+}
+.file-progress-bar {
+    height: 100%;
+    width: 0%;
+}
