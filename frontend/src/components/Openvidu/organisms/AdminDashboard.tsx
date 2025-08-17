@@ -443,6 +443,32 @@ function AdminDashboard({
     } catch (e) {}
   }, [room, isRecording, setIsRecording]);
 
+    /* ⬇⬇⬇ [추가] 총회 종료 브로드캐스트 + 관리자도 이동 */
+  const endMeetingForAll = async () => {
+    if (!room || !meetingMeta?.id) return;
+    const redirect = `/meetingresult/${meetingMeta.id}`;
+    try {
+      await room.localParticipant.publishData(
+        new TextEncoder().encode(
+          JSON.stringify({
+            type: "meeting-end",
+            redirect,
+            meetingId: Number(meetingMeta.id),
+          })
+        ),
+        { reliable: true, topic: "meeting-end" } // topic 포함
+      );
+    } catch {}
+    // 관리자도 동일 페이지로 이동
+    try {
+      window.location.replace(redirect);
+    } catch {
+      // fallback
+      window.location.href = redirect;
+    }
+  };
+
+
   // ── 렌더 ──────────────────────────────────────────────────────
   const requestRows = speakingRequests.map((name) => {
     const m = srList.find(
@@ -488,7 +514,7 @@ function AdminDashboard({
       <div className="admin-dashboard">
         <header className="admin-header">
           <h2>관리자 대시보드</h2>
-          <button>총회 종료</button>
+          <button onClick={endMeetingForAll}>총회 종료</button>
         </header>
 
         <section className="admin-summary-boxes">
