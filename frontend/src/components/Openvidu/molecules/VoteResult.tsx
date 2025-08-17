@@ -24,7 +24,6 @@ interface VoteResultModalProps {
     voteEndTime: string;
   };
   onClose: () => void;
-  onReportClick: () => void;
 }
 
 const COLORS = ["#4CAF50", "#F44336", "#9E9E9E"]; // 찬성-초록, 반대-빨강, 기권-회색
@@ -34,7 +33,6 @@ const VoteResult: React.FC<VoteResultModalProps> = ({
   voteStats,
   detail,
   onClose,
-  onReportClick,
 }) => {
   const chartData = [
     { name: "찬성", value: voteStats.찬성 },
@@ -93,9 +91,6 @@ const VoteResult: React.FC<VoteResultModalProps> = ({
         </div>
 
         <div className="vote-result-footer">
-          <button className="btn-secondary" onClick={onReportClick}>
-            상세 보고서
-          </button>
           <button className="btn-primary" onClick={onClose}>
             확인
           </button>

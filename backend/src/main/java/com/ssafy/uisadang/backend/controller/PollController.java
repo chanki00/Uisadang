@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -32,16 +33,21 @@ public class PollController {
     private final SseHub sseHub;
     private final AgendaService agendaService;
 
+    // PollController.stream
     @GetMapping(value = "/stream/{meetingId}", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter stream(@PathVariable Long meetingId) {
 
         List<AgendaDto> agendas = agendaService.getAgendasByMeetingId(meetingId);
-        Map<Object, Object> snapshot = pollService.getResult(meetingId);
 
+        // 변경: meetingId가 아닌 agendaId별 초기 스냅샷을 구성
+        Map<Long, Map<Object, Object>> snapshots = new HashMap<>();
+        for (AgendaDto a : agendas) {
+            snapshots.put(a.getId(), pollService.getResult(a.getId()));
+        }
 
-
-        return sseHub.subscribe(meetingId, agendas, snapshot);
+        return sseHub.subscribe(meetingId, agendas, snapshots);
     }
+
 
     @Operation(summary = "투표 시작", description = """
             관리자가 투표 시작 시 투표 시작을 publish함
@@ -52,14 +58,18 @@ public class PollController {
         pollService.startPoll(agendaId);
         pollService.loadPreVotesFromDb(agendaId);
 
+        // 현재 집계 스냅샷을 읽어와서 이벤트에 포함
+        Map<Object, Object> result = pollService.getResult(agendaId);
+
         StartEvent event = StartEvent.builder()
                 .type("start")
                 .agendaId(agendaId)
+                .result(result)            // ← 추가: 시작 시점의 집계 포함
                 .at(Instant.now().toEpochMilli())
                 .build();
         publisher.publish(event, agendaId);
 
-        return ResponseEntity.ok(Map.of("success", true));
+        return ResponseEntity.ok(Map.of("success", true, "result", result)); // 응답에도 포함(선택)
     }
 
     @PostMapping("/pre-vote")
@@ -108,12 +118,11 @@ public class PollController {
             return ResponseEntity.status(409).body(Map.of("error", "이미 투표했습니다."));
         }
 
-        System.out.println("투표 실행");
-
         try {
             pollService.submitVote(agendaId, meetingId, memberId, request.getVotes());
             Map<Object, Object> result = pollService.getResult(agendaId);
 
+            System.out.println("뿌립니다~");
             UpdateEvent event = UpdateEvent.builder()
                     .type("update")
                     .agendaId(agendaId)

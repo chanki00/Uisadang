@@ -5,11 +5,13 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 public interface VoteResultRepository extends JpaRepository<VoteResult, Long> {
     // 최종 집계 UPSERT (vote_result 테이블)
     @Modifying
+    @Transactional
     @Query(value = """
         INSERT INTO vote_result (agenda_id, approval, opposite, abstain, quorum, attend_stocks, vote_stocks)
         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
