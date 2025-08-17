@@ -130,11 +130,11 @@ springdoc:
   swagger-ui:
     groups-order: ASC # 그룹 이름 앞의 숫자를 기준으로 오름차순 정렬
 
-logging:
-  level:
-    org:
-      springframework:
-        data:
-          mongodb:
-            core:
-              MongoTemplate: DEBUG
+# logging:
+#   level:
+#     org:
+#       springframework:
+#         data:
+#           mongodb:
+#             core:
+#               MongoTemplate: DEBUG
