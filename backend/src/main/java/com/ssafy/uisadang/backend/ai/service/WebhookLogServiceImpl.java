@@ -164,7 +164,7 @@ public class WebhookLogServiceImpl implements WebhookLogService {
 
         // 3. Aggregation 실행
         AggregationResults<ParticipantCountDto> results = mongoTemplate.aggregate(
-                aggregation, "meetingLogs", ParticipantCountDto.class
+                aggregation, MeetingLog.class, ParticipantCountDto.class
         );
 
         // 디버깅을 위한 출력 (확인 후 제거 가능)
