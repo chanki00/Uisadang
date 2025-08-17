@@ -15,7 +15,7 @@ const AttendanceWidget: React.FC<Props> = ({ meetingId, totalStocks }) => {
     }, [meetingId, totalStocks]);
 
     useEffect(() => {
-        L("state change", { status, current: state.current, ratioComputed: ratio });
+        L("state change", { state, current: state.current, ratioComputed: ratio });
     }, [status, state.current, ratio]);
     return (
         <div className="attendance-widget" style={{ padding: 12, border: "1px solid #eee", borderRadius: 8 }}>
