@@ -20,6 +20,7 @@ import VoteModal from "../molecules/VoteModal";
 import VoteResult from "../molecules/VoteResult";
 import FlipVideo from "../atoms/FoldVideo";
 import "./ConferenceRoom.css";
+import { useNavigate } from "react-router-dom";
 
 type VoteStatus = "대기중" | "진행중" | "완료";
 type VoteType = "보통결의" | "특별결의";
@@ -83,6 +84,7 @@ function ConferenceRoom({
   const [selectedAgenda, setSelectedAgenda] = useState<AgendaUI | null>(null);
   const [activeVotingAgendaId, setActiveVotingAgendaId] = useState<number | null>(null);
   const [resultTarget, setResultTarget] = useState<AgendaUI | null>(null);
+  const navigate = useNavigate();
 
   // 현재 재생 중인 원격 오디오 트랙들(trackSid -> RemoteAudioTrack)
   const [audioTracksState, setAudioTracksState] = useState<Map<string, RemoteAudioTrack>>(
@@ -443,6 +445,7 @@ function ConferenceRoom({
                       room?.removeAllListeners();
                       room?.disconnect();
                       setRoom?.(undefined);
+                      navigate("/");
                     }}
                 >
                   회의장 나가기
