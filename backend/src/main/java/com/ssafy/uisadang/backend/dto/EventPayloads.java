@@ -17,6 +17,7 @@ public class EventPayloads {
     public static class StartEvent {
         private String type; // "start"
         private Long agendaId;
+        private Map<Object, Object> result;
         private long at;
     }
 
@@ -38,6 +39,20 @@ public class EventPayloads {
     public static class EndEvent {
         private String type; // "end"
         private Long agendaId;
+        private long at;
+    }
+
+    // 추가: QuorumUpdateEvent
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Builder
+    public static class QuorumUpdateEvent {
+        private String type; // "quorum"
+        private String category; // "meeting" or "agenda"
+        private Long id; // meetingId or agendaId
+        private Long jujuNum;
+        private Long totalVotingRight;
         private long at;
     }
 }

@@ -37,14 +37,19 @@ public class SseHub implements MessageListener {
     @PostConstruct
     public void init() {
         // votes:* (안건별 채널)과 votes (전체 채널) 모두 구독
-        listenerContainer.addMessageListener(this, new PatternTopic("votes"));
-        listenerContainer.addMessageListener(this, new PatternTopic("votes:*"));
+        listenerContainer.addMessageListener(this, new PatternTopic("vote"));
+        listenerContainer.addMessageListener(this, new PatternTopic("vote:*"));
     }
 
     /**
      * 여러 안건을 한 번에 구독하는 subscribe
      */
-    public SseEmitter subscribe(Long meetingId, List<AgendaDto> agendas, Map<Object, Object> snapshot) {
+    // SseHub.subscribe (시그니처 및 init payload 수정)
+    public SseEmitter subscribe(
+            Long meetingId,
+            List<AgendaDto> agendas,
+            Map<Long, Map<Object, Object>> snapshots
+    ) {
         SseEmitter emitter = new SseEmitter(SSE_TIMEOUT_MS);
         String emitterId = UUID.randomUUID().toString();
 
@@ -80,7 +85,7 @@ public class SseHub implements MessageListener {
                     .data(Map.of(
                             "meetingId", meetingId,
                             "agendas", agendas,
-                            "result", snapshot == null ? Map.of() : snapshot
+                            "results", snapshots == null ? Map.of() : snapshots
                     ), MediaType.APPLICATION_JSON));
         } catch (IOException e) {
             cleanup.run();
@@ -106,15 +111,15 @@ public class SseHub implements MessageListener {
         String payload = new String(message.getBody());
 
         // votes 또는 votes:{agendaId}
-        if (channel.startsWith("votes:")) {
+        if (channel.startsWith("vote:")) {
             Long agendaId = null;
             try {
-                agendaId = Long.parseLong(channel.substring("votes:".length()));
+                agendaId = Long.parseLong(channel.substring("vote:".length()));
             } catch (NumberFormatException ignored) { }
             if (agendaId != null) {
                 broadcast(agendaId, payload);
             }
-        } else if ("votes".equals(channel)) {
+        } else if ("vote".equals(channel)) {
             // 전체 채널로 온 경우: 모든 agenda 구독자에게 팬아웃
             emittersByAgenda.keySet().forEach(id -> broadcast(id, payload));
         }

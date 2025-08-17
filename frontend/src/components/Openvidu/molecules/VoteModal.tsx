@@ -1,8 +1,7 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import Modal from '../../Modal_vote';
 import './VoteModal.css';
 import axiosInstance from '../../../hooks/axiosInstance';
-
 
 interface VoteFormData {
     찬성: number;
@@ -11,6 +10,9 @@ interface VoteFormData {
 }
 
 interface VoteModalProps {
+    title: string;
+    description: string;
+    agendaId:number;
     totalShares: number;
     isUninomial: boolean; // false = 통일, true = 불통일
     onClose: () => void;
@@ -18,6 +20,9 @@ interface VoteModalProps {
 }
 
 const VoteModal: React.FC<VoteModalProps> = ({
+                                                 title,
+                                                 description,
+                                                 agendaId,
                                                  totalShares,
                                                  isUninomial,
                                                  onClose,
@@ -25,27 +30,33 @@ const VoteModal: React.FC<VoteModalProps> = ({
                                              }) => {
     type OptionType = '찬성' | '반대' | '기권';
     const [selectedOption, setSelectedOption] = useState<OptionType | null>(null);
-    const [manualVotes, setManualVotes] = useState<VoteFormData>({찬성: 0, 반대: 0, 기권: 0});
+    const [manualVotes, setManualVotes] = useState<VoteFormData>({ 찬성: 0, 반대: 0, 기권: 0 });
     const [error, setError] = useState<string | null>(null);
     const [submitting, setSubmitting] = useState(false);
-
     // ✅ 공통: meetingId/agendaId/memberId 해석(상위/전역에서 세팅해 둔다고 가정)
     function resolveIds() {
-        const qs = new URLSearchParams(window.location.search);
-        const meetingId =
-            Number(localStorage.getItem('meetingId') ||
-                sessionStorage.getItem('meetingId') ||
-                qs.get('meetingId') || 0);
+        let meetingId = 0;
+        let memberId = 0;
 
-        const agendaId = Number(localStorage.getItem('activeAgendaId') || 0);
-        const memberId = Number(localStorage.getItem('memberId') || 0);
+        // 1) meeting.join 파싱
+        const raw = sessionStorage.getItem('meeting.join');
+        if (raw) {
+            try {
+                const saved = JSON.parse(raw);
+                // 저장 구조: { roomId, userId, roomName, livekitToken, ... }
+                meetingId = Number(saved.roomId ?? 0);
+                memberId  = Number(saved.userId ?? 0);
+            } catch (e) {
+                console.warn('[resolveIds] invalid meeting.join JSON', e);
+            }
+        }
 
-        return {meetingId, agendaId, memberId};
+        return { meetingId, memberId };
     }
 
     // 🔹 불통일 투표일 때 실시간 유효성 검사
     const handleChange = (field: keyof VoteFormData, value: number) => {
-        const updated = {...manualVotes, [field]: value};
+        const updated = { ...manualVotes, [field]: value };
         const sum = updated.찬성 + updated.반대 + updated.기권;
 
         if (sum > totalShares) {
@@ -61,7 +72,8 @@ const VoteModal: React.FC<VoteModalProps> = ({
         setError(null);
 
         // ✅ 공통 ID 확보
-        const {meetingId, agendaId, memberId} = resolveIds();
+        const { meetingId, memberId} = resolveIds();
+        console.log(meetingId,memberId, agendaId)
         if (!meetingId || !agendaId || !memberId) {
             setError('회의/안건/회원 식별값을 확인할 수 없습니다. 잠시 후 다시 시도해주세요.');
             return;
@@ -138,12 +150,12 @@ const VoteModal: React.FC<VoteModalProps> = ({
         <Modal onClose={onClose} className="modal-small">
             <div className="vote-modal-container">
                 <div className="vote-modal-header">
-                    <div className="vote-modal-title">제1호 안건 투표</div>
+                    <div className="vote-modal-title">{title}</div>
                     <div className="vote-modal-badge">{isUninomial ? '불통일 투표' : '통일 투표'}</div>
                 </div>
 
                 <div className="vote-content-box">
-                    제34기(2024년 1월 1일부터 2024년 12월 31일까지) 재무제표를 승인하는 안건입니다.
+                    {description}
                 </div>
 
                 <div className="vote-shares-box">
@@ -170,7 +182,7 @@ const VoteModal: React.FC<VoteModalProps> = ({
                             <div className="vote-row">
                                 <label>{selectedOption}</label>
                                 <div>
-                                    <input type="number" value={totalShares} readOnly/>
+                                    <input type="number" value={totalShares} readOnly />
                                     &nbsp;주
                                 </div>
                             </div>
@@ -196,7 +208,7 @@ const VoteModal: React.FC<VoteModalProps> = ({
 
                 {/* 에러 메시지 */}
                 {error && (
-                    <p style={{color: 'red', fontSize: '0.85rem', marginTop: '1rem'}}>
+                    <p style={{ color: 'red', fontSize: '0.85rem', marginTop: '1rem' }}>
                         ⚠️ {error}
                     </p>
                 )}
@@ -221,66 +233,3 @@ const VoteModal: React.FC<VoteModalProps> = ({
 export default VoteModal;
 
 
-// import axios from "axios";
-
-
-// const handleSubmit = async () => {
-//   setError(null);
-
-//   // 통일 투표
-//   if (!isUninomial) {
-//     if (!selectedOption) {
-//       setError("항목을 선택해주세요.");
-//       return;
-//     }
-
-//     const vote: VoteFormData = {
-//       찬성: selectedOption === "찬성" ? totalShares : 0,
-//       반대: selectedOption === "반대" ? totalShares : 0,
-//       기권: selectedOption === "기권" ? totalShares : 0,
-//     };
-
-//     try {
-//       await axios.post("/api/votes", {
-//         userId: 1,        // 실제 사용자 ID로 대체
-//         agendaId: 3,      // 실제 안건 ID로 대체
-//         ...vote
-//       });
-
-//       alert("투표가 정상적으로 제출되었습니다.");
-//       onSubmit(vote);  // 상태 업데이트 및 모달 닫기 등
-//     } catch (err: any) {
-//       if (err.response?.status === 409) {
-//         setError("이미 해당 안건에 투표하셨습니다.");
-//       } else {
-//         setError("투표 제출 중 오류가 발생했습니다.");
-//       }
-//     }
-
-//   } else {
-//     // 불통일 투표 유효성 검사
-//     const total = manualVotes.찬성 + manualVotes.반대 + manualVotes.기권;
-
-//     if (total > totalShares) {
-//       setError(`총 투표 수가 보유 주식 수(${totalShares}주)를 초과할 수 없습니다.`);
-//       return;
-//     }
-
-//     try {
-//       await axios.post("/api/votes", {
-//         userId: 1,
-//         agendaId: 3,
-//         ...manualVotes
-//       });
-
-//       alert("투표가 정상적으로 제출되었습니다.");
-//       onSubmit(manualVotes);
-//     } catch (err: any) {
-//       if (err.response?.status === 409) {
-//         setError("이미 해당 안건에 투표하셨습니다.");
-//       } else {
-//         setError("투표 제출 중 오류가 발생했습니다.");
-//       }
-//     }
-//   }
-// };

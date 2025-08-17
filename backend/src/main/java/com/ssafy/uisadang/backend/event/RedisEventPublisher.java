@@ -14,11 +14,11 @@ public class RedisEventPublisher {
     private final ObjectMapper om = new ObjectMapper();
 
     private String channelAll() {
-        return "votes";
+        return "vote";
     }
 
     private String channelAgenda(Long agendaId) {
-        return "votes:" + agendaId;
+        return "vote:" + agendaId;
     }
 
     public void publish(Object event, Long agendaId) {

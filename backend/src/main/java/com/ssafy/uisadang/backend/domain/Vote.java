@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "vote", uniqueConstraints = @UniqueConstraint(name = "uq_vote_member_meeting_agenda",
-columnNames = {"member_id", "agenda_id"}))
+        columnNames = {"member_id", "agenda_id"}))
 @Getter
 @Setter
 @NoArgsConstructor
@@ -21,8 +21,8 @@ public class Vote {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-//    @Column
-//    private Long meetingId;
+    @Column
+    private Long meetingId;
 
     @Column
     private Long agendaId;

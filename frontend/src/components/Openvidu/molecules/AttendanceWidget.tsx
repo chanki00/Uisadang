@@ -1,21 +1,36 @@
-// src/features/attendance/AttendanceWidget.tsx
-import { useAttendanceRate } from '../../../hooks/useAttendanceRate';
+import React,{useEffect} from "react";
+import { useQuorumSSEByMeeting } from "../../../hooks/useQuorumSSE";
 
-export default function AttendanceWidget({ meetingId }: { meetingId: number }) {
-  const { meta, summary, rate } = useAttendanceRate(meetingId);
+const L = (...a: any[]) => console.log("[QUORUM:WIDGET]", ...a);
 
-  return (
-    <div className="rounded-xl p-4 bg-white shadow">
-      <div className="font-semibold mb-1">실시간 출석률</div>
-      <div className="text-sm text-gray-600 mb-2">
-        사전투표: {summary?.preVoted.toLocaleString()} / 실시간: {summary?.realTime.toLocaleString()}
-      </div>
-      <div className="w-full h-3 bg-gray-200 rounded overflow-hidden">
-        <div className="h-3 bg-blue-500" style={{ width: `${rate}%` }} />
-      </div>
-      <div className="mt-2 text-sm">
-        합계 {(summary?.total ?? 0).toLocaleString()} / 분모 {meta?.totalStocks.toLocaleString()} ({rate}%)
-      </div>
-    </div>
-  );
-}
+type Props = { meetingId: number; totalStocks: number };
+
+const AttendanceWidget: React.FC<Props> = ({ meetingId, totalStocks }) => {
+    const { status, state } = useQuorumSSEByMeeting(meetingId);
+    const attend = state.current ?? 0;
+    const ratio = totalStocks > 0 ? Math.round((attend / totalStocks) * 100) : 0;
+
+    useEffect(() => {
+        L("props", { meetingId, totalStocks });
+    }, [meetingId, totalStocks]);
+
+    useEffect(() => {
+        L("state change", { state, current: state.current, ratioComputed: ratio });
+    }, [status, state.current, ratio]);
+    return (
+        <div className="attendance-widget" style={{ padding: 12, border: "1px solid #eee", borderRadius: 8 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
+                <strong>총회 정족수</strong>
+                <span style={{ fontSize: 12, color: "#6b7280" }}>
+          {status === "connected" ? "실시간" : status}
+        </span>
+            </div>
+            <div style={{ fontSize: 20, fontWeight: 700 }}>{ratio}%</div>
+            <div style={{ fontSize: 12, color: "#374151" }}>
+                출석 {attend.toLocaleString()} / 기준 {totalStocks.toLocaleString()} 주
+            </div>
+        </div>
+    );
+};
+
+export default AttendanceWidget;
