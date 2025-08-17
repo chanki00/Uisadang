@@ -35,7 +35,7 @@ public class WebhookLogServiceImpl implements WebhookLogService {
             return;
         }
 
-        String roomName = payload.getRoom().getName().trim().replace(" ", "_");
+        String roomName = payload.getRoom().getName();
 
         MeetingLog meetingLog = meetingLogRepository.findByRoomName(roomName)
                 .orElseGet(() -> {
@@ -126,8 +126,6 @@ public class WebhookLogServiceImpl implements WebhookLogService {
     @Override
     public ParticipantCountDto getParticipantCounts(String roomName) {
         // 1. Aggregation 파이프라인 정의 (검증된 네이티브 쿼리와 동일한 로직)
-
-        System.out.println(roomName);
         Aggregation aggregation = newAggregation(
                 // 1-1. 특정 roomName을 가진 문서만 필터링
                 match(Criteria.where("roomName").is(roomName)),
@@ -157,6 +155,8 @@ public class WebhookLogServiceImpl implements WebhookLogService {
         AggregationResults<ParticipantCountDto> results = mongoTemplate.aggregate(
                 aggregation, "meetingLogs", ParticipantCountDto.class
         );
+
+        System.out.println(results.getMappedResults());
 
         // 3. 결과 반환
         ParticipantCountDto result = results.getUniqueMappedResult();
