@@ -35,7 +35,7 @@ public class WebhookLogServiceImpl implements WebhookLogService {
             return;
         }
 
-        String roomName = payload.getRoom().getName();
+        String roomName = payload.getRoom().getName().trim().replace(" ", "_");
 
         MeetingLog meetingLog = meetingLogRepository.findByRoomName(roomName)
                 .orElseGet(() -> {
