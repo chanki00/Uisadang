@@ -1,19 +1,19 @@
 redis:
-    address: redis:6379
-    username: ""
-    password: redispassword
-    db: 0
-    use_tls: false
+  address: redis:6379
+  username: ""
+  password: redispassword
+  db: 0
+  use_tls: false
 api_key: devkey
-api_secret: secret
-ws_url: ws://openvidu:7880
+api_secret: devkey_secret_6f2d1a7e2e49b8104f6b2c1a
+ws_url: ws://caddy-proxy:7880
 rtmp_port: 1935
 whip_port: 8085
 http_relay_port: 9090
 health_port: 9091
 logging:
-    json: false
-    level: ""
+  json: false
+  level: ""
 development: false
 rtc_config:
-    udp_port: 7895
+  udp_port: 7895

@@ -1,0 +1,82 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "required": [
+      "_id",
+      "_class",
+      "createdAt",
+      "eventTimeline",
+      "finishedAt",
+      "participants",
+      "roomName",
+      "status"
+    ],
+    "properties": {
+      "_id": {
+        "bsonType": "objectId"
+      },
+      "_class": {
+        "bsonType": "string"
+      },
+      "createdAt": {
+        "bsonType": "long"
+      },
+      "eventTimeline": {
+        "bsonType": "array",
+        "items": {
+          "bsonType": "object",
+          "properties": {
+            "event": {
+              "bsonType": "string"
+            },
+            "participantIdentity": {
+              "bsonType": "string"
+            },
+            "timestamp": {
+              "bsonType": "long"
+            },
+            "trackSource": {
+              "bsonType": "string"
+            }
+          },
+          "required": [
+            "event",
+            "participantIdentity",
+            "timestamp",
+            "trackSource"
+          ]
+        }
+      },
+      "finishedAt": {
+        "bsonType": "long"
+      },
+      "participants": {
+        "bsonType": "array",
+        "items": {
+          "bsonType": "object",
+          "properties": {
+            "identity": {
+              "bsonType": "string"
+            },
+            "joinedAt": {
+              "bsonType": "long"
+            },
+            "leftAt": {
+              "bsonType": "long"
+            }
+          },
+          "required": [
+            "identity",
+            "joinedAt"
+          ]
+        }
+      },
+      "roomName": {
+        "bsonType": "string"
+      },
+      "status": {
+        "bsonType": "string"
+      }
+    }
+  }
+}
