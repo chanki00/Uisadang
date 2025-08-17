@@ -9,29 +9,12 @@ import {
   RoomEvent,
 } from "livekit-client";
 import axiosInstance from "../hooks/axiosInstance";
-import { getMeetingMeta, MeetingMeta } from "../api/meeting";
 import AdminDashboard from "../components/Openvidu/organisms/AdminDashboard";
 import ConferenceRoom from "../components/Openvidu/organisms/ConferenceRoom";
 
 const BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL;
 
 let LIVEKIT_URL =  "wss://i13b109.p.ssafy.io/openvidu/"; // 실제 주소로 바꾸세요
-
-// REST로 받아온 초기 상태를 훅 파이프라인(updateAgenda)로 주입
-function injectStateToSSE(agendaId: number, status: string, result: any) {
-  const evt = {
-    type: "bootstrap",              // 자유로운 라벨 (mapStatus가 status로 판단)
-    payload: {
-      agendaId,                     // 숫자/문자 모두 허용
-      status,                       // "started" | "ended" | "시작" | "종료" 등
-      result,                       // { 찬성/반대/기권 ... } 형태
-    },
-  };
-  window.dispatchEvent(
-    new MessageEvent("message", { data: JSON.stringify(evt) })
-  );
-}
-
 
 // let APPLICATION_SERVER_URL = "https://i13b109.p.ssafy.io/call/"; // 테스트용 dummy
 // let LIVEKIT_URL = ""; // 실제 주소로 바꾸세요
@@ -104,20 +87,14 @@ function OpenViduRoom() {
   }, [location.state]);
 
   const toKoStatus = (s?: string): VoteStatus => {
-    switch ((s ?? "").toLowerCase()) {
-      case "idle":
-      case "대기중":
-        return "대기중";
-      case "started":
-      case "진행중":
-        return "진행중";
-      case "ended":
-      case "완료":
-        return "완료";
-      default:
-        return "대기중";
-    }
-  };
+  switch ((s ?? "").toLowerCase()) {
+    case "idle":     return "대기중";
+    case "started":  return "진행중";
+    case "ended":    return "완료";
+    default:         return "대기중";
+  }
+};
+
 
   // 2) 가드: join 정보 없거나, URL meetingId와 불일치 → 상세로 리디렉트
   if (!saved || String(saved.roomId) !== String(urlRoomId)) {
@@ -143,46 +120,6 @@ function OpenViduRoom() {
   const [approvedSpeakers, setApprovedSpeakers] = useState<string[]>([]);
   const [isRecording, setIsRecording] = useState(false);
   const [agendaData, setAgendaData] = useState<AgendaUI[]>([]);
-  const [meetingMeta, setMeetingMeta] = useState<MeetingMeta | null>(null);
-
-  useEffect(() => {
-    const list = (agendaData as AgendaUI[]) ?? [];
-    if (!list.length) return;
-
-    let cancelled = false;
-    (async () => {
-      try {
-        await Promise.all(
-          list.map(async (ag) => {
-            try {
-              const { data } = await axiosInstance.get(`/v1/poll/state/${ag.id}`);
-              if (!cancelled) {
-                injectStateToSSE(ag.id, data?.status, data?.result);
-              }
-            } catch (e) {
-              console.warn("[bootstrap(admin)] state fetch failed for", ag.id, e);
-            }
-          })
-        );
-      } catch {}
-    })();
-
-    return () => { cancelled = true; };
-  }, [meetingMeta?.id, agendaData]);
-  // ✅ roomId(=meetingId)로 총회정보 조회
-  useEffect(() => {
-    if (!roomId) return;
-    (async () => {
-      try {
-        const meta = await getMeetingMeta(roomId);
-        console.log(meta);
-        setMeetingMeta(meta);
-      } catch (e) {
-        console.error("회의 메타 조회 실패:", e);
-        // setMeetingMeta({ id: roomId, totalStocks: 0 });
-      }
-    })();
-  }, [roomId]);
 
   const fetchAgendasAndStatus = useCallback(async () => {
   try {
@@ -320,7 +257,6 @@ useEffect(() => {
       isRecording={isRecording}
       setIsRecording={setIsRecording}
       roomId = {roomId}
-      meetingMeta = {meetingMeta}
     />
   ) : (
     <ConferenceRoom
@@ -336,7 +272,6 @@ useEffect(() => {
       setAgendaData={setAgendaData}
       roomId={saved.roomId}   // saved에서 일관되게 사용
       userId={userId}
-      meetingMeta = {meetingMeta}
     />
   );
 }

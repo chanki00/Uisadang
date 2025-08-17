@@ -17,5 +17,4 @@ public interface MeetingJujuService {
     MeetingJujuDto updateMeetingJujuVoice(MeetingJujuId id, MeetingJujuUpdateRequest request);
     void deleteMeetingJuju(MeetingJujuId id);
     MeetingJujuDto findByMeetingIdAndMemberId(Long meetingId, Long memberId);
-    int applyApprovedForMeeting(Long meetingId, Long memberId);
 }

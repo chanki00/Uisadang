@@ -8,17 +8,18 @@ import {
     RoomEvent,
     ConnectionState,
 } from "livekit-client";
-import { MeetingMeta } from "../../../api/meeting";
+
 import axiosInstance from "../../../hooks/axiosInstance";
-import { useUnifiedMeetingSSE } from "../../../hooks/useUnifiedMeetingSSE";
-import { startVote as apiStartVote, endVote as apiEndVote } from "../../../api/vote"; // ✅ vote.ts 래퍼 사용
-import { AdminDashboardProps } from "../../../types/openvidutype";
+import {
+    startVote as apiStartVote,
+    endVote as apiEndVote,
+} from "../../../api/vote";
+import {AdminDashboardProps} from "../../../types/openvidutype";
 import VideoComponent from "../molecules/VideoComponent";
 import AudioComponent from "../molecules/AudioComponent";
 import VideoWrapper from "../atoms/VideoWrapper";
 import AttendanceWidget from "../molecules/AttendanceWidget";
-import RecordingList, { Recording } from "../molecules/RecordingList";
-import VoteResult from "../molecules/VoteResult";
+import RecordingList, {Recording} from "../molecules/RecordingList";
 import AgendaCard from "../molecules/AgendaCard";
 import "./AdminDashboard.css";
 
@@ -56,90 +57,66 @@ type RemoteItem = {
 };
 
 type Props = AdminDashboardProps & {
-  roomId: number;
-  remoteTracks: RemoteItem[];
-  meetingMeta: MeetingMeta | null;
+    roomId: number;
+    remoteTracks: RemoteItem[];
 };
 
 function AdminDashboard({
-  room,
-  participantName,
-  localTrack,
-  setLocalTrack,
-  speakingRequests,
-  setSpeakingRequests,
-  approvedSpeakers,
-  setApprovedSpeakers,
-  setRoom,
-  agendaData,
-  setAgendaData,
-  isRecording,
-  setIsRecording,
-  roomId,
-  remoteTracks,
-  meetingMeta
-}: Props) {
-  const [activeTab, setActiveTab] = useState<"전체" | VoteStatus>("전체");
-  const [isStreaming, setIsStreaming] = useState(false);
-  const [localAudioTrack, setLocalAudioTrack] = useState<LocalAudioTrack>();
-  const [recordings, setRecordings] = useState<Recording[]>([]);
-  const [srList, setSrList] = useState<SpeakingRequest[]>([]);
-  const getReqId = (r: SpeakingRequest) => r.speakingRequestId;
-  const [isVoteResultOpen, setVoteResultOpen] = useState(false);
-  const [resultTarget, setResultTarget] = useState<AgendaUI | null>(null);
-  const [resultData, setResultData] = useState<{ 찬성: number; 반대: number; 기권: number } | null>(null);
-  // ✅ 실시간 스냅샷 구독 (meetingMeta.id 준비되면 자동 연결)
-  const { agendaData: liveData, connectionStatus } =
-    useUnifiedMeetingSSE(meetingMeta?.id ?? 0);
-  // ✅ 공용 헬퍼
-  const liveSnap = (id: number) => liveData[id];
-  const toNum = (v: unknown) => {
-    const n = Number(v);
-    return Number.isFinite(n) ? n : 0;
-  };
-  const liveResult = (id: number) => (liveSnap(id)?.result ?? {}) as Record<string, unknown>;
-  const liveSummary = (id: number) => {
-    const r = liveResult(id);
-    const agree    = toNum(r["찬성"] ?? r["agree"]);
-    const disagree = toNum(r["반대"] ?? r["disagree"]);
-    const abstain  = toNum(r["기권"] ?? r["abstain"]);
-    return { 찬성: agree, 반대: disagree, 기권: abstain, total: agree + disagree + abstain };
-  };
-  const liveQuorumPct = (id: number) => {
-    const r = liveResult(id);
-    const attend = toNum(r["attendStocks"] ?? r["attend"] ?? r["attend_shares"] ?? r["출석주식"]);
-    const total  = toNum(meetingMeta?.totalStocks ?? 0);
-    return total > 0 && attend > 0 ? Math.round((attend / total) * 100) : undefined;
-  };
-  // ── 안건/상태 초기화 ─────────────────────────────────────────────
-  // const fetchAgendasAndStatus = useCallback(async () => {
-  //   try {
-  //     const { data } = await axiosInstance.get<Array<{ id: number; meetingId: number; title: string; description: string; type: VoteType }>
-  //     >(`/v1/agenda/meeting/${roomId}`);
+                            room,
+                            participantName,
+                            localTrack,
+                            setLocalTrack,
+                            speakingRequests,
+                            setSpeakingRequests,
+                            approvedSpeakers,
+                            setApprovedSpeakers,
+                            setRoom,
+                            agendaData,
+                            setAgendaData,
+                            isRecording,
+                            setIsRecording,
+                            roomId,
+                            remoteTracks,
+                        }: Props) {
+    const [activeTab, setActiveTab] = useState<"전체" | VoteStatus>("전체");
+    const [isStreaming, setIsStreaming] = useState(false);
+    const [localAudioTrack, setLocalAudioTrack] = useState<LocalAudioTrack>();
+    const [recordings, setRecordings] = useState<Recording[]>([]);
+    const [srList, setSrList] = useState<SpeakingRequest[]>([]);
+    const getReqId = (r: SpeakingRequest) => r.speakingRequestId;
 
-  //     const base: AgendaUI[] = (Array.isArray(data) ? data : []).map((a) => ({
-  //       agendaId: a.id,
-  //       title: a.title,
-  //       description: a.description,
-  //       voteType: a.type,
-  //       status: "대기중",
-  //     }));
+    // ====== 유틸 ======
+    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-  //     let map: VoteStatusMap | null = null;
-  //     try {
-  //       const try1 = await axiosInstance.get<VoteStatusMap>(`/v1/poll/status/${agendaId}`).catch(() => null);
-  //     } catch {
-  //       map = null;
-  //     }
+    /** 방/트랙 준비 대기 (라이브킷 클라이언트 버전 차이를 고려한 안전한 체크) */
+    const waitUntilRoomIsRecordable = async () => {
+        if (!room) return;
+        const deadline = Date.now() + 5000; // 최대 5초
 
-  //     const merged = base.map((ag) => ({ ...ag, status: map?.[ag.agendaId] ?? "대기중" }));
-  //     setAgendaData(merged);
-  //   } catch (e) {
-  //     console.error("안건/투표상태 초기화 실패:", e);
-  //   }
-  // }, [roomId, setAgendaData]);
+        while (Date.now() < deadline) {
+            const connected = room.state === ConnectionState.Connected;
 
-  // useEffect(() => { fetchAgendasAndStatus(); }, [fetchAgendasAndStatus]);
+            // 최신 SDK: getTrackPublications(), 구버전: tracks(Map). 둘 다 없으면 빈 배열.
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const pubs: any[] =
+                typeof (room.localParticipant as any).getTrackPublications ===
+                "function"
+                    ? (room.localParticipant as any).getTrackPublications()
+                    : Array.from((room.localParticipant as any).tracks?.values?.() ?? []);
+
+            const hasLocal =
+                !!localTrack ||
+                !!localAudioTrack ||
+                // pubs 가 배열이면 track 있는지 확인 (구/신버전 호환)
+                (Array.isArray(pubs) ? pubs.some((p) => !!p?.track) : false);
+
+            if (connected && hasLocal) break;
+            await sleep(150);
+        }
+
+        // ICE 안정화/인코더 워밍업 약간 기다림
+        await sleep(700);
+    };
 
     // ── 발언 요청 목록 ─────────────────────────────────────────────
     const displayNameOf = (r: SpeakingRequest) =>
@@ -172,43 +149,30 @@ function AdminDashboard({
     useEffect(() => {
         if (!room) return;
 
-    const onData = async (payload: Uint8Array) => {
-      try {
-        const msg = JSON.parse(new TextDecoder().decode(payload));
-        const msgRoomId = msg.roomId ?? msg.meetingId;
+        const onData = async (payload: Uint8Array) => {
+            try {
+                const msg = JSON.parse(new TextDecoder().decode(payload));
+                const msgRoomId = msg.roomId ?? msg.meetingId;
+                if (
+                    msg.type === "speaking-request" &&
+                    Number(msgRoomId) === Number(roomId)
+                ) {
+                    setSpeakingRequests((prev) =>
+                        prev.includes(msg.participant) ? prev : [...prev, msg.participant]
+                    );
+                    await fetchSpeakingRequests();
+                }
 
-        if (Number(msgRoomId) !== Number(roomId)) return;
-
-        if (msg.type === "speaking-request") {
-          setSpeakingRequests(prev =>
-            prev.includes(msg.participant) ? prev : [...prev, msg.participant]
-          );
-          +       // srList에도 임시 레코드 추가(옵션)
-       setSrList(prev => {
-         const exists = prev.some(r => (r.memberName ?? `#${r.memberId}`) === msg.participant && r.status === "대기");
-         if (exists) return prev;
-         const temp: SpeakingRequest = {
-           speakingRequestId: -Date.now(), // 임시 ID
-           meetingId: Number(roomId),
-           memberId: -1,
-           memberName: msg.participant,
-           status: "대기",
-           requestedAt: new Date().toISOString(),
-         };
-         return [temp, ...prev];
-       });
-          setTimeout(() => { fetchSpeakingRequests(); }, 500);
-        }
-
-        if (msg.type === "queue-remove") {
-          setSpeakingRequests(prev => prev.filter(n => n !== msg.participant));
-          setSrList(prev => prev.filter(r => (r.memberName ?? `#${r.memberId}`) !== msg.participant));
-          setTimeout(() => { fetchSpeakingRequests(); }, 300);
-        }
-      } catch (e) {
-        console.error("📛 DataReceived 처리 실패:", e);
-      }
-    };
+                if (msg.type === "queue-remove") {
+                    setSpeakingRequests((prev) =>
+                        prev.filter((n) => n !== msg.participant)
+                    );
+                    await fetchSpeakingRequests();
+                }
+            } catch (e) {
+                console.error("📛 DataReceived 처리 실패:", e);
+            }
+        };
 
         room.on(RoomEvent.DataReceived, onData);
         return () => {
@@ -216,13 +180,14 @@ function AdminDashboard({
         };
     }, [room, roomId, setSpeakingRequests, fetchSpeakingRequests]);
 
-
-  // 발언 요청 상태 변경
-  const patchStatus = useCallback(
-    async (requestId: number, status: "승인" | "거부" | "종료") => {
-      try {
-        await axiosInstance.patch(`/v1/speaking-request/${requestId}/status`, { status });
-        setTimeout(() => { fetchSpeakingRequests(); }, 300);
+    // 발언 요청 상태 변경
+    const patchStatus = useCallback(
+        async (requestId: number, status: "승인" | "거부" | "종료") => {
+            try {
+                await axiosInstance.patch(`/v1/speaking-request/${requestId}/status`, {
+                    status,
+                });
+                await fetchSpeakingRequests();
 
                 const req = srList.find((r) => r.speakingRequestId === requestId);
                 const displayName = req?.memberName ?? `#${req?.memberId ?? ""}`;
@@ -321,29 +286,15 @@ function AdminDashboard({
             prev.map((a) => (a.id === agendaId ? {...a, status: "완료"} : a))
         );
 
-    if (room) {
-      await room.localParticipant.publishData(
-        new TextEncoder().encode(JSON.stringify({ type: "vote-control", status: "완료", agendaId })),
-        { reliable: true }
-      );
-    }
-  };
-
-  // 결과 모달 열기
-  const openResultModal = async (ag: AgendaUI) => {
-    setResultTarget(ag);
-    setVoteResultOpen(true);
-
-    // ✅ 필요하면 서버에서 최신 결과 가져오기 (엔드포인트 맞게 조정)
-    // try {
-    //   const { data } = await axiosInstance.get(`/v1/poll/result/${ag.id}`);
-    //   // 백엔드 응답 형태에 따라 data 혹은 data.result 사용
-    //   setResultData(data.result ?? data);
-    // } catch (e) {
-    //   console.error("결과 조회 실패:", e);
-    //   setResultData(null); // 실패해도 모달은 열어두고 안내 가능
-    // }
-  };
+        if (room) {
+            await room.localParticipant.publishData(
+                new TextEncoder().encode(
+                    JSON.stringify({type: "vote-control", status: "완료", agendaId})
+                ),
+                {reliable: true}
+            );
+        }
+    };
 
     // ── 스트리밍 제어 ───────────────────────────
     const startStreaming = async () => {
@@ -487,25 +438,26 @@ function AdminDashboard({
                         </div>
 
 
-            <div className="agenda-list">
-              {(filteredAgenda as AgendaUI[]).map((ag) => (
-                <AgendaCard
-                  key={ag.id}
-                  id={ag.id}
-                  title={ag.title}
-                  description={ag.description}
-                  status={ag.status}
-                  voteType={ag.voteType}
-                  quorumStatus={0}
-                  mode="admin"
-                  onStartVote={() => startVote(ag.id)}  // ✅ vote.ts 사용
-                  onEndVote={() => endVote(ag.id)}      // ✅ vote.ts 사용
-                />
-              ))}
-            </div>
-          </div>
-            <div className="admin-speaking">
-              <h3>발언 요청 관리</h3>
+                        <div className="agenda-list">
+                            {(filteredAgenda as AgendaUI[]).map((ag) => (
+                                <AgendaCard
+                                    key={ag.id}
+                                    id={ag.id}
+                                    title={ag.title}
+                                    description={ag.description}
+                                    status={ag.status}
+                                    voteType={ag.voteType}
+                                    quorumStatus={0}
+                                    mode="admin"
+                                    onStartVote={() => startVote(ag.id)}
+                                    onEndVote={() => endVote(ag.id)}
+                                />
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="admin-speaking">
+                        <h3>발언 요청 관리</h3>
 
                         {/* 대기열 */}
                         <div className="admin-subsection">
@@ -691,38 +643,13 @@ function AdminDashboard({
 
                     </div>
 
-          <section className="admin-section">
-            {/* <AttendanceWidget meetingId={roomId} /> */}
-          </section>
-        </aside>
-      </main>
-      {isVoteResultOpen && resultTarget && (
-        <VoteResult
-          title={resultTarget.title}
-          voteStats={(() => {
-            const live = liveSummary(resultTarget.id);
-            return {
-              찬성: live.찬성,
-              반대: live.반대,
-              기권: live.기권,
-              total: live.total,
-            };
-          })()}
-          detail={(() => {
-            const totalShares = toNum(meetingMeta?.totalStocks ?? 0);
-            const q = liveQuorumPct(resultTarget.id);
-            return {
-              totalShares,
-              participationRate: q ?? 0,
-              quorumType: resultTarget.voteType,
-              voteEndTime: new Date().toLocaleString(),
-            };
-          })()}
-          onClose={() => setVoteResultOpen(false)}
-        />
-      )}
-    </div>
-  );
+                    <section className="admin-section">
+                        {/* <AttendanceWidget meetingId={roomId} /> */}
+                    </section>
+                </aside>
+            </main>
+        </div>
+    );
 }
 
 export default AdminDashboard;

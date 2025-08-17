@@ -40,7 +40,7 @@ public class RedisConfig {
 
     @Bean
     public StringRedisTemplate stringRedisTemplate(RedisConnectionFactory cf) {
-        // 문자열 기반의 Redis 제어를 위한 템플릿
+        // 문자열 기반으로 Redis Hash/Set 등을 쉽게 다루기 위한 템플릿
         return new StringRedisTemplate(cf);
     }
 
@@ -48,21 +48,13 @@ public class RedisConfig {
     public RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory connectionFactory) {
         RedisTemplate<String, Object> template = new RedisTemplate<>();
         template.setConnectionFactory(connectionFactory);
+
+        // Key는 String, Value는 JSON 형식으로 직렬화/역직렬화 설정
         template.setKeySerializer(new StringRedisSerializer());
         template.setValueSerializer(new GenericJackson2JsonRedisSerializer());
         template.setHashKeySerializer(new StringRedisSerializer());
         template.setHashValueSerializer(new GenericJackson2JsonRedisSerializer());
-        return template;
-    }
 
-    // 추가: RedisTemplate<String, Long> 빈 등록
-    @Bean
-    public RedisTemplate<String, Long> redisTemplateForLong(RedisConnectionFactory connectionFactory) {
-        RedisTemplate<String, Long> template = new RedisTemplate<>();
-        template.setConnectionFactory(connectionFactory);
-        template.setKeySerializer(new StringRedisSerializer());
-        template.setValueSerializer(new StringRedisSerializer());
-        template.afterPropertiesSet();
         return template;
     }
 }

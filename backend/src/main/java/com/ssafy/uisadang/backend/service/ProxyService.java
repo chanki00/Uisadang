@@ -1,7 +1,6 @@
 package com.ssafy.uisadang.backend.service;
 
 import com.ssafy.uisadang.backend.constants.ProxyStatus;
-import com.ssafy.uisadang.backend.domain.Proxy;
 import com.ssafy.uisadang.backend.dto.ProxyDto;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -44,10 +43,6 @@ public interface ProxyService {
      * @return 해당 대리인에게 위임된 위임장 목록
      */
     List<ProxyDto> getProxiesByMemberId(Long memberId);
-
-    boolean existsByMeetingIdAndMemberIdAndStatus(Long meetingId, Long memberId, ProxyStatus status);
-    List<String> getApprovedJujuNums(Long meetingId, Long memberId);
-
     /**
      * 특정 위임장의 상태를 변경합니다.
      * 이 작업을 수행하기 전에, 현재 요청을 보낸 사용자가 상태를 변경할 권한이 있는지 확인해야 합니다.

@@ -36,18 +36,6 @@ public class MeetingJujuController {
         return ResponseEntity.ok(saved);
     }
 
-    @PostMapping("/{meetingId}/approve-apply")
-    public ResponseEntity<?> approveMeetingJuju(@AuthenticationPrincipal CustomUserDetails userDetails,
-                                                @PathVariable Long meetingId) {
-        int createdCount = meetingJujuService.applyApprovedForMeeting(meetingId, userDetails.getId());
-
-        return ResponseEntity.ok(java.util.Map.of(
-                "meetingId", meetingId,
-                "memberId", userDetails.getId(),
-                "createdOrUpdated", createdCount
-        ));
-    }
-
     @Operation(summary = "총회 주주 조회", description = """
     해당 총회에 대한 현재 로그인한 회원의 총회 주주 정보 조회<br>
     오른쪽 위 Authorize 누르고 로그인 후 발급 받은 AccessToken 입력 후 사용

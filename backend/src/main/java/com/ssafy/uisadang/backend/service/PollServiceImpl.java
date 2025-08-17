@@ -85,8 +85,8 @@ public class PollServiceImpl implements PollService {
     @Override
     public boolean hasVoted(Long agendaId, Long userId) {
         if (redis.opsForSet().isMember(votersKey(agendaId), userId.toString())) {
-//            return true; // 이미 투표함
-            return false; // 일단 계속 false
+            return true; // 이미 투표함
+//            return false; // 일단 계속 false
         }
 
         return false; // 아직 안 함
@@ -103,22 +103,19 @@ public class PollServiceImpl implements PollService {
 
         // DB upsert
         voteRepository.upsertMemberVote(meetingId, agendaId, userId, yes, no, ab, now);
-
-
     }
 
     @Override
     @Transactional
     public void submitVote(Long agendaId, Long meetingId, Long userId, Map<String, Long> votes) {
-
         String status = redis.opsForValue().get(statusKey(agendaId));
         if (!"started".equals(status)) {
             throw new IllegalStateException("현재 투표 가능 상태가 아닙니다.");
         }
-//        Long added = redis.opsForSet().add(votersKey(agendaId), userId.toString());
-//        if (added == null || added == 0) {
-//            throw new IllegalStateException("이미 투표했습니다.");
-//        }
+        Long added = redis.opsForSet().add(votersKey(agendaId), userId.toString());
+        if (added == null || added == 0) {
+            throw new IllegalStateException("이미 투표했습니다.");
+        }
 
         String key = pollKey(agendaId);
         long yes = Math.max(0, votes.getOrDefault("찬성", 0L));

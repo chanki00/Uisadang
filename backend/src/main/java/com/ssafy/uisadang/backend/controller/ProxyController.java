@@ -18,7 +18,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 
 @Tag(name = "전자위임장 API", description = "전자위임장 관련 API")
 @SecurityRequirement(name = "bearer-key")
@@ -28,6 +27,7 @@ import java.util.Map;
 public class ProxyController {
 
     private final ProxyService proxyService;
+
 
     @Operation(summary = "위임장 등록", description = "새로운 위임장 정보를 등록합니다.")
     @PostMapping

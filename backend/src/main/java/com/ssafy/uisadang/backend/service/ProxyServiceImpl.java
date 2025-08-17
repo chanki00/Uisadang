@@ -79,18 +79,6 @@ public class ProxyServiceImpl implements ProxyService {
     }
 
     @Override
-    public boolean existsByMeetingIdAndMemberIdAndStatus(Long meetingId, Long memberId, ProxyStatus status) {
-        return proxyRepository.existsByMeetingIdAndMemberIdAndStatus(meetingId, memberId, status);
-    }
-
-    @Override
-    public List<String> getApprovedJujuNums(Long meetingId, Long memberId) {
-        return proxyRepository.findJujuNumsByMeetingIdAndMemberIdAndStatus(
-                meetingId, memberId, ProxyStatus.승인
-        );
-    }
-
-    @Override
     @Transactional
     public ProxyDto updateProxyStatus(Long proxyId, ProxyStatus status, String rejectionReason, Long currentUserId) {
         Proxy proxy = proxyRepository.findById(proxyId)
