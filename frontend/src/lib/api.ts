@@ -1,7 +1,9 @@
 import axios from "axios";
 
 export const api = axios.create({
-    baseURL: "http://localhost:8080",
+    baseURL: import.meta.env.VITE_BACKEND_BASE_URL, // 예: '/api'
+    withCredentials: true,
+    timeout: 15000,
 });
 
 // 타입 정의
