@@ -29,7 +29,7 @@ export default function ScheduleDetailPage() {
     //   () => (meetingTime ? meetingTime.startOf('day').diff(dayjs().startOf('day'), 'day') : null),
     //   [meetingTime]
     // );
-
+    const sortedagendas = agendas.sort((a, b) => a.title.localeCompare(b.title, "ko"))
     if (meetingLoading || agendaLoading) return <div>로딩 중...</div>;
 
     const formattedDate = meeting?.datetime
@@ -166,7 +166,7 @@ export default function ScheduleDetailPage() {
                     {agendas.length === 0 ? (
                         <div className="agenda-empty">등록된 안건이 없습니다.</div>
                     ) : (
-                        agendas.map((agenda, index) => (
+                        sortedagendas.map((agenda, index) => (
                             <details
                                 key={agenda.id ?? `${agenda.title}-${index}`}
                                 className="agenda-acc"

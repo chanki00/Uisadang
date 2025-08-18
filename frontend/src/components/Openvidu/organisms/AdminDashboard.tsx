@@ -100,7 +100,7 @@ function AdminDashboard({
     기권: number;
   } | null>(null);
 
-  const [pStatus, setPStatus] = useState<ParticipantStatus>({
+    const [pStatus, setPStatus] = useState<ParticipantStatus>({
     totalParticipantCount: 0,
     authenticatedParticipantCount: 0,
     unauthenticatedParticipantCount: 0,
@@ -550,7 +550,7 @@ function AdminDashboard({
 
   const filteredAgenda = (agendaData as AgendaUI[]).filter((a) =>
       activeTab === "전체" ? true : a.status === activeTab
-  );
+  )  .sort((a, b) => a.title.localeCompare(b.title, "ko"));
 
   // ✅ 원격 오디오 트랙 재생 (승인자만 걸러 듣고 싶으면 approvedSpeakers로 추가 필터 가능)
   const remoteAudioPlayers = (remoteTracks ?? [])

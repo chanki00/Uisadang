@@ -5,8 +5,15 @@
 }
 .vote-result-summary .button-group{ display:flex; gap:8px; }
 .vote-result-summary .download-btn{
-  border:1px solid #e5e7eb; background:#fff; border-radius:8px;
-  padding:8px 10px; font-size:13px; cursor:pointer;
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #0f172a;
+    cursor: pointer;
+    transition: background .15s ease, box-shadow .15s ease;
 }
 .vote-result-summary .download-btn:hover{ background:#f9fafb; }
 
@@ -22,7 +29,10 @@
   padding:10px 8px; border-bottom:1px solid #f3f4f6; color:#111827;
   white-space:nowrap; word-break:keep-all; vertical-align:middle;
 }
-.vote-result-summary .vote-table tbody tr:hover{ background:#fafafa; }
+.vote-result-summary .vote-table tbody tr:hover{ 
+  background: #f9fafb;
+  box-shadow: 0 1px 0 rgba(16,24,40,.04); 
+}
 
 /* 열 폭/정렬 (스샷 스타일) */
 .vote-result-summary .vote-table th:nth-child(1),
@@ -43,3 +53,4 @@
   display:inline-block; padding:2px 8px; font-size:12px; font-weight:700; line-height:1.6;
   color:#2563eb; background:#eff6ff; border-radius:9999px;
 }
+
